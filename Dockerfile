@@ -52,7 +52,7 @@ RUN mkdir -p /opt/migrate \
 # later layer gives nothing back. The runner stage starts from Alpine and takes only the binary.
 FROM base AS node-binary
 
-FROM alpine:3.24 AS runner
+FROM alpine:3.25 AS runner
 ENV NEXT_TELEMETRY_DISABLED=1
 WORKDIR /app
 COPY --from=node-binary /usr/local/bin/node /usr/local/bin/node
