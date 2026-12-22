@@ -166,7 +166,7 @@ describe('a link a member typed', () => {
     );
     // the one link left is the platform's own, the button to decide the request
     const links = JSON.stringify(embed).match(/\[[^\]]*\]\([^)]*\)/g) ?? [];
-    expect(links.every((link) => link.includes(URL))).toBe(true);
+    expect(links.every((link) => link.endsWith(`](${URL})`))).toBe(true);
     expect(links.length).toBe(1);
   });
 });
