@@ -133,8 +133,22 @@ describe('a backup that works', () => {
       'database.sql',
       'info.txt',
       'manifest.json',
-      'secrets.tar',
     ]);
+  });
+
+  it('holds no key: nothing in the archive that stays on the server opens the sealed settings', async () => {
+    await runBackup(context(database().exec), 'scheduled');
+    const opened = join(dir, 'opened');
+    mkdirSync(opened);
+    await realExec('tar', ['-xzf', archives()[0]!, '-C', 'opened'], { cwd: dir });
+    const everything = readdirSync(opened)
+      .map((file) => readFileSync(join(opened, file), 'latin1'))
+      .join('\n');
+    expect(everything).not.toContain(key.toString('base64'));
+    expect(everything).not.toContain('the-session-secret-0123456789abcdef0123456789');
+    expect(JSON.parse(readFileSync(join(opened, 'manifest.json'), 'utf8'))).toMatchObject({
+      secrets: false,
+    });
   });
 
   it('puts the logo in it when there is one', async () => {
@@ -161,7 +175,7 @@ describe('a backup that works', () => {
     expect(JSON.stringify(play.calls.map((call) => call.args))).not.toContain('secret-password');
   });
 
-  it('reads the archive again in a scratch database and drops it, keys of the archive and not of the platform', async () => {
+  it('reads the archive again in a scratch database and drops it, the sealed settings opened with the keys of the platform', async () => {
     const play = database();
     await runBackup(
       context(play.exec, undefined, { env: { SETTINGS_KEY: randomBytes(32).toString('base64') } }),
@@ -232,7 +246,7 @@ describe('a backup that does not work leaves what was there as it was', () => {
     ['the dump does not load', { loadCode: 3 }, 'verify-restore'],
     ['the copy has no migration', { migrations: '0' }, 'verify-restore'],
     [
-      'the keys of the archive do not open the sealed settings',
+      'the keys of the platform do not open the sealed settings of the copy',
       { sealed: seal({ A: 'b' }, randomBytes(32)) },
       'verify-secrets',
     ],
@@ -318,16 +332,7 @@ describe('opening a backup again', () => {
     );
     await realExec(
       'tar',
-      [
-        '-czf',
-        'tampered.tar.gz',
-        '-C',
-        'tamper',
-        'database.sql',
-        'secrets.tar',
-        'info.txt',
-        'manifest.json',
-      ],
+      ['-czf', 'tampered.tar.gz', '-C', 'tamper', 'database.sql', 'info.txt', 'manifest.json'],
       { cwd: dir },
     );
 
@@ -338,6 +343,7 @@ describe('opening a backup again', () => {
         scratchDir: '.verify-x',
         exec: play.exec,
         connection: connectionOf(DATABASE_URL),
+        sealingKey: key,
       }),
     ).rejects.toMatchObject({ code: 'verify-archive' });
   });
@@ -352,6 +358,7 @@ describe('opening a backup again', () => {
         scratchDir: '.verify-y',
         exec: database().exec,
         connection: connectionOf(DATABASE_URL),
+        sealingKey: key,
       }),
     ).rejects.toMatchObject({ code: 'verify-archive' });
   });
@@ -433,6 +440,7 @@ describe('a dump that is cut but whose manifest agrees with it', () => {
         scratchDir: '.verify-z',
         exec: database().exec,
         connection: connectionOf(DATABASE_URL),
+        sealingKey: key,
       }),
     ).rejects.toMatchObject({
       code: 'verify-archive',
@@ -458,7 +466,6 @@ describe('an archive that holds more than its manifest lists', () => {
         '-C',
         'extra',
         'database.sql',
-        'secrets.tar',
         'info.txt',
         'manifest.json',
         'surprise.txt',
@@ -472,6 +479,7 @@ describe('an archive that holds more than its manifest lists', () => {
         scratchDir: '.verify-e',
         exec: play.exec,
         connection: connectionOf(DATABASE_URL),
+        sealingKey: key,
       }),
     ).rejects.toMatchObject({
       code: 'verify-archive',

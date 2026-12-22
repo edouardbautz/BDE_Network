@@ -1477,11 +1477,11 @@
     },
     "backups": {
       "title": "Backups",
-      "description": "The platform backs itself up every night at 3:00 (the time of your BDE), with nobody doing anything. Each backup is one file that holds the database and the keys to read it, and it is checked right after it is made.",
+      "description": "The platform backs itself up every night at 3:00 (the time of your BDE), with nobody doing anything. Each backup is one file that holds the database and the logo, and it is checked right after it is made. It does not hold the platform's keys: no file kept on the server carries them in clear.",
       "last": {
         "title": "Last backup",
         "size": "{size}",
-        "restored": "Checked: put back into a test database, and its encrypted settings opened with its own keys.",
+        "restored": "Checked: put back into a test database, and its encrypted settings opened with the platform's keys.",
         "read": "Checked: opened and compared with its manifest. (This database server does not let the platform make a test database.)",
         "unknown": "Checked when it was made.",
         "none": "No backup yet",
@@ -1520,7 +1520,7 @@
         "archive": "the archive could not be written.",
         "verify-archive": "the file written is not what its manifest says.",
         "verify-restore": "the export does not load into a test database.",
-        "verify-secrets": "the keys of the archive do not open its encrypted settings.",
+        "verify-secrets": "the platform's keys do not open the encrypted settings of the copy.",
         "unexpected": "an unexpected error (see the logs).",
         "lock": "another backup was running."
       },
@@ -1551,7 +1551,7 @@
         "button": "Download",
         "buttonLabel": "Download the backup of {date}",
         "title": "Download this backup",
-        "description": "The file is encrypted with a passphrase of your choice. It holds the whole database and the keys: whoever has the file and the passphrase has everything.",
+        "description": "The file is encrypted with a passphrase of your choice. It holds the whole database and the platform's keys (the backups kept on the server do not have the keys): whoever has the file and the passphrase has everything.",
         "passphrase": "Passphrase",
         "passphraseHint": "12 characters at least. A few words make a good one.",
         "confirm": "Repeat the passphrase",
@@ -1567,6 +1567,10 @@
           "missing": "This backup no longer exists (it was deleted by the rotation?). Reload the page.",
           "generic": "The file could not be prepared. Try again."
         }
+      },
+      "keysNote": {
+        "title": "To restore everything without typing your secrets again",
+        "body": "Download a backup regularly (the \"Download\" button below) and keep it somewhere other than this server, with its passphrase. It is the only one that carries the keys: on a new server it restores everything. Without it, a restore on another server puts the database back but asks you to type again the key of the 42 application, the mail server password and the webhooks, and everybody has to sign in again."
       },
       "where": "The backups are in the folder “backups/auto” next to docker-compose.yml on the server (BDE_BACKUP_DIR), outside Docker’s volumes: they survive “docker compose down -v”. They are on the same disk as the platform, so copy them somewhere else from time to time.",
       "notTold": "No message tells the owners when a backup fails: choose a channel for “Backup failed” and “No backup for 2 days” in the Notifications section below. Without one, they only see it here."

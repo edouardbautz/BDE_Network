@@ -112,9 +112,9 @@
     ["src/lib/backups/run.test.ts"]
   ],
   [
-    "backups: the settings are opened with another key than the one of the archive",
+    "backups: the settings are opened with another key than the one of the platform",
     "src/lib/backups/verify.ts",
-    "unseal(sealed, await keyOf(opened, exec));",
+    "unseal(sealed, sealingKey);",
     "unseal(sealed, Buffer.alloc(32, 7));",
     ["src/lib/backups/run.test.ts"]
   ],
@@ -187,5 +187,33 @@
     "export const STACK_VERSION = 4;",
     "export const STACK_VERSION = 3;",
     ["scripts/compose.test.ts"]
+  ],
+  [
+    "backups: a backup kept on the server carries the keys again (manifest says so)",
+    "src/lib/backups/run.ts",
+    "      secrets: false,",
+    "      secrets: true,",
+    ["src/lib/backups/run.test.ts"]
+  ],
+  [
+    "backups: the download no longer adds the keys",
+    "src/lib/backups/download.ts",
+    "  if (options.keys) {",
+    "  if (options.keys && false) {",
+    ["src/lib/backups/download.test.ts"]
+  ],
+  [
+    "backups: the download says nothing of the keys it added",
+    "src/lib/backups/download.ts",
+    "    manifest.secrets = true;",
+    "    manifest.secrets = false;",
+    ["src/lib/backups/download.test.ts"]
+  ],
+  [
+    "backups: the check of the sealed settings is skipped",
+    "src/lib/backups/verify.ts",
+    "        unseal(sealed, sealingKey);",
+    "        sealedOpened = true;",
+    ["src/lib/backups/run.test.ts"]
   ]
 ]

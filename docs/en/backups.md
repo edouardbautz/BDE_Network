@@ -3,7 +3,7 @@
 # Automatic backups
 
 The platform backs itself up **every night at 3:00 (the time of your BDE), with nobody doing anything**. Each backup is
-**one file** that holds the database **and** the keys needed to read it again, is **checked right after it is made**,
+**one file** that holds the database and the logo, is **checked right after it is made**,
 and stays on the server **outside Docker's volumes**: `docker compose down -v`, or deleting the platform's volumes by
 mistake, does not remove it.
 
@@ -30,8 +30,8 @@ The platform sees the folder as `/auto-backups`. `backups/` and `backups/auto/` 
 
 ## What happens every night
 
-1. At 3:00 in the time zone of your BDE (`bde.timezone`), the platform dumps its database, takes the keys of the
-   `secrets` volume and the logo, and writes one archive.
+1. At 3:00 in the time zone of your BDE (`bde.timezone`), the platform dumps its database, takes the logo, and writes
+   one archive.
 2. It **reads it again** (see below). Only a backup that passed is kept.
 3. It deletes the backups it no longer needs (see "How many are kept").
 
@@ -53,13 +53,19 @@ of October in Paris (3:00 in winter is 02:00 UTC). It contains:
 | File            | Content                                                                                           |
 | --------------- | ------------------------------------------------------------------------------------------------- |
 | `database.sql`  | **The database**: members, events, roles, settings.                                               |
-| `secrets.tar`   | **The keys**: the one that encrypts the platform's secrets, and the one that signs the sessions.  |
 | `logo.tar`      | The logo uploaded from Settings (only when there is one).                                         |
 | `info.txt`      | The date and the version of the platform.                                                         |
 | `manifest.json` | The list of these files, with the size and the SHA-256 of each: what the check below compares to. |
 
-The file can only be read by the platform's user (rights `600`). **It holds the keys, so treat it like a password**:
-whoever has the file has everything. The password of PostgreSQL is not in it: a backup restores into any password.
+The file can only be read by the platform's user (rights `600`). **It holds no key**: the key that encrypts the platform's
+secrets (the 42 application's secret, the mail password, the webhooks) and the one that signs the sessions stay in the `secrets`
+volume, so that whoever reads this folder cannot open them. The password of PostgreSQL is not in it either: a backup restores into any
+password.
+
+> **To restore everything without typing your secrets again, download a backup regularly** (see below) and keep it somewhere other than
+> this server, with its passphrase. It is the only file that carries the keys. Without it, a restore on **another server** puts the database
+> back but you type the 42 application's secret, the mail password and the webhooks again (the Settings page says which), and everybody
+> signs in again. On the same server, the keys are still in the `secrets` volume and nothing has to be typed.
 
 > **The folder is on the same disk as the platform.** It protects against a mistake (`down -v`, a bad update, a deleted
 > volume), not against the loss of the whole server or of its disk. Copy the folder somewhere else from time to time.
@@ -75,14 +81,15 @@ Owners only. The **Backups** section of the Settings page shows:
 
 ### Downloading a backup
 
-The backups on the server are not encrypted (they have to be made at 3:00 with nobody there to type a passphrase). A file that
-leaves the server is: **Download** asks for a passphrase of your choice, twice, 12 characters at least, and encrypts the file with it.
+The backups on the server are not encrypted (they have to be made at 3:00 with nobody there to type a passphrase), and they hold no key.
+A file that leaves the server is encrypted, and **it carries the keys of the platform**: **Download** asks for a passphrase of your choice, twice, 12 characters at least, and encrypts the file with it.
 
 - The file is named `bde-auto-….tar.gz.enc` and is in the format of `openssl enc` (AES-256, key derived with PBKDF2): it can be opened
   with the `restore.sh` script below, or by hand with `openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -md sha256`.
 - **If you lose the passphrase, nobody can open the file again, including us.** The platform does not keep it and cannot recover it. The
   backups kept on the server are not affected.
-- The file still holds the database and the keys: whoever has it and the passphrase has everything. Each download is written in the
+- The file holds the database **and the keys** (added when you download, under the passphrase only; the copy on the server is not
+  changed): whoever has it and the passphrase has everything. Each download is written in the
   audit log (who, which backup), never the passphrase.
 
 ## How a backup is checked
@@ -93,8 +100,8 @@ A file that was written is not a backup that works. Right after making the archi
 2. checks that the dump is whole (PostgreSQL writes a last line when it is);
 3. **loads the dump into a scratch database** (created for this, deleted right after), and checks that it holds the
    migrations and the tables;
-4. **opens the encrypted settings with the keys found in the archive**, not with the ones the platform uses: it is the
-   proof that the archive and its keys go together.
+4. **opens the encrypted settings of the copy with the keys the platform has today**: it is the proof that the backup and the keys
+   of this server go together.
 
 A backup that fails any of these is deleted, and the previous ones stay. When the database server does not let the
 platform create a scratch database (a managed PostgreSQL), only steps 1 and 2 are done, and the backup is marked
@@ -130,16 +137,19 @@ or a particular one (the list is shown if the name is wrong):
 ```
 
 The script explains what it is going to do and asks you to type `RESTAURER`. It makes a safety copy of the current
-state first, replaces the database, puts the keys and the logo of the backup back, and starts the platform. The keys
-are in the backup: no other file is needed.
+state first, replaces the database, puts the logo back, and starts the platform. A backup kept on the server holds no key: on the
+server it comes from, the keys of the `secrets` volume are kept and nothing else is needed.
 
 **On a new server** (the old one is lost): install Docker, get the project (`git clone`), run `docker compose up -d`
 (no `.env` is needed), copy the backup file into `backups/auto/` of the new server, then `./scripts/restore.sh --auto`.
-The BDE is back as it was, and the people who were signed in still are.
+The BDE is back with its data. The new server has keys of its own, so the Settings page tells you that the saved secrets cannot be
+read: type the 42 application's secret, the mail password and the webhooks again, and everybody signs in again. **To avoid this,
+restore from a downloaded file (below).**
 
 **From a downloaded file**: put the `.enc` file anywhere on the new server and give its path. The script asks for the passphrase (nothing
 is shown while you type it; `BDE_BACKUP_PASSPHRASE` in the environment does the same for a script). A wrong passphrase stops it before
-anything is touched.
+anything is touched. This file carries the keys: the platform comes back **exactly as it was**, with nothing to type again and
+the people who were signed in still signed in.
 
 ```text
 ./scripts/restore.sh ~/bde-auto-2026-10-25_02-00-03Z.tar.gz.enc
@@ -203,7 +213,7 @@ A failure comes with a reason:
 | `archive`        | The archive could not be written.                                           | Check the disk.                                              |
 | `verify-archive` | The file written is not what the manifest says (damaged disk, archive cut). | Check the disk; the previous backups are untouched.          |
 | `verify-restore` | The dump does not load in a scratch database.                               | Keep the logs and ask for help: the database may be damaged. |
-| `verify-secrets` | The keys of the archive do not open the encrypted settings.                 | The `secrets` volume is not the one of this database.        |
+| `verify-secrets` | The keys of the platform do not open the encrypted settings of the copy.    | The `secrets` volume is not the one of this database.        |
 | `unexpected`     | Anything else.                                                              | Read the logs.                                               |
 
 A failed backup never replaces a good one: the previous backups stay as they were.

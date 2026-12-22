@@ -24,8 +24,10 @@ import { PASSWORD, run, sleep, Stack } from '../upgrade/stack';
  *
  *   1. the platform makes its backup by itself, checks it by reading it again, and leaves nothing half made behind;
  *   2. `docker compose down -v` (every volume of the platform gone): the backup is still on the host;
- *   3. a server with nothing: the backup is put there, `scripts/restore.sh --auto` restores it, and the BDE is back: its data,
- *      its keys (the sessions of before still open, the sealed settings readable), as it was.
+ *   3. a server with nothing: the backup is put there, `scripts/restore.sh --auto` restores it, and the BDE is back: its data. The
+ *      backup holds no key, so the server keeps its own (the sessions of before are closed, the sealed settings say they cannot be read);
+ *   4. the same from the file an owner downloaded, which carries the keys under its passphrase: the keys of the old server are back, the
+ *      sessions of before open again and the sealed settings are readable.
  *
  *   tsx qa/backup/run.ts [--report report.json] [--refuse-chown]
  *
@@ -189,6 +191,10 @@ async function pageAs(stack: Stack, path: string, secret: string) {
   };
 }
 
+/** What the Settings page says when the key that opens the saved secrets was not found (the `.env` of this platform has the 42 secret: it is then taken again from it). */
+const SECRETS_ALERT =
+  />Les secrets (enregistrés ne peuvent plus être lus|ont été repris depuis \.env)</;
+
 const shown = (answer: { status: number; location: string | null; body: string }) =>
   answer.status === 200 &&
   !answer.location &&
@@ -288,9 +294,15 @@ export async function playBackups(report: Report): Promise<void> {
       .filter(Boolean)
       .sort();
     check(
-      'it holds the database, the keys, a note and a manifest',
-      listing.join() === ['database.sql', 'info.txt', 'manifest.json', 'secrets.tar'].join(),
+      'it holds the database, a note and a manifest, and no key',
+      listing.join() === ['database.sql', 'info.txt', 'manifest.json'].join(),
       listing.join(', '),
+    );
+    const content = inApp(a, 'tar', '-xzOf', `/auto-backups/${archive}`).out;
+    check(
+      'neither the settings key nor the session secret is anywhere in it',
+      !content.includes(keyA) && !content.includes(secret),
+      '',
     );
 
     const status = JSON.parse(inApp(a, 'cat', '/auto-backups/.status.json').out) as {
@@ -463,15 +475,21 @@ export async function playBackups(report: Report): Promise<void> {
     const keyB = inApp(b, 'cat', '/secrets/settings_key').out.trim();
     const secretB = inApp(b, 'cat', '/secrets/auth_secret').out.trim();
     check(
-      'the keys of the old server are back (settings key, session secret)',
-      keyB === keyA && secretB === secret,
+      'the backup brought no key: the new server keeps its own',
+      keyB === emptyKey && keyB !== keyA && secretB !== secret,
       '',
     );
     const again = await pageAs(b, '/fr/settings', secret);
     check(
-      'the owner is still signed in with the cookie of before',
-      shown(again),
+      'the cookie of before no longer signs anybody in (the session secret is another)',
+      !shown(again),
       `${again.status}`,
+    );
+    const unreadable = await pageAs(b, '/fr/settings', secretB);
+    check(
+      'the owner, signed in with the new keys, is told that the saved secrets could not be opened with them',
+      shown(unreadable) && SECRETS_ALERT.test(unreadable.body),
+      `${unreadable.status}`,
     );
     // ---- 4. the same, from the file that was downloaded -----------------------------------------------------------------------------
     await b.database((db) => db.query('DELETE FROM "AuditLog"'));
@@ -507,18 +525,21 @@ export async function playBackups(report: Report): Promise<void> {
       JSON.stringify(fromDownload.counts) === JSON.stringify(before.counts),
       `${JSON.stringify(fromDownload.counts)}`,
     );
-    const stillIn = await pageAs(b, '/fr/settings', secret);
-    check('and the owner is still signed in', shown(stillIn), `${stillIn.status}`);
-
-    const sealedLogs = b.logs(300);
     check(
-      'the sealed settings were read (no "secrets lost" in the logs)',
-      !/lost|illisible/i.test(
-        sealedLogs
-          .split('\n')
-          .filter((l) => /secret/i.test(l))
-          .join('\n'),
-      ),
+      'the downloaded file brought the keys of the old server back (settings key, session secret)',
+      inApp(b, 'cat', '/secrets/settings_key').out.trim() === keyA &&
+        inApp(b, 'cat', '/secrets/auth_secret').out.trim() === secret,
+      '',
+    );
+    const stillIn = await pageAs(b, '/fr/settings', secret);
+    check(
+      'the owner is signed in again with the cookie of before',
+      shown(stillIn),
+      `${stillIn.status}`,
+    );
+    check(
+      'and the sealed settings are readable again (nothing to type)',
+      !SECRETS_ALERT.test(stillIn.body),
       '',
     );
 

@@ -3,7 +3,6 @@ import {
   chmod,
   mkdir,
   open,
-  readFile,
   readdir,
   rename,
   rm,
@@ -22,11 +21,10 @@ import {
   INFO_FILE,
   LOGO_FILE,
   MANIFEST_FILE,
-  SECRETS_FILE,
-  SECRET_NAMES,
   sha256OfFile,
   type Manifest,
 } from './manifest';
+import { readKeys, sealingKeyOf } from './keys';
 import { archiveName, parseArchiveName } from './names';
 import { planRetention } from './retention';
 import {
@@ -41,7 +39,7 @@ import {
 import { VerificationError, verifyArchive } from './verify';
 
 /**
- * One automatic backup, from start to finish: the dump of the database, the keys, the logo, a manifest, one archive, checked by
+ * One automatic backup, from start to finish: the dump of the database, the logo, a manifest, one archive, checked by
  * reading it again (verify.ts), then put in place and the old ones rotated (retention.ts). Whatever goes wrong, nothing half made stays
  * and the backups already there are not touched; the failure is written down for the owners (status.ts).
  */
@@ -123,24 +121,6 @@ async function listArchives(dir: string) {
   });
 }
 
-async function collectKeys(context: BackupContext, into: string): Promise<string[]> {
-  await mkdir(into, { recursive: true, mode: 0o700 });
-  const present: string[] = [];
-  const fromEnv: Record<string, string | undefined> = {
-    auth_secret: context.env.AUTH_SECRET,
-    settings_key: context.env.SETTINGS_KEY,
-  };
-  for (const name of SECRET_NAMES) {
-    const value =
-      (await readFile(join(context.secretsDir, name), 'utf8').catch(() => '')).trim() ||
-      fromEnv[name]?.trim();
-    if (!value) continue;
-    await writeFile(join(into, name), value, { mode: 0o600 });
-    present.push(name);
-  }
-  return present;
-}
-
 async function create(context: BackupContext, status: BackupStatus, started: Date) {
   const { dir, exec } = context;
   const id = tmpId();
@@ -171,15 +151,8 @@ async function create(context: BackupContext, status: BackupStatus, started: Dat
       throw new BackupError('dump', 'the dump of the database failed or is incomplete');
     }
 
-    // 3. the keys, and the logo
-    const keys = await collectKeys(context, join(dir, work, 'keys'));
-    if (keys.length === 0) throw new BackupError('secrets', 'no key to save');
-    const made = await exec('tar', ['-cf', SECRETS_FILE, '-C', 'keys', ...keys], {
-      cwd: join(dir, work),
-    });
-    if (made.code !== 0) throw new BackupError('secrets', 'the keys cannot be archived');
-    await rm(join(dir, work, 'keys'), { recursive: true, force: true });
-
+    // 3. the logo. The keys are NOT saved here: a backup that stays on the server holds nothing that opens the sealed settings
+    // (a backup that leaves it, downloaded by an owner, carries them under the owner's passphrase: download.ts).
     const logos = (await readdir(context.uploadsDir).catch(() => [] as string[])).filter((file) =>
       LOGO.test(file),
     );
@@ -195,18 +168,13 @@ async function create(context: BackupContext, status: BackupStatus, started: Dat
       join(dir, work, INFO_FILE),
       `Sauvegarde BDE_Network (automatique)\nDate : ${started.toISOString()}\nVersion : ${context.version}\n`,
     );
-    const files = [
-      DATABASE_FILE,
-      SECRETS_FILE,
-      ...(logos.length > 0 ? [LOGO_FILE] : []),
-      INFO_FILE,
-    ];
+    const files = [DATABASE_FILE, ...(logos.length > 0 ? [LOGO_FILE] : []), INFO_FILE];
     const manifest: Manifest = {
       format: 1,
       createdAt: started.toISOString(),
       version: context.version,
       timeZone: context.timeZone,
-      secrets: true,
+      secrets: false,
       logo: logos.length > 0,
       files: Object.fromEntries(
         await Promise.all(
@@ -238,6 +206,7 @@ async function create(context: BackupContext, status: BackupStatus, started: Dat
         scratchDir: verifying,
         exec,
         connection,
+        sealingKey: sealingKeyOf(await readKeys(context.secretsDir, context.env)),
       });
     } catch (error) {
       if (error instanceof VerificationError) {

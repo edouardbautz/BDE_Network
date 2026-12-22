@@ -1,14 +1,13 @@
 import { randomBytes } from 'node:crypto';
 import { mkdir, readFile, rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import { settingsKey, unseal } from '@/lib/settings/crypto';
+import { unseal } from '@/lib/settings/crypto';
 import { toDatabase, type Connection } from './connection';
 import { dumpIsWhole } from './dump';
 import type { Exec } from './exec';
 import {
   DATABASE_FILE,
   MANIFEST_FILE,
-  SECRETS_FILE,
   parseManifest,
   sha256OfFile,
   type Manifest,
@@ -22,8 +21,8 @@ import type { FailureCode, Level } from './status';
  * 2. **The dump**: it ends with the line PostgreSQL writes when it is whole.
  * 3. **The database**: the dump is loaded into a scratch database (made for this and dropped after, whatever happens), in one transaction
  *    with the first error stopping it, and the migrations and the tables are looked at.
- * 4. **The keys**: the sealed settings of that scratch database are opened with the key found IN THE ARCHIVE (not with the one of the
- *    running platform). That is the proof that the archive and its keys go together, which is the thing nobody checks until the day it matters.
+ * 4. **The keys**: the sealed settings of that scratch database are opened with the key of the running platform. The archive holds no key
+ *    (see keys.ts), so this proves that the copy and the keys the platform has TODAY go together; the keys are what a downloaded backup carries.
  *
  * A server that does not let the platform create a database (a managed PostgreSQL) gets steps 1 and 2 only, and says so (`level: 'read'`).
  */
@@ -59,8 +58,10 @@ export async function verifyArchive(options: {
   scratchDir: string;
   exec: Exec;
   connection: Connection;
+  /** The key that opens the sealed settings (keys.ts); null when the platform has none. */
+  sealingKey: Buffer | null;
 }): Promise<Verification> {
-  const { archive, cwd, scratchDir, exec, connection } = options;
+  const { archive, cwd, scratchDir, exec, connection, sealingKey } = options;
   const opened = join(cwd, scratchDir);
 
   // 1. the archive
@@ -159,12 +160,13 @@ export async function verifyArchive(options: {
     if (sealed) {
       sealedOpened = false;
       try {
-        unseal(sealed, await keyOf(opened, exec));
+        if (!sealingKey) throw new Error('no key');
+        unseal(sealed, sealingKey);
         sealedOpened = true;
       } catch {
         throw new VerificationError(
           'verify-secrets',
-          'the keys of the archive do not open its sealed settings',
+          'the keys of the platform do not open the sealed settings of the copy',
         );
       }
     }
@@ -175,21 +177,4 @@ export async function verifyArchive(options: {
     }).catch(() => undefined);
     await rm(opened, { recursive: true, force: true });
   }
-}
-
-/** The key that opens the sealed settings, read from the keys saved in the archive, the way the platform reads its own. */
-async function keyOf(opened: string, exec: Exec): Promise<Buffer> {
-  await mkdir(join(opened, 'keys'), { recursive: true });
-  const extracted = await exec('tar', ['-xf', SECRETS_FILE, '-C', 'keys'], { cwd: opened }).catch(
-    () => null,
-  );
-  if (!extracted || extracted.code !== 0) {
-    throw new VerificationError('verify-secrets', 'the keys of the archive cannot be opened');
-  }
-  const read = async (name: string) =>
-    (await readFile(join(opened, 'keys', name), 'utf8').catch(() => '')).trim();
-  const [explicit, secret] = [await read('settings_key'), await read('auth_secret')];
-  if (!explicit && !secret)
-    throw new VerificationError('verify-secrets', 'the archive holds no key');
-  return settingsKey({ SETTINGS_KEY: explicit || undefined, AUTH_SECRET: secret || undefined });
 }

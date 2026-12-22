@@ -10,11 +10,13 @@
 #         ./scripts/restore.sh --pre-update [pre-update_AAAAMMJJTHHMMSSZ_vX.Y.Z.sql.gz] [--yes]
 #         ./scripts/restore.sh backups/bde-backup-....tar.gz --no-start        (pour revenir à une version précédente)
 #   --auto     restaure une des sauvegardes que la plateforme fait TOUTE SEULE chaque nuit (dossier backups/auto de l'hôte,
-#              ou BDE_BACKUP_DIR), la plus récente si vous n'en nommez pas. Elle contient la base ET les clés : rien d'autre à donner,
-#              même sur un serveur neuf.
+#              ou BDE_BACKUP_DIR), la plus récente si vous n'en nommez pas. Elle contient la base et le logo, PAS les clés (elles ne
+#              restent jamais en clair sur le serveur). Sur le serveur d'origine, les clés du volume « secrets » sont conservées ;
+#              sur un serveur neuf, les secrets (clé 42, SMTP, webhooks) se ressaisissent dans Paramètres, et chacun se reconnecte.
 #   fichier .enc  une sauvegarde téléchargée depuis la page Paramètres est chiffrée avec une phrase de passe que le propriétaire a
-#              choisie. Elle est demandée ici (ou lue dans la variable BDE_BACKUP_PASSPHRASE). Perdue, elle ne se retrouve pas :
-#              le fichier est alors inutilisable (les sauvegardes du dossier du serveur, elles, ne sont pas chiffrées).
+#              choisie. Elle est demandée ici (ou lue dans la variable BDE_BACKUP_PASSPHRASE). Ce fichier contient aussi les clés
+#              de la plateforme (chiffrées par la phrase de passe) : c'est lui qui restaure TOUT sur un serveur neuf, sans rien
+#              ressaisir. Perdue, la phrase de passe ne se retrouve pas : le fichier est alors inutilisable.
 #   --pre-update  restaure la copie que la plateforme a faite TOUTE SEULE avant d'appliquer une mise à jour de la
 #              base (volume « backups » de Docker ; la plus récente si vous n'en nommez pas). Elle ne contient que la
 #              base : les clés du volume « secrets » n'ont pas changé.
@@ -268,6 +270,8 @@ if [ -n "$SECRETS_FILE" ]; then
   echo "    $SECRETS_FILE"
 elif [ "$PRE_UPDATE" -eq 0 ] && tar -tzf "$ARCHIVE" 2>/dev/null | grep -qx "secrets.tar"; then
   echo "  • Les clés du volume « secrets » (session, chiffrement des secrets) seront REMPLACÉES par celles de la sauvegarde."
+elif [ "$PRE_UPDATE" -eq 0 ]; then
+  echo "  • Cette sauvegarde ne contient pas les clés : celles du volume « secrets » sont conservées."
 fi
 echo ""
 
@@ -320,7 +324,7 @@ elif [ -f "$WORK/secrets.tar" ]; then
     exit 1
   fi
 else
-  echo "3/5 Clés (volume « secrets ») : conservées telles quelles (aucune archive de clés donnée)."
+  echo "3/5 Clés (volume « secrets ») : conservées telles quelles (la sauvegarde n'en contient pas)."
 fi
 
 echo "4/5 Restauration de la base de données..."
@@ -367,7 +371,10 @@ else
 fi
 if [ -z "$SECRETS_FILE" ] && [ ! -f "$WORK/secrets.tar" ]; then
   echo ""
-  echo "Rappel : sur un AUTRE serveur que celui d'origine, relancez avec --secrets <archive des clés>."
-  echo "Sans elle, les secrets chiffrés de la base (clé 42, SMTP, webhooks) ne seront pas lisibles : l'application"
-  echo "le dit dans ses journaux, et ils se ressaisissent."
+  echo "Rappel : cette sauvegarde ne contient pas les clés (la plateforme n'en laisse jamais en clair sur le serveur)."
+  echo "Sur le serveur d'origine, les clés du volume « secrets » n'ont pas changé : tout est lisible."
+  echo "Sur un AUTRE serveur, les secrets chiffrés de la base (clé 42, SMTP, webhooks) ne sont pas lisibles : l'application"
+  echo "le dit dans ses journaux et sur la page Paramètres, et il faut les ressaisir ; chacun doit aussi se reconnecter."
+  echo "Pour tout restaurer sans rien ressaisir : téléchargez régulièrement une sauvegarde depuis Paramètres (elle porte les clés,"
+  echo "chiffrées par votre phrase de passe), ou donnez --secrets <archive des clés> (scripts/backup.sh)."
 fi

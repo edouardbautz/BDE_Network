@@ -205,6 +205,12 @@ export async function BackupsSection({
             )}
           </div>
 
+          <Alert>
+            <ShieldCheck aria-hidden="true" />
+            <AlertTitle>{t('keysNote.title')}</AlertTitle>
+            <AlertDescription>{t('keysNote.body')}</AlertDescription>
+          </Alert>
+
           <p className="text-small text-muted-foreground">{t('where')}</p>
         </section>
       </CardContent>
