@@ -30,8 +30,11 @@ RUN node -p "require('./package.json').version" > /app/.bde-version
 # `@prisma/dev` itself) is not touched. The CI "docker" job fails if a Prisma update ever changes
 # that.
 FROM base AS migrate
-COPY package-lock.json ./
-RUN PRISMA_VERSION="$(node -p "require('./package-lock.json').packages['node_modules/prisma'].version")" \
+COPY package.json package-lock.json ./
+# The Prisma CLI is installed apart, so the overrides of the project (what holds effect and cross-spawn above their advisories) are given to it too.
+RUN mkdir -p /opt/migrate \
+ && node -e "const o=require('./package.json').overrides;require('fs').writeFileSync('/opt/migrate/package.json',JSON.stringify({private:true,overrides:{effect:o.effect,'cross-spawn':o['cross-spawn']}}))" \
+ && PRISMA_VERSION="$(node -p "require('./package-lock.json').packages['node_modules/prisma'].version")" \
  && npm install --prefix /opt/migrate --omit=dev --no-audit --no-fund --no-package-lock "prisma@${PRISMA_VERSION}" \
  && cd /opt/migrate/node_modules \
  && rm -rf @electric-sql react react-dom scheduler elkjs @visx @radix-ui @types classnames csstype \
