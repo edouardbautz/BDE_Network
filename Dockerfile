@@ -31,11 +31,14 @@ RUN node -p "require('./package.json').version" > /app/.bde-version
 # that.
 FROM base AS migrate
 COPY package.json package-lock.json ./
-# The Prisma CLI is installed apart, so the overrides of the project (what holds effect and cross-spawn above their advisories) are given to it too.
-RUN mkdir -p /opt/migrate \
- && node -e "const o=require('./package.json').overrides;require('fs').writeFileSync('/opt/migrate/package.json',JSON.stringify({private:true,overrides:{effect:o.effect,'cross-spawn':o['cross-spawn']}}))" \
- && PRISMA_VERSION="$(node -p "require('./package-lock.json').packages['node_modules/prisma'].version")" \
- && npm install --prefix /opt/migrate --omit=dev --no-audit --no-fund --no-package-lock "prisma@${PRISMA_VERSION}" \
+COPY docker/migrate-lock.mjs ./docker/migrate-lock.mjs
+# The tree of the CLI is the one of the project's lockfile (docker/migrate-lock.mjs cuts it out), installed with `npm ci --ignore-scripts`:
+# the versions and the integrity hashes are the ones that were tested and audited, and no install script of the tree runs. The one script the
+# CLI needs, the download of the schema engine (`@prisma/engines`), is run on its own.
+RUN node docker/migrate-lock.mjs package-lock.json package.json /opt/migrate \
+ && cd /opt/migrate \
+ && npm ci --ignore-scripts --no-audit --no-fund \
+ && node node_modules/@prisma/engines/scripts/postinstall.js \
  && cd /opt/migrate/node_modules \
  && rm -rf @electric-sql react react-dom scheduler elkjs @visx @radix-ui @types classnames csstype \
       d3-* delaunator internmap robust-predicates \

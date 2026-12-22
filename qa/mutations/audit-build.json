@@ -1,0 +1,58 @@
+[
+  [
+    "build: the migration tool is installed with its install scripts again",
+    "Dockerfile",
+    "npm ci --ignore-scripts --no-audit --no-fund",
+    "npm ci --no-audit --no-fund",
+    ["docker/migrate-lock.test.ts"]
+  ],
+  [
+    "build: the migration tool is resolved from the registry again, outside the lockfile",
+    "Dockerfile",
+    "RUN node docker/migrate-lock.mjs package-lock.json package.json /opt/migrate \\\n && cd /opt/migrate \\\n && npm ci --ignore-scripts --no-audit --no-fund \\",
+    "RUN mkdir -p /opt/migrate && cd /opt/migrate && npm install --no-package-lock prisma \\\n && npm ci --ignore-scripts --no-audit --no-fund \\",
+    ["docker/migrate-lock.test.ts"]
+  ],
+  [
+    "build: the tree of the tool keeps the packages the lockfile has nothing to do with it",
+    "docker/migrate-lock.mjs",
+    "for (const path of [...kept].sort()) {",
+    "for (const path of Object.keys(packages).filter(Boolean).sort()) {",
+    ["docker/migrate-lock.test.ts"]
+  ],
+  [
+    "build: a dependency missing from the lockfile is let to npm",
+    "docker/migrate-lock.mjs",
+    "else if (!(dependency in (entry.optionalDependencies ?? {}))) {",
+    "else if (false) {",
+    ["docker/migrate-lock.test.ts"]
+  ],
+  [
+    "build: the example asks for a password that is a placeholder again",
+    ".env.example",
+    "POSTGRES_PASSWORD=\n",
+    "POSTGRES_PASSWORD=change-me\n",
+    ["scripts/dev-environment.test.ts"]
+  ],
+  [
+    "build: the development server is published on every interface",
+    "docker-compose.dev.yml",
+    "- '127.0.0.1:3000:3000'",
+    "- '3000:3000'",
+    ["scripts/dev-environment.test.ts"]
+  ],
+  [
+    "build: the job that runs the code of a pull request keeps the token in the folder",
+    ".github/workflows/qa-visual-references.yml",
+    "persist-credentials: false",
+    "persist-credentials: true",
+    ["scripts/workflows.test.ts"]
+  ],
+  [
+    "build: the token of the whole workflow can write again",
+    ".github/workflows/qa-visual-references.yml",
+    "permissions:\n  contents: read\n",
+    "permissions:\n  contents: write\n",
+    ["scripts/workflows.test.ts"]
+  ]
+]

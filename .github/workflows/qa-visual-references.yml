@@ -15,8 +15,9 @@ on:
   pull_request:
     types: [labeled]
 
+# Read only for everything that runs the code of a pull request. Writing to the branch of pictures is the last job's, which runs no code of the project.
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: visual-references
@@ -24,8 +25,8 @@ concurrency:
 
 jobs:
   references:
-    name: make the reference pictures
-    # A label of the project's own pull requests only: the code that runs here may write to a branch.
+    name: take the reference pictures
+    # A label of the project's own pull requests only. This job holds a token that can only read, and keeps none in the folder.
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.label.name == 'visual-references' &&
@@ -34,6 +35,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
@@ -71,6 +74,29 @@ jobs:
       - name: Stop the platform
         if: always()
         run: sh qa/platform.sh down
+
+      - name: Keep the pictures
+        uses: actions/upload-artifact@v4
+        with:
+          name: new-references
+          path: ${{ runner.temp }}/new-references/*.png
+          if-no-files-found: error
+          retention-days: 1
+
+  commit:
+    name: make the reference pictures
+    needs: references
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # The only job that can write, and it runs nothing of the pull request: it receives pictures and commits them.
+    permissions:
+      contents: write
+    steps:
+      - name: Receive the pictures
+        uses: actions/download-artifact@v4
+        with:
+          name: new-references
+          path: ${{ runner.temp }}/new-references
 
       # The branch holds the pictures and a README, nothing else. Made from nothing the first time.
       - name: Commit them to qa/visual-baselines
