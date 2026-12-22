@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { accessFor } from '@/lib/auth/access';
 import type { EffectiveSession } from '@/lib/auth/session';
 import { seedClub, type FakeRolesDb } from '@/test/fake-roles-db';
@@ -57,6 +57,7 @@ vi.mock('@/i18n/navigation', () => ({
 
 const { fakeDb: db } = (await import('@/lib/prisma')) as unknown as { fakeDb: FakeRolesDb };
 const { getEffectiveSession } = await import('@/lib/auth/session');
+const { getConfig } = await import('@/config');
 const members = await import('@/app/[locale]/(app)/members/actions');
 const rolePages = await import('@/app/[locale]/(app)/roles/actions');
 
@@ -819,13 +820,13 @@ describe('editing a role', () => {
       });
     });
 
-    it('are not counted when deciding whether a role is covered', async () => {
-      // Only the enabled modules are compared: a hidden permission neither blocks nor grants.
+    it('count when deciding whether a role is covered: they come alive with the module', async () => {
+      // Compared as stored (audit of v1.6.0): somebody who does not hold a hidden permission does not edit the role that stores it.
       actAs('rolesadmin');
       await expectUntouched(async () => {
         await expect(
           update('role-finance', { name: 'Trésorier', permissions: ['events.view'] }),
-        ).rejects.toBeInstanceOf(RedirectSignal);
+        ).resolves.toMatchObject({ error: 'cannotManageRole' });
       });
     });
   });
@@ -1170,5 +1171,80 @@ describe('member notifications', () => {
     await runAfter();
     expect(notifyMemberApproved).not.toHaveBeenCalled();
     expect(notifyMemberRemoved).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * The rights of a module that is turned off stay in the roles (turning it on again brings them back), and the rules read them: a role that
+ * stores `events.validate` while the module is off is not a role of nothing (audit of v1.6.0: it could be handed out by somebody who
+ * does not hold the right, and the right came alive for its new holder the day the module was turned on).
+ */
+describe('a role that stores the rights of a module that is turned off', () => {
+  const OFF: string[] = [];
+  beforeEach(() => {
+    vi.mocked(getConfig).mockReturnValue({ modules: { enabled: OFF } } as never);
+    db.addRole({ id: 'role-mm', name: 'Membres seulement', permissions: ['members.manage'] });
+    db.addUser({ login: 'mm', roleId: 'role-mm' });
+    db.addRole({
+      id: 'role-ghost',
+      name: 'Validation (en veille)',
+      permissions: ['events.view', 'events.propose', 'events.validate'],
+    });
+  });
+  const actWithModuleOff = (login: string) => {
+    const session = db.sessionOf(login, OFF);
+    vi.mocked(getEffectiveSession).mockResolvedValue(session);
+    return session;
+  };
+  afterAll(() => {
+    vi.mocked(getConfig).mockReturnValue({ modules: { enabled: ['events'] } } as never);
+  });
+
+  it('is not given by somebody who does not hold its rights, at a role change or at an approval', async () => {
+    actWithModuleOff('mm');
+    await expectUntouched(async () => {
+      await expect(members.changeMemberRole('u_mem', 'role-ghost')).resolves.toEqual({
+        ok: false,
+        error: 'cannotManageMember',
+      });
+      await expect(members.approveMember('u_pend', 'role-ghost')).resolves.toEqual({
+        ok: false,
+        error: 'cannotGrant',
+      });
+    });
+  });
+
+  it('is not edited, deleted or made the default by somebody who does not hold its rights', async () => {
+    actWithModuleOff('rolesadmin');
+    await expectUntouched(async () => {
+      await expect(rolePages.deleteRole('role-ghost')).resolves.toMatchObject({
+        error: 'cannotManageRole',
+      });
+      await expect(rolePages.setDefaultRole('role-ghost')).resolves.toMatchObject({
+        error: 'cannotManageRole',
+      });
+    });
+  });
+
+  it('does not let the member who holds it be moved or removed by somebody who does not cover it', async () => {
+    db.state.users.find((user) => user.login === 'mem2')!.roleId = 'role-ghost';
+    actWithModuleOff('mm');
+    await expectUntouched(async () => {
+      await expect(members.changeMemberRole('u_mem2', 'role-member')).resolves.toEqual({
+        ok: false,
+        error: 'cannotManageMember',
+      });
+      await expect(members.removeMember('u_mem2')).resolves.toMatchObject({
+        ok: false,
+        error: 'cannotManageMember',
+      });
+    });
+  });
+
+  it('is still handed out by the Admin role, which holds everything, and by the owner', async () => {
+    actWithModuleOff('adm');
+    await expect(members.changeMemberRole('u_mem', 'role-ghost')).resolves.toEqual({ ok: true });
+    actWithModuleOff('owner');
+    await expect(members.approveMember('u_pend', 'role-ghost')).resolves.toEqual({ ok: true });
   });
 });

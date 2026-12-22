@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { FIXTURES } from '../dataset';
+import { eventVersion } from '../../src/lib/events/version';
 import {
   cookieHeaderFor,
   persona,
@@ -163,11 +164,59 @@ async function intraHashes(db: {
   return Object.fromEntries(rows.map((row) => [String(row.eventId), String(row.contentHash)]));
 }
 
+/**
+ * The version of each event of the fixtures, as the page of the proposal carries it to "Validate" and "Refuse" (`eventVersion`, the very
+ * function of the application, so that a change of what it covers cannot make the matrix lie). The dates are read as text in UTC: the
+ * columns hold UTC and `pg` would read them in the zone of this machine.
+ */
+async function eventVersions(db: {
+  query(sql: string): Promise<{ rows: Record<string, unknown>[] }>;
+}): Promise<Record<string, string>> {
+  const ids = Object.values(FIXTURES.events)
+    .map((id) => `'${id}'`)
+    .join(', ');
+  const utc = (column: string) =>
+    `to_char("${column}", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "${column}"`;
+  const { rows } = await db.query(
+    `SELECT "id", "title", "description", "location", "categoryKey", ${utc('startsAt')}, ${utc('endsAt')}, "repeat", ${utc('recurrenceUntil')},
+       "intraOrganizerLogin", "intraAudience"::text AS "intraAudience", "intraMaxPeople", "intraWaitingList", "intraKind", "intraUnsubscribeHours", "intraKeywords",
+       COALESCE((SELECT array_agg("login") FROM "EventAssignee" WHERE "eventId" = "Event"."id"), '{}') AS "logins"
+     FROM "Event" WHERE "id" IN (${ids})`,
+  );
+  return Object.fromEntries(
+    rows.map((row) => [
+      String(row.id),
+      eventVersion({
+        title: String(row.title),
+        description: row.description as string | null,
+        location: row.location as string | null,
+        categoryKey: String(row.categoryKey),
+        startsAt: new Date(String(row.startsAt)),
+        endsAt: new Date(String(row.endsAt)),
+        repeat: row.repeat,
+        recurrenceUntil: row.recurrenceUntil ? new Date(String(row.recurrenceUntil)) : null,
+        assignees: (row.logins as string[]).map((login) => ({ login })),
+        intraOrganizerLogin: row.intraOrganizerLogin as string | null,
+        intraAudience: row.intraAudience as string | null,
+        intraMaxPeople: row.intraMaxPeople as number | null,
+        intraWaitingList: row.intraWaitingList as boolean | null,
+        intraKind: row.intraKind as string | null,
+        intraUnsubscribeHours: row.intraUnsubscribeHours as number | null,
+        intraKeywords: row.intraKeywords as string[] | null,
+      }),
+    ]),
+  );
+}
+
 /** What the cases of the matrix need to know of the database as the dataset loaded it. */
 export async function contextOf(db: {
   query(sql: string): Promise<{ rows: Record<string, unknown>[] }>;
 }): Promise<Context> {
-  return { seriesStart: await seriesStart(db), intraHashes: await intraHashes(db) };
+  return {
+    seriesStart: await seriesStart(db),
+    intraHashes: await intraHashes(db),
+    eventVersions: await eventVersions(db),
+  };
 }
 
 export async function playActions(variant: PlatformVariant): Promise<ActionCell[]> {

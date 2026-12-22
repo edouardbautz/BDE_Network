@@ -66,6 +66,7 @@ import {
   type DateChange,
 } from '@/lib/events/series-operations';
 import { isSeriesScope, type SeriesScope } from '@/lib/events/series';
+import { eventVersion, isEventVersion } from '@/lib/events/version';
 import { inSeriesTransaction } from '@/lib/events/transaction';
 
 export interface EventFormState {
@@ -372,7 +373,12 @@ export async function createEvent(
 // ---- what a series changes in an action ---------------------------------------------------------------------------
 
 type Notice =
-  'eventGone' | 'occurrenceGone' | 'seriesBusy' | 'alreadyReviewed' | 'intraFieldsMissing';
+  | 'eventGone'
+  | 'occurrenceGone'
+  | 'seriesBusy'
+  | 'alreadyReviewed'
+  | 'intraFieldsMissing'
+  | 'changedMeanwhile';
 
 /** The address of an events page, with its language prefix and query string. */
 async function addressOf(
@@ -419,6 +425,20 @@ type SeriesOutcome<T> = { ok: true; value: T } | { ok: false; notice: Notice };
 
 /** Runs the work of a series in its transaction (retried when two people act at once). What turned out to be gone
  * or busy comes back as a notice for the caller to show, never thrown. */
+/** Throws (a notice) when the event is no longer the one whose version the page showed. Read inside the transaction of the answer. */
+async function assertSameVersion(
+  tx: Prisma.TransactionClient,
+  eventId: string,
+  expected: string,
+): Promise<void> {
+  const current = await tx.event.findUnique({
+    where: { id: eventId },
+    include: { assignees: { select: { login: true } } },
+  });
+  if (!current) throw new SeriesError('eventGone');
+  if (eventVersion(current) !== expected) throw new SeriesError('changedMeanwhile');
+}
+
 async function inSeries<T>(
   work: (tx: Prisma.TransactionClient) => Promise<T>,
 ): Promise<SeriesOutcome<T>> {
@@ -669,6 +689,7 @@ export async function setEventStatus(
   occurrence?: number,
   scope?: string,
   returnTo: string = 'event',
+  expectedVersion?: string,
 ): Promise<ActionTarget> {
   const access = await requireEventsProposer();
   const actor = reviewActorOf(access);
@@ -696,6 +717,10 @@ export async function setEventStatus(
   if (!canChangeStatus(actor, fromStatus, status)) {
     throw new Error('Forbidden');
   }
+  // Approving a proposal is answering what was read: the page carries the version of the event it showed (`expectedVersion`), and the
+  // answer is refused, as a notice, when the author rewrote the proposal since (checked again inside the transaction).
+  const approving = fromStatus === 'PROPOSED' && status === 'CONFIRMED';
+  if (approving && !isEventVersion(expectedVersion)) throw new Error('Invalid version');
   // Nothing is confirmed without what the staff needs to publish it on the intra (the form asks for it at the next edit).
   if (status === 'CONFIRMED' && intraPublicationEnabled() && !intraOf(existing)) {
     return { href: await addressOf(noticeHref(eventId, 'intraFieldsMissing')) };
@@ -703,6 +728,7 @@ export async function setEventStatus(
 
   const outcome = await inSeries(async (tx) => {
     await assertMayEdit(tx, access, eventId);
+    if (approving) await assertSameVersion(tx, eventId, expectedVersion!);
     const done =
       chosenScope === 'occurrence'
         ? await updateOccurrence(tx, eventId, occurrenceStart, { values: { status } })
@@ -778,10 +804,12 @@ export async function refuseEvent(
   eventId: string,
   comment: string,
   returnTo: string = 'event',
+  expectedVersion?: string,
 ): Promise<ActionTarget> {
   const access = await requireEventsValidator();
   const parsed = parseRefusalComment(comment);
   if (!parsed.ok) throw new Error('Invalid comment');
+  if (!isEventVersion(expectedVersion)) throw new Error('Invalid version');
   if (!(REVIEW_RETURNS as readonly string[]).includes(returnTo)) throw new Error('Invalid target');
   const { user } = access.session;
 
@@ -789,6 +817,8 @@ export async function refuseEvent(
     const event = await tx.event.findUnique({ where: { id: eventId } });
     if (!event) throw new SeriesError('eventGone');
     if (event.status !== 'PROPOSED') return { refused: false as const };
+    // the comment answers what the validator read, not a proposal rewritten since
+    await assertSameVersion(tx, eventId, expectedVersion);
 
     await tx.event.update({
       where: { id: eventId },

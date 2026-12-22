@@ -15,7 +15,7 @@ import { NO_TEXT, TEXT_ARGUMENTS, attackSurface } from './sql-args';
  * takes nothing a request could change. A new action fails here until its case of the access matrix (or `TEXT_ARGUMENTS`) holds the text a page sends.
  */
 
-const context = { seriesStart: 0, intraHashes: {} };
+const context = { seriesStart: 0, intraHashes: {}, eventVersions: {} };
 const parameters = discoverActionParameters();
 
 const attacked = (action: string) =>

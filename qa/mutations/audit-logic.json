@@ -1,0 +1,30 @@
+[
+  [
+    "version: approving does not check the version",
+    "src/app/[locale]/(app)/events/actions.ts",
+    "if (approving) await assertSameVersion(tx, eventId, expectedVersion!);",
+    "",
+    ["src/app/[locale]/(app)/events/actions-series.test.ts"]
+  ],
+  [
+    "version: refusing does not check the version",
+    "src/app/[locale]/(app)/events/actions.ts",
+    "await assertSameVersion(tx, eventId, expectedVersion);",
+    "",
+    ["src/app/[locale]/(app)/events/actions-series.test.ts"]
+  ],
+  [
+    "refusal comment: shown to every member",
+    "src/app/[locale]/(app)/events/[id]/page.tsx",
+    "(isValidator || actor.login === event.authorLogin) && (",
+    "(true) && (",
+    ["src/app/[locale]/(app)/events/pages.test.tsx"]
+  ],
+  [
+    "roles: the target is read as resolved, not as stored",
+    "src/lib/roles/service.ts",
+    "return { id: role.id, set: resolveStoredPermissionSet(role, modules) };",
+    "return { id: role.id, set: resolvePermissionSet('MEMBER', role, modules) };",
+    ["src/lib/roles/escalation.test.ts"]
+  ]
+]

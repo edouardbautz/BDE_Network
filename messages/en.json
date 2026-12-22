@@ -792,7 +792,8 @@
       "occurrenceGone": "This date no longer exists: the series was edited in the meantime. Here is the up-to-date state.",
       "seriesBusy": "Somebody else was changing this series at the same moment: nothing was changed. Here is the current state, you can try again.",
       "alreadyReviewed": "Somebody else already answered this proposal. Here is its current state.",
-      "intraFieldsMissing": "This event cannot be confirmed: it lacks the intra fields. Edit it to fill them in, then confirm it."
+      "intraFieldsMissing": "This event cannot be confirmed: it lacks the intra fields. Edit it to fill them in, then confirm it.",
+      "changedMeanwhile": "The proposal was changed by its author while you were reading it: nothing was validated or refused. Read it again below, then answer."
     },
     "scope": {
       "occurrence": "Only this one",

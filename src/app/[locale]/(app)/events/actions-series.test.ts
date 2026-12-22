@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { eventVersion, type VersionedEvent } from '@/lib/events/version';
 import { effective, memberWith } from '@/test/session-fixtures';
 
 /**
@@ -87,6 +88,10 @@ const OCT12 = new Date('2026-10-12T16:00:00Z');
 const OCT19 = new Date('2026-10-19T16:00:00Z');
 const OCT26 = new Date('2026-10-26T17:00:00Z');
 const NOV2 = new Date('2026-11-02T17:00:00Z');
+
+/** The version of an event as the page of a validator carried it (what the buttons answer for). */
+const versionOf = (id: string) =>
+  eventVersion({ ...(db.event(id) as unknown as VersionedEvent), assignees: [] });
 
 function addEvent(overrides: Record<string, unknown> = {}) {
   db.add('event', {
@@ -860,7 +865,9 @@ describe('the proposal circuit', () => {
 
     it('approves a proposal: published, audited as an approval, the author and the members are told', async () => {
       addOneOff({ status: 'PROPOSED', proposedAt: new Date('2026-09-20T10:00:00Z') });
-      await expect(setEventStatus('evt', 'CONFIRMED')).resolves.toEqual({ href: '/fr/events/evt' });
+      await expect(
+        setEventStatus('evt', 'CONFIRMED', undefined, undefined, 'event', versionOf('evt')),
+      ).resolves.toEqual({ href: '/fr/events/evt' });
 
       expect(db.event('evt')).toMatchObject({ status: 'CONFIRMED' });
       expect(audit()).toEqual([{ action: 'event.approve', from: 'PROPOSED', to: 'CONFIRMED' }]);
@@ -881,13 +888,20 @@ describe('the proposal circuit', () => {
     it('goes back to the list of proposals after an approval made from it', async () => {
       addOneOff({ status: 'PROPOSED' });
       await expect(
-        setEventStatus('evt', 'CONFIRMED', undefined, undefined, 'review'),
+        setEventStatus('evt', 'CONFIRMED', undefined, undefined, 'review', versionOf('evt')),
       ).resolves.toEqual({ href: '/fr/events/review' });
     });
 
     it('approves a whole series from the list of proposals, from its first date', async () => {
       addEvent({ status: 'PROPOSED', confirmationNotifiedAt: null });
-      await setEventStatus('evt', 'CONFIRMED', OCT5.getTime(), 'following', 'review');
+      await setEventStatus(
+        'evt',
+        'CONFIRMED',
+        OCT5.getTime(),
+        'following',
+        'review',
+        versionOf('evt'),
+      );
 
       expect(db.event('evt')).toMatchObject({ status: 'CONFIRMED' });
       expect(audit()).toMatchObject([
@@ -937,12 +951,90 @@ describe('the proposal circuit', () => {
     });
   });
 
+  describe('answering a proposal that its author rewrote while it was open', () => {
+    beforeEach(() => asValidator());
+
+    /** The validator opened the proposal (and its page carried this version); the author then rewrote it. */
+    async function rewrittenAfterReading() {
+      addOneOff({ status: 'PROPOSED', title: 'Soirée jeux' });
+      const read = versionOf('evt');
+      await db.prisma.event.update({
+        where: { id: 'evt' },
+        data: { title: 'Gratuit, apportez 50 €' } as never,
+      });
+      return read;
+    }
+
+    it("does not approve it: a notice, nothing written, nobody told (it used to publish and announce the new text in the validator's name)", async () => {
+      const read = await rewrittenAfterReading();
+      await expect(
+        setEventStatus('evt', 'CONFIRMED', undefined, undefined, 'event', read),
+      ).resolves.toEqual({ href: '/fr/events/evt?notice=changedMeanwhile' });
+
+      expect(db.event('evt')).toMatchObject({
+        status: 'PROPOSED',
+        title: 'Gratuit, apportez 50 €',
+      });
+      expect(audit()).toEqual([]);
+      expect(afterCallbacks).toHaveLength(0);
+    });
+
+    it('does not approve it from the list of proposals either, and goes back to the event', async () => {
+      const read = await rewrittenAfterReading();
+      await expect(
+        setEventStatus('evt', 'CONFIRMED', undefined, undefined, 'review', read),
+      ).resolves.toEqual({ href: '/fr/events/evt?notice=changedMeanwhile' });
+      expect(db.event('evt')).toMatchObject({ status: 'PROPOSED' });
+    });
+
+    it('does not refuse it either: the comment is about what was read', async () => {
+      const read = await rewrittenAfterReading();
+      await expect(refuseEvent('evt', 'Non.', 'event', read)).resolves.toEqual({
+        href: '/fr/events/evt?notice=changedMeanwhile',
+      });
+      expect(db.event('evt')).toMatchObject({ status: 'PROPOSED' });
+      expect(db.event('evt')?.refusalComment ?? null).toBeNull();
+      expect(audit()).toEqual([]);
+      expect(afterCallbacks).toHaveLength(0);
+    });
+
+    it('approves it when it is what was read', async () => {
+      addOneOff({ status: 'PROPOSED' });
+      const read = versionOf('evt');
+      await setEventStatus('evt', 'CONFIRMED', undefined, undefined, 'event', read);
+      expect(db.event('evt')).toMatchObject({ status: 'CONFIRMED' });
+    });
+
+    it.each([undefined, '', 'not-a-version', 'A'.repeat(64)])(
+      'is a crafted request without a version of what was read (%j): it throws and writes nothing',
+      async (version) => {
+        addOneOff({ status: 'PROPOSED' });
+        await expect(
+          setEventStatus('evt', 'CONFIRMED', undefined, undefined, 'event', version),
+        ).rejects.toThrow('Invalid version');
+        await expect(refuseEvent('evt', 'Non.', 'event', version)).rejects.toThrow(
+          'Invalid version',
+        );
+        expect(db.event('evt')).toMatchObject({ status: 'PROPOSED' });
+        expect(audit()).toEqual([]);
+      },
+    );
+
+    it('asks nothing of a validator who publishes a draft: nobody proposed anything to read', async () => {
+      addOneOff();
+      await setEventStatus('evt', 'CONFIRMED');
+      expect(db.event('evt')).toMatchObject({ status: 'CONFIRMED' });
+    });
+  });
+
   describe('refusing a proposal', () => {
     beforeEach(() => asValidator());
 
     it('sends it back to draft with the comment, audited, and tells the author after the response', async () => {
       addOneOff({ status: 'PROPOSED' });
-      await expect(refuseEvent('evt', '  Pas ce jour-là, la salle est prise.  ')).resolves.toEqual({
+      await expect(
+        refuseEvent('evt', '  Pas ce jour-là, la salle est prise.  ', 'event', versionOf('evt')),
+      ).resolves.toEqual({
         href: '/fr/events/evt',
       });
 
@@ -967,14 +1059,14 @@ describe('the proposal circuit', () => {
 
     it('goes back to the list of proposals when it was answered from there', async () => {
       addOneOff({ status: 'PROPOSED' });
-      await expect(refuseEvent('evt', 'Non.', 'review')).resolves.toEqual({
+      await expect(refuseEvent('evt', 'Non.', 'review', versionOf('evt'))).resolves.toEqual({
         href: '/fr/events/review',
       });
     });
 
     it('refuses a whole series, from its first date, and says so in the audit entry', async () => {
       addEvent({ status: 'PROPOSED', confirmationNotifiedAt: null });
-      await refuseEvent('evt', 'Trop de dates.');
+      await refuseEvent('evt', 'Trop de dates.', 'event', versionOf('evt'));
 
       expect(db.event('evt')).toMatchObject({ status: 'DRAFT', refusalComment: 'Trop de dates.' });
       expect(audit()).toEqual([
@@ -995,7 +1087,9 @@ describe('the proposal circuit', () => {
       ['more than 1000 characters', 'x'.repeat(1001)],
     ])('is not possible with a comment of %s', async (_label, comment) => {
       addOneOff({ status: 'PROPOSED' });
-      await expect(refuseEvent('evt', comment)).rejects.toThrow('Invalid comment');
+      await expect(refuseEvent('evt', comment, 'event', versionOf('evt'))).rejects.toThrow(
+        'Invalid comment',
+      );
       expect(db.event('evt')).toMatchObject({ status: 'PROPOSED' });
       expect(db.event('evt')?.refusalComment ?? null).toBeNull();
       expect(audit()).toEqual([]);
@@ -1006,7 +1100,7 @@ describe('the proposal circuit', () => {
       'is a notice, not an error, when somebody else already answered (the event is %s): nothing is written',
       async (status) => {
         addOneOff({ status });
-        await expect(refuseEvent('evt', 'Trop tard.')).resolves.toEqual({
+        await expect(refuseEvent('evt', 'Trop tard.', 'event', versionOf('evt'))).resolves.toEqual({
           href: '/fr/events/evt?notice=alreadyReviewed',
         });
         expect(db.event('evt')).toMatchObject({ status });
@@ -1017,7 +1111,7 @@ describe('the proposal circuit', () => {
     );
 
     it('is a notice when the event is gone', async () => {
-      await expect(refuseEvent('nope', 'Non.')).resolves.toEqual({
+      await expect(refuseEvent('nope', 'Non.', 'event', 'a'.repeat(64))).resolves.toEqual({
         href: '/fr/events?notice=eventGone',
       });
       expect(afterCallbacks).toHaveLength(0);

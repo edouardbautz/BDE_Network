@@ -605,9 +605,9 @@ describe('what a validator can never do to a proposal', () => {
 
   it('refuses an answer that goes nowhere the application knows', async () => {
     const { refuseEvent } = await import('./actions');
-    await expect(refuseEvent('evt1', 'Non.', 'https://elsewhere.example')).rejects.toThrow(
-      'Invalid target',
-    );
+    await expect(
+      refuseEvent('evt1', 'Non.', 'https://elsewhere.example', 'a'.repeat(64)),
+    ).rejects.toThrow('Invalid target');
     await expect(setEventStatus('evt1', 'CONFIRMED', undefined, undefined, '//x')).rejects.toThrow(
       'Invalid target',
     );

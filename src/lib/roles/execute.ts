@@ -1,7 +1,12 @@
 import { getConfig } from '@/config';
 import type { Prisma } from '@/generated/prisma/client';
 import { getEffectiveSession, type EffectiveSession } from '@/lib/auth/session';
-import { can, isApproved, resolvePermissionSet } from '@/lib/permissions';
+import {
+  can,
+  isApproved,
+  resolvePermissionSet,
+  resolveStoredPermissionSet,
+} from '@/lib/permissions';
 import { prisma } from '@/lib/prisma';
 import { RoleRuleError, type ActionResult, type RoleErrorCode } from './errors';
 import type { Actor } from './guards';
@@ -64,7 +69,12 @@ async function loadActor(
     login: account.login,
     status: account.status,
     roleId: account.status === 'MEMBER' ? account.roleId : null,
-    set: resolvePermissionSet(account.status, account.role, modules),
+    // What the actor holds is compared, by the rules of guards.ts, with what a role stores: both as stored, the rights of a module that
+    // is turned off included, so that the comparison is the one that will hold the day it is turned on.
+    set:
+      account.status === 'MEMBER'
+        ? resolveStoredPermissionSet(account.role, modules)
+        : resolvePermissionSet(account.status, account.role, modules),
   };
 }
 

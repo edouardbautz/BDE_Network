@@ -6,6 +6,7 @@ import {
   normalizePermissions,
   permissionDefinitions,
   resolvePermissionSet,
+  resolveStoredPermissionSet,
 } from '@/lib/permissions';
 import { RoleRuleError, type RoleErrorCode } from './errors';
 import {
@@ -53,8 +54,12 @@ type RoleRecord = Pick<
   'id' | 'name' | 'description' | 'permissions' | 'allPermissions' | 'isDefault'
 >;
 
+/**
+ * What a role grants, **as stored**: the rights of a module that is turned off count (see `resolveStoredPermissionSet`), so that nobody
+ * is handed, or edits, or removes the holder of, a role whose rights they do not hold just because a module is off today.
+ */
 function facts(role: RoleRecord, modules: readonly string[]): RoleFacts {
-  return { id: role.id, set: resolvePermissionSet('MEMBER', role, modules) };
+  return { id: role.id, set: resolveStoredPermissionSet(role, modules) };
 }
 
 async function audit(
@@ -151,7 +156,7 @@ export async function updateRole(ctx: Context, roleId: string, data: RoleData): 
     ruleUpdateRole(
       ctx.actor,
       facts(role, ctx.modules),
-      resolvePermissionSet('MEMBER', next, ctx.modules),
+      resolveStoredPermissionSet(next, ctx.modules),
     ),
   );
   if (data.name.toLowerCase() !== role.name.toLowerCase()) {

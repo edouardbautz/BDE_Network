@@ -49,6 +49,7 @@ import {
 import { isRepeating } from '@/lib/events/repeat';
 import { summarizeRepeat, summaryInputOf, type RepeatTranslate } from '@/lib/events/repeat-summary';
 import { resolveOccurrences, scopeFacts } from '@/lib/events/series';
+import { eventVersion } from '@/lib/events/version';
 import { cn } from '@/lib/utils';
 import {
   cancelOccurrence,
@@ -142,6 +143,8 @@ export default async function EventDetailPage({
 
   const now = Date.now();
   const isSeries = isRepeating(event);
+  // What the answer is about: the buttons carry it, and the server refuses to answer a proposal its author rewrote since.
+  const version = eventVersion(event);
   const intra = intraOf(event);
   // Where the publication on the intra stands, for whoever follows it, the author and the people who run the events.
   const intraAccess = await getIntraAccess();
@@ -293,7 +296,7 @@ export default async function EventDetailPage({
                     }}
                     onConfirm={async (_choice, comment) => {
                       'use server';
-                      return refuseEvent(event.id, comment);
+                      return refuseEvent(event.id, comment, 'event', version);
                     }}
                   >
                     <CircleX data-icon="inline-start" />
@@ -333,7 +336,14 @@ export default async function EventDetailPage({
                       })}
                       onConfirm={async (scope) => {
                         'use server';
-                        return setEventStatus(event.id, 'CONFIRMED', occurrence, scope);
+                        return setEventStatus(
+                          event.id,
+                          'CONFIRMED',
+                          occurrence,
+                          scope,
+                          'event',
+                          version,
+                        );
                       }}
                     >
                       <CircleCheck data-icon="inline-start" />
@@ -358,7 +368,14 @@ export default async function EventDetailPage({
                       }
                       onConfirm={async () => {
                         'use server';
-                        return setEventStatus(event.id, 'CONFIRMED');
+                        return setEventStatus(
+                          event.id,
+                          'CONFIRMED',
+                          undefined,
+                          undefined,
+                          'event',
+                          version,
+                        );
                       }}
                     >
                       <CircleCheck data-icon="inline-start" />
@@ -416,25 +433,28 @@ export default async function EventDetailPage({
             </AlertDescription>
           </Alert>
         )}
-        {event.status === 'DRAFT' && event.refusalComment && (
-          <Alert variant="destructive">
-            <CircleX />
-            <AlertTitle>
-              {t('detail.review.refusedTitle', {
-                reviewer: event.refusedByLogin ?? '',
-                date: event.refusedAt ? formatLongDate(event.refusedAt, locale, timeZone) : '',
-              })}
-            </AlertTitle>
-            <AlertDescription>
-              <p className="whitespace-pre-wrap">{event.refusalComment}</p>
-              <p>
-                {isValidator
-                  ? t('detail.review.refusedHintValidator', { author: event.authorLogin })
-                  : t('detail.review.refusedHintAuthor')}
-              </p>
-            </AlertDescription>
-          </Alert>
-        )}
+        {/* The comment of a refusal is for its author and for those who validate: a draft whose one date was confirmed alone is readable by every member. */}
+        {event.status === 'DRAFT' &&
+          event.refusalComment &&
+          (isValidator || actor.login === event.authorLogin) && (
+            <Alert variant="destructive">
+              <CircleX />
+              <AlertTitle>
+                {t('detail.review.refusedTitle', {
+                  reviewer: event.refusedByLogin ?? '',
+                  date: event.refusedAt ? formatLongDate(event.refusedAt, locale, timeZone) : '',
+                })}
+              </AlertTitle>
+              <AlertDescription>
+                <p className="whitespace-pre-wrap">{event.refusalComment}</p>
+                <p>
+                  {isValidator
+                    ? t('detail.review.refusedHintValidator', { author: event.authorLogin })
+                    : t('detail.review.refusedHintAuthor')}
+                </p>
+              </AlertDescription>
+            </Alert>
+          )}
         {lockedBecause === 'published' && (
           <Alert>
             <CircleCheck />

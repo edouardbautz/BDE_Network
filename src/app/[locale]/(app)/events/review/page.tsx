@@ -20,6 +20,7 @@ import { REFUSAL_COMMENT_MAX_LENGTH } from '@/lib/events/review';
 import { isRepeating } from '@/lib/events/repeat';
 import { summarizeRepeat, summaryInputOf, type RepeatTranslate } from '@/lib/events/repeat-summary';
 import { resolveOccurrences } from '@/lib/events/series';
+import { eventVersion } from '@/lib/events/version';
 import { pageTitle } from '@/lib/page-title';
 import { cn } from '@/lib/utils';
 import { refuseEvent, setEventStatus } from '../actions';
@@ -79,6 +80,7 @@ export default async function ReviewPage({
               <ul>
                 {proposals.map((event) => {
                   const isSeries = isRepeating(event);
+                  const version = eventVersion(event);
                   const repeatSummary = summaryInputOf(event, timeZone);
                   const dates = resolveOccurrences(event, timeZone).filter((d) => !d.cancelled);
                   const first = dates[0];
@@ -164,7 +166,7 @@ export default async function ReviewPage({
                               }}
                               onConfirm={async (_choice, comment) => {
                                 'use server';
-                                return refuseEvent(event.id, comment, 'review');
+                                return refuseEvent(event.id, comment, 'review', version);
                               }}
                             >
                               <CircleX data-icon="inline-start" />
@@ -187,6 +189,7 @@ export default async function ReviewPage({
                                   isSeries ? event.startsAt.getTime() : undefined,
                                   isSeries ? 'following' : undefined,
                                   'review',
+                                  version,
                                 );
                               }}
                             >
