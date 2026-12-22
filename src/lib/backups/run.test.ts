@@ -493,6 +493,7 @@ describe.skipIf(process.platform === 'win32')('while the archive is being writte
   it('is out of the reach of the other users of the machine: it is written in a folder that only the application opens', async () => {
     // The folder of the backups can be open to others (755, or 1777 when the platform could not give it to its user), and the umask
     // of the process is 022: an archive written there is readable by all until it is closed and its rights are changed.
+    mkdirSync(dir, { recursive: true });
     chmodSync(dir, 0o755);
     const inner = database().exec;
     const seen: { archive: string; folderMode: number }[] = [];

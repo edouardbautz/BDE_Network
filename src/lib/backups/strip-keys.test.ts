@@ -99,9 +99,9 @@ async function everything(name = NAME) {
   const read = async (folder: string): Promise<string> =>
     (
       await Promise.all(
-        readdirSync(folder).map(async (entry) => {
-          const path = join(folder, entry);
-          if (statSync(path).isDirectory()) return read(path);
+        readdirSync(folder, { withFileTypes: true }).map(async (entry) => {
+          const path = join(folder, entry.name);
+          if (entry.isDirectory()) return read(path);
           const bytes = readFileSync(path);
           // secrets.tar is a tar: its members are in the clear inside
           return `${bytes.toString('latin1')}`;
