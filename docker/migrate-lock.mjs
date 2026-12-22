@@ -64,7 +64,9 @@ export function subsetLock(lock, name, projectOverrides = {}) {
 
   const out = {};
   for (const path of [...kept].sort()) {
-    const { dev: _dev, devOptional: _devOptional, ...entry } = packages[path];
+    const entry = { ...packages[path] };
+    delete entry.dev;
+    delete entry.devOptional;
     out[path] = entry;
   }
   const inTree = new Set(

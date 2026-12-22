@@ -60,7 +60,10 @@ describe('the lockfile of the migration tool', () => {
 
   it('keeps the versions and the integrity hashes of the project, and leaves the other packages out', () => {
     for (const path of paths) {
-      const { dev: _dev, ...original } = lock.packages[path as keyof typeof lock.packages] as Entry;
+      const original = {
+        ...(lock.packages[path as keyof typeof lock.packages] as Entry),
+      } as Partial<Entry>;
+      delete original.dev;
       expect(cut.packages[path]).toEqual(original);
     }
     expect(paths).not.toContain('node_modules/next');
