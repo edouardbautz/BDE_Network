@@ -469,7 +469,7 @@ export async function playBackups(report: Report): Promise<void> {
     const foreign = b.script('restore.sh', '--auto', '--yes');
     check(
       "scripts/restore.sh --auto refuses a file the application's user does not own, and changes nothing",
-      !foreign.ok && /n'appartient pas à l'utilisateur de l'application/.test(refused.out),
+      !foreign.ok && /n'appartient pas à l'utilisateur de l'application/.test(foreign.out),
       foreign.out.slice(-600),
     );
     const cleaned = run('docker', [
