@@ -101,3 +101,40 @@ describe('the tests that need a database', () => {
     ).toBe(true);
   });
 });
+
+/**
+ * The workflow that makes the reference pictures runs the code of a pull request (`npm ci`, the browser tests). A token that can write,
+ * left in `.git/config` by the checkout, would be readable by that code (the audit of v1.6.0). So the job that runs it holds a token that
+ * only reads and keeps none (`persist-credentials: false`), and the one that writes to the branch of pictures runs nothing of the project.
+ */
+describe('the workflow of the reference pictures', () => {
+  const text = readFileSync(join(dir, 'qa-visual-references.yml'), 'utf8');
+  /** The jobs, by name, with their text. */
+  const jobs = Object.fromEntries(
+    [
+      ...text
+        .slice(text.indexOf('\njobs:'))
+        .matchAll(/\n {2}([a-z-]+):\n([\s\S]*?)(?=\n {2}[a-z-]+:\n|$)/g),
+    ].map((match) => [match[1]!, match[2]!]),
+  );
+
+  it('has the two jobs', () => {
+    expect(Object.keys(jobs)).toEqual(['references', 'commit']);
+  });
+
+  it('reads at the top, and writes only in the job that runs nothing of the pull request', () => {
+    expect(text).toMatch(/^permissions:\n {2}contents: read$/m);
+    expect(jobs.references).not.toMatch(/contents: write/);
+    expect(jobs.commit).toMatch(/permissions:\n {6}contents: write/);
+  });
+
+  it('keeps no credential in the folder of the code it runs', () => {
+    expect(jobs.references).toMatch(
+      /actions\/checkout@v\d+\n\s+with:\n\s+persist-credentials: false/,
+    );
+  });
+
+  it('runs no code of the project in the job that can write', () => {
+    expect(jobs.commit).not.toMatch(/checkout|npm |npx |playwright|setup-node/);
+  });
+});

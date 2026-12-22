@@ -1167,8 +1167,10 @@ server with nothing, that **has been read again** before it is trusted, and that
   node_modules it uses; `outputFileTracingExcludes` drops sharp/typescript, `images.unoptimized`
   removes the `/_next/image` endpoint), run with `node server.js` — no npm in the final image: **the final stage is Alpine plus the one binary of Node.js**
   (`COPY --from=node-binary`), because the image of Node carries npm, yarn and corepack (24 MiB) and deleting files in a later layer gives nothing back.
-  The Prisma CLI (a dev dependency, so not in the bundle) is installed separately at the lockfile's
-  exact version into `/opt/migrate` and **pruned of what only Studio / `prisma dev` use** (~120 MB), then of what `migrate deploy` never loads
+  The Prisma CLI (a dev dependency, so not in the bundle) is installed separately into `/opt/migrate` **from the project's own lockfile**
+  (`docker/migrate-lock.mjs` cuts its tree out of `package-lock.json`: same versions, same integrity hashes, the overrides of the project; `npm ci --ignore-scripts`,
+  then the one script it needs, `@prisma/engines`' download, run alone; never `npm install` of a package from the registry, which the audit of v1.6.0 found unchecked)
+  at the lockfile's exact version and **pruned of what only Studio / `prisma dev` use** (~120 MB), then of what `migrate deploy` never loads
   (the sources and type declarations of `effect`, its unused ESM build, the three files of the local database of `prisma dev`, the build metadata
   of Studio, the wasm of the schema engine (the native one does the work), the drivers of databases we do not use: 139 → 76 MiB; each removal was tried alone against a real PostgreSQL, and what could not
   go — `effect/dist/cjs`, `@prisma/dev` itself, the wasm that validates the schema — stays). The image went from 365 to 268 MiB measured on one machine.
@@ -1758,7 +1760,9 @@ checks`), only that exact message, a known behaviour of Next.js's client in Safa
     pictures never weigh on main or its history. **They are made where they are compared**: `qa visual references` (run by hand, or
     by the label `visual-references` on a pull request of the project, before it is merged so that its own `visual` job passes)
     builds the image, starts the platform, takes the pictures with `--update-snapshots` and commits them with the identity of
-    whoever started it. The same page is not drawn pixel for pixel the same by two systems (fonts, anti-aliasing): references made
+    whoever started it. **Two jobs, because the first runs the code of a pull request**: it reads only and keeps no credential
+    (`persist-credentials: false`), and hands the pictures over as an artifact; the second, the only one that can write, runs nothing
+    of the project, downloads them and commits (`scripts/workflows.test.ts` holds both). The same page is not drawn pixel for pixel the same by two systems (fonts, anti-aliasing): references made
     on a developer's computer would differ everywhere. The `visual` job fails, with the command to run, when the branch does not
     exist yet; it never passes by comparing with nothing.
   - **Locally**, `QA_VISUAL_DIR` is a folder of your own (default `qa/browsers/.visual-local`, ignored by git): make your own
