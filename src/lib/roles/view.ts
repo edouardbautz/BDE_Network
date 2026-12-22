@@ -1,6 +1,6 @@
 import type { EffectiveSession } from '@/lib/auth/session';
 import {
-  resolvePermissionSet,
+  resolveStoredPermissionSet,
   type PermissionDefinition,
   type RoleGrants,
 } from '@/lib/permissions';
@@ -27,7 +27,8 @@ export function roleFacts(
   role: RoleGrants & { id: string },
   enabledModules: readonly string[],
 ): RoleFacts {
-  return { id: role.id, set: resolvePermissionSet('MEMBER', role, enabledModules) };
+  // as stored, like the server's rules (service.ts): the page must not offer what the server refuses
+  return { id: role.id, set: resolveStoredPermissionSet(role, enabledModules) };
 }
 
 /** Which permissions a role stores that are offered today (those of a disabled module stay hidden). */

@@ -142,6 +142,10 @@ An event goes through three statuses:
   again: the refusal disappears. A series is refused as a whole.
 - From the page of the event you can do the same. A proposal is not sent back to draft without a comment: you refuse
   it. If two validators answer the same proposal, the second is told that somebody else already did.
+- **A proposal that was rewritten while you were reading it is not validated.** "Validate" and "Refuse" carry the version of the
+  event that the page showed; if its author changed it meanwhile, nothing is done and you are told to read it again, so
+  that what is published (and announced in your name) is what you read.
+- The comment of a refusal is shown to the author of the event and to those who validate, nobody else.
 - A validator edits any event freely, drafts and proposals of others included.
 
 ### Series and drafts

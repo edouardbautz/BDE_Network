@@ -149,6 +149,10 @@ Un événement passe par trois statuts :
 - Depuis la page de l'événement, vous pouvez faire la même chose. Une proposition ne repasse pas en brouillon sans
   commentaire : on la refuse. Si deux validateurs répondent à la même proposition, le second est prévenu que quelqu'un
   d'autre l'a déjà fait.
+- **Une proposition réécrite pendant que vous la lisiez n'est pas validée.** « Valider » et « Refuser » portent la version de
+  l'événement que la page montrait ; si son auteur l'a modifié entre-temps, rien n'est fait et on vous demande de la relire,
+  pour que ce qui est publié (et annoncé en votre nom) soit ce que vous avez lu.
+- Le commentaire d'un refus n'est montré qu'à l'auteur de l'événement et à ceux qui valident.
 - Un validateur modifie librement tout événement, brouillons et propositions des autres compris.
 
 ### Séries et brouillons

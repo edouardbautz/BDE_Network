@@ -659,6 +659,44 @@ describe('/events/[id] in the proposal circuit', () => {
       expect(html).toContain('/events/evt1/edit');
     });
 
+    it('keeps the comment of a refusal from every other member, even when a date of the draft is published and so readable by them', async () => {
+      // a draft series whose one date was confirmed alone is shown to every member who can read events (the audit of v1.6.0)
+      const readable = {
+        ...series,
+        status: 'DRAFT' as const,
+        ...refused,
+        occurrences: [
+          {
+            occurrenceStart: new Date('2099-10-17T18:00:00Z'),
+            title: null,
+            description: null,
+            location: null,
+            categoryKey: null,
+            status: 'CONFIRMED',
+            startsAt: null,
+            endsAt: null,
+            assigneesOverridden: false,
+            confirmationNotifiedAt: null,
+            updatedAt: new Date('2099-01-01T00:00:00Z'),
+            assignees: [],
+          },
+        ],
+      };
+      for (const [who, access] of [
+        ['a member', asMember],
+        ['a proposer who is not the author', accessFor(['events.view', 'events.propose'], 'zoe')],
+      ] as const) {
+        const html = await show(readable, access);
+        expect(html, who).not.toContain('Pas ce jour-là');
+        expect(html, who).not.toContain('detail.review.refusedTitle');
+      }
+    });
+
+    it('shows it to the author and to a validator, the two who need it', async () => {
+      expect(await show({ ...draft, ...refused }, asProposer)).toContain('Pas ce jour-là');
+      expect(await show({ ...draft, ...refused }, asValidator)).toContain('Pas ce jour-là');
+    });
+
     it('never shows a refusal on an event that is no longer a draft', async () => {
       const html = await show({ ...proposed, ...refused }, asProposer);
       expect(html).not.toContain('Pas ce jour-là');

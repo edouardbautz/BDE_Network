@@ -14,6 +14,7 @@ import {
   NOTIFICATIONS_TEMPLATES,
   permissionDefinitions,
   resolvePermissionSet,
+  resolveStoredPermissionSet,
   ROLES_MANAGE,
   unknownPermissionKeys,
   type PermissionSet,
@@ -178,6 +179,39 @@ describe('resolvePermissionSet', () => {
   it.each(NOT_A_STATUS)('gives the status %j nothing', (status) => {
     const role = { permissions: ['members.manage'], allPermissions: true };
     expect(resolvePermissionSet(asStatus(status), role, modules).keys.size).toBe(0);
+  });
+});
+
+describe('resolveStoredPermissionSet (what a role stores, whether or not its modules are on)', () => {
+  const role = (permissions: string[], allPermissions = false) => ({ permissions, allPermissions });
+
+  it('holds the rights of a module that is turned off: they come back with it', () => {
+    const stored = resolveStoredPermissionSet(role(['events.validate']), []);
+    expect(stored.all).toBe(false);
+    // and what they imply, as the module defines it
+    expect([...stored.keys].sort()).toEqual(['events.propose', 'events.validate', 'events.view']);
+    // resolved, the same role grants nothing while the module is off
+    expect(resolvePermissionSet('MEMBER', role(['events.validate']), []).keys.size).toBe(0);
+  });
+
+  it('gives the same as the resolved set while every module of the role is on', () => {
+    const keys = ['members.manage', 'events.validate'];
+    expect([...resolveStoredPermissionSet(role(keys), ['events']).keys].sort()).toEqual(
+      [...resolvePermissionSet('MEMBER', role(keys), ['events']).keys].sort(),
+    );
+  });
+
+  it('keeps a key the registry does not know: it is not for a rule to decide what it means', () => {
+    expect([...resolveStoredPermissionSet(role(['finance.manage']), ['events']).keys]).toEqual([
+      'finance.manage',
+    ]);
+  });
+
+  it('is "all" for a role that holds everything, and nothing for no role', () => {
+    const everything = resolveStoredPermissionSet(role([], true), ['events']);
+    expect(everything.all).toBe(true);
+    expect(everything.keys.has('events.validate')).toBe(true);
+    expect(resolveStoredPermissionSet(null, ['events'])).toEqual({ all: false, keys: new Set() });
   });
 });
 

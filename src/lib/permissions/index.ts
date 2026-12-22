@@ -1,5 +1,11 @@
 import type { UserStatus } from '@/generated/prisma/client';
-import { activePermissionKeys, normalizePermissions, permissionDefinitions } from './registry';
+import {
+  activePermissionKeys,
+  MODULE_EXTRA_PERMISSIONS,
+  MODULES_WITHOUT_MANAGE,
+  normalizePermissions,
+  permissionDefinitions,
+} from './registry';
 
 export * from './registry';
 
@@ -65,6 +71,34 @@ export function resolvePermissionSet(
   const definitions = permissionDefinitions(enabledModules);
   const granted = new Set(normalizePermissions(role.permissions, definitions));
   return { all: false, keys: new Set(active.filter((key) => granted.has(key))) };
+}
+
+/**
+ * What a role grants **as stored**, whether or not its modules are enabled: the keys of a module that is turned off are kept in the
+ * role (turning it on again brings them back), so a rule that decides who may hand a role out, edit it or take it away must read
+ * them too. Read through `resolvePermissionSet`, a role that stores `events.validate` while the events module is off grants nothing,
+ * covered by anybody; the first person to be given it held a right that came alive with the module (audit of v1.6.0). A key that
+ * the registry does not know is kept as it is: it is not for the actor to decide what it means.
+ *
+ * It is for the **target** of a rule. What the actor holds stays `resolvePermissionSet` (a right of a module that is off is not held).
+ */
+export function resolveStoredPermissionSet(
+  role: RoleGrants | null,
+  enabledModules: readonly string[],
+): PermissionSet {
+  if (!role) return NO_PERMISSIONS;
+  const active = activePermissionKeys(enabledModules);
+  if (role.allPermissions) return { all: true, keys: new Set(active) };
+  const modules = [
+    ...new Set([
+      ...enabledModules,
+      ...Object.keys(MODULE_EXTRA_PERMISSIONS),
+      ...MODULES_WITHOUT_MANAGE,
+    ]),
+  ];
+  const keys = new Set(normalizePermissions(role.permissions, permissionDefinitions(modules)));
+  for (const key of role.permissions) keys.add(key);
+  return { all: false, keys };
 }
 
 /**

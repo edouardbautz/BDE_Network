@@ -33,7 +33,7 @@ type Tx = Prisma.TransactionClient;
 
 /** What was asked for no longer exists: the page was drawn before somebody else changed the series. */
 export class SeriesError extends Error {
-  constructor(public readonly code: 'eventGone' | 'occurrenceGone') {
+  constructor(public readonly code: 'eventGone' | 'occurrenceGone' | 'changedMeanwhile') {
     super(code);
   }
 }

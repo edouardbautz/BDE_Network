@@ -792,7 +792,8 @@
       "occurrenceGone": "Cette date n'existe plus : la série a été modifiée entre-temps. Voici l'état à jour.",
       "seriesBusy": "Quelqu'un d'autre modifiait cette série au même moment : rien n'a été changé. Voici l'état à jour, vous pouvez recommencer.",
       "alreadyReviewed": "Quelqu'un d'autre a déjà répondu à cette proposition. Voici son état actuel.",
-      "intraFieldsMissing": "Cet événement ne peut pas être confirmé : il lui manque les champs de l'intra. Modifiez-le pour les renseigner, puis confirmez-le."
+      "intraFieldsMissing": "Cet événement ne peut pas être confirmé : il lui manque les champs de l'intra. Modifiez-le pour les renseigner, puis confirmez-le.",
+      "changedMeanwhile": "La proposition a été modifiée par son auteur pendant votre lecture : rien n'a été validé ni refusé. Relisez-la ci-dessous, puis répondez."
     },
     "scope": {
       "occurrence": "Seulement celui-ci",

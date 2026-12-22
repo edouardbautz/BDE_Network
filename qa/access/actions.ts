@@ -18,6 +18,8 @@ export interface Context {
   seriesStart: number;
   /** The version of each event that has a request for the intra, by event: what the staff's page shows (and the answers repeat). */
   intraHashes: Record<string, string>;
+  /** The version of each fixture event, as the page of a proposal carries it to its answers (`eventVersion`). */
+  eventVersions: Record<string, string>;
 }
 
 export interface ActionCase {
@@ -440,7 +442,14 @@ export const CASES: readonly ActionCase[] = [
     label: 'approve a proposal',
     effect: ['Event', 'AuditLog'],
     allowed: validates,
-    args: () => [events.proposed, 'CONFIRMED'],
+    args: (context) => [
+      events.proposed,
+      'CONFIRMED',
+      undefined,
+      undefined,
+      'event',
+      context.eventVersions[events.proposed],
+    ],
   },
   {
     action: 'events.setEventStatus',
@@ -462,7 +471,12 @@ export const CASES: readonly ActionCase[] = [
     label: 'refuse a proposal, with the reason',
     effect: ['Event', 'AuditLog'],
     allowed: validates,
-    args: () => [events.proposed, 'This date falls during the exams.'],
+    args: (context) => [
+      events.proposed,
+      'This date falls during the exams.',
+      'event',
+      context.eventVersions[events.proposed],
+    ],
   },
   {
     action: 'events.cancelOccurrence',
@@ -495,7 +509,7 @@ export const CASES: readonly ActionCase[] = [
     action: 'events.refuseEvent',
     label: 'refuse an event that is not a proposal',
     allowed: nobody,
-    args: () => [events.confirmed, 'No.'],
+    args: (context) => [events.confirmed, 'No.', 'event', context.eventVersions[events.confirmed]],
   },
   // ---- publishing on the intra: the staff answers, the BDE asks ----
   {

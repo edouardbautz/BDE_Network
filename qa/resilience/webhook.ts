@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { callAction, locate, readManifest } from '../access/actions-run';
+import { callAction, contextOf, locate, readManifest } from '../access/actions-run';
 import { withDatabase, type Platform } from '../access/http';
 import { resetDatabase } from '../reset';
 import type { Report } from '../security/core';
@@ -123,12 +123,22 @@ export async function checkWebhook(platform: Platform, report: Report): Promise<
 
   const manifest = readManifest();
   const { id, page } = locate(manifest, 'events.setEventStatus');
+  // Validating a proposal carries the version of the event that was read (the page does): the one the dataset holds.
+  let versions: Record<string, string> = {};
   const setStatus = (event: string, status: string) =>
-    callAction(platform, 'validator', id, page, [event, status]);
+    callAction(platform, 'validator', id, page, [
+      event,
+      status,
+      undefined,
+      undefined,
+      'event',
+      versions[event],
+    ]);
 
   await withDatabase(platform, async (db) => {
     await resetDatabase(db);
     await giveEveryoneIds(db);
+    versions = (await contextOf(db)).eventVersions;
   });
 
   // 1. The action that causes a notification answers at once, although the channel never will.
