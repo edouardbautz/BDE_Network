@@ -57,38 +57,6 @@ describe('an address that cannot be read', () => {
   });
 });
 
-describe('a method the platform does not answer', () => {
-  // `Request` refuses TRACE and CONNECT, which the server hands over all the same: they are set after, as the server does.
-  const asked = (method: string, path: string) => {
-    const url = `http://localhost:3000${path}`;
-    if (method !== 'TRACE' && method !== 'CONNECT') return new NextRequest(url, { method });
-    return Object.defineProperty(new NextRequest(url), 'method', { value: method });
-  };
-
-  it.each(['TRACE', 'CONNECT', 'PROPFIND', 'BREW'])(
-    'is a 405 that says what is allowed, on a page, an API route and the installer: %s',
-    (method) => {
-      for (const path of ['/fr/events', '/api/health', '/fr/setup']) {
-        mocks.setup = path === '/fr/setup';
-        const response = proxy(asked(method, path));
-        expect(response.status, `${method} ${path}`).toBe(405);
-        expect(response.headers.get('allow')).toBe('GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS');
-        expect(response.headers.get('x-content-type-options')).toBe('nosniff');
-        expect(response.headers.get('cache-control')).toBe('no-store');
-      }
-      expect(mocks.intl).not.toHaveBeenCalled();
-    },
-  );
-
-  it.each(['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'])(
-    'leaves %s to the rest of the platform',
-    (method) => {
-      expect(proxy(asked(method, '/fr/events')).status).not.toBe(405);
-      expect(proxy(asked(method, '/api/health')).status).not.toBe(405);
-    },
-  );
-});
-
 describe('which requests the proxy sees', () => {
   // The matcher is compiled by Next.js as a regular expression: a lost backslash once made it see only "/".
   const sees = (path: string) => new RegExp(`^${config.matcher[0]}$`).test(path);

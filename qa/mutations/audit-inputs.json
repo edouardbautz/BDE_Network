@@ -49,17 +49,24 @@
     ["src/lib/setup/notify-test.test.ts"]
   ],
   [
-    "proxy: TRACE reaches Next.js",
-    "src/proxy.ts",
-    "if (!METHODS.includes(request.method)) {",
-    "if (false) {",
-    ["src/proxy.test.ts"]
+    "method guard: nothing is refused",
+    "docker/method-guard.cjs",
+    "!ALLOWED.includes(request.method)",
+    "false",
+    ["docker/method-guard.test.ts"]
   ],
   [
-    "proxy: PATCH is refused",
-    "src/proxy.ts",
+    "method guard: PATCH is refused",
+    "docker/method-guard.cjs",
     "'PUT', 'PATCH', 'DELETE'",
     "'PUT', 'DELETE'",
-    ["src/proxy.test.ts"]
+    ["docker/method-guard.test.ts"]
+  ],
+  [
+    "method guard: the supervisor does not load it",
+    "docker/start.mjs",
+    "args: ['--require', '/opt/start/method-guard.cjs', 'server.js']",
+    "args: ['server.js']",
+    ["docker/method-guard.test.ts"]
   ]
 ]

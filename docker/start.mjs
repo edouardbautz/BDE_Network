@@ -428,7 +428,8 @@ async function main() {
     },
     server: {
       command: process.execPath,
-      args: ['server.js'],
+      // The guard answers a method Next.js cannot handle (TRACE) with a 405, before it fails with a 500 (docker/method-guard.cjs).
+      args: ['--require', '/opt/start/method-guard.cjs', 'server.js'],
       cwd: '/app',
       env,
       inherit: true,
