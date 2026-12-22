@@ -219,7 +219,8 @@ describe.skipIf(!hasShell || process.platform === 'win32')(
         const result = restore('backup.tar.gz', '--yes');
         expect(result.status, result.stderr).toBe(0);
         expect(docker().some((line) => line.includes('psql'))).toBe(true);
-        expect(docker().some((line) => line.includes('-C /secrets'))).toBe(false);
+        // (the safety copy reads the volume; nothing is written to it)
+        expect(docker().some((line) => line.includes('tar app -xf - -C /secrets'))).toBe(false);
         expect(result.stdout).toMatch(/ne contient pas les clés/);
         expect(result.stdout).toMatch(/Rappel/);
         expect(result.stdout).toMatch(/ressaisir/);

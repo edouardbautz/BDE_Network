@@ -66,7 +66,7 @@ password.
 > this server, with its passphrase. It is the only file that carries the keys. Without it, a restore on **another server** puts the database
 > back but you type the 42 application's secret, the mail password and the webhooks again (the Settings page says which), and everybody
 > signs in again. On the same server, the keys are still in the `secrets` volume and nothing has to be typed.
-
+>
 > **The folder is on the same disk as the platform.** It protects against a mistake (`down -v`, a bad update, a deleted
 > volume), not against the loss of the whole server or of its disk. Copy the folder somewhere else from time to time.
 

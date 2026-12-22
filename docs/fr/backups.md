@@ -67,7 +67,7 @@ pas non plus : une sauvegarde se restaure sous n'importe quel mot de passe.
 > serveur** remet la base mais vous ressaisissez le secret de l'application 42, le mot de passe e-mail et les webhooks (la page Paramètres
 > dit lesquels), et tout le monde se reconnecte. Sur le même serveur, les clés sont toujours dans le volume `secrets` et rien n'est à
 > ressaisir.
-
+>
 > **Le dossier est sur le même disque que la plateforme.** Il protège d'une erreur (`down -v`, une mauvaise mise à
 > jour, un volume supprimé), pas de la perte du serveur entier ou de son disque. Copiez le dossier ailleurs de temps en
 > temps.
