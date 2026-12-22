@@ -90,6 +90,21 @@ services:
     # under the load of 20 people, on 1 CPU. A server with room to spare can raise it (APP_MEMORY in .env), and must then raise
     # NODE_OPTIONS (--max-old-space-size) to use it.
     mem_limit: ${APP_MEMORY:-768m}
+    # What the application is allowed to be, as little as it needs (the audit of v1.6.0; docs/architecture.md, "Production image & hardening"):
+    # it runs as an ordinary user (uid 1001) and needs no privilege, so a program started by a flaw cannot gain one (no-new-privileges), holds no
+    # capability of root (cap_drop) and cannot write to the image: the only places it writes are the volumes below (the keys, the logo, the
+    # backups) and the two scratch folders. Not applied to postgres or to the one-shot `secrets` service, which need root for a moment
+    # (the official image changes the owner of its data folder and drops to its own user).
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      # the report the supervisor writes when it cannot start (docker/start.mjs), and what a tool of the image may need for a moment
+      - /tmp:size=64m,mode=1777
+      # what Next.js keeps while it runs; owned by the application's user, and gone with the container
+      - /app/.next/cache:size=64m,uid=1001,gid=1001,mode=0755
     depends_on:
       postgres:
         condition: service_healthy
@@ -98,6 +113,8 @@ services:
     # by name; docker compose reads .env itself when it exists and does not mind when it does not. These values
     # are read once, at the first start after an update, to be copied into the database (src/lib/settings).
     environment:
+      # A tool that wants a home folder (the migration tool keeps a few files in one) finds a writable one; the image is read only.
+      HOME: /tmp
       POSTGRES_USER: ${POSTGRES_USER:-bde}
       POSTGRES_DB: ${POSTGRES_DB:-bde_network}
       # Left empty on purpose: it overrides a DATABASE_URL of .env (which is for `npm run dev`), and the container

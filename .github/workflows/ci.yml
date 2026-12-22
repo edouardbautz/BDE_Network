@@ -431,6 +431,16 @@ jobs:
           [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3100/api/auth/session)" = 503 ]
           [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3100/api/health)" = 200 ]
           docker compose exec -T app ls /secrets | sort | tr '\n' ' ' | grep -q 'auth_secret postgres_password settings_key'
+          # What the application container is allowed to be (docker-compose.yml): no new privilege, no capability, an image that cannot be
+          # written to, and the places it must write (its volumes, the two scratch folders) that can.
+          docker compose exec -T app sh -c '
+            grep -q "^NoNewPrivs:[[:space:]]*1" /proc/1/status || { echo "new privileges are allowed"; exit 1; }
+            grep -q "^CapEff:[[:space:]]*0000000000000000" /proc/1/status || { echo "the application holds capabilities"; exit 1; }
+            if touch /app/should-not-exist 2>/dev/null; then echo "the image can be written to"; exit 1; fi
+            for folder in /secrets /uploads /auto-backups /tmp /app/.next/cache; do
+              touch "$folder/.write-check" && rm "$folder/.write-check" || { echo "cannot write to $folder"; exit 1; }
+            done
+          '
           docker compose down -v
 
       # An installation that predates the settings table (a .env and a filled bde.config.yml): the first start

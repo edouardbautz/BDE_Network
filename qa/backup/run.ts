@@ -627,9 +627,25 @@ export async function playBackups(report: Report): Promise<void> {
     );
 
     // ---- 6. the folder cannot be used: the page says which folder, what is wrong with it and what to do ----------------------------
+    // The application container holds no capability (docker-compose.yml), so it cannot change an owner, even as root: the one-shot
+    // `secrets` service, which is root of the folder's volume and mounts the same folder, plays the file system that refuses it (through
+    // `busybox`: in the run where the image's own `chown` is the stand-in that refuses this folder, this step must still be able to change it).
     const asRoot = (...command: string[]) =>
-      b.compose('exec', '-T', '-u', 'root', 'app', ...command);
-    const spoiled = asRoot('sh', '-c', 'chown 0:0 /auto-backups && chmod 700 /auto-backups');
+      b.compose(
+        'run',
+        '--rm',
+        '--no-deps',
+        '-T',
+        '--entrypoint',
+        command[0]!,
+        'secrets',
+        ...command.slice(1),
+      );
+    const spoiled = asRoot(
+      'sh',
+      '-c',
+      'busybox chown 0:0 /auto-backups && chmod 700 /auto-backups',
+    );
     check(
       'the folder is made private to another user, as a file system that refuses the change of owner leaves it',
       spoiled.ok,
@@ -659,7 +675,11 @@ export async function playBackups(report: Report): Promise<void> {
       ),
       b.logs(20).slice(-400),
     );
-    const healed = asRoot('sh', '-c', 'chown 1001:1001 /auto-backups && chmod 755 /auto-backups');
+    const healed = asRoot(
+      'sh',
+      '-c',
+      'busybox chown 1001:1001 /auto-backups && chmod 755 /auto-backups',
+    );
     check('the folder is handed back', healed.ok, healed.out.slice(-200));
     const fine = await pageAs(b, '/fr/settings', secret);
     check(

@@ -1,0 +1,37 @@
+[
+  [
+    "container: new privileges allowed",
+    "docker-compose.yml",
+    "      - no-new-privileges:true\n",
+    "      - seccomp:unconfined\n",
+    ["scripts/compose.test.ts"]
+  ],
+  [
+    "container: capabilities kept",
+    "docker-compose.yml",
+    "    cap_drop:\n      - ALL\n",
+    "    cap_drop:\n      - NET_RAW\n",
+    ["scripts/compose.test.ts"]
+  ],
+  [
+    "container: image writable",
+    "docker-compose.yml",
+    "    read_only: true\n",
+    "    read_only: false\n",
+    ["scripts/compose.test.ts"]
+  ],
+  [
+    "container: a new place to write",
+    "docker-compose.yml",
+    "      - /tmp:size=64m,mode=1777\n",
+    "      - /tmp:size=64m,mode=1777\n      - /var/cache\n",
+    ["scripts/compose.test.ts"]
+  ],
+  [
+    "container: the legacy volume becomes writable",
+    "docker-compose.yml",
+    "      - backups:/legacy-backups:ro",
+    "      - backups:/legacy-backups",
+    ["scripts/compose.test.ts"]
+  ]
+]
