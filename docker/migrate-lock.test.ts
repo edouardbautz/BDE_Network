@@ -118,10 +118,14 @@ describe('the lockfile of the migration tool', () => {
 
 describe('the Dockerfile, for the migration tool', () => {
   const dockerfile = readFileSync(join(process.cwd(), 'Dockerfile'), 'utf8');
-  const stage = dockerfile.slice(
-    dockerfile.indexOf('FROM base AS migrate'),
-    dockerfile.indexOf('FROM ', dockerfile.indexOf('FROM base AS migrate') + 10),
-  );
+  const stage = dockerfile
+    .slice(
+      dockerfile.indexOf('FROM base AS migrate'),
+      dockerfile.indexOf('FROM ', dockerfile.indexOf('FROM base AS migrate') + 10),
+    )
+    .split('\n')
+    .filter((line) => !line.trimStart().startsWith('#'))
+    .join('\n');
 
   it('installs it from its lockfile, with no script', () => {
     expect(stage).toMatch(/npm ci --ignore-scripts/);
