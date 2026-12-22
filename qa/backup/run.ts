@@ -466,11 +466,11 @@ export async function playBackups(report: Report): Promise<void> {
       'cp /to/bde-auto-*.tar.gz /to/bde-auto-2099-01-01_00-00-00Z.tar.gz && chown 1234:1234 /to/bde-auto-2099-01-01_00-00-00Z.tar.gz',
     ]);
     check('a file of another owner is dropped in the folder', planted.ok, planted.out.slice(-300));
-    const refused = b.script('restore.sh', '--auto', '--yes');
+    const foreign = b.script('restore.sh', '--auto', '--yes');
     check(
       "scripts/restore.sh --auto refuses a file the application's user does not own, and changes nothing",
-      !refused.ok && /n'appartient pas à l'utilisateur de l'application/.test(refused.out),
-      refused.out.slice(-600),
+      !foreign.ok && /n'appartient pas à l'utilisateur de l'application/.test(refused.out),
+      foreign.out.slice(-600),
     );
     const cleaned = run('docker', [
       'run',
