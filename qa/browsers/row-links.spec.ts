@@ -169,6 +169,9 @@ async function checkRows(
   expect(ring.box).toBeGreaterThan((await link.boundingBox())!.width);
   await page.keyboard.press('Enter');
   await expect.poll(() => here(page)).toBe(where);
+  // The address changes before the page is drawn: wait for it, or the next `goto` is cut short by this navigation (WebKit says
+  // "is interrupted by another navigation", one run in about twenty).
+  await atRest(page);
 
   // What else is in the row keeps its own behaviour, and never opens the row.
   for (const action of options.actions) {
