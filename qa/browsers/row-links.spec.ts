@@ -55,6 +55,9 @@ async function opensTheSamePage(
   await atRest(page);
   await how(firstRow(page));
   await expect.poll(() => here(page)).toBe(expected);
+  // The address changes before the page is drawn: wait for the page, or the next `goto` of the caller is cut short by this navigation
+  // (WebKit says "is interrupted by another navigation", one run in about twenty: the same race as in `checkRows`).
+  await atRest(page);
 }
 
 async function keyboardStops(row: Locator): Promise<number> {
