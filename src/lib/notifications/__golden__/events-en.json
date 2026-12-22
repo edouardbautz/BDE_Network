@@ -2321,23 +2321,23 @@
   },
   "hostile/confirmed": {
     "discord": {
-      "title": "🎉  @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+      "title": "🎉  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
       "color": 14362487,
-      "description": "-# NEW EVENT CONFIRMED\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n​",
+      "description": "-# NEW EVENT CONFIRMED\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​",
       "fields": [
         {
           "name": "🏷️  Category",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
           "inline": true
         },
         {
           "name": "👥  Members in charge",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
           "inline": true
         },
         {
           "name": "🔁  Repeats",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_"
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_"
         }
       ],
       "footer": {
@@ -2439,23 +2439,23 @@
   },
   "hostile/tomorrow": {
     "discord": {
-      "title": "⏰  @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+      "title": "⏰  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
       "color": 14362487,
-      "description": "-# REMINDER · TOMORROW\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n​",
+      "description": "-# REMINDER · TOMORROW\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​",
       "fields": [
         {
           "name": "🏷️  Category",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
           "inline": true
         },
         {
           "name": "👥  Members in charge",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
           "inline": true
         },
         {
           "name": "🔁  Repeats",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_"
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_"
         }
       ],
       "footer": {
@@ -2557,23 +2557,23 @@
   },
   "hostile/today": {
     "discord": {
-      "title": "🔔  @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+      "title": "🔔  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
       "color": 14362487,
-      "description": "-# REMINDER · TODAY\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n​",
+      "description": "-# REMINDER · TODAY\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​",
       "fields": [
         {
           "name": "🏷️  Category",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
           "inline": true
         },
         {
           "name": "👥  Members in charge",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
           "inline": true
         },
         {
           "name": "🔁  Repeats",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_"
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_"
         }
       ],
       "footer": {
@@ -2675,13 +2675,13 @@
   },
   "hostile/proposed": {
     "discord": {
-      "title": "📝  @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+      "title": "📝  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
       "color": 14362487,
-      "description": "-# EVENT PROPOSED\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n​",
+      "description": "-# EVENT PROPOSED\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​",
       "fields": [
         {
           "name": "🏷️  Category",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
           "inline": true
         },
         {
@@ -2691,12 +2691,12 @@
         },
         {
           "name": "👥  Members in charge",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
           "inline": true
         },
         {
           "name": "🔁  Repeats",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_"
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_"
         }
       ],
       "footer": {
@@ -2802,13 +2802,13 @@
   },
   "hostile/approved": {
     "discord": {
-      "title": "✅  @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+      "title": "✅  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
       "color": 14362487,
-      "description": "-# PROPOSAL VALIDATED\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n​",
+      "description": "-# PROPOSAL VALIDATED\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​",
       "fields": [
         {
           "name": "🏷️  Category",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
           "inline": true
         },
         {
@@ -2823,12 +2823,12 @@
         },
         {
           "name": "👥  Members in charge",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
           "inline": true
         },
         {
           "name": "🔁  Repeats",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_"
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_"
         }
       ],
       "footer": {
@@ -2938,13 +2938,13 @@
   },
   "hostile/refused": {
     "discord": {
-      "title": "⛔  @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+      "title": "⛔  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
       "color": 14362487,
-      "description": "-# PROPOSAL REFUSED\n​\n### 💬  Reason\n> Le foyer est déjà réservé ce soir-là.\n> Merci de proposer une autre date.\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n​",
+      "description": "-# PROPOSAL REFUSED\n​\n### 💬  Reason\n> Le foyer est déjà réservé ce soir-là.\n> Merci de proposer une autre date.\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​",
       "fields": [
         {
           "name": "🏷️  Category",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
           "inline": true
         },
         {
@@ -2959,12 +2959,12 @@
         },
         {
           "name": "👥  Members in charge",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
           "inline": true
         },
         {
           "name": "🔁  Repeats",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_"
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_"
         }
       ],
       "footer": {
@@ -3081,23 +3081,23 @@
   },
   "hostile/test": {
     "discord": {
-      "title": "🧪  @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+      "title": "🧪  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
       "color": 14362487,
-      "description": "-# TEST MESSAGE\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n​",
+      "description": "-# TEST MESSAGE\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​",
       "fields": [
         {
           "name": "🏷️  Category",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
           "inline": true
         },
         {
           "name": "👥  Members in charge",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
           "inline": true
         },
         {
           "name": "🔁  Repeats",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_"
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_"
         }
       ],
       "footer": {

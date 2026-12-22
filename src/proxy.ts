@@ -24,8 +24,26 @@ function isWellEncoded(pathname: string): boolean {
   }
 }
 
+/**
+ * The methods the platform answers. Next.js handles any other (TRACE, CONNECT, a made-up word) by failing: a 500 with a stack trace in the
+ * logs, and none of the headers of the platform, for anybody who asks, signed in or not (audit of v1.6.0).
+ */
+const METHODS = ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'];
+
 export default function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  if (!METHODS.includes(request.method)) {
+    return new NextResponse('Method Not Allowed', {
+      status: 405,
+      headers: {
+        Allow: METHODS.join(', '),
+        'Cache-Control': 'no-store',
+        'Content-Type': 'text/plain; charset=utf-8',
+        'X-Content-Type-Options': 'nosniff',
+      },
+    });
+  }
 
   // An address that cannot be decoded makes Next.js fail while it reads the parameters of the route, and answer 500 with an
   // error in the logs for a request that is simply wrong: it is answered here, before anything else, as what it is.

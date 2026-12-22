@@ -155,3 +155,18 @@ describe('buildMemberEmbed', () => {
     expect(embed.timestamp).toBe('2026-10-06T12:00:00.000Z');
   });
 });
+
+describe('a link a member typed', () => {
+  it('never becomes a link of the card, in a name, a campus or a role', () => {
+    const masked = '[Billetterie](https://example.org)';
+    const embed = build(
+      'pending',
+      { fullName: masked, campus: masked, roleName: masked, actorName: masked },
+      URL,
+    );
+    // the one link left is the platform's own, the button to decide the request
+    const links = JSON.stringify(embed).match(/\[[^\]]*\]\([^)]*\)/g) ?? [];
+    expect(links.every((link) => link.includes(URL))).toBe(true);
+    expect(links.length).toBe(1);
+  });
+});

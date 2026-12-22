@@ -10,6 +10,7 @@ import {
   type DiscordEmbedField,
 } from '@/lib/notifications/discord-embed';
 import { PLATFORM_NAME } from '@/lib/notifications/platform';
+import { defuseDiscordLinks } from '@/lib/notifications/sanitize';
 import { resolveItems } from '@/lib/notifications/templates/apply';
 import { renderPlain, renderSegments, toDiscord } from '@/lib/notifications/templates/text';
 import type { TemplateContext } from '@/lib/notifications/templates/types';
@@ -50,12 +51,13 @@ const named = (emoji: string, label: string) => (emoji ? `${emoji}  ${label}` : 
  */
 export function buildMemberEmbed(
   kind: MemberCardKind,
-  member: MemberFacts,
+  facts: MemberFacts,
   t: Translate,
   membersUrl: string | null,
   now: Date = new Date(),
   context: TemplateContext = {},
 ): DiscordEmbed {
+  const member = defuseDiscordLinks(facts); // what the 42 profile says cannot make a link of its own
   const { template } = context;
   const values = memberValues(member, context.bdeName, membersUrl);
   const say = (text: string) => renderPlain(text, values);

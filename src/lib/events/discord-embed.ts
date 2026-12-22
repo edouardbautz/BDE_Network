@@ -8,6 +8,7 @@ import {
   type DiscordEmbed,
 } from '@/lib/notifications/discord-embed';
 import { PLATFORM_NAME } from '@/lib/notifications/platform';
+import { defuseDiscordLinks } from '@/lib/notifications/sanitize';
 import { resolveItems } from '@/lib/notifications/templates/apply';
 import { renderPlain, renderSegments, toDiscord } from '@/lib/notifications/templates/text';
 import type { TemplateContext } from '@/lib/notifications/templates/types';
@@ -78,12 +79,13 @@ const named = (emoji: string, label: string) => (emoji ? `${emoji}  ${label}` : 
  */
 export function buildEventEmbed(
   kind: EventCardKind,
-  data: NotificationEventData,
+  facts: NotificationEventData,
   t: Translate,
   timeZone: string,
   now: Date = new Date(),
   context: TemplateContext = {},
 ): DiscordEmbed {
+  const data = defuseDiscordLinks(facts); // what members typed cannot make a link of its own
   const { template } = context;
   const values = eventValues(kind, data, t, context.locale ?? 'en', timeZone, context.bdeName);
   const say = (text: string) => renderPlain(text, values);

@@ -522,10 +522,10 @@
   },
   "hostile/pending": {
     "discord": {
-      "title": "🙋  @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+      "title": "🙋  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
       "url": "https://bde.example.fr/fr/members",
       "color": 12619830,
-      "description": "-# NOUVELLE DEMANDE D'ACCÈS\n​\n### 🪪  cmartin\n🏫  @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_ demande l'accès à la plateforme.\n​\n👉  [Approuver ou refuser](https://bde.example.fr/fr/members)",
+      "description": "-# NOUVELLE DEMANDE D'ACCÈS\n​\n### 🪪  cmartin\n🏫  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_ demande l'accès à la plateforme.\n​\n👉  [Approuver ou refuser](https://bde.example.fr/fr/members)",
       "footer": {
         "text": "BDE_Network"
       },
@@ -610,19 +610,19 @@
   },
   "hostile/approved": {
     "discord": {
-      "title": "✅  @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+      "title": "✅  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
       "url": "https://bde.example.fr/fr/members",
       "color": 3842159,
-      "description": "-# DEMANDE APPROUVÉE\n​\n### 🪪  cmartin\n🏫  @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_ a rejoint le BDE.\n​",
+      "description": "-# DEMANDE APPROUVÉE\n​\n### 🪪  cmartin\n🏫  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_ a rejoint le BDE.\n​",
       "fields": [
         {
           "name": "🎭  Rôle",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
           "inline": true
         },
         {
           "name": "🤝  Approuvé par",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
           "inline": true
         }
       ],
@@ -706,18 +706,18 @@
   },
   "hostile/removed": {
     "discord": {
-      "title": "👋  @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+      "title": "👋  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
       "color": 14309193,
-      "description": "-# MEMBRE RETIRÉ\n​\n### 🪪  cmartin\n🏫  @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_ a été retiré du BDE.\n​",
+      "description": "-# MEMBRE RETIRÉ\n​\n### 🪪  cmartin\n🏫  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_ a été retiré du BDE.\n​",
       "fields": [
         {
           "name": "🎭  Rôle",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
           "inline": true
         },
         {
           "name": "🚪  Retiré par",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
           "inline": true
         }
       ],

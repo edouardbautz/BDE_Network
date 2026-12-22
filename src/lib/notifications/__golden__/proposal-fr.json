@@ -146,12 +146,12 @@
         },
         {
           "name": "👤  Proposé par",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\"",
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\"",
           "inline": true
         },
         {
           "name": "🛡️  Validé par",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\"",
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\"",
           "inline": true
         },
         {

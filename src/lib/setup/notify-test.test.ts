@@ -131,8 +131,43 @@ describe('the test message of a channel: the real presentation, with an invented
     );
     const result = await sendTestMessage('email', { smtp: SMTP }, context(), 'me@exemple.fr');
     expect(result).toMatchObject({ ok: false });
-    expect(JSON.stringify(result)).toContain('EAUTH');
+    expect(result).toEqual({ ok: false, detail: 'authentication' });
     expect(JSON.stringify(result)).not.toContain('p4ss-secret');
+  });
+
+  it.each([
+    ['a port that refuses', 'ECONNREFUSED', 'connect ECONNREFUSED 10.0.0.5:5432'],
+    [
+      'a port that is open and is not a mail server',
+      'EPROTOCOL',
+      'Invalid greeting from server: 52 00 00',
+    ],
+    ['a host that does not exist', 'EDNS', 'getaddrinfo ENOTFOUND db'],
+    ['a server that stays silent', 'ETIMEDOUT', 'Connection timeout'],
+    ['an address of the metadata service', 'ESOCKET', 'read ECONNRESET 169.254.169.254:80'],
+  ])(
+    'says the same word for every way of not reaching a mail server (%s)',
+    async (_label, code, message) => {
+      mail.sendMail.mockRejectedValue(Object.assign(new Error(message), { code }));
+      const result = await sendTestMessage('email', { smtp: SMTP }, context(), 'me@exemple.fr');
+      // nothing the network or the server answered goes back: not the address, the port, nor the greeting
+      expect(result).toEqual({ ok: false, detail: 'connection' });
+    },
+  );
+
+  it('says one of four words about a mail failure, and nothing of an error it does not know', async () => {
+    mail.sendMail.mockRejectedValue(new Error('something with 10.0.0.5:5432 in it'));
+    expect(await sendTestMessage('email', { smtp: SMTP }, context(), 'me@exemple.fr')).toEqual({
+      ok: false,
+      detail: 'failed',
+    });
+    mail.sendMail.mockRejectedValue(
+      Object.assign(new Error('550 5.1.1 nobody@x'), { code: 'EENVELOPE' }),
+    );
+    expect(await sendTestMessage('email', { smtp: SMTP }, context(), 'me@exemple.fr')).toEqual({
+      ok: false,
+      detail: 'rejected',
+    });
   });
 
   it('a channel with nothing to send through is not configured, and nothing is sent', async () => {
