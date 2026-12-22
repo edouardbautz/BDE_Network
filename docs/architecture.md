@@ -1068,8 +1068,8 @@ recurrenceUntil IS NULL`**, a CHECK of the migration (`Event_repeat_has_an_end`)
 
 ## Automatic backups (`src/lib/backups/`, `qa/backup/`, `docs/en/backups.md`)
 
-The platform backs itself up every night at 03:00 in `bde.timezone`, with nobody there. The aim is one file that is enough to start again on a
-server with nothing, that **has been read again** before it is trusted, and that survives `docker compose down -v`.
+The platform backs itself up every night at 03:00 in `bde.timezone`, with nobody there. The aim is one file that holds the data to start again on a
+server with nothing, that **has been read again** before it is trusted, and that survives `docker compose down -v`. **It holds no key** (see "No key at rest").
 
 - **A folder of the host, not a volume.** `docker-compose.yml` mounts `${BDE_BACKUP_DIR:-./backups/auto}` on `/auto-backups` (the image sets
   `BDE_BACKUP_DIR=/auto-backups`: inside the container the variable is the image's, outside it is the host's path). A named volume goes with
@@ -1096,16 +1096,26 @@ server with nothing, that **has been read again** before it is trusted, and that
     the owner and rights, the system's code and what to do. The check never changes anything (`access(2)`, not a test file), so reading the page changes nothing.
     A test of the compose file plays the step with stand-ins for `chown` and `chmod` (`scripts/compose.test.ts`, Linux), and `qa/backup` plays it for real
     (below).
+- **No key at rest** (`keys.ts`, `download.ts`; the mutation list `qa/mutations/backups.json`). The first versions put `secrets.tar` (`auth_secret`, `settings_key`) in every archive,
+  in clear, so that one file was enough on a server with nothing; whoever could read `backups/auto/` then held the key that opens the sealed settings, one step from the 42
+  secret, the SMTP password and the webhooks. **An archive kept on the server no longer holds any key** (`manifest.secrets` is false); the check reads the keys of the
+  running platform for itself (`readKeys`, `sealingKeyOf`) and never writes them. **The file an owner downloads carries them**: `openDownload` opens the archive in a work folder
+  (`.work-dl-*`, a leftover for the rotation if the server dies meanwhile), adds `secrets.tar` and lists it in the manifest (`secrets: true`, size and SHA-256), packs it again and
+  streams it through the passphrase's encryption; the copy on the server is not touched, nothing but the encrypted bytes leaves, and the audit entry says `keys: true`. The
+  pre-update copies are a `pg_dump` and never held keys. Existing archives that still hold `secrets.tar` are restored as before (and downloaded as they are); the page and the
+  documentation tell the owner to **download a backup regularly and keep it elsewhere, with its passphrase**: it is the only file that restores everything with no secret to type.
+  A restore without keys (`--auto`, a kept archive) on a **server with nothing** leaves that server's own keys: the sealed settings cannot be opened, which is the
+  `secretsStatus` `lost` (or `resealed` when `.env` still has the values) alert of the Settings page, and every session of before is closed; on the **same** server the volume's keys
+  are kept and nothing is lost. `restore.sh` says which case applies.
 - **One archive** (`run.ts`): `database.sql` (`pg_dump --clean --if-exists`, the dump `backup.sh` makes, reached with `PG*` variables
-  built from `DATABASE_URL` by `connection.ts`: the password never on a command line), `secrets.tar` (`auth_secret` and `settings_key`, from the
-  `/secrets` volume or, failing that, from `AUTH_SECRET` / `SETTINGS_KEY`; **not** `postgres_password`: a dump restores into any password), `logo.tar`,
-  `info.txt` and `manifest.json` (size and SHA-256 of each). The archive is made under a temporary name, checked, and **renamed**: a name appears whole or not at all.
+  built from `DATABASE_URL` by `connection.ts`: the password never on a command line), `logo.tar`,
+  `info.txt` and `manifest.json` (size and SHA-256 of each). `postgres_password` is not saved anywhere: a dump restores into any password. The archive is made under a temporary name, checked, and **renamed**: a name appears whole or not at all.
   The names are `bde-auto-<UTC>.tar.gz` (`names.ts`), so `backup.sh --keep` (`bde-backup-*`) and the rotation never touch each other's files, and the
   rotation touches nothing else in the folder.
 - **Read again, not just written** (`verify.ts`): the archive opens and holds exactly what the manifest lists, every SHA-256 matches, the dump ends with PostgreSQL's
   own last line, the dump **loads into a scratch database** (`bde_verify_*`, created and dropped by the platform, `--single-transaction`, `ON_ERROR_STOP`) with
-  migrations and tables in it, and the sealed settings of that copy are **opened with the key found in the archive**, not the running platform's. That last
-  check is the one nobody does until the day it matters (the archive and its keys going together). A server that refuses `CREATE DATABASE`
+  migrations and tables in it, and the sealed settings of that copy are **opened with the keys of the running platform** (the archive has none): the copy and the keys
+  of this server go together, which is the check nobody does until the day it matters, and a `secrets` volume that is not this database's fails it (`verify-secrets`). A server that refuses `CREATE DATABASE`
   (`permission denied`: a managed PostgreSQL) gets the first two checks and the level `read`, which the status says. A failed check deletes the
   new file and leaves every other backup as it was.
 - **Rotation** (`retention.ts`, pure): 7 daily (the newest of each of the last 7 days that have one), 4 weekly (the **oldest** of each of the last 4 weeks, Monday to
@@ -1119,7 +1129,7 @@ server with nothing, that **has been read again** before it is trusted, and that
 - **Failures are codes** (`FailureCode`: `folder`, `space`, `dump`, `secrets`, `archive`, `verify-archive`, `verify-restore`, `verify-secrets`, `unexpected`; `busy` is only answered), logged in
   French on one line with no secret and no output of a tool, and kept in the status. A folder that cannot be created or written (the rights of a rootless Docker, a read-only disk) is `folder`.
 - **Restore** (`scripts/restore.sh`): `--auto [name]` reads the folder through the application's container (so rootless and root-owned files do not matter) and restores the newest or the
-  named one; an archive that holds `secrets.tar` puts the keys back without `--secrets` (which still wins when given); a file ending `.enc` is decrypted first in the image
+  named one; an archive that holds `secrets.tar` (a downloaded file, or an older archive) puts the keys back without `--secrets` (which still wins when given); a file ending `.enc` is decrypted first in the image
   (`openssl` is installed in it) with the passphrase from `BDE_BACKUP_PASSPHRASE` or asked without echo, passed to the container by name and never on a command line. The server only needs Docker.
   `encrypt.ts` writes that format for the download: **`openssl enc` compatible** (`Salted__`, AES-256-CBC, PBKDF2-SHA256, 600 000 rounds), made by Node's `crypto`, nothing of our own;
   `encrypt.test.ts` opens what it writes with the real `openssl`, and the other way round. CBC does not authenticate: the manifest's SHA-256 inside the archive is what says it is whole.
@@ -1148,7 +1158,8 @@ server with nothing, that **has been read again** before it is trusted, and that
   password is not in a command line, every failing step leaves the previous backups and no leftover, the lock, the rotation, a tampered archive), `service.test.ts`, `tick.test.ts` (the first failure of the day, the second day, two days without, the folder that cannot be written, a message that cannot be sent), `notifications/send.test.ts`, `golden-backups.test.ts`, `encrypt.test.ts`,
   `scripts/restore.test.ts` (Linux only: `--auto`, the keys inside, the passphrase), `scripts/compose.test.ts`, and **`qa/backup/run.ts`** (the `backups` job of `qa.yml`): a real compose
   stack with the clock of the platform set to 03:10, the backup made by itself, `docker compose down -v`, a second stack with nothing, `restore.sh --auto`, and the same rows, the
-  invariants, the keys of the old server and the cookie of before still signing in. Mutation-checked (`qa/mutations/backups.json`).
+  invariants, the archive without any key (the key of the old server is nowhere in it), the keys of the new server kept, the cookie of before refused and the Settings page saying the saved
+  secrets could not be opened; then the downloaded file, which brings the keys of the old server and the cookie of before back. Mutation-checked (`qa/mutations/backups.json`).
 
 ## Production image & hardening
 
@@ -1918,8 +1929,9 @@ gives calendar files with the data in them` guards that); the not-found page mar
   of the loop) and then recreated at 03:10, so that the platform makes its backup by itself; the file is `0600` and owned by the application, holds exactly the four files of the
   manifest, was read again in a scratch database that is gone, and nothing half made is left. The owner downloads it (a short passphrase, another origin and a visitor refused, the
   audit entry written once, the file an `openssl` file that holds nothing readable). `docker compose down -v` removes every volume and the backup is still on the host. A second stack
-  with nothing: the archive is put in its folder and `restore.sh --auto` restores it (the same rows table by table, the invariants, the keys of the old server back, the cookie of before
-  still signing the owner in, the sealed settings read), then `restore.sh` refuses a wrong passphrase without touching anything and restores the downloaded file with the right one. Last, the
+  with nothing: the archive is put in its folder and `restore.sh --auto` restores it (the same rows table by table, the invariants, the new server's own keys kept, the cookie of before refused, the Settings page saying the saved secrets
+  could not be opened), then `restore.sh` refuses a wrong passphrase without touching anything and restores the downloaded file with the right one (the keys of the old server back, the
+  cookie of before signing the owner in, the sealed settings readable again). Last, the
   database is stopped at 03:10 (a clock ten minutes later, because the name of a backup is its second): the failure is written down with its reason, the backup that was there is untouched,
   health says 503, and when the database is back the Settings page says that the last attempt failed, why, and that nobody is told by message. The folder is made as a clone makes it
   (`backups/` of the user, Docker making only `backups/auto` in it): a folder made by Docker as root would hide that `scripts/backup.sh`, which `restore.sh` runs first, writes there.

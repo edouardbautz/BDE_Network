@@ -3,7 +3,7 @@
 # Sauvegardes automatiques
 
 La plateforme se sauvegarde **toute seule chaque nuit à 3 h (l'heure de votre BDE), sans que personne n'ait rien à
-faire**. Chaque sauvegarde est **un seul fichier** qui contient la base de données **et** les clés pour la relire, est
+faire**. Chaque sauvegarde est **un seul fichier** qui contient la base de données et le logo, est
 **vérifiée juste après avoir été faite**, et reste sur le serveur **hors des volumes de Docker** : `docker compose
 down -v`, ou la suppression par erreur des volumes de la plateforme, ne l'efface pas.
 
@@ -30,8 +30,8 @@ que `backups/auto/`.
 
 ## Ce qui se passe chaque nuit
 
-1. À 3 h dans le fuseau horaire de votre BDE (`bde.timezone`), la plateforme exporte sa base de données, prend les clés
-   du volume `secrets` et le logo, et écrit une archive.
+1. À 3 h dans le fuseau horaire de votre BDE (`bde.timezone`), la plateforme exporte sa base de données, prend le logo, et
+   écrit une archive.
 2. Elle **la relit** (voir plus bas). Seule une sauvegarde qui a réussi est gardée.
 3. Elle supprime les sauvegardes dont elle n'a plus besoin (voir « Combien sont gardées »).
 
@@ -53,15 +53,21 @@ Une sauvegarde porte le nom du moment où elle a été faite, en UTC : `bde-auto
 | Fichier         | Contenu                                                                                                          |
 | --------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `database.sql`  | **La base de données** : membres, événements, rôles, réglages.                                                   |
-| `secrets.tar`   | **Les clés** : celle qui chiffre les secrets de la plateforme, et celle qui signe les sessions.                  |
 | `logo.tar`      | Le logo envoyé depuis Paramètres (seulement s'il y en a un).                                                     |
 | `info.txt`      | La date et la version de la plateforme.                                                                          |
 | `manifest.json` | La liste de ces fichiers, avec la taille et le SHA-256 de chacun : ce à quoi la vérification ci-dessous compare. |
 
-Le fichier n'est lisible que par l'utilisateur de la plateforme (droits `600`). **Il contient les clés : traitez-le
-comme un mot de passe**, car qui a le fichier a tout. Le mot de passe de PostgreSQL n'y est pas : une sauvegarde se
-restaure sous n'importe quel mot de passe.
+Le fichier n'est lisible que par l'utilisateur de la plateforme (droits `600`). **Il ne contient aucune clé** : celle qui
+chiffre les secrets de la plateforme (le secret de l'application 42, le mot de passe e-mail, les webhooks) et celle qui signe les
+sessions restent dans le volume `secrets`, pour que qui lit ce dossier ne puisse pas les ouvrir. Le mot de passe de PostgreSQL n'y est
+pas non plus : une sauvegarde se restaure sous n'importe quel mot de passe.
 
+> **Pour pouvoir tout restaurer sans ressaisir vos secrets, téléchargez régulièrement une sauvegarde** (voir plus bas) et gardez-la
+> ailleurs que sur ce serveur, avec sa phrase de passe. C'est le seul fichier qui porte les clés. Sans lui, une restauration sur **un autre
+> serveur** remet la base mais vous ressaisissez le secret de l'application 42, le mot de passe e-mail et les webhooks (la page Paramètres
+> dit lesquels), et tout le monde se reconnecte. Sur le même serveur, les clés sont toujours dans le volume `secrets` et rien n'est à
+> ressaisir.
+>
 > **Le dossier est sur le même disque que la plateforme.** Il protège d'une erreur (`down -v`, une mauvaise mise à
 > jour, un volume supprimé), pas de la perte du serveur entier ou de son disque. Copiez le dossier ailleurs de temps en
 > temps.
@@ -77,15 +83,16 @@ Réservée aux propriétaires. La section **Sauvegardes** de la page Paramètres
 
 ### Télécharger une sauvegarde
 
-Les sauvegardes du serveur ne sont pas chiffrées (elles doivent être faites à 3 h sans personne pour taper une phrase de passe). Un fichier
-qui quitte le serveur l'est : **Télécharger** demande une phrase de passe de votre choix, deux fois, de 12 caractères au moins, et chiffre le
+Les sauvegardes du serveur ne sont pas chiffrées (elles doivent être faites à 3 h sans personne pour taper une phrase de passe), et elles
+ne contiennent aucune clé. Un fichier qui quitte le serveur est chiffré, et **il porte les clés de la plateforme** : **Télécharger** demande une phrase de passe de votre choix, deux fois, de 12 caractères au moins, et chiffre le
 fichier avec elle.
 
 - Le fichier s'appelle `bde-auto-….tar.gz.enc` et est au format de `openssl enc` (AES-256, clé dérivée par PBKDF2) : il s'ouvre avec le
   script `restore.sh` ci-dessous, ou à la main avec `openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -md sha256`.
 - **Si vous perdez la phrase de passe, personne ne peut plus ouvrir le fichier, nous non plus.** La plateforme ne la garde pas et ne peut pas
   la retrouver. Les sauvegardes gardées sur le serveur ne sont pas concernées.
-- Le fichier contient toujours la base de données et les clés : qui l'a avec la phrase de passe a tout. Chaque téléchargement est écrit dans le
+- Le fichier contient la base de données **et les clés** (ajoutées au téléchargement, sous la phrase de passe seulement ; la copie du serveur
+  n'est pas modifiée) : qui l'a avec la phrase de passe a tout. Chaque téléchargement est écrit dans le
   journal d'audit (qui, quelle sauvegarde), jamais la phrase de passe.
 
 ## Comment une sauvegarde est vérifiée
@@ -96,8 +103,8 @@ Un fichier écrit n'est pas une sauvegarde qui marche. Juste après avoir fait l
 2. vérifie que l'export est entier (PostgreSQL écrit une dernière ligne quand il l'est) ;
 3. **charge l'export dans une base de contrôle** (créée pour cela, supprimée juste après) et vérifie qu'elle contient
    les migrations et les tables ;
-4. **ouvre les réglages chiffrés avec les clés trouvées dans l'archive**, et non avec celles que la plateforme utilise :
-   c'est la preuve que l'archive et ses clés vont ensemble.
+4. **ouvre les réglages chiffrés de la copie avec les clés que la plateforme a aujourd'hui** : c'est la preuve que la sauvegarde et les
+   clés de ce serveur vont ensemble.
 
 Une sauvegarde qui échoue à l'une de ces étapes est supprimée, et les précédentes restent. Quand le serveur de base de
 données ne laisse pas la plateforme créer une base de contrôle (un PostgreSQL géré), seules les étapes 1 et 2 sont
@@ -133,17 +140,19 @@ ou une en particulier (la liste est affichée si le nom est faux) :
 ```
 
 Le script explique ce qu'il va faire et demande de taper `RESTAURER`. Il fait d'abord une copie de sécurité de l'état
-actuel, remplace la base, remet les clés et le logo de la sauvegarde, et redémarre la plateforme. Les clés sont dans la
-sauvegarde : aucun autre fichier n'est nécessaire.
+actuel, remplace la base, remet le logo, et redémarre la plateforme. Une sauvegarde gardée sur le serveur ne contient aucune clé : sur le serveur
+d'où elle vient, les clés du volume `secrets` sont conservées et rien d'autre n'est nécessaire.
 
 **Sur un serveur neuf** (l'ancien est perdu) : installez Docker, récupérez le projet (`git clone`), lancez `docker
 compose up -d` (aucun `.env` n'est nécessaire), copiez le fichier de sauvegarde dans `backups/auto/` du nouveau
-serveur, puis `./scripts/restore.sh --auto`. Le BDE est de retour tel qu'il était, et les personnes qui étaient
-connectées le sont toujours.
+serveur, puis `./scripts/restore.sh --auto`. Le BDE est de retour avec ses données. Le nouveau serveur a ses propres clés : la page
+Paramètres dit que les secrets enregistrés ne peuvent pas être lus, vous ressaisissez le secret de l'application 42, le mot de passe e-mail
+et les webhooks, et tout le monde se reconnecte. **Pour l'éviter, restaurez depuis un fichier téléchargé (ci-dessous).**
 
 **Depuis un fichier téléchargé** : mettez le fichier `.enc` où vous voulez sur le nouveau serveur et donnez son chemin. Le script demande la
 phrase de passe (rien ne s'affiche pendant la saisie ; `BDE_BACKUP_PASSPHRASE` dans l'environnement fait de même pour un script). Une
-mauvaise phrase de passe l'arrête avant que quoi que ce soit soit touché.
+mauvaise phrase de passe l'arrête avant que quoi que ce soit soit touché. Ce fichier porte les clés : la plateforme revient **exactement
+comme elle était**, sans rien ressaisir, et les personnes qui étaient connectées le sont toujours.
 
 ```text
 ./scripts/restore.sh ~/bde-auto-2026-10-25_02-00-03Z.tar.gz.enc
@@ -209,7 +218,7 @@ Un échec vient avec une raison :
 | `archive`        | L'archive n'a pas pu être écrite.                                                  | Vérifiez le disque.                                                       |
 | `verify-archive` | Le fichier écrit n'est pas ce que dit le manifeste (disque abîmé, archive coupée). | Vérifiez le disque ; les sauvegardes précédentes sont intactes.           |
 | `verify-restore` | L'export ne se charge pas dans une base de contrôle.                               | Gardez les journaux et demandez de l'aide : la base est peut-être abîmée. |
-| `verify-secrets` | Les clés de l'archive n'ouvrent pas les réglages chiffrés.                         | Le volume `secrets` n'est pas celui de cette base.                        |
+| `verify-secrets` | Les clés de la plateforme n'ouvrent pas les réglages chiffrés de la copie.         | Le volume `secrets` n'est pas celui de cette base.                        |
 | `unexpected`     | Tout le reste.                                                                     | Lisez les journaux.                                                       |
 
 Une sauvegarde échouée ne remplace jamais une bonne : les sauvegardes précédentes restent telles qu'elles étaient.

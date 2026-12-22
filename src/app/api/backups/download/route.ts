@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { logAuditEvent } from '@/lib/audit-log';
 import { openDownload } from '@/lib/backups/download';
-import { backupDir } from '@/lib/backups/service';
+import { backupDir, secretsDir } from '@/lib/backups/service';
 import { getSettingsOwner } from '@/lib/settings/access';
 
 export const dynamic = 'force-dynamic';
@@ -46,8 +46,16 @@ export async function POST(request: Request) {
     dir: backupDir(),
     name: body.name,
     passphrase: body.passphrase,
+    keys: {
+      secretsDir: secretsDir(),
+      env: { AUTH_SECRET: process.env.AUTH_SECRET, SETTINGS_KEY: process.env.SETTINGS_KEY },
+    },
   });
-  if (!download.ok) return refusal(download.refusal, download.refusal === 'missing' ? 404 : 400);
+  if (!download.ok) {
+    const status =
+      download.refusal === 'missing' ? 404 : download.refusal === 'unreadable' ? 500 : 400;
+    return refusal(download.refusal, status);
+  }
 
   await logAuditEvent({
     actorLogin: session.user.login,
@@ -55,7 +63,7 @@ export async function POST(request: Request) {
     action: 'backup.download',
     targetType: 'Backup',
     targetLabel: String(body.name),
-    metadata: { encrypted: true },
+    metadata: { encrypted: true, keys: download.withKeys },
   });
 
   return new Response(download.stream, {

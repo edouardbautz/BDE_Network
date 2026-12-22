@@ -215,6 +215,18 @@ describe.skipIf(!hasShell || process.platform === 'win32')(
         expect(result.stdout).not.toMatch(/Rappel/);
       });
 
+      it('restores a backup kept on the server, which holds no keys: the volume of the keys is left alone, and the reminder says what to do on a new server', () => {
+        const result = restore('backup.tar.gz', '--yes');
+        expect(result.status, result.stderr).toBe(0);
+        expect(docker().some((line) => line.includes('psql'))).toBe(true);
+        // (the safety copy reads the volume; nothing is written to it)
+        expect(docker().some((line) => line.includes('tar app -xf - -C /secrets'))).toBe(false);
+        expect(result.stdout).toMatch(/ne contient pas les clés/);
+        expect(result.stdout).toMatch(/Rappel/);
+        expect(result.stdout).toMatch(/ressaisir/);
+        expect(result.stdout).toMatch(/téléchargez régulièrement une sauvegarde/);
+      });
+
       it('lets an archive of keys given by hand replace the one inside', () => {
         const result = restore('auto.tar.gz', '--secrets', 'secrets.tar', '--yes');
         // secrets.tar is not a gzip: the check of the keys archive refuses it before anything is touched

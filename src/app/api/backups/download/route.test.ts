@@ -1,8 +1,10 @@
 // @vitest-environment node
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { realExec } from '@/lib/backups/exec';
 import { archiveName } from '@/lib/backups/names';
 
 /**
@@ -18,7 +20,11 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@/lib/settings/access', () => ({ getSettingsOwner: mocks.manager }));
 vi.mock('@/lib/audit-log', () => ({ logAuditEvent: mocks.audit }));
-vi.mock('@/lib/backups/service', () => ({ backupDir: () => mocks.dir }));
+vi.mock('@/lib/backups/service', () => ({
+  backupDir: () => mocks.dir,
+  // no volume of keys here: a file that is not an archive is sent as it is
+  secretsDir: () => join(mocks.dir, 'no-secrets-here'),
+}));
 
 const { POST } = await import('./route');
 
@@ -132,7 +138,45 @@ describe('the file', () => {
       targetType: 'Backup',
       targetLabel: NAME,
     });
+    expect(entry.metadata).toEqual({ encrypted: true, keys: false });
     expect(JSON.stringify(entry)).not.toContain(PASS);
+  });
+
+  it('says in the audit entry that the keys left with the file, and never what they are', async () => {
+    const sql = 'CREATE TABLE "User" ();\n';
+    const work = join(mocks.dir, 'made');
+    mkdirSync(work);
+    writeFileSync(join(work, 'database.sql'), sql);
+    writeFileSync(
+      join(work, 'manifest.json'),
+      JSON.stringify({
+        format: 1,
+        createdAt: '2026-10-26T02:00:00Z',
+        version: '1.6.0',
+        timeZone: 'UTC',
+        secrets: false,
+        logo: false,
+        files: {
+          'database.sql': {
+            bytes: sql.length,
+            sha256: createHash('sha256').update(sql).digest('hex'),
+          },
+        },
+      }),
+    );
+    await realExec('tar', ['-czf', NAME, '-C', 'made', 'database.sql', 'manifest.json'], {
+      cwd: mocks.dir,
+    });
+    const keys = join(mocks.dir, 'no-secrets-here');
+    mkdirSync(keys);
+    writeFileSync(join(keys, 'settings_key'), 'a-settings-key-that-must-not-be-logged');
+
+    const response = await post({ name: NAME, passphrase: PASS });
+    expect(response.status).toBe(200);
+    await response.arrayBuffer();
+    const entry = mocks.audit.mock.calls[0]?.[0];
+    expect(entry.metadata).toEqual({ encrypted: true, keys: true });
+    expect(JSON.stringify(entry)).not.toContain('a-settings-key');
   });
 
   it('does not leave if the audit entry cannot be written', async () => {

@@ -110,6 +110,15 @@ describe('the backups section', () => {
     expect(screen.getByText(/remise dans une base de contrôle/)).toBeInTheDocument();
   });
 
+  it('says plainly that only a downloaded backup carries the keys, and what a restore without it asks again', async () => {
+    await renderSection();
+    expect(screen.getByText('Pour tout restaurer sans ressaisir vos secrets')).toBeInTheDocument();
+    expect(screen.getByText(/Téléchargez régulièrement une sauvegarde/)).toBeInTheDocument();
+    expect(screen.getByText(/la seule à porter les clés/)).toBeInTheDocument();
+    expect(screen.getByText(/ressaisir la clé de l’application 42/)).toBeInTheDocument();
+    expect(screen.queryByText(/et les clés pour la relire/)).not.toBeInTheDocument();
+  });
+
   it('lists the backups kept with a download for each, named with its date', async () => {
     await renderSection();
     const table = screen.getByRole('table');
@@ -174,7 +183,7 @@ describe('the backups section', () => {
     cleanup();
     await renderSection({}, 'verify-secrets');
     expect(
-      screen.getByText(/La sauvegarde a échoué : les clés de l’archive n’ouvrent pas/),
+      screen.getByText(/La sauvegarde a échoué : les clés de la plateforme n’ouvrent pas/),
     ).toBeInTheDocument();
     cleanup();
     await renderSection({}, 'busy');
