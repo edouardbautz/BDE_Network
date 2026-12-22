@@ -1519,9 +1519,9 @@
   },
   "hostile/intraRequested": {
     "discord": {
-      "title": "📥  @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+      "title": "📥  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
       "color": 14362487,
-      "description": "-# PUBLICATION DEMANDÉE SUR L'INTRA\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n​",
+      "description": "-# PUBLICATION DEMANDÉE SUR L'INTRA\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​",
       "fields": [
         {
           "name": "📋  Pour l'intra",
@@ -1529,12 +1529,12 @@
         },
         {
           "name": "📨  Demandé par",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
           "inline": true
         },
         {
           "name": "🔁  Répétition",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_"
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_"
         }
       ],
       "footer": {
@@ -1639,18 +1639,18 @@
   },
   "hostile/intraChanged": {
     "discord": {
-      "title": "🔄  @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+      "title": "🔄  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
       "color": 14362487,
-      "description": "-# ÉVÉNEMENT MODIFIÉ : METTRE L'INTRA À JOUR\n​\n### 🔄  Ce qui a changé\n> Nom : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_ (avant) → @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n> Description : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_ (avant) → @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n> Localisation : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_ (avant) → @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n> Nombre max de personnes : 60 → 80\n> Date à retirer : 03/10/2026 20:00 → 23:30\n> Date à ajouter : 17/10/2026 20:00 → 23:30\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n​",
+      "description": "-# ÉVÉNEMENT MODIFIÉ : METTRE L'INTRA À JOUR\n​\n### 🔄  Ce qui a changé\n> Nom : @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_ (avant) → @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n> Description : @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_ (avant) → @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n> Localisation : @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_ (avant) → @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n> Nombre max de personnes : 60 → 80\n> Date à retirer : 03/10/2026 20:00 → 23:30\n> Date à ajouter : 17/10/2026 20:00 → 23:30\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​",
       "fields": [
         {
           "name": "🛡️  Modifié par",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
           "inline": true
         },
         {
           "name": "🔁  Répétition",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_"
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_"
         }
       ],
       "footer": {
@@ -1748,18 +1748,18 @@
   },
   "hostile/intraCancelled": {
     "discord": {
-      "title": "🗑️  @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+      "title": "🗑️  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
       "color": 14362487,
-      "description": "-# ÉVÉNEMENT RETIRÉ : À RETIRER DE L'INTRA\n​\n### 💬  Motif\n> L'événement a été supprimé.\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n​",
+      "description": "-# ÉVÉNEMENT RETIRÉ : À RETIRER DE L'INTRA\n​\n### 💬  Motif\n> L'événement a été supprimé.\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​",
       "fields": [
         {
           "name": "🛡️  Retiré par",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
           "inline": true
         },
         {
           "name": "🔁  Répétition",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_"
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_"
         }
       ],
       "footer": {
@@ -1857,18 +1857,18 @@
   },
   "hostile/intraPublished": {
     "discord": {
-      "title": "📢  @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+      "title": "📢  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
       "color": 14362487,
-      "description": "-# ÉVÉNEMENT PUBLIÉ SUR L'INTRA\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n​",
+      "description": "-# ÉVÉNEMENT PUBLIÉ SUR L'INTRA\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​",
       "fields": [
         {
           "name": "🛡️  Publié par",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
           "inline": true
         },
         {
           "name": "🔁  Répétition",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_"
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_"
         }
       ],
       "footer": {
@@ -1963,18 +1963,18 @@
   },
   "hostile/intraRefused": {
     "discord": {
-      "title": "⛔  @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+      "title": "⛔  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
       "color": 14362487,
-      "description": "-# PUBLICATION REFUSÉE SUR L'INTRA\n​\n### 💬  Motif\n> @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n​",
+      "description": "-# PUBLICATION REFUSÉE SUR L'INTRA\n​\n### 💬  Motif\n> @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​",
       "fields": [
         {
           "name": "🛡️  Refusé par",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_",
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
           "inline": true
         },
         {
           "name": "🔁  Répétition",
-          "value": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_"
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_"
         }
       ],
       "footer": {

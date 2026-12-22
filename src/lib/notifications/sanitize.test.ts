@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  defuseDiscordLinks,
   defuseMentions,
   neutralizeEmbedForDiscord,
   neutralizeForDiscord,
@@ -131,5 +132,35 @@ describe('defuseMentions', () => {
     expect(defuseMentions('<!channel> <@U1> a@b.fr @paula @herein')).toBe(
       '<!channel> <@U1> a@b.fr @paula @herein',
     );
+  });
+});
+
+describe('defuseDiscordLinks', () => {
+  const masked = '[Billetterie](https://example.org)';
+  /** What Discord draws as a link: words in brackets, then an address in parentheses with nothing between. */
+  const makesALink = (text: string) => /\[[^\]]*\]\([^)]*\)/.test(text);
+
+  it('ends a masked link and leaves the words and the address readable', () => {
+    const out = defuseDiscordLinks(masked);
+    expect(makesALink(masked)).toBe(true);
+    expect(makesALink(out)).toBe(false);
+    expect(out.replace(ZWSP, '')).toBe(masked);
+  });
+
+  it('reaches every string of the facts, however deep, and leaves dates and other values alone', () => {
+    const date = new Date('2026-10-06T12:00:00Z');
+    const out = defuseDiscordLinks({
+      title: masked,
+      names: [masked, 'plain'],
+      review: { comment: masked },
+      start: date,
+      count: 3,
+      none: null,
+    });
+    expect(makesALink(JSON.stringify(out))).toBe(false);
+    expect(out.start).toBe(date);
+    expect(out.count).toBe(3);
+    expect(out.none).toBeNull();
+    expect(out.names[1]).toBe('plain');
   });
 });

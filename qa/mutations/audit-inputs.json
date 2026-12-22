@@ -1,0 +1,72 @@
+[
+  [
+    "links: the event card does not defuse what members typed",
+    "src/lib/events/discord-embed.ts",
+    "const data = defuseDiscordLinks(facts);",
+    "const data = facts;",
+    ["src/lib/events/discord-embed.test.ts"]
+  ],
+  [
+    "links: the member card does not defuse what members typed",
+    "src/lib/members/discord-embed.ts",
+    "const member = defuseDiscordLinks(facts);",
+    "const member = facts;",
+    ["src/lib/members/discord-embed.test.ts"]
+  ],
+  [
+    "links: the helper does not go into lists",
+    "src/lib/notifications/sanitize.ts",
+    "value.map((item) => defuseDiscordLinks(item))",
+    "value",
+    ["src/lib/notifications/sanitize.test.ts"]
+  ],
+  [
+    "links: the helper does not go into objects",
+    "src/lib/notifications/sanitize.ts",
+    "[key, defuseDiscordLinks(item)]",
+    "[key, item]",
+    ["src/lib/notifications/sanitize.test.ts"]
+  ],
+  [
+    "mail test: the raw error goes back",
+    "src/lib/setup/notify-test.ts",
+    "channel === 'email' ? describeMailError(error) : describeSendError(error, secrets)",
+    "describeSendError(error, secrets)",
+    ["src/lib/setup/notify-test.test.ts"]
+  ],
+  [
+    "mail test: a refused port is told apart",
+    "src/lib/setup/notify-test.ts",
+    "|ECONNREFUSED|",
+    "|",
+    ["src/lib/setup/notify-test.test.ts"]
+  ],
+  [
+    "mail test: a server that is not SMTP is told apart",
+    "src/lib/setup/notify-test.ts",
+    "|EPROTOCOL|",
+    "|",
+    ["src/lib/setup/notify-test.test.ts"]
+  ],
+  [
+    "method guard: nothing is refused",
+    "docker/method-guard.cjs",
+    "!ALLOWED.includes(request.method)",
+    "false",
+    ["docker/method-guard.test.ts"]
+  ],
+  [
+    "method guard: PATCH is refused",
+    "docker/method-guard.cjs",
+    "'PUT', 'PATCH', 'DELETE'",
+    "'PUT', 'DELETE'",
+    ["docker/method-guard.test.ts"]
+  ],
+  [
+    "method guard: the supervisor does not load it",
+    "docker/start.mjs",
+    "args: ['--require', '/opt/start/method-guard.cjs', 'server.js']",
+    "args: ['server.js']",
+    ["docker/method-guard.test.ts"]
+  ]
+]

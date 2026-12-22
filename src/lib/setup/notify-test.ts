@@ -31,6 +31,30 @@ export function describeSendError(error: unknown, secrets: readonly string[] = [
   return text.replace(/https?:\/\/\S+/g, '<url>').slice(0, 200);
 }
 
+/** What a mail test may say of a failure: one word of this list, never what the server or the network answered. */
+export type MailFailure = 'authentication' | 'rejected' | 'connection' | 'failed';
+
+/**
+ * The mail server of a test is the one that was typed, so the test is a way to knock at any address the platform can reach (a port
+ * of the database, a metadata service): what each refusal says would tell the owner which doors are open (audit of v1.6.0). The answer
+ * is therefore one of four words, and every way of not reaching a server (refused, unreachable, silent, not an SMTP server, no TLS) is
+ * the same one.
+ */
+export function describeMailError(error: unknown): MailFailure {
+  const code = error instanceof Error ? (error as Error & { code?: unknown }).code : undefined;
+  if (code === 'EAUTH') return 'authentication';
+  if (code === 'EENVELOPE' || code === 'EMESSAGE') return 'rejected';
+  if (
+    typeof code === 'string' &&
+    /^(ECONNECTION|ETIMEDOUT|ESOCKET|EDNS|ECONNREFUSED|ENOTFOUND|EPROTOCOL|ETLS|ECONNRESET|EHOSTUNREACH|ENETUNREACH)$/.test(
+      code,
+    )
+  ) {
+    return 'connection';
+  }
+  return 'failed';
+}
+
 /**
  * Sends the test message of ONE channel, through the very adapter a real notification uses and with what was typed (or saved) for
  * that channel: if it arrives, the channel works, and the card or the e-mail shows how it will look. A failure is a short
@@ -62,6 +86,9 @@ export async function sendTestMessage(
     }
     return { ok: true };
   } catch (error) {
-    return { ok: false, detail: describeSendError(error, secrets) };
+    return {
+      ok: false,
+      detail: channel === 'email' ? describeMailError(error) : describeSendError(error, secrets),
+    };
   }
 }

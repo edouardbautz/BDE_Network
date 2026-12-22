@@ -620,7 +620,7 @@ app` shows it); warnings (placeholder owner `votre-login-42`, public `http://` `
   or saved for that channel only (`parseChannelForTest`: a typo in another channel does not stop it), by **the adapter a real
   notification uses** (constructed with the typed webhook or server) and with **the real card or e-mail** of an invented event, kind
   `test` of the event builders: the person sees their channel as it will look, with the name, the colour and (installed) the logo. A
-  failure is a short reason, with no address and no secret.
+  failure is a short reason, with no address and no secret. **A mail test says one of four words** (`describeMailError`: `authentication`, `rejected`, `connection`, `failed`): the mail server is the one typed, so the test is a way to knock at any address the platform can reach, and what each refusal says (a closed port, an open one that is not SMTP, a metadata service) would tell which doors are open. Every way of not reaching a server is `connection`.
 - `src/lib/notifications/`: `NotificationAdapter` interface, adapters for email (nodemailer/SMTP),
   Discord webhook and Slack webhook. `notify(channel, message)` and `notifyMany(channel, messages)` send through one channel. The events
   module sends `eventConfirmed` / `eventReminder` and, for the proposal circuit, `eventProposed` / `eventApproved` /
@@ -638,6 +638,7 @@ app` shows it); warnings (placeholder owner `votre-login-42`, public `http://` `
   also sends `allowed_mentions: { parse: [] }`) — every caller gets it, a new adapter must do the same (the one exception is the message above a card, `TrustedText`, see "Mentions").
   A member-notification channel that is not set up in `.env` is a **startup warning, not an error**
   (`env.ts`): those keys sat in every config before they sent anything.
+- **A link a member typed is not a link of the card** (`defuseDiscordLinks`, `notifications/sanitize.ts`; audit of v1.6.0). Discord draws `[Ticket office](https://elsewhere)` as a link that says one thing and goes to another, inside a card that carries the BDE's name and logo. The two Discord builders (`buildEventEmbed`, `buildMemberEmbed`) run the facts they are given through it first: a zero-width space between `]` and `(`, in every string at any depth, so the title, the place, the names, the comment of a refusal and the template's variables are all covered; the links the platform writes itself (the title's address, the buttons) are added after. Mentions were already neutralized by the adapter. Slack escapes `<`, which is the only way to make a link there.
 - **Discord cards** (`docs/en/notifications.md`). On the `discord` channel a notification is an _embed_, built
   next to what it says (`events/discord-embed.ts`, `members/discord-embed.ts`) on the Discord-specific parts
   in `notifications/discord-embed.ts` (colours, `<t:…>` date markup, `fitEmbed` = every limit of Discord:
@@ -1359,6 +1360,7 @@ vX.Y.Z`. **The GitHub release is created by the maintainer, not by the workflow*
   people, PostgreSQL at 70 MiB, 157 MiB with five years of data), and the test fails for a service that runs without them. Nothing needs to change
   in the image for these: `BDE_STACK` stays as it is. The data grows by about 1 MiB a year over the 8.2 MiB of an empty database (`qa/optim`, `growth`),
   and the audit log by 0.2 MiB: nothing is purged.
+- **A method the platform does not answer is a 405** (`docker/method-guard.cjs`, loaded by the supervisor with `node --require … server.js`; audit of v1.6.0). Next.js cannot build a request for TRACE and the like: it fails with a 500, a stack trace in the logs and none of the platform's headers, for anybody, signed in or not. **That happens before `src/proxy.ts` is given the request** (a first attempt there passed its unit test, which could only build requests the `Request` class accepts, and failed against the real image: `'TRACE' HTTP method is unsupported`), so it is answered on the HTTP server itself: the guard wraps `http.Server.prototype.emit` and answers `405` with `Allow` for any method outside `GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS`, before any listener. It is a flag of the start command, not of `NODE_OPTIONS`, so that a server that sets its own `NODE_OPTIONS` keeps it. `docker/method-guard.test.ts` plays it in a child process with a real server; the `headers` attack suite sends a raw TRACE and PROPFIND to the real image.
 - **Security headers** (`src/lib/security-headers.ts`, wired in `next.config.ts`): CSP (production
   only; `'unsafe-inline'` is needed by Next hydration and next-themes; no `upgrade-insecure-requests`
   so an instance without an HTTPS proxy still works; profile pictures from `cdn.intra.42.fr`),

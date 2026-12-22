@@ -201,3 +201,24 @@ describe('buildEventEmbed', () => {
     expect(embed).not.toHaveProperty('thumbnail');
   });
 });
+
+describe('a link a member typed', () => {
+  const masked = '[Billetterie](https://example.org)';
+  const anyLink = /\[[^\]]*\]\([^)]*\)/;
+
+  it('never becomes a link of the card, in a title, a place, a description or a name', () => {
+    const embed = build({
+      title: masked,
+      location: masked,
+      description: masked,
+      assigneeNames: [masked],
+      categoryLabel: masked,
+    });
+    expect(anyLink.test(JSON.stringify(embed))).toBe(false);
+  });
+
+  it('still writes the link of the platform (the title goes to the event)', () => {
+    const embed = build({ url: 'https://bde.example.fr/fr/events/e1' });
+    expect(embed.url).toBe('https://bde.example.fr/fr/events/e1');
+  });
+});

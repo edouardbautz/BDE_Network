@@ -1,3 +1,4 @@
+import { request as httpRequest } from 'node:http';
 import type { Platform } from '../access/http';
 import type { PersonaKey } from '../personas';
 import { Report, send, type Response2 } from './core';
@@ -200,6 +201,34 @@ export async function checkHeaders(platform: Platform, report: Report): Promise<
       !preflight.headers.get('access-control-allow-credentials'),
     `status ${preflight.status}`,
   );
+
+  // A method the platform does not answer (TRACE, which fetch refuses to send, so a raw request) is a 405 with the answer of the
+  // platform, never Next.js's failure: a 500 with no header, and a stack trace in the logs for whoever asks (audit of v1.6.0).
+  for (const method of ['TRACE', 'PROPFIND']) {
+    for (const path of ['/fr', '/api/health']) {
+      const answer = await new Promise<{ status: number; allow: string; nosniff: string }>(
+        (resolve, reject) => {
+          const url = new URL(path, platform.base);
+          const call = httpRequest(url, { method }, (response) => {
+            response.resume();
+            resolve({
+              status: response.statusCode ?? 0,
+              allow: String(response.headers.allow ?? ''),
+              nosniff: String(response.headers['x-content-type-options'] ?? ''),
+            });
+          });
+          call.on('error', reject);
+          call.end();
+        },
+      );
+      report.check(
+        'headers',
+        `${method} ${path} is a 405 that says what is allowed`,
+        answer.status === 405 && answer.allow.includes('GET') && answer.nosniff === 'nosniff',
+        `status ${answer.status}, allow "${answer.allow}"`,
+      );
+    }
+  }
 
   // The cookies of the sign-in are HttpOnly, SameSite, and never readable by a script.
   const csrf = await fetch(`${platform.base}/api/auth/csrf`, { redirect: 'manual' });
