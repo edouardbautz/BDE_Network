@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import {
   chmodSync,
   copyFileSync,
@@ -38,6 +39,8 @@ const DOCKER_STUB = `#!/bin/sh
 echo "docker $*" >> "$STUB_LOG"
 case "$*" in
   *"ps --status running"*) echo postgres ;;
+  *BDE_OWNER_CHECK*) if [ -f "$STUB_DIR/foreign-owner" ]; then printf '1001\n1234\n'; else printf '1001\n1001\n'; fi ;;
+  *BDE_CHECK_JS*) cat > /dev/null; if [ -f "$STUB_DIR/bad-manifest" ]; then echo "database.sql : ne correspond pas au manifeste"; exit 4; fi; if [ -f "$STUB_DIR/no-manifest" ]; then exit 3; fi; exit 0 ;;
   *"--entrypoint ls app -1 /auto-backups/pre-update /legacy-backups"*) echo "pre-update_20261015T101530Z_v1.1.0.sql.gz" ;;
   *"--entrypoint sh app -c"*"/auto-backups/pre-update/"*) gzip -c "$STUB_DIR/database.sql" ;;
   *"--entrypoint ls app -1 /auto-backups"*) printf 'bde-auto-2026-10-25_02-00-00Z.tar.gz\nbde-auto-2026-10-26_02-00-00Z.tar.gz\n' ;;
@@ -203,6 +206,51 @@ describe.skipIf(!hasShell || process.platform === 'win32')(
         expect(docker().some((line) => line.includes('psql'))).toBe(false);
       });
 
+      it('--auto refuses an archive that the application did not write (the folder can be open to every user of the machine)', () => {
+        writeFileSync(join(work, 'foreign-owner'), '');
+        const result = restore('--auto', '--yes');
+        expect(result.status).not.toBe(0);
+        expect(result.stderr).toMatch(/n'appartient pas à l'utilisateur de l'application/);
+        expect(result.stderr).toMatch(/Rien n'a été modifié/);
+        // nothing was read from it, and nothing was touched
+        expect(docker().some((line) => line.includes('--entrypoint cat app /auto-backups/'))).toBe(
+          false,
+        );
+        expect(docker().some((line) => line.includes('psql'))).toBe(false);
+        expect(docker().some((line) => line.includes('stop app'))).toBe(false);
+      });
+
+      it('refuses an archive that does not match its manifest, before anything is touched', () => {
+        writeFileSync(join(work, 'bad-manifest'), '');
+        for (const args of [
+          ['--auto', '--yes'],
+          ['auto.tar.gz', '--yes'],
+        ]) {
+          writeFileSync(log, '');
+          const result = restore(...args);
+          expect(result.status, args.join(' ')).not.toBe(0);
+          expect(result.stderr).toMatch(/ne correspond pas à son manifeste/);
+          expect(result.stderr).toMatch(/Rien n'a été modifié/);
+          expect(docker().some((line) => line.includes('psql'))).toBe(false);
+          expect(
+            docker().some((line) => line.includes('backup.sh') || line.includes('pg_dump')),
+          ).toBe(false);
+        }
+      });
+
+      it("refuses an archive of the platform's own name that has no manifest, and accepts one of backup.sh that has none", () => {
+        writeFileSync(join(work, 'no-manifest'), '');
+        const named = restore('--auto', '--yes');
+        expect(named.status).not.toBe(0);
+        expect(named.stderr).toMatch(/n'a pas de manifeste/);
+        expect(docker().some((line) => line.includes('psql'))).toBe(false);
+
+        writeFileSync(log, '');
+        const byHand = restore('backup.tar.gz', '--yes');
+        expect(byHand.status, byHand.stderr).toBe(0);
+        expect(docker().some((line) => line.includes('psql'))).toBe(true);
+      });
+
       it('--auto does not mix with a file or with --pre-update', () => {
         expect(restore('--auto', 'backup.tar.gz', '--yes').status).toBe(2);
         expect(restore('--auto', '--pre-update', '--yes').status).toBe(2);
@@ -307,3 +355,70 @@ describe.skipIf(!hasShell || process.platform === 'win32')(
     });
   },
 );
+
+/**
+ * The check of the manifest that restore.sh runs in the application's image (`BDE_CHECK_JS`), played here with the real program on real
+ * folders: what the platform writes (`manifest.json`: the size and the SHA-256 of each file) must be what is in the archive, and nothing
+ * else may be in it. The audit of v1.6.0 found that the script never read the manifest.
+ */
+describe('the manifest check of restore.sh', () => {
+  const script = /BDE_CHECK_JS='([\s\S]*?)'\n/.exec(
+    readFileSync(join(process.cwd(), 'scripts', 'restore.sh'), 'utf8'),
+  )![1]!;
+  let folder: string;
+  beforeEach(() => {
+    folder = mkdtempSync(join(tmpdir(), 'bde-manifest-'));
+  });
+  afterEach(() => rmSync(folder, { recursive: true, force: true }));
+
+  const sha = (text: string) => createHash('sha256').update(text).digest('hex');
+  const write = (files: Record<string, string>, manifest?: object) => {
+    for (const [name, text] of Object.entries(files)) writeFileSync(join(folder, name), text);
+    const entries = Object.fromEntries(
+      Object.entries(files).map(([name, text]) => [
+        name,
+        { bytes: Buffer.byteLength(text), sha256: sha(text) },
+      ]),
+    );
+    if (manifest !== null)
+      writeFileSync(
+        join(folder, 'manifest.json'),
+        JSON.stringify(manifest ?? { format: 1, files: entries }),
+      );
+  };
+  const check = () => spawnSync(process.execPath, ['-e', script, folder], { encoding: 'utf8' });
+
+  it('accepts an archive that is what its manifest says', () => {
+    write({ 'database.sql': 'SELECT 1;', 'info.txt': 'note' });
+    expect(check().status).toBe(0);
+  });
+
+  it('refuses a file that was changed, with its name', () => {
+    write({ 'database.sql': 'SELECT 1;', 'info.txt': 'note' });
+    writeFileSync(join(folder, 'database.sql'), 'DROP TABLE "User";');
+    const result = check();
+    expect(result.status).toBe(4);
+    expect(result.stdout).toMatch(/database\.sql/);
+  });
+
+  it('refuses a file the manifest does not list, a listed one that is missing, and a name that leaves the folder', () => {
+    write({ 'database.sql': 'SELECT 1;' });
+    writeFileSync(join(folder, 'secrets.tar'), 'a key the manifest never heard of');
+    expect(check().status).toBe(4);
+    rmSync(join(folder, 'secrets.tar'));
+    expect(check().status).toBe(0);
+    rmSync(join(folder, 'database.sql'));
+    expect(check().status).toBe(4);
+    write({}, { format: 1, files: { '../database.sql': { bytes: 0, sha256: sha('') } } });
+    expect(check().status).toBe(4);
+  });
+
+  it('says there is no manifest with its own code (3), and refuses one that is not a manifest', () => {
+    write({ 'database.sql': 'SELECT 1;' }, null as unknown as object);
+    expect(check().status).toBe(3);
+    writeFileSync(join(folder, 'manifest.json'), '{"format":1}');
+    expect(check().status).toBe(4);
+    writeFileSync(join(folder, 'manifest.json'), 'not json');
+    expect(check().status).toBe(3);
+  });
+});

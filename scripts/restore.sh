@@ -218,6 +218,18 @@ else
       printf '%s\n' "$AVAILABLE" >&2
       exit 1
     fi
+    # Une archive que l'application n'a pas écrite n'est pas restaurée : quand le dossier est ouvert à tous (le repli « chmod 1777 »
+    # d'un système de fichiers qui refuse le changement de propriétaire), un utilisateur de la machine peut y déposer un fichier à lui,
+    # que cette restauration (qui remplace la base et peut remplacer les clés) prendrait pour une sauvegarde.
+    OWNERS="$(docker compose run --rm --no-deps -T --entrypoint sh app -c ': BDE_OWNER_CHECK; id -u; stat -c %u "/auto-backups/$1"' sh "$AUTO_NAME" 2>/dev/null || true)"
+    APP_UID="$(printf '%s\n' "$OWNERS" | sed -n 1p)"
+    FILE_UID="$(printf '%s\n' "$OWNERS" | sed -n 2p)"
+    if [ -z "$APP_UID" ] || [ "$FILE_UID" != "$APP_UID" ]; then
+      echo "« $AUTO_NAME » n'appartient pas à l'utilisateur de l'application (propriétaire : ${FILE_UID:-inconnu}, attendu : ${APP_UID:-inconnu})." >&2
+      echo "Seule une archive écrite par la plateforme est restaurée par --auto. Rien n'a été modifié." >&2
+      echo "(Une archive que vous avez vous-même copiée dans ce dossier : donnez son chemin à la place de --auto.)" >&2
+      exit 1
+    fi
     FILE="$AUTO_NAME"
     ARCHIVE="$WORK/archive.tar.gz"
     docker compose run --rm --no-deps -T --entrypoint cat app "/auto-backups/$AUTO_NAME" >"$ARCHIVE"
@@ -252,6 +264,44 @@ else
     echo "(Un fichier .enc demande la bonne phrase de passe : une mauvaise donne parfois un contenu illisible.)" >&2
     exit 1
   fi
+  # Le manifeste (manifest.json) dit ce que l'archive contient et la somme SHA-256 de chaque fichier : on le relit AVANT de toucher à
+  # quoi que ce soit. Une archive de la plateforme (bde-auto-…) doit en avoir un ; celles de backup.sh n'en ont pas.
+  BDE_CHECK_JS='const fs=require("fs"),c=require("crypto"),p=require("path");
+const d=process.argv[1];
+let m;
+try{m=JSON.parse(fs.readFileSync(p.join(d,"manifest.json"),"utf8"));}catch(e){process.exit(3);}
+const files=m&&m.files;
+if(!files||typeof files!=="object"){console.log("le manifeste est illisible");process.exit(4);}
+for(const n of fs.readdirSync(d)){
+  if(n!=="manifest.json"&&!Object.prototype.hasOwnProperty.call(files,n)){console.log(n+" : absent du manifeste");process.exit(4);}
+}
+for(const n of Object.keys(files)){
+  const e=files[n];
+  if(n.includes("/")||n.startsWith(".")){console.log(n+" : nom refusé");process.exit(4);}
+  let b;
+  try{b=fs.readFileSync(p.join(d,n));}catch(x){console.log(n+" : absent de l archive");process.exit(4);}
+  if(b.length!==e.bytes||c.createHash("sha256").update(b).digest("hex")!==e.sha256){console.log(n+" : ne correspond pas au manifeste");process.exit(4);}
+}'
+  export BDE_CHECK_JS
+  MANIFEST_STATUS=0
+  docker compose run --rm --no-deps -T -e BDE_CHECK_JS --entrypoint sh app -c 'd=$(mktemp -d); tar -xzf - -C "$d" || exit 5; node -e "$BDE_CHECK_JS" "$d"; c=$?; rm -rf "$d"; exit $c' <"$ARCHIVE" >"$WORK/manifest.log" 2>&1 || MANIFEST_STATUS=$?
+  unset BDE_CHECK_JS
+  case "$MANIFEST_STATUS" in
+    0) ;;
+    3)
+      case "$(basename "$FILE")" in
+        bde-auto-*)
+          echo "« $FILE » n'a pas de manifeste (manifest.json) : ce n'est pas une archive faite par la plateforme. Rien n'a été modifié." >&2
+          exit 1
+          ;;
+      esac
+      ;;
+    *)
+      cat "$WORK/manifest.log" >&2
+      echo "« $FILE » ne correspond pas à son manifeste : l'archive est abîmée ou a été modifiée. Rien n'a été modifié." >&2
+      exit 1
+      ;;
+  esac
 fi
 
 echo ""

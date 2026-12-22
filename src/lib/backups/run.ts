@@ -125,7 +125,9 @@ async function create(context: BackupContext, status: BackupStatus, started: Dat
   const { dir, exec } = context;
   const id = tmpId();
   const work = `.work-${id}`;
-  const partial = `.partial-${id}.tar.gz`;
+  // Inside the work folder (0700): the archive is never reachable by another user while tar writes it (it was in the folder of the
+  // backups, readable by all until the chmod that followed, the umask being 022: audit of v1.6.0).
+  const partial = `${work}/archive.tar.gz`;
   const verifying = `.verify-${id}`;
   const name = archiveName(started);
   try {
@@ -293,6 +295,20 @@ export async function runBackup(
     status = record(status, { at: started.toISOString(), ok: false, kind, code });
     await writeStatus(context.dir, status).catch(() => undefined);
     return { ok: false, code };
+  } finally {
+    await release();
+  }
+}
+
+/** Runs `job` while holding the lock of the backups (a backup, a rotation and a rewrite of the archives never overlap); `ran: false` when it is taken. */
+export async function withBackupLock<T>(
+  context: Pick<BackupContext, 'dir' | 'now'>,
+  job: () => Promise<T>,
+): Promise<{ ran: true; value: T } | { ran: false }> {
+  const release = await acquireLock(context.dir, context.now());
+  if (!release) return { ran: false };
+  try {
+    return { ran: true, value: await job() };
   } finally {
     await release();
   }

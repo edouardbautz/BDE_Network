@@ -158,6 +158,19 @@ the people who were signed in still signed in.
 > If the new server has an `AUTH_SECRET` in its `.env`, it overrides the restored session key and everyone must sign in
 > again. Leave it out.
 
+**What the script checks before it touches anything.** It reads the `manifest.json` of the archive: every file must be there, with the size
+and the SHA-256 the platform wrote, and nothing else may be in it (an archive of the platform always has one; one made by
+`scripts/backup.sh` has none and is accepted as before). With `--auto`, the file must also **belong to the application's user**: when
+the folder of the backups had to be opened to every user of the machine (see below), a file that somebody else dropped there is refused
+and never restored. Either refusal says so and changes nothing. To restore a file you copied there yourself, give its path instead of
+`--auto`.
+
+**Backups made before this change.** Older versions kept the keys inside every archive. When the platform starts, it rewrites each
+backup kept on the server **without** them (same name, same date, read again before it replaces the old file, once: a log line says
+how many). Those backups can no longer bring the keys back on a new server: download a backup from the Settings page right after
+updating. Copies of these backups that were taken off the server before still hold the keys in the clear; keep them as private as the
+keys themselves.
+
 ## Docker without administrator rights (rootless)
 
 The platform writes its backups as the user of the container. With a standard Docker the folder `backups/auto/` then

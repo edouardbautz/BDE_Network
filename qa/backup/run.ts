@@ -453,6 +453,36 @@ export async function playBackups(report: Report): Promise<void> {
     ]);
     check('the archive is put on the new server', carried.ok, carried.out.slice(-300));
 
+    // A file that another user dropped in the folder (it is open to everybody when the platform could not give it to its user) is the
+    // newest by its name, and is not restored: it does not belong to the application.
+    const planted = run('docker', [
+      'run',
+      '--rm',
+      '-v',
+      `${folderB}:/to`,
+      'alpine',
+      'sh',
+      '-c',
+      'cp /to/bde-auto-*.tar.gz /to/bde-auto-2099-01-01_00-00-00Z.tar.gz && chown 1234:1234 /to/bde-auto-2099-01-01_00-00-00Z.tar.gz',
+    ]);
+    check('a file of another owner is dropped in the folder', planted.ok, planted.out.slice(-300));
+    const foreign = b.script('restore.sh', '--auto', '--yes');
+    check(
+      "scripts/restore.sh --auto refuses a file the application's user does not own, and changes nothing",
+      !foreign.ok && /n'appartient pas à l'utilisateur de l'application/.test(foreign.out),
+      foreign.out.slice(-600),
+    );
+    const cleaned = run('docker', [
+      'run',
+      '--rm',
+      '-v',
+      `${folderB}:/to`,
+      'alpine',
+      'rm',
+      '/to/bde-auto-2099-01-01_00-00-00Z.tar.gz',
+    ]);
+    check('the dropped file is removed again', cleaned.ok, cleaned.out.slice(-300));
+
     const restored = b.script('restore.sh', '--auto', '--yes');
     check(
       'scripts/restore.sh --auto restores it',

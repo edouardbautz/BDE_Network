@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { createHash, randomBytes } from 'node:crypto';
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -11,7 +12,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { seal } from '@/lib/settings/crypto';
 import { realExec, type Exec } from './exec';
@@ -485,5 +486,33 @@ describe('an archive that holds more than its manifest lists', () => {
       code: 'verify-archive',
       message: expect.stringContaining('manifest'),
     });
+  });
+});
+
+describe.skipIf(process.platform === 'win32')('while the archive is being written', () => {
+  it('is out of the reach of the other users of the machine: it is written in a folder that only the application opens', async () => {
+    // The folder of the backups can be open to others (755, or 1777 when the platform could not give it to its user), and the umask
+    // of the process is 022: an archive written there is readable by all until it is closed and its rights are changed.
+    mkdirSync(dir, { recursive: true });
+    chmodSync(dir, 0o755);
+    const inner = database().exec;
+    const seen: { archive: string; folderMode: number }[] = [];
+    const exec: Exec = async (command, args, options) => {
+      if (command === 'tar' && args[0] === '-czf') {
+        // the archive is the first argument after the options, relative to the working folder (the folder of the backups)
+        const archive = args[1]!;
+        seen.push({
+          archive,
+          folderMode: statSync(join(options?.cwd ?? dir, dirname(archive))).mode & 0o777,
+        });
+      }
+      return inner(command, args, options);
+    };
+    const result = await runBackup(context(exec), 'scheduled');
+    expect(result).toMatchObject({ ok: true });
+    expect(seen).toHaveLength(1);
+    // no other user can even reach it: the folder that holds it is closed to them
+    expect(seen[0]!.folderMode & 0o077, `the archive is written in ${seen[0]!.archive}`).toBe(0);
+    expect(readdirSync(dir).filter((name) => /^\.(work|partial|verify)/.test(name))).toEqual([]);
   });
 });

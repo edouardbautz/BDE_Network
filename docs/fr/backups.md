@@ -161,6 +161,19 @@ comme elle était**, sans rien ressaisir, et les personnes qui étaient connect�
 > Si le nouveau serveur a un `AUTH_SECRET` dans son `.env`, il l'emporte sur la clé de session restaurée et tout le
 > monde doit se reconnecter. Ne le mettez pas.
 
+**Ce que le script vérifie avant de toucher à quoi que ce soit.** Il lit le `manifest.json` de l'archive : chaque fichier doit y être, avec
+la taille et le SHA-256 que la plateforme a écrits, et rien d'autre ne doit s'y trouver (une archive de `scripts/backup.sh` n'en a pas et
+est acceptée comme avant). Avec `--auto`, le fichier doit en plus **appartenir à l'utilisateur de l'application** : quand le dossier des
+sauvegardes a dû être ouvert à tous les utilisateurs de la machine (voir plus bas), un fichier que quelqu'un d'autre y a déposé est
+refusé et jamais restauré. Dans les deux cas le script le dit et ne change rien. Pour restaurer un fichier que vous avez copié
+vous-même, donnez son chemin à la place de `--auto`.
+
+**Les sauvegardes faites avant ce changement.** Les anciennes versions gardaient les clés dans chaque archive. Au démarrage, la
+plateforme réécrit chaque sauvegarde gardée sur le serveur **sans** elles (même nom, même date, relue avant de remplacer l'ancien
+fichier, une seule fois : une ligne du journal dit combien). Ces sauvegardes ne peuvent plus redonner les clés sur un nouveau serveur :
+téléchargez une sauvegarde depuis la page Paramètres juste après la mise à jour. Les copies de ces sauvegardes sorties du serveur avant
+gardent les clés en clair ; protégez-les comme les clés elles-mêmes.
+
 ## Docker sans droits d'administrateur (rootless)
 
 La plateforme écrit ses sauvegardes sous l'identité de l'utilisateur du conteneur. Avec un Docker ordinaire, le dossier
