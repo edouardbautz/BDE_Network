@@ -194,6 +194,14 @@ momentanément indisponible » qui les ramène toute seule à la plateforme dès
 nouveau : ils n'ont rien à faire, et aucune donnée n'est perdue. Pour trouver la cause :
 `docker compose logs postgres`.
 
+### Ce que le conteneur de l'application a le droit de faire
+
+`docker-compose.yml` lance l'application avec le moins de droits possible : elle ne peut pas gagner de privilège
+(`no-new-privileges`), n'a aucune capacité de root, et son image est en lecture seule. Elle n'écrit que dans ses volumes (les
+clés, le logo, le dossier des sauvegardes) et dans deux dossiers de travail qui disparaissent avec le conteneur. Vous n'avez rien
+à faire. Si vous ajoutez un programme à vous dans ce conteneur (un `docker-compose.override.yml` qui le fait écrire ailleurs),
+l'écriture sera refusée : donnez-lui un volume, ou retirez `read_only` dans votre override et dites-nous pourquoi.
+
 ## Rappels du module Événements
 
 Si le module Événements est activé, le conteneur `app` doit **tourner en continu** : c'est lui

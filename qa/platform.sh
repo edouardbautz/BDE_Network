@@ -177,10 +177,16 @@ case "$command" in
     limits=""
     [ -n "${QA_APP_CPUS:-}" ] && limits="$limits --cpus $QA_APP_CPUS"
     [ -n "${QA_APP_MEMORY:-}" ] && limits="$limits --memory $QA_APP_MEMORY --memory-swap $QA_APP_MEMORY"
+    # What docker-compose.yml gives the application, so that every suite plays the platform under the same constraints: no new privilege,
+    # no capability, an image that cannot be written to (the volumes and two scratch folders are its only places). The uploads and the
+    # keys are volumes like in the compose file; a named volume takes the owner of the image's own folder.
+    hardening="--security-opt no-new-privileges:true --cap-drop ALL --read-only --tmpfs /tmp:size=64m,mode=1777 --tmpfs /app/.next/cache:size=64m,uid=1001,gid=1001,mode=0755"
     # shellcheck disable=SC2086
     docker run -d --name "$APP_CONTAINER" --network "$NETWORK" -p "127.0.0.1:$PORT:3000" $limits \
       -v "$(host_path "$config_dir/bde.config.yml"):/app/bde.config.yml:ro" \
       -v qa-auto-backups:/auto-backups \
+      -v qa-uploads:/uploads -v qa-secrets:/secrets \
+      $hardening \
       -e DATABASE_URL='postgresql://bde:qa-password@qa-postgres:5432/bde_network?schema=public' \
       -e AUTH_SECRET="$AUTH_SECRET_VALUE" \
       -e APP_URL="http://localhost:$PORT" \
@@ -211,7 +217,7 @@ case "$command" in
   down)
     docker rm -f "$APP_CONTAINER" "$DATABASE_CONTAINER" qa-hang >/dev/null 2>&1 || true
     docker network rm "$NETWORK" >/dev/null 2>&1 || true
-    docker volume rm -f qa-auto-backups >/dev/null 2>&1 || true
+    docker volume rm -f qa-auto-backups qa-uploads qa-secrets >/dev/null 2>&1 || true
     ;;
   *)
     echo "usage: sh qa/platform.sh up|env|logs|down [options]" >&2

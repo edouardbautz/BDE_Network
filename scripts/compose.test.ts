@@ -158,3 +158,56 @@ describe('docker-compose.yml, for the backups', () => {
     );
   });
 });
+
+/**
+ * What the application is allowed to be (the audit of v1.6.0): an ordinary user that cannot gain a privilege, holds no capability of
+ * root and cannot write to its image. The only places it writes are named here, so that a new one is a decision and not an accident
+ * (a read-only file system fails at the first write, in the logs of the CI's platform, never silently).
+ */
+describe('docker-compose.yml, for the application container', () => {
+  const app = (
+    load(readFileSync(join(process.cwd(), 'docker-compose.yml'), 'utf8')) as {
+      services: Record<
+        string,
+        {
+          security_opt?: string[];
+          cap_drop?: string[];
+          cap_add?: string[];
+          read_only?: boolean;
+          privileged?: boolean;
+          tmpfs?: string[];
+          volumes?: string[];
+        }
+      >;
+    }
+  ).services.app!;
+
+  it('cannot gain a privilege, holds no capability and has a read-only image', () => {
+    expect(app.security_opt).toContain('no-new-privileges:true');
+    expect(app.cap_drop).toEqual(['ALL']);
+    expect(app.cap_add ?? []).toEqual([]);
+    expect(app.privileged ?? false).toBe(false);
+    expect(app.read_only).toBe(true);
+  });
+
+  it('writes only to its volumes and to two scratch folders that go with the container', () => {
+    const mounts = (app.volumes ?? [])
+      .map((volume) => /:(\/[a-z-]+)(?::ro)?$/.exec(volume)?.[1])
+      .sort();
+    expect(mounts).toEqual(['/auto-backups', '/legacy-backups', '/secrets', '/uploads']);
+    // the one volume it only reads stays read only
+    expect(app.volumes).toContain('backups:/legacy-backups:ro');
+    expect((app.tmpfs ?? []).map((entry) => entry.split(':')[0]).sort()).toEqual([
+      '/app/.next/cache',
+      '/tmp',
+    ]);
+  });
+
+  it('is started as an ordinary user by the image, never root', () => {
+    const dockerfile = readFileSync(join(process.cwd(), 'Dockerfile'), 'utf8')
+      .split('\n')
+      .filter((line) => !line.trim().startsWith('#'));
+    const users = dockerfile.filter((line) => /^USER\s/.test(line.trim()));
+    expect(users.at(-1)?.trim()).toBe('USER nextjs');
+  });
+});

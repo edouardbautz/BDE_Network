@@ -190,6 +190,14 @@ Meanwhile, visitors see a "Service temporarily unavailable" page that brings the
 soon as the database answers again: they have nothing to do, and no data is lost. To find the cause:
 `docker compose logs postgres`.
 
+### What the application container is allowed to do
+
+`docker-compose.yml` runs the application with as few rights as it needs: it cannot gain a privilege
+(`no-new-privileges`), holds no capability of root, and its image is read only. It writes only to its volumes (the keys, the
+logo, the backups folder) and to two scratch folders that disappear with the container. You have nothing to do. If you add a
+program of your own to this container (a `docker-compose.override.yml` that makes it write elsewhere), it will be refused
+the write: give it a volume, or remove `read_only` in your override and tell us why.
+
 ## Reminders of the Events module
 
 If the Events module is on, the `app` container must **run continuously**: it is what sends the day-before reminders
