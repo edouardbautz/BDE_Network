@@ -9,6 +9,8 @@
  * A method the platform does not answer is a 405 that says which ones it does.
  */
 
+// A preload that Node.js loads as CommonJS: it is the way a file is loaded before the server's own code.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const http = require('node:http');
 
 const ALLOWED = ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'];
