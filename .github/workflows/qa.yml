@@ -132,8 +132,9 @@ jobs:
           context: .
           load: true
           tags: bde-network
-          cache-from: type=gha,scope=qa-image
-          cache-to: type=gha,mode=max,scope=qa-image
+          # No layer cache: the scan must see the packages of today. A cached layer keeps the `apk upgrade` of the day it was made,
+          # and the nightly scan failed on busybox fixes that were published since (red every night from 2026-11-13).
+          no-cache: true
 
       - name: What nobody can fix yet (for information)
         run: |

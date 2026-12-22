@@ -1175,7 +1175,7 @@ server with nothing, that **has been read again** before it is trusted, and that
   a library of Alpine (OpenSSL, for `psql` and `pg_dump`) is published before it reaches the next Node image. The `docker image` job
   of CI then scans the image with Trivy and **fails on a HIGH or CRITICAL vulnerability that has a fix** (`--ignore-unfixed`:
   what nobody can fix yet stops nobody). What is accepted is in `.trivyignore`, each with its reason and the same wording as
-  `scripts/audit-allowlist.json`.
+  `scripts/audit-allowlist.json`. **The nightly scan of `qa.yml` builds the image with no layer cache** (`no-cache: true`): with the cache its `apk upgrade` layer kept the packages of the day it was first built, and the scan was red every night from 2026-11-13 on busybox fixes published since (the CI of a pull request and the release build use no cache).
 - **The `docker image` check is the sum of five jobs** (`ci.yml`; it used to be one job of 15 minutes, 10 of them the browser scripts one
   after the other). `docker build` builds the image once (and checks that the build file of Docker Compose builds the same one) and
   keeps it as a file for the others; `docker checks` scans it, starts it against PostgreSQL and tries the safe update and the start-up
