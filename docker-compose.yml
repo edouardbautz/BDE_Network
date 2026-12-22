@@ -113,6 +113,8 @@ services:
     # by name; docker compose reads .env itself when it exists and does not mind when it does not. These values
     # are read once, at the first start after an update, to be copied into the database (src/lib/settings).
     environment:
+      # A tool that wants a home folder (the migration tool keeps a few files in one) finds a writable one; the image is read only.
+      HOME: /tmp
       POSTGRES_USER: ${POSTGRES_USER:-bde}
       POSTGRES_DB: ${POSTGRES_DB:-bde_network}
       # Left empty on purpose: it overrides a DATABASE_URL of .env (which is for `npm run dev`), and the container

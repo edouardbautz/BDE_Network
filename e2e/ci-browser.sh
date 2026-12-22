@@ -24,7 +24,7 @@ MOCK_LATEST_RELEASE=v99.0.0 node e2e/mock-fortytwo.mjs 4242 &
 # Under what docker-compose.yml gives the application (no new privilege, no capability, an image that cannot be written to, the
 # volumes and two scratch folders as its only places), so that the installer, the logo and the settings are played under them.
 docker run -d --name installer --network host -e PORT=3003 \
-  --security-opt no-new-privileges:true --cap-drop ALL --read-only \
+  -e HOME=/tmp --security-opt no-new-privileges:true --cap-drop ALL --read-only \
   --tmpfs /tmp:size=64m,mode=1777 --tmpfs /app/.next/cache:size=64m,uid=1001,gid=1001,mode=0755 \
   -v installer-uploads:/uploads -v installer-secrets:/secrets -v installer-backups:/auto-backups \
   -e DATABASE_URL='postgresql://bde:ci-password@127.0.0.1:5432/bde_install?schema=public' \

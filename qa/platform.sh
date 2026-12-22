@@ -180,7 +180,7 @@ case "$command" in
     # What docker-compose.yml gives the application, so that every suite plays the platform under the same constraints: no new privilege,
     # no capability, an image that cannot be written to (the volumes and two scratch folders are its only places). The uploads and the
     # keys are volumes like in the compose file; a named volume takes the owner of the image's own folder.
-    hardening="--security-opt no-new-privileges:true --cap-drop ALL --read-only --tmpfs /tmp:size=64m,mode=1777 --tmpfs /app/.next/cache:size=64m,uid=1001,gid=1001,mode=0755"
+    hardening="-e HOME=/tmp --security-opt no-new-privileges:true --cap-drop ALL --read-only --tmpfs /tmp:size=64m,mode=1777 --tmpfs /app/.next/cache:size=64m,uid=1001,gid=1001,mode=0755"
     # shellcheck disable=SC2086
     docker run -d --name "$APP_CONTAINER" --network "$NETWORK" -p "127.0.0.1:$PORT:3000" $limits \
       -v "$(host_path "$config_dir/bde.config.yml"):/app/bde.config.yml:ro" \
