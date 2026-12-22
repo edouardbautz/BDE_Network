@@ -1,0 +1,58 @@
+[
+  [
+    "backups: restore.sh no longer compares the files with the sums of the manifest",
+    "scripts/restore.sh",
+    "if(b.length!==e.bytes||c.createHash(\"sha256\").update(b).digest(\"hex\")!==e.sha256){",
+    "if(false){",
+    ["scripts/restore.test.ts"]
+  ],
+  [
+    "backups: restore.sh accepts a file the manifest does not list",
+    "scripts/restore.sh",
+    "if(n!==\"manifest.json\"&&!Object.prototype.hasOwnProperty.call(files,n)){",
+    "if(false){",
+    ["scripts/restore.test.ts"]
+  ],
+  [
+    "backups: restore.sh accepts a manifest that is not one",
+    "scripts/restore.sh",
+    "if(!files||typeof files!==\"object\"){",
+    "if(false){",
+    ["scripts/restore.test.ts"]
+  ],
+  [
+    "backups: the old archives keep their keys (secrets.tar is not removed)",
+    "src/lib/backups/strip-keys.ts",
+    "await rm(join(folder, SECRETS_FILE), { force: true });",
+    "",
+    ["src/lib/backups/strip-keys.test.ts"]
+  ],
+  [
+    "backups: the rewritten manifest still says it holds the keys",
+    "src/lib/backups/strip-keys.ts",
+    "const clean: Manifest = { ...manifest, secrets: false, files: others };",
+    "const clean: Manifest = { ...manifest, files: others };",
+    ["src/lib/backups/strip-keys.test.ts"]
+  ],
+  [
+    "backups: the rewritten archive is not read again before it replaces the old one",
+    "src/lib/backups/strip-keys.ts",
+    "if (!(await dumpIsWhole(join(check, DATABASE_FILE)).catch(() => false))) {",
+    "if (false) {",
+    ["src/lib/backups/strip-keys.test.ts"]
+  ],
+  [
+    "backups: the rewritten archive never replaces the old one",
+    "src/lib/backups/strip-keys.ts",
+    "await rename(join(dir, packed), join(dir, name));",
+    "",
+    ["src/lib/backups/strip-keys.test.ts"]
+  ],
+  [
+    "backups: the rewrite goes on while a backup holds the lock",
+    "src/lib/backups/run.ts",
+    "const release = await acquireLock(context.dir, context.now());\n  if (!release) return { ran: false };",
+    "const release: (() => Promise<void>) | null = async () => undefined;\n  if (!release) return { ran: false };",
+    ["src/lib/backups/strip-keys.test.ts"]
+  ]
+]

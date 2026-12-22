@@ -1,5 +1,6 @@
 import { describeFolder, diagnoseFolder } from './folder';
 import { backupDir, platformBackupContext } from './service';
+import { stripKeysFromKeptArchives } from './strip-keys';
 import { backupTick } from './tick';
 
 const TICK_INTERVAL_MS = 5 * 60 * 1000;
@@ -33,12 +34,23 @@ export function startBackupScheduler(): void {
   }
 
   let running = false;
+  // The archives made before the keys were taken out of them are rewritten once (strip-keys.ts); `busy` tries again at the next tick.
+  let keysStripped = false;
   const tick = async () => {
     // A backup can last minutes: a tick never overlaps the previous one.
     if (running) return;
     running = true;
     try {
       const context = platformBackupContext();
+      if (context && !keysStripped) {
+        const done = await stripKeysFromKeptArchives(context);
+        keysStripped = !done.busy;
+        if (done.stripped.length > 0) {
+          console.log(
+            `💾 Sauvegardes automatiques : ${done.stripped.length} sauvegarde(s) gardée(s) réécrite(s) sans les clés de la plateforme. Pour tout restaurer sans ressaisir vos secrets, téléchargez une sauvegarde depuis Paramètres.`,
+          );
+        }
+      }
       if (context) await backupTick(context);
     } catch (error) {
       console.error('[backups] tick failed', error);
