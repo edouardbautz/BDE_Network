@@ -42,7 +42,7 @@ _using_ the deployed app (BDE members) are not necessarily technical — the UI 
   run the tests (`removed-account.test.ts` is the one that matters), read the release notes.
 - **Dependency hygiene**: `next` and `eslint-config-next` share one exact version.
   `package.json` `overrides` aligns NextAuth's optional `nodemailer` peer (7/8) with ours (10) —
-  we never use its email provider. `npm run audit:prod` runs in CI and fails on a new
+  we never use its email provider. It also pins `effect`, `cross-spawn` and `mysql2` above their advisories: they come in through the dependency tree of the Prisma CLI, which pins them, so an override goes once Prisma itself requires a fixed version. `npm run audit:prod` runs in CI and fails on a new
   high/critical advisory in production dependencies; the few that cannot be fixed without a major
   upgrade of Next.js or Prisma are in `scripts/audit-allowlist.json` with a reason (drop an entry
   when its dependency is fixed). Never run `npm audit fix --force`: it proposes downgrading
