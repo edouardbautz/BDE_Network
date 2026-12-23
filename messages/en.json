@@ -586,6 +586,7 @@
       "back": "All events",
       "occurrenceCancelled": "Cancelled",
       "addToCalendar": "Add to my calendar",
+      "duplicate": "Duplicate",
       "addSeriesToCalendar": "Add the whole series to my calendar",
       "edit": "Edit",
       "confirm": "Confirm",
@@ -656,6 +657,12 @@
     "form": {
       "createTitle": "New event",
       "editTitle": "Edit event",
+      "duplicateTitle": "Duplicate an event",
+      "duplicate": {
+        "title": "Copy of “{title}”",
+        "date": "The original: {date}. Choose the start of the copy: the end follows, with the same duration. Members are only told when it is confirmed.",
+        "series": "The repetition is not copied: the copy is a single event, unless you choose one."
+      },
       "create": "Create event",
       "save": "Save",
       "saving": "Saving…",

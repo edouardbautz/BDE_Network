@@ -244,6 +244,24 @@ export const PAGES: readonly RouteSpec[] = [
                 : redirect(at('/events')),
           ),
       },
+      // Duplicating: the form opened on an event the person may see. One they may not see is not found, like its own page.
+      ...(['confirmed', 'ownDraft', 'draft', 'missing'] as const).map((kind): Probe => ({
+        label: `the form of a copy: ${kind}`,
+        path: at(
+          `/events/new?from=${kind === 'missing' ? 'does-not-exist' : FIXTURES.events[kind]}`,
+        ),
+        expect: (who, variant) =>
+          inApp(who, () => {
+            if (eventsOff(variant) || !can(who, 'events.view')) return notFound;
+            const validates = can(who, 'events.validate');
+            if (!validates && !can(who, 'events.propose')) return redirect(at('/events'));
+            const sees =
+              kind === 'confirmed' ||
+              (kind === 'ownDraft' && (validates || who === 'proposer')) ||
+              (kind === 'draft' && validates);
+            return sees ? ok : notFound;
+          }),
+      })),
     ],
   },
   {

@@ -1,15 +1,20 @@
+import { Copy } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { getConfig } from '@/config';
 import { EventForm } from '@/components/events/event-form';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { redirect } from '@/i18n/navigation';
 import { getEventsAccess } from '@/lib/events/access';
 import { getCategories } from '@/lib/events/categories';
+import { copiedFields, dateToCopy, sourceIdOf } from '@/lib/events/duplicate';
+import { formatDateTimeRange } from '@/lib/events/format';
 import { rawIntraOf } from '@/lib/events/intra';
 import { intraPublicationEnabled } from '@/lib/events/intra-config';
-import { listAssignableMembers } from '@/lib/events/queries';
+import { getVisibleEvent, listAssignableMembers } from '@/lib/events/queries';
+import { isRepeating } from '@/lib/events/repeat';
 import { NO_REPEAT } from '@/lib/events/repeat-input';
-import { reviewActorOf, statusChoices } from '@/lib/events/review';
+import { draftVisibility, reviewActorOf, statusChoices } from '@/lib/events/review';
 import { cancelHrefFor, defaultEventTimes, requestedEventDay } from '@/lib/events/defaults';
 import type { RawSearchParams } from '@/lib/events/search-params';
 import { createEvent } from '../actions';
@@ -23,6 +28,9 @@ export const generateMetadata = pageTitle('events', 'form.createTitle');
  * The form starts from 18:00–20:00 (BDE timezone), on the day of the "+" of the calendar (`?date=YYYY-MM-DD`, ignored
  * when it is not a real day) or, from the button, on tomorrow. Only the people who can create events get here: the
  * link of the calendar is hidden from the others, and this page and the action check it again.
+ *
+ * `?from=<id>` (and `occ=<date>` for a date of a series) duplicates an event: the form opens on what it says, with the date to
+ * choose (lib/events/duplicate.ts). An event the reader may not see is not found, here as on its own page.
  */
 export default async function NewEventPage({
   searchParams,
@@ -38,7 +46,12 @@ export default async function NewEventPage({
     redirect({ href: '/events', locale: await getLocale() });
   }
 
-  const [t, raw] = await Promise.all([getTranslations('events'), searchParams]);
+  const [t, raw, locale, members] = await Promise.all([
+    getTranslations('events'),
+    searchParams,
+    getLocale(),
+    listAssignableMembers(),
+  ]);
   const day = requestedEventDay(raw.date);
   const timeZone = getConfig().bde.timezone;
   const categories = getCategories();
@@ -46,9 +59,31 @@ export default async function NewEventPage({
   const choices = statusChoices(reviewActorOf(access), null);
   const status = access.canValidate ? 'DRAFT' : 'PROPOSED';
 
+  const from = sourceIdOf(raw.from);
+  const visibility = draftVisibility(access);
+  const source = from ? await getVisibleEvent(from, visibility) : null;
+  const copied = source ? dateToCopy(source, raw.occ, visibility, timeZone) : null;
+  if (from !== '' && !copied) {
+    notFound();
+  }
+
   return (
     <>
-      <PageHeader title={t('form.createTitle')} />
+      <PageHeader title={t(copied ? 'form.duplicateTitle' : 'form.createTitle')} />
+      {source && copied && (
+        <Alert role="status" className="mb-4">
+          <Copy />
+          <AlertTitle>{t('form.duplicate.title', { title: copied.title })}</AlertTitle>
+          <AlertDescription>
+            <p>
+              {t('form.duplicate.date', {
+                date: formatDateTimeRange(copied.start, copied.end, locale, timeZone),
+              })}
+            </p>
+            {isRepeating(source) && <p>{t('form.duplicate.series')}</p>}
+          </AlertDescription>
+        </Alert>
+      )}
       <EventForm
         action={createEvent}
         initial={{
@@ -60,15 +95,32 @@ export default async function NewEventPage({
           ...NO_REPEAT,
           status,
           assigneeLogins: [],
-          ...rawIntraOf(null, access.session.user.login),
+          ...rawIntraOf(source, access.session.user.login),
+          ...(copied
+            ? copiedFields(copied, {
+                categoryKeys: categories.map((category) => category.key),
+                memberLogins: members.map((member) => member.login),
+              })
+            : {}),
         }}
+        duplicate={
+          source && copied
+            ? { id: source.id, durationMs: copied.end.getTime() - copied.start.getTime() }
+            : undefined
+        }
         intra={intraPublicationEnabled()}
         statusChoices={choices}
         categories={categories.map(({ key, label }) => ({ key, label }))}
-        members={await listAssignableMembers()}
+        members={members}
         timeZone={timeZone}
         submitLabel={t('form.create')}
-        cancelHref={cancelHrefFor(day)}
+        cancelHref={
+          source && copied
+            ? isRepeating(source)
+              ? { pathname: `/events/${source.id}`, query: { occ: copied.originalStart.getTime() } }
+              : `/events/${source.id}`
+            : cancelHrefFor(day)
+        }
         isEditing={false}
       />
     </>

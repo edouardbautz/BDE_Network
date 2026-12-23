@@ -108,6 +108,17 @@ export function parseLocalInput(value: string): LocalDateTime | null {
   return { year, month, day, hour, minute };
 }
 
+/** The end of something that starts at the time typed and lasts as long as `durationMs`, in the same format; '' while what is typed
+ * is not a time. */
+export function endAfter(startInput: string, durationMs: number, timeZone: string): string {
+  const start = parseLocalInput(startInput);
+  if (!start) return '';
+  return formatLocalInput(
+    new Date(fromLocalDateTime(start, timeZone).getTime() + durationMs),
+    timeZone,
+  );
+}
+
 /** Parses a `date` input value; null if malformed or not a real date. */
 export function parseLocalDateInput(value: string): LocalDate | null {
   const match = DATE_PATTERN.exec(value);

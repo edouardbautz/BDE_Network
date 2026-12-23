@@ -850,6 +850,11 @@ recurrenceUntil IS NULL`**, a CHECK of the migration (`Event_repeat_has_an_end`)
     is written **in the same transaction** as the change (`auditEventAction(..., tx)`).
   - **A conflict is a notice, not an error**: two people cutting the same series at once is retried, then answered
     with `?notice=seriesBusy`; a date that is gone is `occurrenceGone` (`lib/events/notice.ts`).
+- **Duplicating an event** (`lib/events/duplicate.ts`, `events/new/page.tsx`; `duplicate.test.ts`, `pages.test.tsx`, `actions.test.ts`, `qa/browsers/duplicate.spec.ts`; mutations `qa/mutations/duplicate-event.json`).
+  The button of an event's page links to `/events/new?from=<id>&occ=<date>`: **the creation page and `createEvent`, not a second way in**, so the rights, the validation, the status offered (a draft for a
+  validator, a proposal for a proposer) and the notifications are those of any new event. The source goes through `getVisibleEvent` and `readableDates` (the one rule of the dates a reader sees, shared with the
+  event's page): what the reader may not see is a 404. The date is **left empty on purpose** (a guessed one would be sent by mistake, and a proposal tells the validators at once); `endAfter` gives the end the
+  duration of the original until an end is typed. A repetition is not copied. The form carries `duplicatedFrom` for the audit entry only; the server reads the source again and writes nothing for one the person may not see.
 - **Quick add from the calendar** (`lib/events/defaults.ts`, `month-calendar.tsx`, `events/new/page.tsx`; scenario "the
   form opens on that day" and the member check of `e2e/events.mjs`). A "+" in each cell (from `md` up: `hidden md:flex`,
   revealed by `[td:hover_&]` (an arbitrary variant, not `group-hover`: Tailwind wraps `hover:` in `@media (hover: hover)`, which a headless Chrome without a pointer, the CI's, does not match) and `group-focus-within/cell`, always shown under `pointer-coarse`, right after the day

@@ -60,6 +60,12 @@ const SHOTS: Shot[] = [
     full: true,
     french: true,
   },
+  {
+    name: 'event-copy',
+    who: 'proposer',
+    path: `/en/events/new?from=${EVENT.confirmed}`,
+    full: true,
+  },
   { name: 'review', who: 'validator', path: '/en/events/review' },
   { name: 'members', who: 'owner', path: '/en/members' },
   { name: 'roles', who: 'owner', path: '/en/roles', full: true },
