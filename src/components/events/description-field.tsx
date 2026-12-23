@@ -190,7 +190,7 @@ export function DescriptionField({
             role="toolbar"
             aria-label={t('toolbar.label')}
             aria-controls="description"
-            className="flex flex-wrap gap-1"
+            className="flex flex-wrap gap-1 sm:gap-0.5"
             onKeyDown={onBarKeyDown}
           >
             {TOOLS.map((tool, index) => {
