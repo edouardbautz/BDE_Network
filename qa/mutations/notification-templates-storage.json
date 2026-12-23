@@ -119,8 +119,8 @@
   [
     "resolve: a build that fails with the template is not built again without it",
     "src/lib/notifications/templates/resolve.ts",
-    "return make(shared);\n      }\n    },",
-    "throw error;\n      }\n    },",
+    "try {\n          return make(styled(channel));",
+    "throw error;\n          return make(styled(channel));",
     ["src/lib/notifications/templates/resolve.test.ts"]
   ],
   [

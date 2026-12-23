@@ -73,6 +73,8 @@ model User {
   cancelledOccurrences         EventCancellation[]
   notificationTemplates        NotificationTemplate[]        @relation("NotificationTemplateEditor")
   notificationTemplateVersions NotificationTemplateVersion[] @relation("NotificationTemplateVersionAuthor")
+  notificationStyles           NotificationStyle[]           @relation("NotificationStyleEditor")
+  notificationStyleVersions    NotificationStyleVersion[]    @relation("NotificationStyleVersionAuthor")
   intraRequestsSent            IntraRequest[]                @relation("IntraRequestSender")
   intraRequestsAnswered        IntraRequest[]                @relation("IntraRequestAnswerer")
 
@@ -383,7 +385,7 @@ model NotificationTemplateVersion {
   /// Null for a reset: back to the platform's own.
   content         Json?
   basedOnRevision Int
-  /// "save", "reset" or "restore:<version>".
+  /// "save", "reset", "convert" (what the start that brought the style of the BDE did) or "restore:<version>".
   action          String
   authorLogin     String
   authorId        String?
@@ -392,6 +394,37 @@ model NotificationTemplateVersion {
 
   @@unique([type, scope, version])
   @@index([type, scope, createdAt])
+  @@index([authorId])
+}
+
+/// The style of the BDE: what every notification looks like, said once, under the templates of each notification. One row
+/// ("bde", a CHECK of the migration); no row is the platform's own look.
+model NotificationStyle {
+  id             String   @id
+  content        Json
+  /// Counts the saves from 1; NotificationStyleVersion keeps each.
+  version        Int
+  /// What became of the templates written before the style existed: {"status":"pending"} asks the application to convert them
+  /// at its next start, then the account of what was done. Null: there was nothing to convert.
+  conversion     Json?
+  updatedAt      DateTime @updatedAt
+  updatedByLogin String
+  updatedById    String?
+  updatedBy      User?    @relation("NotificationStyleEditor", fields: [updatedById], references: [id], onDelete: SetNull)
+}
+
+/// Append-only history of NotificationStyle.
+model NotificationStyleVersion {
+  id          String   @id @default(cuid())
+  version     Int      @unique
+  content     Json
+  /// "save", "convert" or "restore:<version>".
+  action      String
+  authorLogin String
+  authorId    String?
+  author      User?    @relation("NotificationStyleVersionAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+
   @@index([authorId])
 }
 

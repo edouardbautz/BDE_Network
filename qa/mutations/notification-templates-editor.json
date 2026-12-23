@@ -16,8 +16,8 @@
   [
     "test message: the mentions are live even when not asked for",
     "src/lib/notifications/templates/test-send.ts",
-    ": withInertAbove(composed.template, directory, channel, (group) => groups(group));",
-    ": composed.template;",
+    ": withInertAbove(content, directory, channel, (group) => groups(group));",
+    ": content;",
     ["src/lib/notifications/templates/test-send.test.ts"]
   ],
   [

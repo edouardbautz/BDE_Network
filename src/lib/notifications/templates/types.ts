@@ -88,6 +88,8 @@ export interface TemplateContent {
   emoji?: string;
   /** The colour of the bar, `#rrggbb`. Absent: automatic (the category's for an event, the kind's for a member). */
   color?: string;
+  /** A sentence of the BDE before the facts. May hold variables and a little formatting. Absent or `''`: none. */
+  intro?: string;
   items?: TemplateItems;
   button?: {
     /** Absent: as the channel does (a button in Slack and e-mail, a link in a Discord card for a member). */

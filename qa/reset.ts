@@ -14,6 +14,8 @@ export async function resetDatabase(db: Queryable, options: DatasetOptions = {})
     DELETE FROM "AuditLog";
     DELETE FROM "NotificationTemplateVersion";
     DELETE FROM "NotificationTemplate";
+    DELETE FROM "NotificationStyleVersion";
+    DELETE FROM "NotificationStyle";
     DELETE FROM "NotificationMention";
     DELETE FROM "EventReminder";
     DELETE FROM "IntraRequest";

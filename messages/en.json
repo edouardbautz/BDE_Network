@@ -2146,6 +2146,17 @@
       "restoreInvalid": "This version is no longer valid today: it was not restored.",
       "unknown": "Something went wrong. Try again in a moment.",
       "mentionNotForType": "This notification is not about these people: the mention {mention} is refused."
+    },
+    "style": {
+      "words": {
+        "eventConfirmed": "Things are happening at the BDE! See you there.",
+        "eventReminder": "It's {day}! Is everything ready?",
+        "eventProposed": "A new idea is waiting for your opinion.",
+        "eventApproved": "Well done, your idea is going ahead!",
+        "memberPending": "Somebody new is knocking at the door!",
+        "memberApproved": "A new face in the team, give them a warm welcome!",
+        "memberApprovedEmail": "We are glad to have you with us!"
+      }
     }
   },
   "secretField": {

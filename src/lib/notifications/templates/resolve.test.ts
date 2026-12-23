@@ -10,6 +10,7 @@ vi.mock('@/lib/prisma', () => ({
   prisma: {
     notificationTemplate: { findMany: vi.fn(), update: vi.fn() },
     notificationMention: { findMany: vi.fn() },
+    notificationStyle: { findUnique: vi.fn() },
     user: { findMany: vi.fn() },
   },
 }));
@@ -259,5 +260,73 @@ describe('{@staff} in the messages for the school’s staff', () => {
     const templates = await templatesFor('intraRequested');
     expect(templates.context('discord').template).toBeUndefined();
     expect(templates.context('discord').people?.staff?.discord).toEqual(['348291047563210241']);
+  });
+});
+
+describe('the style of the BDE', () => {
+  const styled = (content: unknown) =>
+    vi.mocked(prisma.notificationStyle.findUnique).mockResolvedValue({ content } as never);
+  const dave = () =>
+    vi
+      .mocked(prisma.user.findMany)
+      .mockResolvedValue([
+        { discordUserId: '348291047563210241', slackUserId: 'U04ABCD1234' },
+      ] as never);
+
+  it('reaches every channel of every notification, under what the BDE wrote', async () => {
+    given([row('discord', { color: '#000000' })]);
+    styled({ color: '#e4572e', signature: 'Us' });
+    const templates = await templatesFor('eventConfirmed');
+    expect(templates.context('discord').template).toEqual({ color: '#000000', footer: 'Us' });
+    expect(templates.context('email').template).toEqual({ color: '#e4572e', footer: 'Us' });
+  });
+
+  it('mentions the people a message concerns, looked up like any group', async () => {
+    given([]);
+    dave();
+    styled({ mention: true });
+    const context = (await templatesFor('eventReminder', { assignees: ['dave'] })).context(
+      'discord',
+    );
+    expect(context.template).toEqual({ above: '{@assignees}' });
+    expect(context.people?.assignees?.discord).toEqual(['348291047563210241']);
+  });
+
+  it('decides whether the author of a proposal is told: always, never, or as the platform does', async () => {
+    dave();
+    const told = async (style: unknown, rows: unknown[]) => {
+      given(rows);
+      styled(style);
+      return (await templatesFor('eventConfirmed', { author: 'dave' })).context('discord')
+        .defaultAbove;
+    };
+    const written = [row('all', { title: 'T' })];
+    expect(await told({ color: '#e4572e' }, [])).toBe('{@author}');
+    expect(await told({ color: '#e4572e' }, written)).toBeUndefined();
+    expect(await told({ mention: true }, written)).toBe('{@author}');
+    expect(await told({ mention: false }, [])).toBeUndefined();
+    // a notification that says "nobody" is believed
+    expect(await told({ mention: true }, [row('all', { above: '' })])).toBeUndefined();
+  });
+
+  it('stays when a template of the BDE cannot be used, and is left out when nothing can be built with it', async () => {
+    given([row('all', { title: '{nothing}' })]);
+    styled({ signature: 'Us' });
+    const templates = await templatesFor('eventConfirmed');
+    expect(templates.context('slack').template).toEqual({ footer: 'Us' });
+    expect(
+      templates.build('slack', (context) => {
+        if (context.template) throw new Error('boom');
+        return 'default';
+      }),
+    ).toBe('default');
+  });
+
+  it('is not needed to send: a style that cannot be read is no style', async () => {
+    given([row('all', { title: 'T' })]);
+    vi.mocked(prisma.notificationStyle.findUnique).mockRejectedValue(new Error('down'));
+    expect((await templatesFor('eventConfirmed')).context('slack').template).toEqual({
+      title: 'T',
+    });
   });
 });

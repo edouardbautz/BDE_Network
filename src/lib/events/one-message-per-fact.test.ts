@@ -25,6 +25,7 @@ vi.mock('@/lib/prisma', () => ({
     user: { findUnique: vi.fn(), findMany: vi.fn() },
     notificationTemplate: { findMany: vi.fn(), update: vi.fn() },
     notificationMention: { findMany: vi.fn() },
+    notificationStyle: { findUnique: vi.fn() },
   },
 }));
 

@@ -2146,6 +2146,17 @@
       "restoreInvalid": "Cette version n'est plus valable aujourd'hui : elle n'a pas été restaurée.",
       "unknown": "Une erreur est survenue. Réessayer dans un instant.",
       "mentionNotForType": "Cette notification ne concerne pas ces personnes : la mention {mention} est refusée."
+    },
+    "style": {
+      "words": {
+        "eventConfirmed": "Ça bouge au BDE ! On vous attend.",
+        "eventReminder": "C'est {day} ! Tout est prêt ?",
+        "eventProposed": "Une nouvelle idée attend votre avis.",
+        "eventApproved": "Bravo, votre idée va voir le jour !",
+        "memberPending": "Une nouvelle tête frappe à la porte !",
+        "memberApproved": "Une nouvelle tête dans l'équipe, faites-lui bon accueil !",
+        "memberApprovedEmail": "On est contents de vous compter parmi nous !"
+      }
     }
   },
   "secretField": {

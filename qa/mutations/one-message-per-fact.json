@@ -37,15 +37,15 @@
   [
     "author mention: the default is added to a template the BDE saved",
     "src/lib/notifications/templates/resolve.ts",
-    "      !template &&\n      rows.every",
-    "      rows.every",
+    "(style.mention ?? rows.every((row) => !scopes.includes(row.scope))) &&",
+    "(style.mention ?? true) &&",
     ["src/lib/events/one-message-per-fact.test.ts"]
   ],
   [
     "author mention: the default is added when the BDE saved a template for the other scope",
     "src/lib/notifications/templates/resolve.ts",
-    "      rows.every((row) => !scopes.includes(row.scope)) &&\n",
-    "",
+    "rows.every((row) => !scopes.includes(row.scope))",
+    "rows.every((row) => row.scope !== 'all')",
     ["src/lib/events/one-message-per-fact.test.ts"]
   ],
   [

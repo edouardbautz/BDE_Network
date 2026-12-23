@@ -1,13 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ITEMS, VARIABLES } from './catalog';
 import { directoryKey, type MentionDirectory } from './mentions';
-import {
-  isOneEmoji,
-  isSafeButtonUrl,
-  TEMPLATE_LIMITS,
-  validateTemplate,
-  type TemplateScope,
-} from './schema';
+import { isSafeButtonUrl, TEMPLATE_LIMITS, validateTemplate, type TemplateScope } from './schema';
+import { isOneEmoji } from './one-emoji';
 import type { TemplateType } from './types';
 
 const DIRECTORY: MentionDirectory = {

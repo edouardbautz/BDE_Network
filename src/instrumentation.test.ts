@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => {
     enterSetupMode: vi.fn(),
     warnFortyTwo: vi.fn(),
     startScheduler: vi.fn(),
+    convert: vi.fn(),
     startBackups: vi.fn(),
     reconcile: vi.fn(async () => ({ promoted: [], demoted: [] })),
     userCount: vi.fn(async () => 0),
@@ -36,6 +37,9 @@ vi.mock('./lib/auth/oauth-check', () => ({
 }));
 vi.mock('./lib/settings/owners', () => ({ reconcileOwnerAccounts: mocks.reconcile }));
 vi.mock('./config', () => ({ getConfig: () => ({ auth: { owners: ['alice', 'bob'] } }) }));
+vi.mock('./lib/notifications/templates/convert-run', () => ({
+  convertTemplatesOnce: mocks.convert,
+}));
 vi.mock('./lib/events/scheduler', () => ({ startEventReminderScheduler: mocks.startScheduler }));
 
 vi.mock('./lib/backups/scheduler', () => ({ startBackupScheduler: mocks.startBackups }));
@@ -54,6 +58,10 @@ describe('register', () => {
     'checks the settings and starts what runs in the background (%j)',
     async (result) => {
       mocks.initializePlatform.mockResolvedValue(result);
+      // the templates are converted before anything can be sent
+      expect(mocks.convert.mock.invocationCallOrder[0]!).toBeLessThan(
+        mocks.startScheduler.mock.invocationCallOrder[0]!,
+      );
       await register();
       expect(mocks.runStartupChecks).toHaveBeenCalledTimes(1);
       expect(mocks.warnFortyTwo).toHaveBeenCalledTimes(1);
@@ -72,6 +80,7 @@ describe('register', () => {
     expect(mocks.runStartupChecks).not.toHaveBeenCalled(); // the .env of a platform not installed is empty
     expect(mocks.warnFortyTwo).not.toHaveBeenCalled();
     expect(mocks.startScheduler).not.toHaveBeenCalled();
+    expect(mocks.convert).not.toHaveBeenCalled();
     expect(mocks.startBackups).not.toHaveBeenCalled(); // started by the installer when it finishes
     expect(mocks.reconcile).not.toHaveBeenCalled(); // there is no account yet
   });

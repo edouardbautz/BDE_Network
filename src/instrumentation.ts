@@ -46,6 +46,10 @@ export async function register(): Promise<void> {
     const { getConfig } = await import('./config');
     await reconcileOwnerAccounts(getConfig().auth.owners);
 
+    // The notifications customised before the BDE had a style: tidied up once, with no message changed. Before anything is sent.
+    const { convertTemplatesOnce } = await import('./lib/notifications/templates/convert-run');
+    await convertTemplatesOnce();
+
     // In the background: only says, in the logs, when 42 refuses the application's identifiers.
     const { warnIfFortyTwoRejectsTheApplication } = await import('./lib/auth/oauth-check');
     warnIfFortyTwoRejectsTheApplication();

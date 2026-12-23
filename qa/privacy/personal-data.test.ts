@@ -75,6 +75,16 @@ const PERSON_COLUMNS: Record<string, Column> = {
     'notifications.templateVersions',
     'prisma.notificationTemplateVersion',
   ),
+  'NotificationStyle.updatedById': user('notifications.styleEdited', 'prisma.notificationStyle'),
+  'NotificationStyle.updatedByLogin': user('notifications.styleEdited', 'prisma.notificationStyle'),
+  'NotificationStyleVersion.authorId': user(
+    'notifications.styleVersions',
+    'prisma.notificationStyleVersion',
+  ),
+  'NotificationStyleVersion.authorLogin': user(
+    'notifications.styleVersions',
+    'prisma.notificationStyleVersion',
+  ),
   'NotificationMention.createdByLogin': user(
     'notifications.mentionsAdded',
     'createdByLogin: user.login',

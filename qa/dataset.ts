@@ -483,6 +483,21 @@ function addTemplates(context: Context): void {
     });
   }
 
+  // The style of the BDE, chosen by somebody who may be removed: everything shown, the colour of the category.
+  const style = sqlJson({ tone: 'detailed', color: 'category' });
+  const stylist = 'qa-validator';
+  const stylistId = person(stylist)?.id ?? null;
+  context.script.insert(
+    'NotificationStyle',
+    ['id', 'content', 'version', 'updatedAt', 'updatedByLogin', 'updatedById'],
+    [['bde', style, 1, at(5), stylist, stylistId]],
+  );
+  context.script.insert(
+    'NotificationStyleVersion',
+    ['id', 'version', 'content', 'action', 'authorLogin', 'authorId', 'createdAt'],
+    [['qa-style-version-1', 1, style, 'save', stylist, stylistId, at(5)]],
+  );
+
   const templates: Value[][] = [];
   const versions: Value[][] = [];
   for (const [index, fixture] of TEMPLATES.entries()) {
