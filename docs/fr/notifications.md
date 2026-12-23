@@ -35,9 +35,8 @@ pas écrit deux fois non plus : l'e-mail d'annonce saute l'auteur qui reçoit l'
 l'**identifiant Discord ou Slack** qu'il a donné dans son profil (personne d'autre ; Discord reçoit exactement cette
 personne). Un BDE qui n'a pas personnalisé l'annonce pour un canal l'a **par défaut** : « @auteur, votre proposition a été
 validée. » au-dessus de la carte, seulement quand l'auteur a donné un identifiant pour cette plateforme et n'a pas validé
-lui-même sa proposition. Un BDE qui a déjà personnalisé l'annonce garde son modèle tel quel ; pour avoir la mention, ajoutez
-`{@author}` au message au-dessus de la carte (menu **Mention**). Elle n'est lue que là, comme toute mention, et seulement
-dans ce message.
+lui-même sa proposition. Un BDE qui a déjà personnalisé l'annonce garde son modèle tel quel ; pour avoir la mention, cochez
+**Auteur de l'événement** sous **Qui mentionner ?**.
 
 Les messages sont envoyés **après** l'action. **Chaque canal part de son côté** : un salon Discord en panne ne retient
 jamais les e-mails ni le message Slack, et n'annule rien de ce qui est déjà parti. Un envoi qui échoue n'empêche pas
@@ -92,11 +91,10 @@ dans la page de personnalisation, sous **Publication sur l'intra**. Elles sont �
   **Salon du staff**, les propriétaires peuvent lui donner un webhook à lui (Discord et/ou Slack, chacun avec un message de
   test). Les trois messages pour le staff y vont ; sans webhook, ils vont dans le salon du BDE. Les messages pour l'auteur
   vont toujours dans le salon du BDE.
-- **Mentionner le staff.** Dans la personnalisation des trois messages pour le staff, le menu **Mention** propose
-  **`{@staff}`** : il notifie les membres du staff qui ont donné leur **identifiant Discord et/ou Slack** dans leur profil,
-  et personne d'autre (Discord reçoit exactement cette liste). Il n'est lu que dans le message au-dessus de la carte, comme
-  toute mention, et seulement dans ces trois messages. Un message de test montre `{@staff}` en texte simple, sauf si vous
-  demandez des mentions réelles.
+- **Mentionner le staff.** Dans la personnalisation des trois messages pour le staff, cochez **Staff de l'intra** sous
+  **Qui mentionner ?** : cela notifie les membres du staff qui ont donné leur **identifiant Discord et/ou Slack** dans leur profil,
+  et personne d'autre (Discord reçoit exactement cette liste). Un message de
+  test l'écrit en texte simple, sauf si vous demandez des mentions réelles.
 - Comme toute notification, elles partent **après** l'action, ne la bloquent jamais, et se personnalisent (mots,
   informations affichées, ordre, couleur, bouton) dans **Notifications**. La **date** affichée est la prochaine à venir ; une
   série dit combien elle a de dates, et la page du staff les liste.
@@ -202,20 +200,33 @@ Une notification ne propose que les variables qu'elle a (un rappel a `{jour}`, u
 
 ### Les mentions
 
-Une mention s'écrit dans **le message au-dessus de la carte**, et seulement là : Discord ne prévient pas pour une
-mention à l'intérieur d'une carte. **Mentionner** en insère une :
+Cochez sous **Qui mentionner ?** les personnes que le message doit prévenir. Chaque notification ne propose que les groupes
+qu'elle concerne :
 
-- `@everyone` et `@here` (Discord et Slack) et `@channel` (Slack uniquement) ;
-- les **personnes, rôles et groupes** que vous mettez dans la liste du canal, avec **Gérer les personnes et rôles…** :
-  un nom lisible (« Le Bureau ») et l'identifiant que la plateforme lui donne. Sur Discord, activez le mode
-  développeur (Paramètres, Avancés), puis faites un clic droit sur un rôle ou une personne et choisissez _Copier
-  l'identifiant_. Sur Slack, l'identifiant d'un membre est dans son profil (_Copier l'identifiant du membre_), et celui
-  d'un groupe commence par `S`. Les modèles n'écrivent jamais que le nom.
+| Groupe                                    | Qui est prévenu                                                                    | Où                                                           |
+| ----------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| **Membres en charge**                     | Ceux de la date dont parle le message                                              | Annonce, rappel, proposition                                 |
+| **Auteur de l'événement**                 | La personne qui l'a créé (dans l'annonce : seulement s'il vient d'une proposition) | Annonce, rappel, réponses du staff                           |
+| **Personnes qui valident les événements** | Tous ceux qui en ont le droit, propriétaires compris                               | Annonce, rappel, proposition                                 |
+| **Personnes qui gèrent les membres**      | Tous ceux qui en ont le droit, propriétaires compris                               | Demande d'accès, membre approuvé, membre retiré              |
+| **Staff de l'intra**                      | Les membres dont le rôle liste ce droit (les propriétaires s'il n'y en a pas)      | Les trois messages pour le staff                             |
+| **Propriétaires**                         | Tous les propriétaires de la plateforme                                            | Sauvegardes, demande d'accès, membre approuvé, membre retiré |
+
+- Chaque personne est prévenue par **l'identifiant Discord ou Slack de son profil**. Qui n'en a pas donné n'est pas
+  mentionné, et personne d'autre ne l'est à sa place.
+- `@everyone` et `@here` (Discord et Slack) et `@channel` (Slack uniquement) préviennent tout le salon.
+- Pour un **rôle Discord** ou un **groupe Slack**, ouvrez **Rôles et personnes Discord…** (ou **Groupes et personnes
+  Slack…**) et donnez un nom lisible (« Le Bureau ») et l'identifiant de la plateforme. Sur Discord, activez le mode
+  développeur (Paramètres, Avancés), puis faites un clic droit sur le rôle et choisissez _Copier l'identifiant_. Sur
+  Slack, l'identifiant d'un groupe commence par `S`. Il devient une case comme les autres. Dans le modèle de tous les
+  canaux, un rôle Discord n'est mentionné que sur Discord.
+
+Une case cochée écrit la mention dans **le message au-dessus de la carte** (`{@assignees}`, `{@role:bureau}`…), le seul
+endroit qui prévient quelqu'un : vous pouvez l'y déplacer dans votre phrase.
 
 Ce que représente une **variable** (un titre, un lieu, un nom saisi par un membre) **ne mentionne jamais personne**,
 quoi qu'il contienne : seul ce que vous avez écrit vous-même dans le modèle le peut. Un nom encore utilisé dans un
-modèle ne peut pas être retiré de la liste. Un modèle pour tous les canaux ne peut mentionner que `@everyone` et
-`@here` : les personnes appartiennent à une plateforme, il faut donc d'abord personnaliser le canal.
+modèle ne peut pas être retiré de la liste.
 
 ### L'essayer
 

@@ -3,7 +3,14 @@ import { logAuditEvent } from '@/lib/audit-log';
 import { prisma } from '@/lib/prisma';
 import { channelsOfType } from './catalog';
 import { directoryOf } from './store';
-import { mentionsIn, type MentionKind, type MentionPlatform } from './mentions';
+import { withMention } from './mention-choice';
+import {
+  directoryKey,
+  mentionsIn,
+  type MentionDirectory,
+  type MentionKind,
+  type MentionPlatform,
+} from './mentions';
 import { REVISIONS } from './revisions';
 import { validateTemplate, type TemplateIssue, type TemplateScope } from './schema';
 import type { TemplateChannel, TemplateContent, TemplateType } from './types';
@@ -64,13 +71,23 @@ function reachOf(content: TemplateContent | null | undefined) {
 }
 
 /** A template written for all channels, as the start of one channel's: what that channel cannot hold is left out. */
-export function forChannel(content: TemplateContent, channel: TemplateChannel): TemplateContent {
+export function forChannel(
+  content: TemplateContent,
+  channel: TemplateChannel,
+  directory: MentionDirectory = {},
+): TemplateContent {
   const copy: TemplateContent = JSON.parse(JSON.stringify(content));
   if (channel === 'email') delete copy.above;
   else {
     delete copy.subject;
     delete copy.preheader;
     delete copy.note;
+    for (const token of mentionsIn(copy.above ?? '')) {
+      // a role, a group or a person of the other platform
+      if ('key' in token && directory[directoryKey(channel, token.key)]?.kind !== token.kind)
+        copy.above = withMention(copy.above!, token, false);
+    }
+    if (copy.above === '') delete copy.above;
   }
   return copy;
 }
@@ -257,8 +274,9 @@ export function customizeChannel(
     const shared = await tx.notificationTemplate.findUnique({
       where: { type_scope: { type, scope: 'all' } },
     });
-    const content = forChannel((shared?.content ?? {}) as TemplateContent, channel);
-    const checked = validateTemplate(type, channel, content, await directoryIn(tx));
+    const directory = await directoryIn(tx);
+    const content = forChannel((shared?.content ?? {}) as TemplateContent, channel, directory);
+    const checked = validateTemplate(type, channel, content, directory);
     if (!checked.ok) return fail('invalid', { issues: checked.issues });
 
     const version = await nextVersion(tx, type, channel);

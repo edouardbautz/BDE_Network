@@ -49,13 +49,6 @@
     ["src/lib/events/one-message-per-fact.test.ts"]
   ],
   [
-    "author mention: {@author} is accepted in any message",
-    "src/lib/notifications/templates/schema.ts",
-    "token.kind === 'author' && !AUTHOR_TYPES.includes(type)",
-    "false",
-    ["src/lib/notifications/templates/author-mention.test.ts"]
-  ],
-  [
     "settings: a chat box of an answer to a proposal is kept when the page saves",
     "src/lib/setup/notifications.ts",
     "asked.filter((channel) => !(isPersonal(event) && channel !== 'email'))",

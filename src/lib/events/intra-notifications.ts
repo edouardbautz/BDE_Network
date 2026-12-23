@@ -101,6 +101,7 @@ async function send(
   path: string,
   makeFacts: (t: Translate) => Promise<IntraFacts> | IntraFacts,
   audience: Audience,
+  author?: string,
 ): Promise<void> {
   const key = KEY[kind];
   const config = getConfig();
@@ -112,7 +113,7 @@ async function send(
   const timeZone = config.bde.timezone;
   const t = await getTranslate(locale);
   const data = dataFor(content, eventId, addressOf(locale, path), t, await makeFacts(t));
-  const templates = await templatesFor(key);
+  const templates = await templatesFor(key, { author });
   const message = await withRichMessage(key, buildIntraMessage(kind, data, t, locale, timeZone), {
     discord: () =>
       templates.build('discord', (context) =>
@@ -267,6 +268,7 @@ export function notifyIntraAnswered(
         room: 'bde',
         emails: async () => (event.author?.email ? [event.author.email] : []),
       },
+      event.authorLogin,
     );
   });
 }

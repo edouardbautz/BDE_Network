@@ -494,13 +494,11 @@ describe('more of the editor', () => {
     expect(await screen.findByText('@Le Bureau')).toBeInTheDocument();
   });
 
-  it('inserts a mention in the message above the card', async () => {
-    renderEditor(dataWith({ discord: scope({ above: 'Salut ' }) }), { initialScope: 'discord' });
+  it('writes a ticked mention in the message above the card', async () => {
+    renderEditor(dataWith({ discord: scope({ above: 'Salut' }) }), { initialScope: 'discord' });
     const above = screen.getByLabelText('Texte au-dessus de la carte') as HTMLTextAreaElement;
-    above.setSelectionRange(6, 6);
-    fireEvent.click(screen.getByRole('button', { name: 'Mentionner' }));
-    fireEvent.click(await screen.findByRole('menuitem', { name: /@here/ }));
-    await waitFor(() => expect(above).toHaveValue('Salut {@here}'));
+    fireEvent.click(screen.getByRole('checkbox', { name: /@here/ }));
+    await waitFor(() => expect(above).toHaveValue('{@here} Salut'));
   });
 
   it('chooses which channel to preview for all of them', async () => {

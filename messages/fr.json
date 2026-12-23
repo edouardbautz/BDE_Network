@@ -390,7 +390,7 @@
     },
     "notifications": {
       "title": "E-mails et notifications",
-      "description": "Votre adresse e-mail sert aussi à vous écrire : si votre bureau a activé l'envoi d'e-mails, vous pouvez en recevoir quand votre accès est approuvé, quand un événement est confirmé ou la veille d'un événement dont vous êtes en charge. Les propriétaires et les membres qui peuvent valider les accès reçoivent les nouvelles demandes. Des messages peuvent aussi être publiés dans le salon Discord ou Slack du bureau : ils mentionnent le nom et le login des personnes concernées (nouvelle demande, membre approuvé ou retiré). Pour chaque plateforme que le BDE utilise (Discord, Slack), on vous demande votre identifiant sur celle-ci, à votre première connexion et dans votre profil : il sert uniquement à vous mentionner dans les messages qui vous concernent (un événement que vous avez proposé et qui est validé, et les messages destinés au staff quand la plateforme publie les événements sur l'intra) ; il est obligatoire tant que le BDE publie sur cette plateforme, il n'est visible de personne d'autre, il est supprimé avec votre compte et fait partie de la copie de vos données que vous pouvez télécharger."
+      "description": "Votre adresse e-mail sert aussi à vous écrire : si votre bureau a activé l'envoi d'e-mails, vous pouvez en recevoir quand votre accès est approuvé, quand un événement est confirmé ou la veille d'un événement dont vous êtes en charge. Les propriétaires et les membres qui peuvent valider les accès reçoivent les nouvelles demandes. Des messages peuvent aussi être publiés dans le salon Discord ou Slack du bureau : ils mentionnent le nom et le login des personnes concernées (nouvelle demande, membre approuvé ou retiré). Pour chaque plateforme que le BDE utilise (Discord, Slack), on vous demande votre identifiant sur celle-ci, à votre première connexion et dans votre profil : il sert uniquement à vous mentionner dans les messages qui vous concernent (un événement que vous avez proposé ou dont vous êtes en charge, ce que votre rôle vous permet de traiter comme une proposition à valider ou une demande d'accès, l'état des sauvegardes pour les propriétaires, et les messages destinés au staff quand la plateforme publie les événements sur l'intra) ; il est obligatoire tant que le BDE publie sur cette plateforme, il n'est visible de personne d'autre, il est supprimé avec votre compte et fait partie de la copie de vos données que vous pouvez télécharger."
     },
     "calendar": {
       "title": "Lien d'agenda personnel",
@@ -1987,11 +1987,13 @@
       }
     },
     "mentions": {
-      "insert": "Mentionner",
-      "everyone": "@everyone : tout le salon",
-      "here": "@here : les personnes en ligne",
-      "channel": "@channel : tout le canal",
-      "manage": "Gérer les personnes et rôles…",
+      "everyone": "Tout le salon, même hors ligne",
+      "here": "Les personnes en ligne",
+      "channel": "Tout le canal",
+      "manage": {
+        "discord": "Rôles et personnes Discord…",
+        "slack": "Groupes et personnes Slack…"
+      },
       "close": "Fermer",
       "title": "Mentionner sur {platform}",
       "platforms": {
@@ -2021,8 +2023,25 @@
       "remove": "Retirer {name}",
       "removed": "Retiré",
       "inUse": "Impossible : ce nom est encore utilisé par {where}. Le retirer d'abord du message.",
-      "staff": "'{@staff}' : les membres du staff qui ont donné leur identifiant",
-      "author": "'{@author}' : l'auteur d'une proposition, s'il a donné son identifiant"
+      "who": "Qui mentionner ?",
+      "whoHint": "Chaque personne est prévenue par l'identifiant Discord ou Slack de son profil. Seul ce qui est coché ou écrit ici mentionne quelqu'un.",
+      "groups": {
+        "assignees": "Membres en charge",
+        "author": "Auteur de l'événement",
+        "validators": "Personnes qui valident les événements",
+        "managers": "Personnes qui gèrent les membres",
+        "staff": "Staff de l'intra",
+        "owners": "Propriétaires"
+      },
+      "groupHints": {
+        "assignees": "Ceux de cette date",
+        "author": "La personne qui a créé l'événement",
+        "proposer": "Seulement quand il vient d'une proposition",
+        "validators": "Tous ceux qui peuvent valider, propriétaires compris",
+        "managers": "Tous ceux qui peuvent approuver, propriétaires compris",
+        "staff": "Les membres qui publient sur l'intra",
+        "owners": "Tous les propriétaires de la plateforme"
+      }
     },
     "history": {
       "title": "Historique : {scope}",
@@ -2110,7 +2129,6 @@
       "duplicateItem": "Cette information est déjà dans la liste.",
       "emailOnly": "Ce champ n'existe que pour les e-mails.",
       "mentionNotAllowed": "Les mentions ne sont possibles que dans le texte au-dessus de la carte.",
-      "mentionNeedsChannel": "Cette mention vise une personne ou un rôle précis : la personnaliser pour un canal (Discord ou Slack).",
       "mentionNotForChannel": "Cette mention n'existe pas sur ce canal.",
       "notForEmail": "Un e-mail n'a pas de message au-dessus de la carte.",
       "textNotAllowed": "Pas de texte pour cette information.",
@@ -2127,8 +2145,7 @@
       "notFound": "Introuvable : cela a peut-être déjà été modifié.",
       "restoreInvalid": "Cette version n'est plus valable aujourd'hui : elle n'a pas été restaurée.",
       "unknown": "Une erreur est survenue. Réessayer dans un instant.",
-      "mentionNotForType": "Cette mention est réservée aux messages au staff sur l'intra.",
-      "mentionAuthorNotForType": "Cette mention est réservée à l'annonce d'un événement."
+      "mentionNotForType": "Cette notification ne concerne pas ces personnes : la mention {mention} est refusée."
     }
   },
   "secretField": {

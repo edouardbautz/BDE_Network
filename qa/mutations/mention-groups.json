@@ -1,0 +1,72 @@
+[
+  [
+    "groups: a group stands for the people of the other platform",
+    "src/lib/notifications/templates/mentions.ts",
+    "people[match[1]]?.[platform] ?? []",
+    "people[match[1]]?.discord ?? []",
+    ["src/lib/notifications/templates/staff-mention.test.ts"]
+  ],
+  [
+    "groups: somebody in two groups is written twice",
+    "src/lib/notifications/templates/mentions.ts",
+    "(id) => !mentions.users.includes(id),",
+    "() => true,",
+    ["src/lib/notifications/templates/mention-groups.test.ts"]
+  ],
+  [
+    "groups: a group may be written in any message",
+    "src/lib/notifications/templates/schema.ts",
+    "groups.has(token.kind) && !offered.has(token.kind)",
+    "false",
+    ["src/lib/notifications/templates/mention-groups.test.ts"]
+  ],
+  [
+    "groups: people are looked up when no template mentions them",
+    "src/lib/notifications/templates/resolve.ts",
+    "GROUPS_OF[type].filter((group) => spelled.has(group))",
+    "GROUPS_OF[type].filter((group) => spelled.has(group) || true)",
+    ["src/lib/notifications/templates/resolve.test.ts"]
+  ],
+  [
+    "groups: a test pings the people without being asked",
+    "src/lib/notifications/templates/test-send.ts",
+    "options.people = input.withMentions",
+    "options.people = true",
+    ["src/lib/notifications/templates/test-send.test.ts"]
+  ],
+  [
+    "groups: an account that waits for approval is mentioned",
+    "src/lib/notifications/templates/mention-people.ts",
+    "  status: { in: [...APPROVED_STATUSES] },\n",
+    "",
+    ["src/lib/notifications/templates/mention-people.test.ts"]
+  ],
+  [
+    "groups: whoever manages the members is told of a proposal",
+    "src/lib/notifications/templates/mention-people.ts",
+    "group === 'validators' ? EVENTS_VALIDATE : MEMBERS_MANAGE",
+    "MEMBERS_MANAGE",
+    ["src/lib/notifications/templates/mention-people.test.ts"]
+  ],
+  [
+    "groups: a reminder mentions the members in charge of the series, not of the date",
+    "src/lib/events/reminders.ts",
+    "assignees: occurrence.assignees.map(",
+    "assignees: event.assignees.map(",
+    ["src/lib/events/reminders.test.ts"]
+  ],
+  [
+    "boxes: clearing one also takes an escaped brace",
+    "src/lib/notifications/templates/mention-choice.ts",
+    "if (spell(range.token) !== spell(token)) continue;",
+    "",
+    ["src/lib/notifications/templates/mention-choice.test.ts"]
+  ],
+  [
+    "copy: a channel keeps the mentions of the other platform",
+    "src/lib/notifications/templates/service.ts",
+    "directory[directoryKey(channel, token.key)]?.kind !== token.kind",
+    "false",
+    ["src/lib/notifications/templates/service.test.ts"]
+  ]
+]

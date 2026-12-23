@@ -2,13 +2,14 @@ import { getConfig } from '@/config';
 import { registeredAddress } from '@/lib/public-address';
 import { setting } from '@/lib/settings/runtime';
 import { describeSendError } from '@/lib/setup/notify-test';
-import { staffAudience } from '@/lib/events/intra-audience';
 import { notify } from '..';
 import { webhookOf } from '../rooms';
 import { resolveLogoUrl } from '../sender';
 import { getNotificationTranslate } from '../translate';
 import type { NotificationMessage } from '../types';
-import type { TrustedText } from './mentions';
+import { EXAMPLE_PEOPLE, GROUPS_OF, MENTION_GROUPS, type MentionGroup } from './mention-groups';
+import { peopleOf } from './mention-people';
+import { mentionsIn, type MentionPeople, type TrustedText } from './mentions';
 import { composeDrafts, inertMentions, type Drafts } from './compose';
 import { STAFF_TYPES } from './kinds';
 import { renderPreview, type PreviewOptions } from './preview';
@@ -69,10 +70,17 @@ export interface TestInput {
   withMentions: boolean;
   /** Where the e-mail goes: the address of the person who asks. */
   to?: string | null;
+  /** Their login: with live mentions, they are the members in charge and the author of the example. */
+  login: string;
 }
 
-/** Example ids for `{@staff}` in the editor's picture: nobody is pinged by a preview. */
-const EXAMPLE_STAFF = { discord: ['123456789012345678'], slack: ['U01ABCDE2F3'] } as const;
+/** Example ids for the groups in the editor's picture: nobody is pinged by a preview. */
+const examplePeople: MentionPeople = Object.fromEntries(
+  MENTION_GROUPS.map((group) => [
+    group,
+    { discord: [EXAMPLE_PEOPLE[group].discord], slack: [EXAMPLE_PEOPLE[group].slack] },
+  ]),
+);
 
 /** The context a preview is drawn in: the BDE as it signs its messages. */
 export async function previewOptions(): Promise<PreviewOptions> {
@@ -86,7 +94,7 @@ export async function previewOptions(): Promise<PreviewOptions> {
     accent: bde.accentColor,
     ...(logoUrl && { logoUrl }),
     appUrl,
-    staff: EXAMPLE_STAFF,
+    people: examplePeople,
   };
 }
 
@@ -95,9 +103,10 @@ function withInertAbove(
   template: TemplateContent | undefined,
   directory: Parameters<typeof inertMentions>[1],
   channel: TemplateChannel,
+  groupName: (group: MentionGroup) => string,
 ): TemplateContent | undefined {
   if (!template?.above || channel === 'email') return template;
-  return { ...template, above: inertMentions(template.above, directory, channel) };
+  return { ...template, above: inertMentions(template.above, directory, channel, groupName) };
 }
 
 export async function sendTemplateTest(
@@ -127,14 +136,19 @@ export async function sendTemplateTest(
 
   try {
     const options = await previewOptions();
-    // The mention of the staff pings the people who gave their id, and only when the person asked for live mentions.
-    if (input.withMentions && STAFF_TYPES.includes(type)) {
-      const audience = await staffAudience();
-      options.staff = { discord: audience.discordIds, slack: audience.slackIds };
-    }
+    // A group pings the people it stands for only when the person asked for live mentions; the event being an example, whoever asks is
+    // its author and the member in charge of it.
+    const groups = await getNotificationTranslate(options.locale, 'templates.mentions.groups');
+    const spelled = mentionsIn(composed.template?.above ?? '').map((token) => token.kind);
+    options.people = input.withMentions
+      ? await peopleOf(
+          GROUPS_OF[type].filter((group) => (spelled as string[]).includes(group)),
+          { author: input.login, assignees: [input.login] },
+        )
+      : {};
     const template = input.withMentions
       ? composed.template
-      : withInertAbove(composed.template, directory, channel);
+      : withInertAbove(composed.template, directory, channel, (group) => groups(group));
     const preview = await renderPreview(type, channel, template, {
       ...options,
       mentions: directory,

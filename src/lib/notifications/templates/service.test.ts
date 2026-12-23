@@ -222,6 +222,21 @@ describe('customizeChannel', () => {
     expect(service.forChannel(shared, 'discord')).toEqual({ title: 'T', above: '{@here}' });
     expect(shared.above).toBe('{@here}');
   });
+
+  it('forChannel leaves out the roles, groups and people of the other platform', () => {
+    const entry = { label: 'x', externalId: '1' };
+    const directory = {
+      'discord:bureau': { platform: 'discord', kind: 'role', ...entry },
+      'slack:paula': { platform: 'slack', kind: 'user', ...entry },
+    } as const;
+    const above = '{@role:bureau} {@user:paula} {@owners} hello';
+    expect(service.forChannel({ above }, 'discord', directory).above).toBe(
+      '{@role:bureau} {@owners} hello',
+    );
+    expect(service.forChannel({ above }, 'slack', directory).above).toBe(
+      '{@user:paula} {@owners} hello',
+    );
+  });
 });
 
 describe('resetTemplate and resetType', () => {

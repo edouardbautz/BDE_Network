@@ -10,7 +10,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/config', () => ({ getConfig: vi.fn() }));
 vi.mock('@/lib/notifications', () => ({ notify: vi.fn(), notifyMany: vi.fn() }));
-vi.mock('@/lib/notifications/recipients', () => ({ emailsOfHolders: vi.fn() }));
+vi.mock('@/lib/notifications/recipients', () => ({ emailsOfHolders: vi.fn(), holdersOf: vi.fn() }));
 vi.mock('@/lib/public-address', () => ({ registeredAddress: () => 'https://bde.example' }));
 vi.mock('@/lib/notifications/sender', () => ({
   discordSender: vi.fn(async () => ({ username: 'BDE Test' })),
@@ -72,10 +72,12 @@ const stored = {
 };
 
 const AUTHOR_DISCORD = '348291047563210241';
+let authorIds: Array<{ discordUserId: string | null; slackUserId: string | null }> = [];
 const MEMBERS = [{ email: 'dave@x.fr' }, { email: 'eve@x.fr' }];
 
 beforeEach(() => {
   vi.resetAllMocks();
+  authorIds = [{ discordUserId: AUTHOR_DISCORD, slackUserId: 'U04ABCD1234' }];
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
   vi.mocked(notifyMany).mockImplementation(async (_event, messages) =>
     messages.map(() => ({ ok: true as const })),
@@ -87,21 +89,24 @@ beforeEach(() => {
   vi.mocked(prisma.notificationTemplate.findMany).mockResolvedValue([]);
   vi.mocked(prisma.notificationMention.findMany).mockResolvedValue([]);
   vi.mocked(prisma.notificationTemplate.update).mockResolvedValue({} as never);
-  // a lookup by login: the names of the people, and the ids the author gave on their profile
+  // a lookup by login: the names of the people
   vi.mocked(prisma.user.findUnique).mockImplementation((async (args: {
     where: { login: string };
   }) =>
     args.where.login === 'dave'
       ? {
           fullName: 'Dave Pôle',
-          discordUserId: AUTHOR_DISCORD,
-          slackUserId: 'U04ABCD1234',
         }
-      : { fullName: 'Vera Validatrice', discordUserId: null, slackUserId: null }) as never);
-  // the approved members, as the database answers: the query may leave one login out
+      : { fullName: 'Vera Validatrice' }) as never);
+  // the ids the author gave on their profile, or the approved members (the query may leave one login out)
   vi.mocked(prisma.user.findMany).mockImplementation((async (args?: {
-    where?: { login?: { not?: string } };
-  }) => MEMBERS.filter((member) => member.email !== `${args?.where?.login?.not}@x.fr`)) as never);
+    where?: { login?: { not?: string; in?: string[] } };
+  }) =>
+    args?.where?.login?.in
+      ? args.where.login.in.includes('dave')
+        ? authorIds
+        : []
+      : MEMBERS.filter((member) => member.email !== `${args?.where?.login?.not}@x.fr`)) as never);
 });
 
 /** Validating a proposal, as `announceStatusChange` does it: the announcement of the event and the answer to the author. */
@@ -156,7 +161,7 @@ describe('validating a proposal', () => {
       'approved.subject',
     );
     // and the announcement does not go to the author (the query leaves them out)
-    expect(vi.mocked(prisma.user.findMany).mock.calls[0]?.[0]).toMatchObject({
+    expect(vi.mocked(prisma.user.findMany).mock.calls.at(-1)?.[0]).toMatchObject({
       where: { login: { not: 'dave' } },
     });
   });
@@ -164,7 +169,9 @@ describe('validating a proposal', () => {
   it('writes to the author in the announcement when the answer is not sent by e-mail', async () => {
     useChannels({ confirmed: ['email'], approved: [] });
     await validate();
-    expect(vi.mocked(prisma.user.findMany).mock.calls[0]?.[0]).not.toHaveProperty('where.login');
+    expect(vi.mocked(prisma.user.findMany).mock.calls.at(-1)?.[0]).not.toHaveProperty(
+      'where.login',
+    );
     expect(emailsSent().map((message) => message.to)).toEqual(['dave@x.fr', 'eve@x.fr']);
   });
 
@@ -223,11 +230,7 @@ describe('{@author} in the announcement of a proposal', () => {
 
   it('pings nobody, and writes nothing above the card, when the author gave no id', async () => {
     useChannels({ confirmed: ['discord'], approved: [] });
-    vi.mocked(prisma.user.findUnique).mockResolvedValue({
-      fullName: 'Dave Pôle',
-      discordUserId: null,
-      slackUserId: null,
-    } as never);
+    authorIds = [{ discordUserId: null, slackUserId: null }];
     await notifyEventConfirmed('evt1', { reviewerLogin: 'vera' });
     expect(above()).toBeUndefined();
   });

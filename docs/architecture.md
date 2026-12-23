@@ -505,7 +505,7 @@ app` shows it); warnings (placeholder owner `votre-login-42`, public `http://` `
   `intraPublished` / `intraRefused` (the answer of the staff, another fact); the edit of a published event (nothing for the members, `intraChanged` for the staff only); a deletion
   (`intraCancelled` only for an event that was on the intra); a series (one message for the confirmed part, one for a date confirmed alone, a cut inherits the claim); the approval of a
   member (an e-mail to the member and a team message: two audiences). A new notification for a fact that another already announces to the same audience is a mistake: say it in the
-  existing message. **`{@author}`** (`mentions.ts`, `AUTHOR_TYPES`, `events/author-mention.ts`): in the announcement only, one person, the author of the proposal, by the id of their
+  existing message. **`{@author}`** (a group of `mention-groups.ts`) in the announcement: one person, the author of a proposal that somebody else validated, by the id of their
   profile; the platform's own message above the card (`TemplateContext.defaultAbove`, set by `templatesFor` only for a channel where the BDE saved **no** template and only when
   the author gave an id) is "`{@author}` your proposal was validated"; a saved template is never completed behind its back. The ids are asked on the profile as soon as the events module is on.
 - **Several channels per notification, independent** (`src/config/schema.ts`, `lib/notifications/deliver.ts`, `lib/setup/notification*.ts`,
@@ -571,12 +571,18 @@ app` shows it); warnings (placeholder owner `votre-login-42`, public `http://` `
     to a template.
   - **Mentions** (`mentions.ts`, **non-negotiable**). A mention is the only way a message of the platform ever pings, and it is written by the BDE in a template. **Only the message above the
     card (`above`) can ping** (Discord does not notify for a mention inside a card): `renderAbove` writes it for a platform, defusing every word typed in the template and everything a variable
-    stands for, and writing in Discord's or Slack's markup only the mentions the template spells (`{@everyone}`, `{@here}`, `{@channel}`, `{@role:bureau}`, `{@user:paula}`,
+    stands for, and writing in Discord's or Slack's markup only the mentions the template spells (`{@everyone}`, `{@here}`, `{@channel}`, a group of accounts, `{@role:bureau}`, `{@user:paula}`,
     `{@group:bureau}`, the names standing for identifiers of the BDE's directory). What comes out is a `TrustedText` that the adapters post as it is and are given by nothing else
     (`DiscordPayload.above`, `SlackPayload.above`), with, for Discord, the list of whom it may ping (`allowed_mentions`: everyone only if the template says `@everyone` or `@here`, plus the
     listed roles and users, which must still be in the text after it was cut to 2000 characters). Everything else in a card is neutralized by the adapters, as before, whether a template is applied or not.
-    A template for all channels may only mention everyone and here (an identifier belongs to a platform: customise the channel), and no other field of a template may hold a mention
+    A template for all channels may mention what either platform's directory knows (the other platform's message leaves it out), and no other field of a template may hold a mention
     (`validateTemplate`: `mentionNotAllowed`). The button's own address (`button.url`) is `https` only, with a host and no credentials, and audited.
+  - **Groups of accounts** (`mention-groups.ts`, `mention-people.ts`; mutations `qa/mutations/mention-groups.json`). `{@assignees}` (the members in charge **of the date** the message is about),
+    `{@author}`, `{@validators}`, `{@managers}`, `{@staff}` and `{@owners}` stand for accounts, each pinged by the id of its profile. `GROUPS_OF` says which notification offers which group: a group a
+    message has nothing to say to is not offered and is refused (`mentionNotForType`). `templatesFor(type, subject)` looks up **only the groups the saved templates spell** (`subject` carries the author and the
+    logins in charge; whoever holds a right is read like the recipients of the e-mails, `holdersOf`), a group that cannot be read mentions nobody and the message goes. Somebody in two groups is written once; a
+    long group is cut between two people, so that what Discord is told is what is written.
+  - **"Whom to mention?" are boxes over the text** (`mention-choice.ts`, `MentionChoices`): a ticked box IS the mention spelled in `above`, so there is one thing stored, and templates of before need no conversion.
   - **The permission** `notifications.templates` (core, in the registry) is the only way in: the generic escalation rules of `roles/` apply unchanged (nobody grants it without holding it). `requireTemplateEditor` is the
     gate of every action (`templates/access.ts`). The settings of the channels themselves (the webhooks, the mail server) stay the owners'.
   - **Privacy.** The columns that can hold a person are classified in `qa/privacy/personal-data.test.ts` and the personal export lists what the account did (the notifications it customised and
@@ -600,7 +606,7 @@ app` shows it); warnings (placeholder owner `votre-login-42`, public `http://` `
       template, reset, reset everything, restore a version, acknowledge a change of the platform) answer an `ActionTarget` to the same notification (`reload()` in `actions.ts`, rule 2 of "Navigation") and say what happened
       in a `?notice=`; `e2e/actions.mjs` plays them. A page with something typed asks the browser before it is left.
     - **The test message** (`test-send.ts`). Sent through the channel's real adapter with what is on screen, saved or not, marked as a test, **one per channel every ten seconds, a failed one counting too**, the e-mail to
-      the address of the person who asked. **Mentions are written as plain names (inert) unless the person turns them on and confirms**; a failure is a short reason with no address (`describeSendError`).
+      the address of the person who asked. **Mentions are written as plain names (inert) unless the person turns them on and confirms** (whoever asks then stands for the author and the members in charge of the example, the other groups are the real ones); a failure is a short reason with no address (`describeSendError`).
     - **The directory of mentions** (`mention-tools.tsx`): names are made from the label (`mentionKeyFor`: no accents, hyphens, never taken), the identifier is checked by the service, and a name that a template
       still uses cannot be removed (`mentionInUse`).
     - Tests: `draft.test.ts`, `defaults.test.ts`, `compose.test.ts`, `test-send.test.ts`, `editor-data.test.ts`, `variable-names.test.ts` (with the real messages), `mention-keys.test.ts`, `template-editor.test.tsx`
@@ -950,7 +956,7 @@ recurrenceUntil IS NULL`**, a CHECK of the migration (`Event_repeat_has_an_end`)
     `requester`, `editor`, `cause`, `answerer`, `intra_link`, and `intra-card.ts`, which draws the parts once for Discord, Slack and e-mail. The e-mail to the staff has its own
     footer, its button opens the platform's page (`staffAction`). They are templates like the others (editor group "Publication on the intra", platform words in `defaults.ts`,
     examples in `samples.ts`, revision 1); their references are `__golden__/intra-*.json`, **separate files so that those of the older notifications stay exactly as they were**.
-  - **`{@staff}`** (`mentions.ts`, `StaffMentionIds`): the mention of the staff, written in the message above the card of the three messages for the staff only (`mentionNotForType`
+  - **`{@staff}`** (a group of `mention-groups.ts`): the mention of the staff, written in the message above the card of the three messages for the staff only (`mentionNotForType`
     elsewhere, `notForEmail` for an e-mail, as for every mention). It stands for the people who gave their Discord or Slack id (`staffAudience` ids, read when the message is sent
     through `templatesFor`), each pinged by that id, and Discord is told exactly those (`allowed_mentions.users`); nobody who gave none is pinged, and a mention cut off by the limit of a
     message does not ping. A test message writes it as plain text unless the person asks for live mentions.

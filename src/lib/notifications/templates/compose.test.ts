@@ -63,33 +63,46 @@ describe('the drafts on screen, as the template a channel would be sent with', (
     ]);
   });
 
-  it('refuses a mention that does not belong to the tab it is written in', () => {
+  it('refuses a mention nobody knows, and one the channel does not have', () => {
     const composed = composeDrafts(
       'eventConfirmed',
       'discord',
-      { all: { above: '{@role:bureau}' } },
+      { all: { above: '{@role:nobody}' }, own: { above: '{@channel}' } },
       DIRECTORY,
     );
     expect(composed.ok).toBe(false);
   });
 });
 
+const groupName = (group: string) => `<${group}>`;
+
 describe('a test message’s mentions', () => {
   it('writes each mention as the plain name it stands for, so nobody is notified', () => {
     expect(
-      inertMentions('Bonjour {@everyone} {@here} {@role:bureau} !', DIRECTORY, 'discord'),
+      inertMentions(
+        'Bonjour {@everyone} {@here} {@role:bureau} !',
+        DIRECTORY,
+        'discord',
+        groupName,
+      ),
     ).toBe('Bonjour @everyone @here @Le Bureau !');
-    expect(inertMentions('{@channel} et {@user:paula}', DIRECTORY, 'slack')).toBe(
+    expect(inertMentions('{@channel} et {@user:paula}', DIRECTORY, 'slack', groupName)).toBe(
       '@channel et @Paula',
     );
   });
 
-  it('falls back on the name written when the directory does not know it', () => {
-    expect(inertMentions('{@role:inconnu}', DIRECTORY, 'discord')).toBe('@inconnu');
+  it('calls a group by its name', () => {
+    expect(inertMentions('{@assignees}, {@owners}', DIRECTORY, 'discord', groupName)).toBe(
+      '@<assignees>, @<owners>',
+    );
+  });
+
+  it('leaves out what the platform does not know, as the real message does', () => {
+    expect(inertMentions('{@role:inconnu}', DIRECTORY, 'discord', groupName)).toBe('');
   });
 
   it('leaves variables and everything else alone', () => {
-    expect(inertMentions('{title} à {place} {{x}}', DIRECTORY, 'discord')).toBe(
+    expect(inertMentions('{title} à {place} {{x}}', DIRECTORY, 'discord', groupName)).toBe(
       '{title} à {place} {{x}}',
     );
   });

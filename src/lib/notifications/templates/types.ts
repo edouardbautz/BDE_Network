@@ -1,5 +1,5 @@
 import type { NotificationEvent } from '@/config/schema';
-import type { MentionDirectory, StaffMentionIds } from './mentions';
+import type { MentionDirectory, MentionPeople } from './mentions';
 
 /**
  * The template of a notification: what a BDE changes of how a card, a Slack message or an e-mail looks.
@@ -99,7 +99,7 @@ export interface TemplateContent {
   };
   /**
    * Discord and Slack only: a message above the card, the one place a mention is read (`mentions.ts`). May hold variables and
-   * `{@everyone}`, `{@here}`, `{@channel}` (Slack), `{@role:bureau}`, `{@user:paula}`, `{@group:bureau}`. Absent: nothing above the card.
+   * `{@everyone}`, `{@here}`, `{@channel}` (Slack), the groups of `mention-groups.ts`, `{@role:bureau}`, `{@user:paula}`, `{@group:bureau}`. Absent: nothing above the card.
    */
   above?: string;
   /** The footer line. Absent: the platform's own. */
@@ -121,10 +121,8 @@ export interface TemplateContext {
   locale?: string;
   /** The people, roles and groups the BDE can mention, by the name its templates use. */
   mentions?: MentionDirectory;
-  /** Who `{@staff}` stands for, in the messages for the school's staff. */
-  staff?: StaffMentionIds;
-  /** Who `{@author}` stands for: the author of an event that came from a proposal, in its announcement. */
-  author?: StaffMentionIds;
+  /** Who the groups the template mentions stand for (`{@assignees}`, `{@staff}`…). */
+  people?: MentionPeople;
   /**
    * The message above the card when the BDE wrote no template for this channel: the platform's own, for the announcement of an event
    * that came from a proposal (it tells the author, `{@author}`). Set only when the author gave an id for the platform.

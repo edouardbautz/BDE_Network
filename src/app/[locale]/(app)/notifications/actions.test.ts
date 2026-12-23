@@ -248,7 +248,11 @@ describe('the test message', () => {
       withMentions: true,
     };
     expect(await actions.sendTemplateTestMessage(input)).toEqual({ ok: true });
-    expect(mocks.sendTest).toHaveBeenCalledWith({ ...input, to: 'paula@exemple.fr' });
+    expect(mocks.sendTest).toHaveBeenCalledWith({
+      ...input,
+      to: 'paula@exemple.fr',
+      login: 'paula',
+    });
   });
 
   it('has no address to write to when the account has none', async () => {

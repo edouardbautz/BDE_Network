@@ -49,5 +49,6 @@ export function memberAbove(
     memberValues(member, context.bdeName, link),
     platform,
     context.mentions,
+    context.people,
   );
 }

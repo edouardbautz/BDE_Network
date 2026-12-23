@@ -16,7 +16,7 @@
   [
     "test message: the mentions are live even when not asked for",
     "src/lib/notifications/templates/test-send.ts",
-    ": withInertAbove(composed.template, directory, channel);",
+    ": withInertAbove(composed.template, directory, channel, (group) => groups(group));",
     ": composed.template;",
     ["src/lib/notifications/templates/test-send.test.ts"]
   ],
@@ -33,8 +33,8 @@
   [
     "drafts: a mention of a test is written with the identifier, not the name",
     "src/lib/notifications/templates/compose.ts",
-    "return `@${entry?.label ?? key ?? ''}`;",
-    "return `@${key ?? ''}`;",
+    "name = directory[`${platform}:${token.key}`]?.label;",
+    "name = token.key;",
     ["src/lib/notifications/templates/compose.test.ts"]
   ],
   [

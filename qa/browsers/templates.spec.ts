@@ -180,6 +180,22 @@ test.describe('a channel', () => {
 });
 
 test.describe('the people a message can mention', () => {
+  test('are boxes: a group that is ticked is written and drawn by its name, for every channel', async ({
+    as,
+  }) => {
+    const page = await as('owner');
+    await open(page);
+    const managers = page.getByRole('checkbox', { name: /People who manage members/ });
+    await managers.check();
+    await expect(page.getByLabel('Text above the card')).toHaveValue('{@managers}');
+    await expect(page.getByTestId('preview-discord')).toContainText('@People who manage members');
+    // an access request is not about the members in charge of an event
+    await expect(page.getByRole('checkbox', { name: /Members in charge/ })).toHaveCount(0);
+    await managers.uncheck();
+    await expect(page.getByLabel('Text above the card')).toHaveValue('');
+    await expect(page.getByTestId('preview-discord')).not.toContainText('@People who manage');
+  });
+
   test('are added to the directory of a channel and taken off', async ({ as }) => {
     const page = await as('owner');
     await open(page, `${PATH}&scope=discord`);
@@ -191,8 +207,7 @@ test.describe('the people a message can mention', () => {
         .click();
       await atRest(page);
 
-      await page.getByRole('button', { name: 'Mention' }).click();
-      await page.getByRole('menuitem', { name: /Manage people and roles/ }).click();
+      await page.getByRole('button', { name: /Discord roles and people/ }).click();
       const dialog = page.getByRole('dialog');
       await dialog.getByLabel('Displayed name').fill('The board');
       await dialog.getByLabel('Identifier').fill('123456789012345678');

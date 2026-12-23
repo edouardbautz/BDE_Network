@@ -44,8 +44,6 @@ interface VariableFieldProps {
   disabled?: boolean;
   /** Offers bold and italic (the only formatting a template has). */
   formatting?: boolean;
-  /** The text that is not a variable and can be inserted as it is (a mention, say), next to the menu of variables. */
-  extra?: React.ReactNode;
 }
 
 /**
@@ -65,7 +63,6 @@ export function VariableField({
   hint,
   disabled,
   formatting,
-  extra,
 }: VariableFieldProps) {
   const t = useTranslations('templates.field');
   const element = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
@@ -182,7 +179,6 @@ export function VariableField({
             </Button>
           </>
         )}
-        {extra}
       </div>
       {hint && (
         <p id={`${id}-hint`} className="text-muted-foreground text-small">

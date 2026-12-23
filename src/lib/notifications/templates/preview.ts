@@ -20,7 +20,7 @@ import { getNotificationTranslate } from '../translate';
 import type { EmailContent } from '../types';
 import { channelsOfType } from './catalog';
 import { EVENT_KIND_OF } from './kinds';
-import type { MentionDirectory, RenderedAbove, StaffMentionIds } from './mentions';
+import type { MentionDirectory, MentionPeople, RenderedAbove } from './mentions';
 import { sampleBackup, sampleEvent, sampleMember } from './samples';
 import type { TemplateChannel, TemplateContent, TemplateType } from './types';
 
@@ -42,8 +42,8 @@ export interface PreviewOptions {
   /** The platform's address, so that there is a button to show. */
   appUrl?: string | null;
   mentions?: MentionDirectory;
-  /** Who `{@staff}` stands for in a message to the staff: an example in the editor, the real people in a test that pings. */
-  staff?: StaffMentionIds;
+  /** Who the groups stand for: an example in the editor, the real people in a test that pings. */
+  people?: MentionPeople;
   now?: Date;
 }
 
@@ -80,7 +80,7 @@ export async function renderPreview(
     bdeName,
     locale,
     mentions: options.mentions,
-    ...(options.staff && { staff: options.staff }),
+    ...(options.people && { people: options.people }),
   };
   const sender = { username: bdeName, avatarUrl: options.logoUrl };
   const link = (path: string) => (options.appUrl ? `${options.appUrl}/${locale}${path}` : null);

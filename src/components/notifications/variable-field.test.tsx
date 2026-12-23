@@ -108,10 +108,9 @@ describe('a text with variables', () => {
     expect(screen.getByText('Un indice')).toHaveAttribute('id', 'f-hint');
   });
 
-  it('holds more than a line when asked, and shows what sits next to the menu', () => {
-    render(<Harness multiline extra={<button type="button">Plus</button>} placeholder="Écrire" />);
+  it('holds more than a line when asked', () => {
+    render(<Harness multiline placeholder="Écrire" />);
     expect(screen.getByLabelText('Titre').tagName).toBe('TEXTAREA');
     expect(screen.getByPlaceholderText('Écrire')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Plus' })).toBeInTheDocument();
   });
 });

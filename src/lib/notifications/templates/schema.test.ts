@@ -279,17 +279,17 @@ describe('what only one channel has', () => {
 });
 
 describe('mentions', () => {
-  it('lets the template for all channels mention everyone and here, and nothing that needs an identifier', () => {
+  it('lets the template for all channels mention everybody and whoever one of the platforms knows, and nothing else', () => {
     expect(check({ above: '{@everyone} {@here}' }, undefined, 'all').ok).toBe(true);
     expect(codes({ above: '{@channel}' }, undefined, 'all')).toEqual([
       'above:mentionNotForChannel',
     ]);
-    expect(codes({ above: '{@role:bureau}' }, undefined, 'all')).toEqual([
-      'above:mentionNeedsChannel',
-    ]);
-    expect(codes({ above: '{@user:paula}' }, undefined, 'all')).toEqual([
-      'above:mentionNeedsChannel',
-    ]);
+    for (const above of ['{@role:bureau}', '{@group:bureau}', '{@user:paula}']) {
+      expect(codes({ above }, undefined, 'all'), above).toEqual([]);
+    }
+    for (const above of ['{@role:nobody}', '{@user:bureau}']) {
+      expect(codes({ above }, undefined, 'all'), above).toEqual(['above:unknownMention']);
+    }
   });
 
   it('lets each channel mention what its platform has, by names the directory knows', () => {

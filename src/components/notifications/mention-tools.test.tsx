@@ -3,13 +3,14 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MentionView } from '@/lib/notifications/templates/editor-data';
+import type { TemplateType } from '@/lib/notifications/templates/types';
 import fr from '../../../messages/fr.json';
 
 const actions = vi.hoisted(() => ({ addMention: vi.fn(), removeMention: vi.fn() }));
 vi.mock('@/app/[locale]/(app)/notifications/actions', () => actions);
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
-const { MentionTools } = await import('./mention-tools');
+const { MentionChoices } = await import('./mention-tools');
 
 afterEach(cleanup);
 beforeEach(() => {
@@ -35,95 +36,85 @@ const PAULA: MentionView = {
 };
 
 function Harness({
+  type = 'eventReminder',
   scope,
   initial = [BUREAU, PAULA],
-  onInsert = () => {},
-  staff = false,
-  author = false,
+  above = '',
+  onChange = () => {},
 }: {
-  staff?: boolean;
-  author?: boolean;
+  type?: TemplateType;
   scope: 'all' | 'discord' | 'slack';
   initial?: MentionView[];
-  onInsert?: (token: string) => void;
+  above?: string;
+  onChange?: (value: string) => void;
 }) {
   const [mentions, setMentions] = useState(initial);
+  const [value, setValue] = useState(above);
   return (
     <NextIntlClientProvider locale="fr" messages={fr}>
-      <MentionTools
+      <MentionChoices
+        type={type}
         scope={scope}
+        value={value}
+        onChange={(next) => {
+          setValue(next);
+          onChange(next);
+        }}
+        platforms={scope === 'all' ? ['discord', 'slack'] : [scope]}
         mentions={mentions}
         onMentionsChange={setMentions}
-        onInsert={onInsert}
-        staff={staff}
-        author={author}
       />
     </NextIntlClientProvider>
   );
 }
 
-const open = () => fireEvent.click(screen.getByRole('button', { name: 'Mentionner' }));
+const box = (name: RegExp) => screen.getByRole('checkbox', { name });
 
-describe('what a message can mention', () => {
-  it('offers everybody and the people of the channel, and writes the name, not the identifier', async () => {
-    const onInsert = vi.fn();
-    render(<Harness scope="discord" onInsert={onInsert} />);
-    open();
-    expect(await screen.findByRole('menuitem', { name: /@everyone/ })).toBeInTheDocument();
-    expect(screen.getByRole('menuitem', { name: /@here/ })).toBeInTheDocument();
-    expect(screen.queryByRole('menuitem', { name: /@channel/ })).toBeNull();
-    expect(screen.queryByRole('menuitem', { name: /Paula/ })).toBeNull();
-    fireEvent.click(screen.getByRole('menuitem', { name: /Le Bureau/ }));
-    expect(onInsert).toHaveBeenCalledWith('{@role:bureau}');
+describe('whom a message mentions', () => {
+  it('ticks and clears what the message spells, and leaves its words alone', () => {
+    const onChange = vi.fn();
+    render(<Harness scope="discord" above="{@here} À demain !" onChange={onChange} />);
+    expect(box(/@here/)).toBeChecked();
+    fireEvent.click(box(/Membres en charge/));
+    expect(onChange).toHaveBeenLastCalledWith('{@here} {@assignees} À demain !');
+    expect(box(/Membres en charge/)).toBeChecked();
+    fireEvent.click(box(/@here/));
+    expect(onChange).toHaveBeenLastCalledWith('{@assignees} À demain !');
   });
 
-  it('offers @channel and the people of Slack on a Slack tab', async () => {
-    const onInsert = vi.fn();
-    render(<Harness scope="slack" onInsert={onInsert} />);
-    open();
-    expect(await screen.findByRole('menuitem', { name: /@channel/ })).toBeInTheDocument();
-    expect(screen.queryByRole('menuitem', { name: /Le Bureau/ })).toBeNull();
-    fireEvent.click(screen.getByRole('menuitem', { name: /Paula/ }));
-    expect(onInsert).toHaveBeenCalledWith('{@user:paula}');
+  it('offers the groups the notification concerns, and no other', () => {
+    render(<Harness type="memberPending" scope="all" />);
+    expect(box(/Personnes qui gèrent les membres/)).toBeInTheDocument();
+    expect(box(/Propriétaires/)).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: /Membres en charge|Staff|Auteur/ })).toBeNull();
   });
 
-  it('offers only everybody for all channels: the people belong to one platform', async () => {
-    const onInsert = vi.fn();
-    render(<Harness scope="all" onInsert={onInsert} />);
-    open();
-    fireEvent.click(await screen.findByRole('menuitem', { name: /@here/ }));
-    expect(onInsert).toHaveBeenCalledWith('{@here}');
-    open();
-    await screen.findByRole('menuitem', { name: /@everyone/ });
-    expect(screen.queryByRole('menuitem', { name: /Gérer/ })).toBeNull();
-    expect(screen.queryByRole('menuitem', { name: /Le Bureau/ })).toBeNull();
-  });
-});
-
-describe('the mentions of a person that the message is about', () => {
-  it('offers {@staff} in the messages for the staff and {@author} in the announcement of an event, each read in the catalog', async () => {
-    const onInsert = vi.fn();
-    render(<Harness scope="discord" staff author onInsert={onInsert} />);
-    open();
-    fireEvent.click(await screen.findByRole('menuitem', { name: /\{@staff\}/ }));
-    expect(onInsert).toHaveBeenCalledWith('{@staff}');
-    open();
-    fireEvent.click(await screen.findByRole('menuitem', { name: /\{@author\}/ }));
-    expect(onInsert).toHaveBeenCalledWith('{@author}');
+  it('says that the announcement tells an author only about a proposal', () => {
+    render(<Harness type="eventConfirmed" scope="all" />);
+    expect(box(/Auteur de l'événement.*proposition/)).toBeInTheDocument();
   });
 
-  it('offers neither where the message is not about them', async () => {
-    render(<Harness scope="discord" />);
-    open();
-    await screen.findByRole('menuitem', { name: /@everyone/ });
-    expect(screen.queryByRole('menuitem', { name: /\{@(staff|author)\}/ })).toBeNull();
+  it('offers a channel the roles and people of its platform, and all of them for all channels', () => {
+    const { unmount } = render(<Harness scope="discord" />);
+    expect(box(/Le Bureau/)).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: /Paula|@channel/ })).toBeNull();
+    unmount();
+    render(<Harness scope="slack" />);
+    expect(box(/Paula/)).toBeInTheDocument();
+    expect(box(/@channel/)).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: /Le Bureau/ })).toBeNull();
+    cleanup();
+    const onChange = vi.fn();
+    render(<Harness scope="all" onChange={onChange} />);
+    expect(box(/Paula/)).toBeInTheDocument();
+    fireEvent.click(box(/Le Bureau/));
+    expect(onChange).toHaveBeenCalledWith('{@role:bureau}');
   });
 });
 
 describe('the directory of a platform', () => {
   const openDirectory = async () => {
-    open();
-    fireEvent.click(await screen.findByRole('menuitem', { name: /Gérer les personnes/ }));
+    fireEvent.click(screen.getByRole('button', { name: /personnes (Discord|Slack)…/ }));
     return screen.findByRole('dialog');
   };
 

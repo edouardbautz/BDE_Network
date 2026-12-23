@@ -13,9 +13,11 @@ const mocks = vi.hoisted(() => ({
   settings: {} as Record<string, string | undefined>,
   directory: {} as MentionDirectory,
   audience: vi.fn(),
+  people: vi.fn(),
 }));
 
 vi.mock('..', () => ({ notify: mocks.notify }));
+vi.mock('@/lib/prisma', () => ({ prisma: { user: { findMany: mocks.people } } }));
 vi.mock('@/lib/events/intra-audience', () => ({ staffAudience: mocks.audience }));
 vi.mock('@/config', () => ({
   getConfig: () => ({
@@ -82,6 +84,7 @@ describe('which channels can be tested', () => {
       channel: 'discord',
       drafts: {},
       withMentions: false,
+      login: 'paula',
     } as const;
     expect(await sendTemplateTest(input)).toEqual({ ok: false, code: 'notConfigured' });
     mocks.settings = { DISCORD_WEBHOOK_URL: 'https://discord.com/api/webhooks/1/x' };
@@ -94,6 +97,7 @@ describe('which channels can be tested', () => {
       channel: 'email',
       drafts: {},
       withMentions: false,
+      login: 'paula',
     } as const;
     expect(await sendTemplateTest({ ...input, to: null })).toEqual({
       ok: false,
@@ -112,6 +116,7 @@ describe('what is sent', () => {
       channel: 'discord',
       drafts: { all: { title: 'Ce soir : {title}' } },
       withMentions: false,
+      login: 'paula',
     });
     expect(mocks.notify.mock.calls[0]![0]).toBe('discord');
     const message = sent();
@@ -126,6 +131,7 @@ describe('what is sent', () => {
       channel: 'email',
       drafts: {},
       withMentions: false,
+      login: 'paula',
       to: 'paula@example.fr',
     });
     expect(sent().subject).toMatch(/^\[Message de test\] /);
@@ -137,6 +143,7 @@ describe('what is sent', () => {
       channel: 'slack',
       drafts: {},
       withMentions: false,
+      login: 'paula',
     });
     expect(String(sent().slack?.above)).toContain('Message de test');
   });
@@ -147,6 +154,7 @@ describe('what is sent', () => {
       channel: 'discord',
       drafts: { own: { above: 'Allô {@everyone} {@role:bureau}' } },
       withMentions: false,
+      login: 'paula',
     });
     const above = sent().discord!.above!;
     // the text is defused like every text sent to a chat: the name reads the same, and cannot ping
@@ -163,6 +171,7 @@ describe('what is sent', () => {
       channel: 'discord',
       drafts: { own: { above: 'Allô {@everyone} {@role:bureau}' } },
       withMentions: true,
+      login: 'paula',
     });
     const above = sent().discord!.above!;
     expect(above.mentions).toEqual({ everyone: true, roles: ['123456789012345678'], users: [] });
@@ -175,6 +184,7 @@ describe('what is sent', () => {
       channel: 'discord',
       drafts: { all: { title: '{nothing}' } },
       withMentions: false,
+      login: 'paula',
     });
     expect(outcome).toMatchObject({ ok: false, code: 'invalid' });
     expect(mocks.notify).not.toHaveBeenCalled();
@@ -187,6 +197,7 @@ describe('the pause between two tests of a channel', () => {
     channel: 'discord',
     drafts: {},
     withMentions: false,
+    login: 'paula',
   } as const;
 
   it('is ten seconds, channel by channel', async () => {
@@ -231,6 +242,7 @@ describe('the messages that speak to the school’s staff', () => {
     channel: 'discord',
     drafts: { own: { above: 'Allô {@staff}' } },
     withMentions: false,
+    login: 'paula',
   } as const;
 
   it('are tested where they would go: the staff room when it has a webhook, the BDE room when not', async () => {
@@ -270,7 +282,7 @@ describe('the messages that speak to the school’s staff', () => {
     await sendTemplateTest(input);
     const above = sent().discord!.above!;
     expect(above.text).not.toContain('<@');
-    expect(above.text.replaceAll('​', '')).toContain('@staff');
+    expect(above.text.replaceAll('​', '')).toContain("@Staff de l'intra");
     expect(above.mentions).toEqual({ everyone: false, roles: [], users: [] });
     expect(mocks.audience).not.toHaveBeenCalled();
   });
@@ -286,5 +298,32 @@ describe('the messages that speak to the school’s staff', () => {
     const outcome = await sendTemplateTest({ ...input, type: 'intraPublished' });
     expect(outcome).toMatchObject({ ok: false, code: 'invalid' });
     expect(mocks.notify).not.toHaveBeenCalled();
+  });
+});
+
+describe('the groups of accounts in a test', () => {
+  const input = {
+    type: 'eventReminder',
+    channel: 'discord',
+    drafts: { all: { above: '{@assignees} {@validators}' } },
+    login: 'paula',
+  } as const;
+
+  it('are written by their name, and nobody is looked up', async () => {
+    await sendTemplateTest({ ...input, withMentions: false });
+    const above = sent().discord!.above!;
+    expect(above.text).toContain('Membres en charge');
+    expect(above.mentions.users).toEqual([]);
+    expect(mocks.people).not.toHaveBeenCalled();
+  });
+
+  it('live: whoever asks stands for the members in charge of the example, the others are the real ones', async () => {
+    mocks.people.mockImplementation(async ({ where }: { where: { login?: { in: string[] } } }) =>
+      where.login
+        ? [{ discordUserId: `1${where.login.in.join()}`, slackUserId: null }]
+        : [{ discordUserId: '222222222222222222', slackUserId: null }],
+    );
+    await sendTemplateTest({ ...input, withMentions: true });
+    expect(sent().discord!.above!.mentions.users).toEqual(['1paula', '222222222222222222']);
   });
 });
