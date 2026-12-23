@@ -188,8 +188,8 @@ export function sameCounts(
 }
 
 /**
- * The boxes ticked in a page, by their accessible name ("Event confirmed — Discord"): what the settings page shows of the
- * table of notifications. Read from the HTML the server sent, the way a browser would draw it.
+ * Where each notification goes, as the page of the notifications draws it (English): "Event confirmed — Discord" for a channel that is on. A
+ * notification is a group named "Where to send: …" that holds a button for each channel it can go to, pressed when it is sent there.
  */
 export function tickedBoxes(html: string): string[] {
   const decode = (text: string) =>
@@ -197,13 +197,19 @@ export function tickedBoxes(html: string): string[] {
       .replace(/&#x27;|&#39;/g, "'")
       .replace(/&quot;/g, '"')
       .replace(/&amp;/g, '&');
-  const ticked: string[] = [];
-  for (const [tag] of html.matchAll(/<input\b[^>]*>/g)) {
-    if (!/\btype="checkbox"/.test(tag) || !/\schecked(=""|\s|\/|>)/.test(tag)) continue;
-    const label = /\baria-label="([^"]*)"/.exec(tag)?.[1];
-    if (label !== undefined) ticked.push(decode(label));
-  }
-  return ticked.sort();
+  const [, ...groups] = html.split(/aria-label="Where to send: /);
+  return groups
+    .flatMap((group) => {
+      const name = decode(group.slice(0, group.indexOf('"')));
+      return [
+        ...group.matchAll(/<button\b[^>]*\saria-pressed="true"[^>]*>([\s\S]*?)<\/button>/g),
+      ].map(([, inside = '']) => {
+        // its icon, then its name
+        const label = inside.slice(inside.lastIndexOf('>') + 1);
+        return `${name} — ${decode(label).trim()}`;
+      });
+    })
+    .sort();
 }
 
 /** What differs between the boxes expected and the boxes ticked: the missing and the unexpected, by name. */

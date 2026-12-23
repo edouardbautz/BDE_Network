@@ -26,6 +26,13 @@ describe('what an owner who still has an id to give is shown', () => {
     expect(screen.queryByText('the gate')).toBeNull();
   });
 
+  it('on the page of the notifications too, where the channel that asks for the id is removed', () => {
+    mocks.pathname = '/notifications';
+    frame();
+    expect(screen.getByText('the notice')).toBeTruthy();
+    expect(screen.queryByText('the gate')).toBeNull();
+  });
+
   it.each(['/dashboard', '/members', '/settings/other', '/events/new', '/'])(
     'on %s: the gate, and nothing of the page',
     (path) => {

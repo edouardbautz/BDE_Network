@@ -3,7 +3,7 @@
 // covers: settings.saveIdentity, settings.saveLogo, settings.removeLogo, settings.saveModules, settings.checkOwner, settings.saveUpdates
 // covers: settings.addOwner, settings.removeOwner, settings.runBackupNow
 // covers: profile.regenerateMyCalendarToken
-// covers: notifications.saveTemplate, notifications.customizeChannel, notifications.resetTemplate, notifications.resetNotification
+// covers: notifications.saveNotificationsPage, notifications.saveNotification, notifications.acknowledgeConversion
 // covers: notifications.restoreVersion, notifications.addMention, notifications.removeMention
 // covers: shared-calendar.enableSharedCalendar, shared-calendar.regenerateSharedCalendar, shared-calendar.disableSharedCalendar
 // covers: intra.requestOnIntra, intra.publishOnIntra, intra.refuseOnIntra, intra.markIntraUpdated
@@ -149,6 +149,8 @@ const network = await watchNetwork(page);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const signIn = () => page.setCookie({ name: COOKIE, value: token, url: base, httpOnly: true });
 await signIn();
+// A page with something unsaved asks before it is left: a scenario that failed there says so, it does not hold those that follow.
+page.on('dialog', (question) => question.accept().catch(() => {}));
 
 /** True when `until` becomes true in the page within `timeout`; a page being replaced is "not yet", not an error. */
 async function waitFor(until, argument, timeout = 7000) {
@@ -309,7 +311,7 @@ function createIntraEvent(eventId, title, waitingRequest = false) {
 // The templates of the notifications: written with SQL, as the page would, and always put back to none.
 const clearTemplates = () =>
   sql(
-    `DELETE FROM "NotificationTemplateVersion"; DELETE FROM "NotificationTemplate"; DELETE FROM "NotificationMention"`,
+    `DELETE FROM "NotificationTemplateVersion"; DELETE FROM "NotificationTemplate"; DELETE FROM "NotificationMention"; DELETE FROM "NotificationStyleVersion"; DELETE FROM "NotificationStyle"`,
   );
 const putTemplate = (scope, content, version = 1) =>
   sql(
@@ -319,6 +321,8 @@ const putVersion = (scope, version, content, action = 'save') =>
   sql(
     `INSERT INTO "NotificationTemplateVersion" (id, type, scope, version, content, "basedOnRevision", action, "authorLogin") VALUES ('qa-ver-${scope}-${version}', 'memberPending', '${scope}', ${version}, '${content}'::jsonb, 1, '${action}', '${OWNER}')`,
   );
+/** What is not saved yet, at the bottom of the page. */
+const SAVE_BAR = 'section[aria-label="Modifications non enregistrées"]';
 /** Clicks a button of the dialog on top (a confirmation opened from another dialog is the last one in the page). */
 async function clickInTopDialog(label) {
   const handle = await page.waitForFunction(
@@ -907,102 +911,95 @@ const SCENARIOS = [
     },
   },
   {
-    name: 'notifications: save a template (the page keeps what was saved)',
+    name: 'notifications: save the style of the BDE (the bar goes, the page keeps it)',
     async run({ id }) {
-      const words = `Bienvenue ${id}`;
+      const words = `Le bureau ${id}`;
       clearTemplates();
       try {
-        await goto('/notifications?type=memberPending');
-        await page.waitForSelector('#memberPending-all-eyebrow');
-        // the whole text is selected by the field itself (a triple click does not select it everywhere)
-        await page.$eval('#memberPending-all-eyebrow', (el) => {
-          el.focus();
-          el.select();
-        });
-        await page.type('#memberPending-all-eyebrow', words);
-        await click('Enregistrer', 'section[aria-labelledby="template-heading"]');
+        await goto('/notifications');
+        await page.waitForSelector('#style-signature');
+        await page.type('#style-signature', words);
+        await click('Enregistrer', SAVE_BAR);
         const saved = await expectPage(
-          () => !document.body.innerText.includes('Modifications non enregistrées'),
-          undefined,
-          'template-save',
+          (bar) => !document.querySelector(bar),
+          SAVE_BAR,
+          'style-save',
         );
         if (saved !== 'ok') return saved;
-        // what is shown after loading the page again is what was written to the database
-        await goto('/notifications?type=memberPending');
-        const kept = await page.$eval('#memberPending-all-eyebrow', (el) => el.value);
-        const written = sql(
-          `SELECT count(*) FROM "NotificationTemplate" WHERE type = 'memberPending' AND scope = 'all'`,
-        );
-        if (kept !== words || written !== '1') {
-          console.error(
-            `  template saved? the page shows "${kept}" (wanted "${words}"), ${written} row(s)`,
-          );
-          return 'FAILED';
-        }
-        return 'ok';
+        await goto('/notifications');
+        const kept = await page.$eval('#style-signature', (el) => el.value);
+        const written = sql(`SELECT content->>'signature' FROM "NotificationStyle"`);
+        return kept === words && written === words ? 'ok' : 'FAILED';
       } finally {
         clearTemplates();
       }
     },
   },
   {
-    name: 'notifications: customise a channel, then go back to the common template (the page loads again)',
-    async run() {
+    name: 'notifications: change a text in the picture, then go back to the style of the BDE',
+    async run({ id }) {
       clearTemplates();
       try {
-        await goto('/notifications?type=memberPending&scope=slack');
-        await click('Personnaliser ce canal', 'section[aria-labelledby="template-heading"]');
-        await page.waitForSelector(dialog);
-        await Promise.all([
-          page.waitForNavigation({ waitUntil: 'networkidle0' }),
-          clickInTopDialog('Personnaliser ce canal'),
-        ]);
-        const customised = await expectPage(
+        await goto('/notifications?type=memberPending');
+        await page.waitForFunction(
           () =>
-            document.body.innerText.includes('Ce canal a maintenant son propre modèle.') &&
-            document.body.innerText.includes('Slack a son propre modèle'),
-          undefined,
-          'template-customise',
+            document.body.innerText.includes('demande un accès') ||
+            document.querySelector('[data-testid^="preview-"]'),
         );
-        if (customised !== 'ok') return customised;
-        await click('Revenir au modèle commun', 'section[aria-labelledby="template-heading"]');
-        await page.waitForSelector(dialog);
-        await Promise.all([
-          page.waitForNavigation({ waitUntil: 'networkidle0' }),
-          clickInTopDialog('Revenir au modèle commun'),
-        ]);
-        return await expectPage(
-          () => document.body.innerText.includes('Slack suit le modèle commun'),
-          undefined,
-          'template-back-to-common',
+        await click('Modifier le titre');
+        await page.waitForSelector('[role="textbox"][contenteditable]');
+        await page.keyboard.press('End');
+        await page.keyboard.type(` ${id}`);
+        await click('Enregistrer', SAVE_BAR);
+        const saved = await expectPage(
+          ([bar, words]) => !document.querySelector(bar) && document.body.innerText.includes(words),
+          [SAVE_BAR, id],
+          'notification-save',
         );
-      } finally {
-        clearTemplates();
-      }
-    },
-  },
-  {
-    name: 'notifications: put every channel back as the platform writes it',
-    async run() {
-      clearTemplates();
-      putTemplate('all', '{"eyebrow":"Hello"}');
-      putTemplate('discord', '{"footer":"Merci"}');
-      try {
-        await goto('/notifications?type=memberPending');
-        await click('Plus', 'section[aria-labelledby="template-heading"]');
-        await click('Tout remettre comme la plateforme');
-        await page.waitForSelector(dialog);
-        await Promise.all([
-          page.waitForNavigation({ waitUntil: 'networkidle0' }),
-          clickInTopDialog('Revenir au défaut'),
-        ]);
-        const shown = await expectPage(
-          () => document.body.innerText.includes('Tous les canaux sont revenus'),
-          undefined,
-          'template-reset-all',
+        if (saved !== 'ok') return saved;
+        if (!sql(`SELECT content->>'title' FROM "NotificationTemplate"`).endsWith(id))
+          return 'FAILED';
+        await click('Revenir au style du BDE');
+        await click('Enregistrer', SAVE_BAR);
+        const back = await expectPage(
+          ([bar, words]) =>
+            !document.querySelector(bar) && !document.body.innerText.includes(words),
+          [SAVE_BAR, id],
+          'notification-back',
         );
         const left = sql(`SELECT count(*) FROM "NotificationTemplate"`);
-        return shown === 'ok' && left === '0' ? 'ok' : shown === 'ok' ? 'FAILED' : shown;
+        return back === 'ok' && left !== '0' ? 'FAILED' : back;
+      } finally {
+        clearTemplates();
+      }
+    },
+  },
+  {
+    name: 'notifications: close the notice of what became of the earlier templates',
+    async run() {
+      clearTemplates();
+      sql(
+        `INSERT INTO "NotificationStyle" (id, content, version, conversion, "updatedAt", "updatedByLogin") VALUES ('bde', '{}'::jsonb, 1, '{"status":"done","style":{},"styleTypes":0,"merged":[],"own":[],"kept":["memberPending"]}'::jsonb, now(), '${OWNER}')`,
+      );
+      try {
+        await goto('/notifications');
+        await page.waitForFunction(() =>
+          document.body.innerText.includes('Vos réglages ont été repris'),
+        );
+        await click("J'ai compris");
+        const closed = await expectPage(
+          () => !document.body.innerText.includes('Vos réglages ont été repris'),
+          undefined,
+          'conversion-notice',
+        );
+        if (closed !== 'ok') return closed;
+        await network.rests({ idleTime: 500 });
+        await goto('/notifications');
+        return (await page.evaluate(() =>
+          document.body.innerText.includes('Vos réglages ont été repris'),
+        ))
+          ? 'FAILED'
+          : 'ok';
       } finally {
         clearTemplates();
       }
@@ -1012,13 +1009,14 @@ const SCENARIOS = [
     name: 'notifications: restore an older version from the history',
     async run() {
       clearTemplates();
-      putTemplate('all', '{"eyebrow":"Deux"}', 2);
-      putVersion('all', 1, '{"eyebrow":"Un"}');
-      putVersion('all', 2, '{"eyebrow":"Deux"}');
+      putTemplate('all', '{"title":"Deux"}', 2);
+      putVersion('all', 1, '{"title":"Un seul titre"}');
+      putVersion('all', 2, '{"title":"Deux"}');
       try {
         await goto('/notifications?type=memberPending');
-        await click('Plus', 'section[aria-labelledby="template-heading"]');
-        await click('Historique des versions');
+        await page.waitForSelector('details summary');
+        await page.click('details summary');
+        await click('Tous les canaux', 'details');
         await page.waitForSelector(dialog);
         await click('Restaurer', dialog);
         await Promise.all([
@@ -1028,14 +1026,18 @@ const SCENARIOS = [
         const shown = await expectPage(
           () =>
             document.body.innerText.includes('Version restaurée.') &&
-            document.querySelector('#memberPending-all-eyebrow')?.value === 'Un',
+            document.body.innerText.includes('Un seul titre'),
           undefined,
           'template-restore',
         );
         const now = sql(
-          `SELECT version || ':' || (content->>'eyebrow') FROM "NotificationTemplate" WHERE scope = 'all'`,
+          `SELECT version || ':' || (content->>'title') FROM "NotificationTemplate" WHERE scope = 'all'`,
         );
-        return shown === 'ok' && now === '3:Un' ? 'ok' : shown === 'ok' ? 'FAILED' : shown;
+        return shown === 'ok' && now === '3:Un seul titre'
+          ? 'ok'
+          : shown === 'ok'
+            ? 'FAILED'
+            : shown;
       } finally {
         clearTemplates();
       }
@@ -1046,10 +1048,9 @@ const SCENARIOS = [
     async run({ id }) {
       const name = `Equipe ${id}`;
       clearTemplates();
-      putTemplate('discord', '{}');
       try {
-        await goto('/notifications?type=memberPending&scope=discord');
-        await click('Rôles et personnes Discord', 'section[aria-labelledby="template-heading"]');
+        await goto('/notifications?type=memberPending');
+        await click('Rôles et personnes Discord');
         await page.waitForSelector(dialog);
         await page.type('#mention-label', name);
         await page.type('#mention-id', '123456789012345678');

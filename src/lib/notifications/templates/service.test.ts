@@ -160,89 +160,15 @@ describe('saveTemplate', () => {
   });
 });
 
-describe('customizeChannel', () => {
-  it('starts the channel as a copy of what was written for all of them, without what it cannot hold', async () => {
-    await save({ title: 'Shared', subject: 'A subject', above: '{@here}' });
-    expect(
-      await service.customizeChannel({ type: 'eventConfirmed', channel: 'slack' }, paula),
-    ).toEqual({ ok: true, version: 1 });
-    await service.customizeChannel({ type: 'eventConfirmed', channel: 'email' }, paula);
-    const byScope = Object.fromEntries(fake.templates.map((row) => [row.scope, row.content]));
-    expect(byScope.slack).toEqual({ title: 'Shared', above: '{@here}' });
-    expect(byScope.email).toEqual({ title: 'Shared', subject: 'A subject' });
-    expect(byScope.all).toEqual({ title: 'Shared', subject: 'A subject', above: '{@here}' });
-    expect(
-      fake.audit.filter((row) => row.action === 'notification_template.customize'),
-    ).toHaveLength(2);
-  });
-
-  it('starts empty when nothing was shared, refuses a channel that already differs, and one the type has not', async () => {
-    expect(
-      await service.customizeChannel({ type: 'eventReminder', channel: 'discord' }, paula),
-    ).toEqual({ ok: true, version: 1 });
-    expect(fake.templates[0]?.content).toEqual({});
-    expect(
-      await service.customizeChannel({ type: 'eventReminder', channel: 'discord' }, paula),
-    ).toEqual({ ok: false, code: 'conflict' });
-    expect(
-      await service.customizeChannel({ type: 'memberRemoved', channel: 'email' }, paula),
-    ).toEqual({ ok: false, code: 'channelNotForType' });
-  });
-
-  it('does not copy what is no longer valid', async () => {
-    fake.seed({
-      templates: [
-        {
-          id: 't',
-          type: 'eventConfirmed',
-          scope: 'all',
-          content: { title: '{nope}' },
-          version: 1,
-          basedOnRevision: 1,
-          updatedByLogin: 'x',
-          updatedById: null,
-        },
-      ],
-    });
-    const result = await service.customizeChannel(
-      { type: 'eventConfirmed', channel: 'discord' },
-      paula,
-    );
-    expect(result).toMatchObject({ ok: false, code: 'invalid' });
-  });
-
-  it('forChannel leaves out what the channel cannot hold, and leaves the original alone', () => {
-    const shared = { title: 'T', above: '{@here}', subject: 'S', preheader: 'P', note: 'N' };
-    expect(service.forChannel(shared, 'email')).toEqual({
-      title: 'T',
-      subject: 'S',
-      preheader: 'P',
-      note: 'N',
-    });
-    expect(service.forChannel(shared, 'discord')).toEqual({ title: 'T', above: '{@here}' });
-    expect(shared.above).toBe('{@here}');
-  });
-
-  it('forChannel leaves out the roles, groups and people of the other platform', () => {
-    const entry = { label: 'x', externalId: '1' };
-    const directory = {
-      'discord:bureau': { platform: 'discord', kind: 'role', ...entry },
-      'slack:paula': { platform: 'slack', kind: 'user', ...entry },
-    } as const;
-    const above = '{@role:bureau} {@user:paula} {@owners} hello';
-    expect(service.forChannel({ above }, 'discord', directory).above).toBe(
-      '{@role:bureau} {@owners} hello',
-    );
-    expect(service.forChannel({ above }, 'slack', directory).above).toBe(
-      '{@user:paula} {@owners} hello',
-    );
-  });
-});
-
-describe('resetTemplate and resetType', () => {
+describe('resetTemplate', () => {
   it('removes the template, keeps what it was in the history, and goes on counting', async () => {
     await save({ title: 'A' });
-    expect(await service.resetTemplate({ type: 'eventConfirmed', scope: 'all' }, paula)).toEqual({
+    expect(
+      await service.resetTemplate(
+        { type: 'eventConfirmed', scope: 'all', expectedVersion: 1 },
+        paula,
+      ),
+    ).toEqual({
       ok: true,
       changed: true,
     });
@@ -255,34 +181,25 @@ describe('resetTemplate and resetType', () => {
     ]);
   });
 
+  it('refuses to go back over a version the page did not see', async () => {
+    await save({ title: 'A' });
+    await save({ title: 'B' }, 1);
+    const late = { type: 'eventConfirmed', scope: 'all', expectedVersion: 1 } as const;
+    expect(await service.resetTemplate(late, paula)).toEqual({ ok: false, code: 'conflict' });
+    expect(fake.templates[0]).toMatchObject({ content: { title: 'B' }, version: 2 });
+  });
+
   it('says nothing changed, and writes nothing, when there was nothing to reset', async () => {
-    expect(await service.resetTemplate({ type: 'eventConfirmed', scope: 'all' }, paula)).toEqual({
+    expect(
+      await service.resetTemplate(
+        { type: 'eventConfirmed', scope: 'all', expectedVersion: 0 },
+        paula,
+      ),
+    ).toEqual({
       ok: true,
       changed: false,
     });
     expect(fake.audit).toHaveLength(0);
-    expect(await service.resetType({ type: 'eventConfirmed' }, paula)).toEqual({
-      ok: true,
-      scopes: [],
-    });
-    expect(fake.audit).toHaveLength(0);
-  });
-
-  it('resets every scope of a notification at once, and only that notification', async () => {
-    await save({ title: 'A' });
-    await save({ title: 'B' }, 0, 'slack');
-    await service.saveTemplate(
-      { type: 'eventReminder', scope: 'all', content: { title: 'C' }, expectedVersion: 0 },
-      paula,
-    );
-    expect(await service.resetType({ type: 'eventConfirmed' }, paula)).toEqual({
-      ok: true,
-      scopes: ['all', 'slack'],
-    });
-    expect(fake.templates.map((row) => row.type)).toEqual(['eventReminder']);
-    expect(
-      fake.audit.filter((row) => row.action === 'notification_template.reset_type'),
-    ).toHaveLength(1);
   });
 });
 
@@ -306,7 +223,10 @@ describe('restoreVersion', () => {
 
   it('restoring a reset resets again, and restoring it when already reset changes nothing', async () => {
     await save({ title: 'A' });
-    await service.resetTemplate({ type: 'eventConfirmed', scope: 'all' }, paula);
+    await service.resetTemplate(
+      { type: 'eventConfirmed', scope: 'all', expectedVersion: 1 },
+      paula,
+    );
     await save({ title: 'B' });
     expect(
       await service.restoreVersion({ type: 'eventConfirmed', scope: 'all', version: 2 }, paula),
@@ -421,7 +341,10 @@ describe('the directory of mentions', () => {
       code: 'mentionInUse',
       detail: 'eventReminder:discord',
     });
-    await service.resetTemplate({ type: 'eventReminder', scope: 'discord' }, paula);
+    await service.resetTemplate(
+      { type: 'eventReminder', scope: 'discord', expectedVersion: 1 },
+      paula,
+    );
     expect(await service.removeMention({ id: added.id }, paula)).toEqual({ ok: true });
     expect(fake.audit.at(-1)).toMatchObject({ action: 'notification_mention.remove' });
   });

@@ -46,8 +46,8 @@ notifications:
 `;
 
 /**
- * What `CONFIG` says about each notification, as the settings page of the current version must show it after the update: one
- * channel per notification was how every version before 1.5.0 wrote it, and each becomes one ticked box of the table. The
+ * What `CONFIG` says about each notification, as the page of the notifications of the current version must show it after the update: one
+ * channel per notification was how every version before 1.5.0 wrote it, and each becomes one channel that is on. The
  * labels are the English ones of the page ("type — channel").
  */
 export const NOTIFICATION_BOXES = [

@@ -36,7 +36,7 @@ export async function BackupsSection({
   notice: BackupNotice | null;
   locale: string;
   timeZone: string;
-  /** Whether a message tells the owners when a backup fails (a channel is chosen for it in the Notifications section). */
+  /** Whether a message tells the owners when a backup fails (a channel is chosen for it on the page of the notifications). */
   told: boolean;
 }) {
   const t = await getTranslations('settings.backups');

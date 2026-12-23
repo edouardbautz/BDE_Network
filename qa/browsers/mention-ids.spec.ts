@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { Client } from 'pg';
+import { linkChannels, removeChannels, sql, tile } from './channels';
 import { expect, test } from './fixtures';
 import { atRest } from './rest';
 
@@ -12,8 +12,6 @@ import { atRest } from './rest';
  * The ids are not checked for their shape only: the platform asks them for what follows (the account is then signed in, and the ids are in the database).
  */
 
-const DISCORD_WEBHOOK = 'https://discord.com/api/webhooks/123456789/qa-browsers-secret';
-const SLACK_WEBHOOK = 'https://hooks.slack.com/services/T123/B456/qabrowsers';
 const DISCORD_ID = '348291047563210241';
 const SLACK_ID = 'U04ABCD1234';
 
@@ -22,59 +20,16 @@ const SIZES = [
   { name: 'a phone', viewport: { width: 390, height: 800 } },
 ];
 
-const form = (page: Page) =>
-  page.locator('form', { has: page.getByRole('heading', { name: 'Who is told, and where' }) });
-
-async function openSettings(page: Page) {
-  await page.goto('/en/settings');
-  await expect(page.getByRole('heading', { name: 'Who is told, and where' })).toBeVisible();
-  await atRest(page);
-}
-
-async function save(page: Page) {
-  await form(page).getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByText('Saved', { exact: true })).toBeVisible();
-  await atRest(page);
-}
-
-async function sql(query: string, params: unknown[] = []) {
-  const db = new Client({ connectionString: process.env.QA_DATABASE_URL });
-  await db.connect();
-  try {
-    return (await db.query(query, params)).rows;
-  } finally {
-    await db.end();
-  }
-}
-
 const resetIds = () => sql(`UPDATE "User" SET "discordUserId" = NULL, "slackUserId" = NULL`);
 const idsOf = async (login: string) =>
   (await sql(`SELECT "discordUserId", "slackUserId" FROM "User" WHERE login = $1`, [login]))[0];
 
-/** The owner sets the BDE's webhooks (the platform of the suite has none): from then on the ids of these platforms are asked of everybody. */
-async function configure(owner: Page, platforms: ('Discord' | 'Slack')[]) {
-  await openSettings(owner);
-  for (const platform of platforms) {
-    await form(owner)
-      .getByLabel(`${platform} webhook address`)
-      .fill(platform === 'Discord' ? DISCORD_WEBHOOK : SLACK_WEBHOOK);
-  }
-  await save(owner);
-}
+/** The owner links the BDE's channels (the platform of the suite has none): from then on the ids of these platforms are asked of everybody. */
+const configure = linkChannels;
 
-/** Whatever happened, the platform is left as it came: no channel, and nobody with an id. The owner is given one to be able to open the settings. */
-async function leaveAsFound(owner: Page) {
-  await sql(`UPDATE "User" SET "discordUserId" = $1, "slackUserId" = $2 WHERE login = 'qa-owner'`, [
-    DISCORD_ID,
-    SLACK_ID,
-  ]);
-  await openSettings(owner);
-  for (const name of ['Discord', 'Slack']) {
-    const remove = form(owner).getByRole('button', { name: `Remove ${name}` });
-    if (await remove.isVisible()) await remove.click();
-  }
-  const keep = form(owner).getByRole('button', { name: /^Keep / });
-  if ((await keep.count()) > 0) await save(owner);
+/** Whatever happened, the platform is left as it came: no channel, and nobody with an id. */
+async function leaveAsFound() {
+  await removeChannels();
   await resetIds();
 }
 
@@ -85,9 +40,8 @@ for (const size of SIZES) {
     test('are asked at the first sign-in, before the waiting page, and the step cannot be skipped', async ({
       as,
     }) => {
-      const owner = await as('owner');
       try {
-        await configure(owner, ['Discord', 'Slack']);
+        await configure(['discord', 'slack']);
         const page = await as('pending', { viewport: size.viewport });
 
         // wherever the account goes, the step is where it ends
@@ -140,14 +94,13 @@ for (const size of SIZES) {
         await page.goto('/en/identifiers');
         await expect(page).toHaveURL(/\/en\/pending$/);
       } finally {
-        await leaveAsFound(owner);
+        await leaveAsFound();
       }
     });
 
     test('are asked in a window that cannot be closed, over any page, when a platform is added with the session open', async ({
       as,
     }) => {
-      const owner = await as('owner');
       const member = await as('member', { viewport: size.viewport });
       try {
         // before: the platform posts nowhere, nothing is asked
@@ -156,7 +109,7 @@ for (const size of SIZES) {
         await expect(windowOf(member)).toHaveCount(0);
         await expect(member.getByRole('heading', { level: 1 })).toBeVisible();
 
-        await configure(owner, ['Slack']);
+        await configure(['slack']);
 
         // the very next page of the member, with the same session
         await member.goto('/en/events');
@@ -204,7 +157,7 @@ for (const size of SIZES) {
         await expect(member.getByRole('heading', { level: 1 })).toBeVisible();
         expect(await idsOf('qa-member')).toMatchObject({ slackUserId: SLACK_ID });
       } finally {
-        await leaveAsFound(owner);
+        await leaveAsFound();
       }
     });
   });
@@ -216,9 +169,10 @@ test.describe('the ids of the members, for everybody', () => {
   }) => {
     const owner = await as('owner');
     try {
-      await configure(owner, ['Discord']);
+      await configure(['discord']);
+      await owner.goto('/en/notifications');
       const notice = owner.locator('[data-owner-ids-notice]');
-      // the settings stay open to the owner, with a notice that cannot be dismissed and a way to give the id
+      // the channels stay open to the owner, with a notice that cannot be dismissed and a way to give the id
       await expect(notice).toBeVisible();
       await expect(notice).toContainText('Your Discord id is missing');
       await expect(notice.getByRole('link', { name: 'Give my id' })).toBeVisible();
@@ -229,7 +183,7 @@ test.describe('the ids of the members, for everybody', () => {
       const dialog = windowOf(owner);
       await expect(dialog).toBeVisible();
       await expect(dialog).toHaveAccessibleName('Your Discord id is missing');
-      await expect(dialog.getByRole('link', { name: 'Open the settings' })).toBeVisible();
+      await expect(dialog.getByRole('link', { name: 'Open the notifications' })).toBeVisible();
       for (const path of [
         '/en/members',
         '/en/roles',
@@ -245,27 +199,31 @@ test.describe('the ids of the members, for everybody', () => {
       // what is not a page and not the settings is refused too
       expect((await owner.request.get('/api/updates')).status()).toBe(404);
 
-      // from the window the owner goes to the settings, removes the channel, and the obligation is gone at once
+      // from the window the owner goes to the channels, removes the channel, and the obligation is gone at once
       await owner.goto('/en/dashboard');
-      await windowOf(owner).getByRole('link', { name: 'Open the settings' }).click();
-      await expect(owner.getByRole('heading', { name: 'Who is told, and where' })).toBeVisible();
+      await windowOf(owner).getByRole('link', { name: 'Open the notifications' }).click();
+      await expect(owner.getByRole('heading', { name: '1. Where to send' })).toBeVisible();
+      await expect(owner.getByRole('heading', { name: "2. The BDE's style" })).toHaveCount(0);
       await atRest(owner);
-      await form(owner).getByRole('button', { name: 'Remove Discord' }).click();
-      await save(owner);
+      await tile(owner, 'Discord').click();
+      await owner.getByRole('button', { name: 'Remove this channel' }).click();
+      await owner
+        .getByRole('dialog', { name: 'Remove Discord?' })
+        .getByRole('button', { name: 'Remove this channel' })
+        .click();
       await expect(notice).toHaveCount(0);
       await owner.goto('/en/dashboard');
       await atRest(owner);
       await expect(windowOf(owner)).toHaveCount(0);
       await expect(owner.getByRole('heading', { level: 1 })).toBeVisible();
     } finally {
-      await leaveAsFound(owner);
+      await leaveAsFound();
     }
   });
 
   test('cannot be got round by taking the window out of the browser: the server sends nothing else, and refuses the rest', async ({
     as,
   }) => {
-    const owner = await as('owner');
     const member = await as('member');
     try {
       // what the member could read before
@@ -274,7 +232,7 @@ test.describe('the ids of the members, for everybody', () => {
       const title = (await member.locator('a[data-row-link]').first().innerText()).trim();
       expect(title.length).toBeGreaterThan(2);
 
-      await configure(owner, ['Discord']);
+      await configure(['discord']);
 
       for (const path of ['/en/events?view=list', '/en/dashboard', '/en/members', '/en/profile']) {
         await member.goto(path);
@@ -304,7 +262,7 @@ test.describe('the ids of the members, for everybody', () => {
       expect(copy.status()).toBe(200);
       expect(await copy.text()).not.toContain(title);
     } finally {
-      await leaveAsFound(owner);
+      await leaveAsFound();
     }
   });
 });

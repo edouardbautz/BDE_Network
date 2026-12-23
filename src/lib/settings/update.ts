@@ -76,6 +76,8 @@ export type SettingsChange =
   /** Whether the owners are told about a newer version (`updates.check`). */
   | { section: 'updates'; check: boolean }
   | { section: 'notifications'; notifications: unknown }
+  /** What goes where, and nothing of what the channels hold: for whoever customises the notifications (the only section that is not the owners' alone). */
+  | { section: 'notification-matrix'; matrix: unknown }
   /** The room of the school's staff (see `staff-channel.ts`): a blank address keeps the saved one. Needs the events module. */
   | ({ section: 'staff-channel' } & StaffChannelInput);
 
@@ -478,6 +480,25 @@ function apply(change: SettingsChange, state: State, actor: SettingsActor): Appl
           action: 'settings.staff-channel.update',
           // which secret changed, never what it is
           metadata: { changedSecrets: applied.changedSecrets },
+        },
+      };
+    }
+
+    case 'notification-matrix': {
+      const parsed = parseNotifications(
+        { matrix: change.matrix },
+        { ...savedNotifications(values), matrix: settingsMatrix(config) },
+      );
+      if (!parsed.ok) return fail(parsed.code, parsed.field ? { field: parsed.field } : {});
+      return {
+        config: { ...config, notifications: parsed.value.matrix },
+        values,
+        audit: {
+          action: 'settings.notifications.update',
+          metadata: {
+            channels: changedChannels(settingsMatrix(config), parsed.value.matrix),
+            changedSecrets: [],
+          },
         },
       };
     }

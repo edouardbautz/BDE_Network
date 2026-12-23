@@ -5,6 +5,8 @@ import { useTranslations } from 'next-intl';
 import type { DiscordEmbed } from '@/lib/notifications/discord-embed';
 import type { SlackBlock, SlackPayload } from '@/lib/notifications/slack-blocks';
 import type { Preview } from '@/lib/notifications/templates/preview';
+import { MailPicture } from './mail-picture';
+import { slotted } from './slots';
 import { DiscordDescription, discordInline, slackInline, type MentionLabels } from './markup';
 
 /**
@@ -108,7 +110,9 @@ function DiscordCard({
                 {embed.author.name}
               </div>
             )}
-            {embed.title && <div className="text-accent-ink text-body-strong">{embed.title}</div>}
+            {embed.title && (
+              <div className="text-accent-ink text-body-strong">{slotted(embed.title)}</div>
+            )}
             {embed.description && (
               <div className="flex flex-col">
                 <DiscordDescription text={embed.description} locale={locale} labels={labels} />
@@ -134,7 +138,7 @@ function DiscordCard({
           </div>
         )}
         {embed.footer && (
-          <div className="text-muted-foreground text-small">{embed.footer.text}</div>
+          <div className="text-muted-foreground text-small">{slotted(embed.footer.text)}</div>
         )}
       </div>
     </div>
@@ -149,7 +153,7 @@ function SlackBlocks({ blocks, labels }: { blocks: SlackBlock[]; labels: Mention
           case 'header':
             return (
               <div key={index} className="text-body-strong">
-                {block.text.text}
+                {slotted(block.text.text)}
               </div>
             );
           case 'section':
@@ -252,5 +256,6 @@ export function PreviewPane(props: PreviewProps) {
   if (preview.channel === 'slack') {
     return <SlackCard {...props} message={preview.message} />;
   }
+  if (preview.model) return <MailPicture model={preview.model} subject={preview.mail.subject} />;
   return <MailFrame html={preview.mail.html} />;
 }

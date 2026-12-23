@@ -1,6 +1,6 @@
 import { officialPhotoUrl } from '@/lib/fortytwo-photo';
 import { MEMBER_COLORS } from '@/lib/notifications/colors';
-import { renderEmail, type EmailModel } from '@/lib/notifications/email-layout';
+import { drawEmail, type EmailModel } from '@/lib/notifications/email-layout';
 import { resolveItems, withEmoji } from '@/lib/notifications/templates/apply';
 import {
   renderPlain,
@@ -59,7 +59,7 @@ export function buildPendingEmail(
 
   const buttonUrl = template?.button?.url ?? membersUrl;
   const showButton = (template?.button?.enabled ?? true) && buttonUrl;
-  const rendered = renderEmail({
+  const rendered = drawEmail(context, {
     lang: locale,
     preheader:
       template?.preheader !== undefined
@@ -136,7 +136,7 @@ export function buildApprovedEmail(
   const showButton = (template?.button?.enabled ?? true) && buttonUrl;
 
   return {
-    ...renderEmail({
+    ...drawEmail(context, {
       lang: locale,
       preheader:
         template?.preheader !== undefined

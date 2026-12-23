@@ -22,6 +22,7 @@ import { channelsOfType } from './catalog';
 import { EVENT_KIND_OF } from './kinds';
 import type { MentionDirectory, MentionPeople, RenderedAbove } from './mentions';
 import { sampleBackup, sampleEvent, sampleMember } from './samples';
+import { withSlots } from './slots';
 import type { TemplateChannel, TemplateContent, TemplateType } from './types';
 
 /**
@@ -45,12 +46,14 @@ export interface PreviewOptions {
   /** Who the groups stand for: an example in the editor, the real people in a test that pings. */
   people?: MentionPeople;
   now?: Date;
+  /** The picture somebody edits: a mark where each text that can be changed is, and what the e-mail holds. */
+  slots?: boolean;
 }
 
 export type Preview =
   | { channel: 'discord'; embed: DiscordEmbed; above?: RenderedAbove }
   | { channel: 'slack'; message: SlackPayload }
-  | { channel: 'email'; mail: EmailContent };
+  | { channel: 'email'; mail: EmailContent; model?: EmailModel };
 
 const MEMBER_KIND = {
   memberPending: 'pending',
@@ -75,8 +78,11 @@ export async function renderPreview(
     accent: options.accent,
     ...(options.logoUrl && { logoUrl: options.logoUrl }),
   };
+  let model: EmailModel | undefined;
+  const shown = options.slots ? withSlots(template) : template;
   const context = {
-    ...(template && { template }),
+    ...(shown && { template: shown }),
+    ...(options.slots && { onEmail: (drawn: EmailModel) => void (model = drawn) }),
     bdeName,
     locale,
     mentions: options.mentions,
@@ -104,10 +110,8 @@ export async function renderPreview(
       const message = buildEventSlack(eventKind, data, t, locale, timeZone, brand, context);
       return { channel, message: fitSlackPayload(message) };
     }
-    return {
-      channel,
-      mail: buildEventEmail(eventKind, data, t, locale, timeZone, brand, undefined, context),
-    };
+    const mail = buildEventEmail(eventKind, data, t, locale, timeZone, brand, undefined, context);
+    return { channel, mail, ...(model && { model }) };
   }
 
   if (type === 'backupFailed' || type === 'backupStale') {
@@ -131,10 +135,8 @@ export async function renderPreview(
       const message = buildBackupSlack(backupKind, facts, t, settingsUrl, brand, context);
       return { channel, message: fitSlackPayload(message) };
     }
-    return {
-      channel,
-      mail: buildBackupEmail(backupKind, facts, t, settingsUrl, brand, locale, context),
-    };
+    const mail = buildBackupEmail(backupKind, facts, t, settingsUrl, brand, locale, context);
+    return { channel, mail, ...(model && { model }) };
   }
 
   const kind = MEMBER_KIND[type as keyof typeof MEMBER_KIND];
@@ -154,13 +156,17 @@ export async function renderPreview(
     return { channel, message: fitSlackPayload(message) };
   }
   if (type === 'memberApproved') {
-    return {
-      channel,
-      mail: buildApprovedEmail(member, member.roleName ?? '', t, link(''), brand, locale, context),
-    };
+    const mail = buildApprovedEmail(
+      member,
+      member.roleName ?? '',
+      t,
+      link(''),
+      brand,
+      locale,
+      context,
+    );
+    return { channel, mail, ...(model && { model }) };
   }
-  return {
-    channel,
-    mail: buildPendingEmail(member, t, membersUrl, brand, locale, context),
-  };
+  const mail = buildPendingEmail(member, t, membersUrl, brand, locale, context);
+  return { channel, mail, ...(model && { model }) };
 }

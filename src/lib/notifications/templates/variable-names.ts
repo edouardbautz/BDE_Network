@@ -9,13 +9,6 @@ export type VariableNames = Readonly<Record<string, string>>;
 /** A doubled brace stays as it is (it is a brace); a word between braces is a candidate; a mention (`{@…}`) is never one. */
 const TOKEN = /\{\{|\}\}|\{([\p{L}][\p{L}\p{N}_]*)\}/gu;
 
-/** A stored text as it is shown: each `{id}` as `{name}`. */
-export function toDisplay(text: string, names: VariableNames): string {
-  return text.replace(TOKEN, (match, id: string | undefined) =>
-    id !== undefined && names[id] !== undefined ? `{${names[id]}}` : match,
-  );
-}
-
 /** What was typed, as it is stored: each `{name}` of the interface as `{id}`; an identifier typed as it is stays. */
 export function fromDisplay(text: string, names: VariableNames): string {
   const ids = new Map(Object.entries(names).map(([id, name]) => [name, id]));

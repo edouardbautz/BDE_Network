@@ -10,10 +10,11 @@ const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
       theme={theme as ToasterProps["theme"]}
-      // docs/design.md, "Toasts": bottom right at 24 on a computer, centred above the tab bar on a phone, three at most, 4 seconds
+      // docs/design.md, "Toasts": bottom right at 24 on a computer, centred above the tab bar on a phone, three at most, 4 seconds;
+      // over the bar of what is not saved while there is one (`--save-bar`, globals.css): they would hide its buttons
       position="bottom-right"
-      offset={24}
-      mobileOffset={{ bottom: "calc(var(--tabbar-height) + var(--tabbar-gap) + var(--space-5))", left: 16, right: 16 }}
+      offset={{ bottom: "calc(24px + var(--save-bar))", right: 24 }}
+      mobileOffset={{ bottom: "calc(var(--tabbar-height) + var(--tabbar-gap) + var(--space-5) + var(--save-bar))", left: 16, right: 16 }}
       visibleToasts={3}
       duration={4000}
       className="toaster group"

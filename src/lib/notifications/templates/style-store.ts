@@ -58,6 +58,8 @@ export async function withStyle(
   type: TemplateType,
   channel: TemplateChannel,
   template: TemplateContent | undefined,
+  /** The style on the screen, not saved yet; the saved one when there is none. */
+  draft?: NotificationStyle,
 ): Promise<TemplateContent | undefined> {
-  return cascade(await layerFor(type, channel, await loadStyle()), template);
+  return cascade(await layerFor(type, channel, draft ?? (await loadStyle())), template);
 }

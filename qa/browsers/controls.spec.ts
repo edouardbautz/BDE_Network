@@ -21,9 +21,9 @@ const SCREENS = [
   { name: 'the edition of a role', path: '/en/roles/role-member', min: 8 },
   { name: 'a new role', path: '/en/roles/new', min: 8 },
   {
-    name: 'the settings (the table of notifications, the sections)',
-    path: '/en/settings',
-    min: 20,
+    name: 'the notifications (the choices of the style)',
+    path: '/en/notifications',
+    min: 1,
   },
   {
     name: 'the customisation of a notification',

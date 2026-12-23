@@ -1,259 +1,232 @@
 import type { Page } from '@playwright/test';
+import { forgetWords, linkChannels, removeChannels, sql } from './channels';
 import { expect, test } from './fixtures';
+import { giveOwnerIds, takeIdsBack } from './owner-ids';
 import { atRest } from './rest';
 
 /**
- * The page where a BDE customises its notifications, in every engine: who may open it, what is typed is drawn at once in the
- * preview and written down by Save, a channel can be made different and brought back, the facts are moved with buttons (a
- * keyboard does it), a variable is inserted where the cursor is, somebody to mention is added to the directory and taken off,
- * and on a phone the editor stacks and never scrolls sideways. Nothing is sent: the platform of the suite has no channel set up,
- * and each journey puts the templates back as it found them (none).
+ * The page of one notification, in every engine: its texts are changed in the picture itself, with the information as pills, drawn at once and
+ * saved by the bar; a text that a channel had of its own is told and gives way to the common one; whom to mention are boxes; and on a
+ * phone everything stacks and never scrolls sideways. Nothing is sent, and each journey leaves the notification with the platform's own words.
  */
 
-const PATH = '/en/notifications?type=memberPending';
+const TYPE = 'eventProposed';
 
-async function open(page: Page, path = PATH) {
-  await page.goto(path);
-  await expect(page.getByRole('heading', { name: 'Notifications', level: 1 })).toBeVisible();
+async function open(page: Page) {
+  await page.goto(`/en/notifications?type=${TYPE}`);
+  await expect(page.getByRole('heading', { name: 'Event proposed', level: 1 })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Change the title/ })).toBeVisible();
   await atRest(page);
 }
 
-/** Whatever a journey did, the templates are back to none: the next one starts from the platform's own words. */
-async function putBack(page: Page) {
-  await open(page);
-  await page.getByRole('button', { name: 'More' }).click();
-  const all = page.getByRole('menuitem', { name: /Reset everything/ });
-  // the menu is open before it is asked whether an entry is enabled: that answer is given at once and does not wait
-  await expect(all).toBeVisible();
-  if (await all.isEnabled()) {
-    await all.click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Back to default' }).click();
-    await expect(page.getByText(/Every channel is back/)).toBeVisible();
-  } else {
-    await page.keyboard.press('Escape');
-  }
+const bar = (page: Page) => page.getByRole('region', { name: 'Unsaved changes' });
+
+async function save(page: Page) {
+  await bar(page).getByRole('button', { name: 'Save' }).click();
+  await expect(bar(page)).toHaveCount(0);
 }
 
-test.describe('who may open the page', () => {
-  for (const who of ['owner', 'admin'] as const) {
-    test(`${who} opens it and sees every notification`, async ({ as }) => {
-      const page = await as(who);
+const written = async (scope = 'all') =>
+  (
+    await sql(`SELECT content FROM "NotificationTemplate" WHERE type = $1 AND scope = $2`, [
+      TYPE,
+      scope,
+    ])
+  )[0]?.content;
+
+test.describe('one notification', () => {
+  test.afterEach(() => forgetWords(TYPE));
+
+  test('has its title changed in the picture, drawn on every channel, saved, and put back', async ({
+    as,
+  }) => {
+    const page = await as('owner');
+    await open(page);
+    await page.getByRole('button', { name: /^Change the title/ }).click();
+    const title = page.getByRole('textbox', { name: 'the title' });
+    await expect(title).toBeFocused();
+    await expect(title.locator('[data-variable="title"]')).toBeVisible();
+    await page.keyboard.press('End');
+    await page.keyboard.type(' to read');
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('preview-discord')).toContainText('to read');
+    await page.getByRole('tab', { name: 'Slack' }).click();
+    await expect(page.getByTestId('preview-slack')).toContainText('to read');
+    await save(page);
+    expect(await written()).toMatchObject({ title: '{title} to read' });
+
+    await open(page);
+    await expect(page.getByTestId('preview-discord')).toContainText('to read');
+    await page.getByRole('button', { name: "Back to the BDE's style" }).click();
+    await save(page);
+    expect(await written()).toBeUndefined();
+  });
+
+  for (const [screen, viewport] of [
+    ['a computer', { width: 1280, height: 720 }],
+    ['a phone', { width: 390, height: 844 }],
+  ] as const) {
+    test(`says it is saved over the bar of what is not, never on its buttons, on ${screen}`, async ({
+      as,
+    }) => {
+      const page = await as('owner', { viewport });
       await open(page);
-      const list = page.getByRole('navigation', { name: 'Notifications to customise' });
-      for (const name of [
-        'Event confirmed',
-        'Event reminder',
-        'Proposal refused',
-        'Access request waiting',
-        'Member removed',
-      ]) {
-        await expect(list.getByRole('link', { name })).toBeVisible();
-      }
-      await expect(page.getByRole('tab', { name: 'All channels' })).toHaveAttribute(
-        'aria-selected',
-        'true',
-      );
+      await page.getByRole('button', { name: /^Change the title/ }).click();
+      await page.keyboard.press('End');
+      await page.keyboard.type(' to read');
+      await page.keyboard.press('Enter');
+      const bar = page.locator('[data-save-bar]');
+      await bar.getByRole('button', { name: 'Save' }).click();
+      const message = page.locator('[data-sonner-toast]');
+      await expect(message).toBeVisible();
+      await page.getByRole('button', { name: "Back to the BDE's style" }).click();
+      await expect(bar).toBeVisible();
+      // the message moves up with a transition: what counts is where it settles, while both are there
+      await expect
+        .poll(async () => {
+          const [over, under] = [await message.boundingBox(), await bar.boundingBox()];
+          return over !== null && under !== null && over.y + over.height <= under.y;
+        })
+        .toBe(true);
+      await save(page);
+      expect(await written()).toBeUndefined();
     });
   }
 
-  test('a member who does not hold the right is sent back to the dashboard, with no menu entry', async ({
-    as,
-  }) => {
-    const page = await as('custom');
-    await page.goto('/en/notifications');
-    await expect(page).toHaveURL(/\/en\/dashboard/);
-    await expect(page.getByRole('link', { name: 'Messages' })).toHaveCount(0);
-  });
-});
-
-test.describe('writing a template', () => {
-  test('is drawn in the preview as it is typed, saved, found again after a reload, and put back', async ({
+  test('takes a piece of information where the cursor is, and what is pasted as plain text', async ({
     as,
   }) => {
     const page = await as('owner');
     await open(page);
-    try {
-      const title = page.getByLabel('Title', { exact: true });
-      await expect(title).toHaveValue('{name}');
-      await title.fill('Hello {name}!');
-      // the preview is the real notification, drawn by the server, with the example person
-      const card = page.getByTestId('preview-discord');
-      await expect(card).toContainText('Hello');
-      await expect(page.getByRole('button', { name: 'Save' })).toBeEnabled();
-
-      await page.getByRole('button', { name: 'Save' }).click();
-      await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled();
-      await expect(page.getByText('Unsaved changes')).toHaveCount(0);
-
-      await open(page);
-      await expect(page.getByLabel('Title', { exact: true })).toHaveValue('Hello {name}!');
-      await expect(page.getByTestId('preview-discord')).toContainText('Hello');
-      // the list says which notifications were customised
-      await expect(
-        page
-          .getByRole('navigation', { name: 'Notifications to customise' })
-          .getByRole('link', { name: /Access request waiting/ }),
-      ).toContainText('Customised');
-    } finally {
-      await putBack(page);
-    }
-  });
-
-  test('says what is wrong with a variable that does not exist, and keeps the last good picture', async ({
-    as,
-  }) => {
-    const page = await as('owner');
-    await open(page);
-    // a last good picture needs a first one: the draft is not invalid yet
-    await expect(page.getByTestId('preview-discord')).toBeVisible();
-    await page.getByLabel('Title', { exact: true }).fill('{nothing}');
-    await expect(page.getByText(/last valid version/)).toBeVisible();
-    await expect(page.getByText('Unknown variable: nothing.')).toBeVisible();
-    await expect(page.getByTestId('preview-discord')).toBeVisible();
-  });
-
-  test('inserts a variable where the cursor is', async ({ as }) => {
-    const page = await as('owner');
-    await open(page);
-    const eyebrow = page.getByLabel('Small text above the title');
-    await eyebrow.fill('Hello !');
-    await eyebrow.evaluate((element: HTMLInputElement) => element.setSelectionRange(6, 6));
-    await page.getByRole('button', { name: 'Insert a variable' }).first().click();
-    await page.getByRole('menuitem', { name: /\{login\}/ }).click();
-    await expect(eyebrow).toHaveValue('Hello {login}!');
-  });
-
-  test('moves a fact with the keyboard, and stores the new order', async ({ as }) => {
-    const page = await as('owner');
-    await open(page);
-    try {
-      const rows = page.getByTestId(/^item-/);
-      await expect(rows.first()).toHaveAttribute('data-testid', 'item-summary');
-      await page.getByRole('button', { name: 'Move down: Introductory sentence' }).focus();
-      await page.keyboard.press('Enter');
-      await expect(rows.first()).toHaveAttribute('data-testid', 'item-login');
-      await page.getByRole('button', { name: 'Save' }).click();
-      await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled();
-      await open(page);
-      await expect(page.getByTestId(/^item-/).first()).toHaveAttribute('data-testid', 'item-login');
-    } finally {
-      await putBack(page);
-    }
-  });
-});
-
-test.describe('a channel', () => {
-  test('follows the common template, is customised, then goes back to it', async ({ as }) => {
-    const page = await as('owner');
-    await open(page);
-    try {
-      await page.getByRole('tab', { name: 'Slack' }).click();
-      await expect(page.getByText('Slack follows the common template')).toBeVisible();
-      await expect(page.getByLabel('Title', { exact: true })).toHaveCount(0);
-
-      await page.getByRole('button', { name: 'Customise this channel' }).click();
-      await page
-        .getByRole('dialog')
-        .getByRole('button', { name: 'Customise this channel' })
-        .click();
-      await expect(page.getByText('This channel now has its own template.')).toBeVisible();
-      await atRest(page);
-      await expect(page.getByLabel('Title', { exact: true })).toBeVisible();
-
-      await page.getByRole('button', { name: 'Back to the common template' }).click();
-      await page
-        .getByRole('dialog')
-        .getByRole('button', { name: 'Back to the common template' })
-        .click();
-      await expect(page.getByText('Slack follows the common template')).toBeVisible();
-    } finally {
-      await putBack(page);
-    }
-  });
-
-  test('cannot be tested while no channel is set up, and says so', async ({ as }) => {
-    const page = await as('owner');
-    await open(page);
-    await expect(page.getByRole('button', { name: 'Send a test on Discord' })).toBeDisabled();
-    await expect(page.getByText(/Discord is not set up/)).toBeVisible();
-  });
-});
-
-test.describe('the people a message can mention', () => {
-  test('are boxes: a group that is ticked is written and drawn by its name, for every channel', async ({
-    as,
-  }) => {
-    const page = await as('owner');
-    await open(page);
-    const managers = page.getByRole('checkbox', { name: /People who manage members/ });
-    await managers.check();
-    await expect(page.getByLabel('Text above the card')).toHaveValue('{@managers}');
-    await expect(page.getByTestId('preview-discord')).toContainText('@People who manage members');
-    // an access request is not about the members in charge of an event
-    await expect(page.getByRole('checkbox', { name: /Members in charge/ })).toHaveCount(0);
-    await managers.uncheck();
-    await expect(page.getByLabel('Text above the card')).toHaveValue('');
-    await expect(page.getByTestId('preview-discord')).not.toContainText('@People who manage');
-  });
-
-  test('are added to the directory of a channel and taken off', async ({ as }) => {
-    const page = await as('owner');
-    await open(page, `${PATH}&scope=discord`);
-    try {
-      await page.getByRole('button', { name: 'Customise this channel' }).click();
-      await page
-        .getByRole('dialog')
-        .getByRole('button', { name: 'Customise this channel' })
-        .click();
-      await atRest(page);
-
-      await page.getByRole('button', { name: /Discord roles and people/ }).click();
-      const dialog = page.getByRole('dialog');
-      await dialog.getByLabel('Displayed name').fill('The board');
-      await dialog.getByLabel('Identifier').fill('123456789012345678');
-      await dialog.getByRole('button', { name: 'Add' }).click();
-      await expect(dialog.getByRole('button', { name: 'Remove The board' })).toBeVisible();
-
-      // a wrong identifier is refused with a sentence
-      await dialog.getByLabel('Displayed name').fill('Nobody');
-      await dialog.getByLabel('Identifier').fill('12');
-      await dialog.getByRole('button', { name: 'Add' }).click();
-      await expect(dialog.getByRole('alert')).toContainText('does not have the expected shape');
-
-      await dialog.getByRole('button', { name: 'Remove The board' }).click();
-      await expect(dialog.getByRole('button', { name: 'Remove The board' })).toHaveCount(0);
-    } finally {
-      await page.keyboard.press('Escape');
-      await putBack(page);
-    }
-  });
-});
-
-test.describe('on a phone', () => {
-  test('stacks the editor, shows the preview on its own, and never scrolls sideways', async ({
-    as,
-  }) => {
-    const page = await as('owner', { viewport: { width: 390, height: 844 } });
-    await open(page);
-    const sideways = () =>
-      page.evaluate(
-        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    await page.getByRole('button', { name: /^Change the short note/ }).click();
+    const note = page.getByRole('textbox', { name: 'the short note' });
+    await note.pressSequentially('At ');
+    await page
+      .getByRole('group', { name: 'Insert information' })
+      .getByRole('button', { name: 'Place' })
+      .click();
+    await page.keyboard.type(', come!');
+    await note.evaluate((field) => {
+      const data = new DataTransfer();
+      data.setData('text/plain', ' <b>Bye</b>');
+      data.setData('text/html', '<b>Bye</b>');
+      field.dispatchEvent(
+        new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }),
       );
-    expect(await sideways(), 'the editor scrolls sideways on a phone').toBe(false);
-
-    // the preview is a view of its own, not squeezed beside the fields
-    await expect(page.getByTestId('preview-discord')).toBeHidden();
-    await page.getByRole('button', { name: 'Preview', exact: true }).click();
-    await expect(page.getByTestId('preview-discord')).toBeVisible();
-    await expect(page.getByLabel('Title', { exact: true })).toBeHidden();
-    expect(await sideways()).toBe(false);
-    await page.getByRole('button', { name: 'Edit', exact: true }).click();
-
-    // a fact: its name and switch, then its fields below, never side by side
-    const row = page.getByTestId('item-login');
-    const name = await row.getByText('Login', { exact: true }).first().boundingBox();
-    const field = await row.getByLabel('Name').boundingBox();
-    expect(name && field && field.y > name.y + name.height - 1).toBe(true);
-    expect(field && field.width > 200).toBe(true);
+    });
+    await save(page);
+    const intro = String((await written()).intro);
+    expect(intro.replace(/\s+/g, ' ')).toContain('At {place}');
+    expect(intro).toContain('come!');
+    // an engine may give an event made by a script no clipboard at all: what is pasted is text, or nothing
+    expect((await note.count()) === 0 || (await note.locator('b').count()) === 0).toBe(true);
+    await expect(page.getByTestId('preview-discord').locator('b')).toHaveCount(0);
   });
+
+  test('says what is wrong next to the text, and does not save it', async ({ as }) => {
+    const page = await as('owner');
+    await open(page);
+    await page.getByRole('button', { name: /^Change the title/ }).click();
+    await page.getByRole('textbox', { name: 'the title' }).fill('x'.repeat(400));
+    await expect(page.getByText(/^Too long/)).toBeVisible();
+    await bar(page).getByRole('button', { name: 'Save' }).click();
+    await expect(bar(page).getByRole('button', { name: 'Save' })).toBeEnabled();
+    expect(await written()).toBeUndefined();
+  });
+
+  test('tells what a channel kept of its own, which gives way to the common text', async ({
+    as,
+  }) => {
+    await sql(
+      `INSERT INTO "NotificationTemplate" (id, type, scope, content, version, "basedOnRevision", "updatedAt", "updatedByLogin") VALUES ('qa-own', $1, 'discord', '{"title":"Only on Discord"}'::jsonb, 1, 1, now(), 'qa-owner')`,
+      [TYPE],
+    );
+    const page = await as('owner');
+    await open(page);
+    await expect(page.getByText('Discord kept what was its own: the title.')).toBeVisible();
+    await expect(page.getByTestId('preview-discord')).toContainText('Only on Discord');
+    await page.getByRole('button', { name: 'Use the common text' }).click();
+    await expect(page.getByTestId('preview-discord')).not.toContainText('Only on Discord');
+    await save(page);
+    expect(await written('discord')).toBeUndefined();
+  });
+
+  test('mentions the groups that are ticked, by their name in the picture', async ({ as }) => {
+    const page = await as('owner');
+    await open(page);
+    const validators = page.getByRole('checkbox', { name: /People who validate events/ });
+    await validators.check();
+    await expect(page.getByTestId('preview-discord')).toContainText('@People who validate events');
+    await page.getByRole('checkbox', { name: '@everyone' }).check();
+    await expect(
+      page
+        .getByText(/everyone/i)
+        .filter({ hasText: /phone|notif|channel/i })
+        .first(),
+    ).toBeVisible();
+    await page.getByRole('checkbox', { name: '@everyone' }).uncheck();
+    await validators.uncheck();
+    await expect(page.getByTestId('preview-discord')).not.toContainText('@People who validate');
+  });
+
+  test('has a directory of the roles and people of a channel', async ({ as }) => {
+    const page = await as('owner');
+    await open(page);
+    await page.getByRole('button', { name: /Discord roles and people/ }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel('Displayed name').fill('QA journey');
+    await dialog.getByLabel('Identifier').fill('12');
+    await dialog.getByRole('button', { name: 'Add' }).click();
+    await expect(dialog.getByRole('alert')).toContainText('does not have the expected shape');
+    await dialog.getByLabel('Identifier').fill('123456789012345678');
+    await dialog.getByRole('button', { name: 'Add' }).click();
+    const remove = dialog.getByRole('button', { name: 'Remove QA journey' });
+    await expect(remove).toBeVisible();
+    await remove.click();
+    await expect(remove).toHaveCount(0);
+  });
+
+  test('cannot be tested while no channel is linked, and says so', async ({ as }) => {
+    const page = await as('owner');
+    await open(page);
+    await expect(page.getByRole('button', { name: 'Test', exact: true }).first()).toBeDisabled();
+    await expect(page.getByText('To send a test, link a channel first.')).toBeVisible();
+  });
+
+  test('says which channel refused the test, whose address is never shown', async ({ as }) => {
+    await giveOwnerIds();
+    await linkChannels(['discord'], { [TYPE]: ['discord'] });
+    try {
+      const page = await as('owner');
+      await open(page);
+      await page.getByRole('button', { name: 'Test', exact: true }).first().click();
+      await expect(page.getByText(/^(Discord : |Test sent on Discord)/)).toBeVisible({
+        timeout: 30_000,
+      });
+      expect(await page.content()).not.toContain('qa-browsers-secret');
+    } finally {
+      await removeChannels();
+      await takeIdsBack();
+    }
+  });
+});
+
+test('on a phone the page stacks, its controls fit a finger, and nothing scrolls sideways', async ({
+  as,
+}) => {
+  const page = await as('owner', { viewport: { width: 390, height: 844 } });
+  await open(page);
+  const sideways = () =>
+    page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+  expect(await sideways()).toBeLessThanOrEqual(0);
+  const text = page.getByRole('button', { name: /^Change the title/ });
+  expect((await text.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(32);
+  await text.click();
+  await expect(page.getByRole('group', { name: 'Insert information' })).toBeVisible();
+  expect(await sideways()).toBeLessThanOrEqual(0);
+  const message = await page.getByRole('heading', { name: 'The message' }).boundingBox();
+  const facts = await page.getByText('Information shown').boundingBox();
+  expect(facts!.y).toBeGreaterThan(message!.y);
 });

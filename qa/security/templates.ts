@@ -42,13 +42,15 @@ export function documentsOf(body: string): string[] {
 export async function checkTemplates(platform: Platform, report: Report): Promise<void> {
   const manifest = readManifest();
   const preview = locate(manifest, 'notifications.previewTemplate');
-  const save = locate(manifest, 'notifications.saveTemplate');
+  const save = locate(manifest, 'notifications.saveNotification');
 
   await withDatabase(platform, async (db) => {
     const clean = async () => {
       await db.query(`DELETE FROM "NotificationTemplateVersion"`);
       await db.query(`DELETE FROM "NotificationTemplate"`);
       await db.query(`DELETE FROM "NotificationMention"`);
+      await db.query(`DELETE FROM "NotificationStyleVersion"`);
+      await db.query(`DELETE FROM "NotificationStyle"`);
     };
     await clean();
 
@@ -81,17 +83,17 @@ export async function checkTemplates(platform: Platform, report: Report): Promis
            ON CONFLICT ("type","scope") DO UPDATE SET "content" = EXCLUDED."content"`,
           [`${tag}-t`, JSON.stringify(content), payload],
         );
-        for (const scope of ['all', 'slack'] as const) {
-          const response = await send(
-            platform,
-            `/fr/notifications?type=memberPending&scope=${scope}`,
-            { as: 'owner' },
-          );
+        await db.query(
+          `INSERT INTO "NotificationStyle" ("id","content","version","updatedAt","updatedByLogin") VALUES ('bde',$1::jsonb,1,now(),$2) ON CONFLICT ("id") DO UPDATE SET "content" = EXCLUDED."content"`,
+          [JSON.stringify({ tone: 'fun', signature: payload }), payload],
+        );
+        for (const path of ['/fr/notifications?type=memberPending', '/fr/notifications']) {
+          const response = await send(platform, `${path}`, { as: 'owner' });
           const raw = unescaped(response.body, PAYLOADS);
           const found = response.status < 500 ? violations(response.body) : [];
           report.check(
             'templates',
-            `stored: the page of a template full of text n° ${index}, tab ${scope}`,
+            `stored: the page of a template full of text n° ${index}, ${path}`,
             response.status < 500 && raw.length === 0 && found.length === 0,
             response.status >= 500
               ? `status ${response.status}`
@@ -151,9 +153,9 @@ export async function checkTemplates(platform: Platform, report: Report): Promis
       // --- forged ---------------------------------------------------------------------------------------------------
       const input = {
         type: 'memberPending',
-        scope: 'all',
-        content: { eyebrow: 'written by the attacks' },
-        expectedVersion: 0,
+        changes: [
+          { scope: 'all', content: { eyebrow: 'written by the attacks' }, expectedVersion: 0 },
+        ],
       };
       await clean();
       const own = await callAction(platform, 'owner', save.id, save.page, [input], {

@@ -11,11 +11,10 @@ import { StepCampuses } from '@/components/setup/step-campuses';
 import { StepFortyTwo } from '@/components/setup/step-fortytwo';
 import { StepIdentity } from '@/components/setup/step-identity';
 import { StepModules } from '@/components/setup/step-modules';
-import { StepNotifications } from '@/components/setup/step-notifications';
 import type { DraftView } from '@/lib/setup/draft';
 import type { SettingsExtras } from '@/lib/settings/view';
 import { EventsSection } from './events-section';
-import { StaffChannelSection } from './staff-channel-section';
+import { NotificationsLink } from './notifications-link';
 import { LogoSection } from './logo-section';
 import { OwnersSection } from './owners-section';
 import { UpdatesSection } from './updates-section';
@@ -81,16 +80,8 @@ export function SettingsPanels({
             <EventsSection key={JSON.stringify(extras.events)} settings={extras.events} />
           </Panel>
         )}
-        {extras.events?.intraPublication && (
-          <Panel>
-            <StaffChannelSection
-              key={JSON.stringify(extras.events.staffChannel)}
-              settings={extras.events.staffChannel}
-            />
-          </Panel>
-        )}
         <Panel>
-          <StepNotifications {...common} />
+          <NotificationsLink />
         </Panel>
         <Panel>
           <UpdatesSection check={extras.updates.check} />

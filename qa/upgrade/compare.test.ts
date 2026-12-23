@@ -132,26 +132,26 @@ describe('diffCounts and sameCounts', () => {
   });
 });
 
-describe('tickedBoxes and diffBoxes: the table of notifications as the page draws it', () => {
+describe('tickedBoxes and diffBoxes: where each notification goes, as the page draws it', () => {
   const page = `
-    <input type="checkbox" aria-label="Event confirmed — Discord" checked="" class="x"/>
-    <input type="checkbox" aria-label="Event confirmed — Slack" disabled="" class="x"/>
-    <input class="x" aria-label="Request &#x27;approved&#x27; — E-mail" type="checkbox" checked=""/>
-    <input type="text" aria-label="Not a box" checked=""/>
-    <input type="checkbox" class="x" checked="" aria-label="Access request waiting — E-mail" />
-    <input type="checkbox" aria-label="Member removed — Discord"/>`;
+    <button aria-pressed="true">Elsewhere</button>
+    <div role="group" aria-label="Where to send: Event confirmed" class="x">
+      <button type="button" aria-pressed="true" class="x"><svg aria-hidden="true"><path d="M1"></path></svg>Discord</button>
+      <button type="button" aria-pressed="false">Slack</button></div>
+    <div aria-label="Where to send: Request &#x27;approved&#x27;" role="group"><button class="x" aria-pressed="true">E-mail</button></div>
+    <div role="group" aria-label="Where to send: Member removed"><button aria-pressed="false">Discord</button></div>`;
 
-  it('lists the boxes that are ticked, by name, sorted, and nothing else', () => {
-    expect(tickedBoxes(page)).toEqual([
-      'Access request waiting — E-mail',
-      'Event confirmed — Discord',
-      "Request 'approved' — E-mail",
-    ]);
+  it('lists the channels that are on, by notification, sorted, and nothing else', () => {
+    expect(tickedBoxes(page)).toEqual(['Event confirmed — Discord', "Request 'approved' — E-mail"]);
   });
 
-  it('is empty when nothing is ticked, or when there is no table', () => {
-    expect(tickedBoxes('<input type="checkbox" aria-label="a — b"/>')).toEqual([]);
-    expect(tickedBoxes('<p>no box</p>')).toEqual([]);
+  it('is empty when nothing is sent, or when there is no such page', () => {
+    expect(
+      tickedBoxes(
+        '<div aria-label="Where to send: a"><button aria-pressed="false">b</button></div>',
+      ),
+    ).toEqual([]);
+    expect(tickedBoxes('<p>nothing</p>')).toEqual([]);
   });
 
   it('says what is missing and what ticked itself', () => {

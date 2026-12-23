@@ -83,10 +83,10 @@ export function MentionIdsWindow({
             <div className="flex flex-col items-center">
               {settingsLink && (
                 <Link
-                  href="/settings"
+                  href="/notifications"
                   className="text-body-strong flex min-h-11 items-center rounded-xs px-3 underline underline-offset-3"
                 >
-                  {t('openSettings')}
+                  {t('openNotifications')}
                 </Link>
               )}
               <form action={signOutAction} className="flex justify-center">

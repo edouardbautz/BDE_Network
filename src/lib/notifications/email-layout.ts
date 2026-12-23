@@ -174,6 +174,15 @@ function buttonHtml(action: { label: string; url: string }, brandAccent: string)
 </td></tr></table>`;
 }
 
+/** {@link renderEmail}, telling whoever asked what the e-mail holds (the editor draws its picture from it). */
+export function drawEmail(
+  context: { onEmail?: (model: EmailModel) => void },
+  model: EmailModel,
+): RenderedEmail {
+  context.onEmail?.(model);
+  return renderEmail(model);
+}
+
 /** The e-mail as HTML (for every client) and as text (for those that show only text). */
 export function renderEmail(model: EmailModel): RenderedEmail {
   const accent = normalizeHex(model.accent);

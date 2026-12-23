@@ -16,17 +16,15 @@ import { deflateSync } from 'node:zlib';
 import { encode } from '@auth/core/jwt';
 import puppeteer from 'puppeteer-core';
 import { networkRests, watchNetwork } from './network.mjs';
-import { sqlRunner } from './sql.mjs';
 
 const [base] = process.argv.slice(2);
 const secret = process.env.AUTH_SECRET;
 if (!base || !secret) {
-  console.error('usage: AUTH_SECRET=... PSQL="psql ..." node e2e/settings.mjs <address>');
+  console.error('usage: AUTH_SECRET=... node e2e/settings.mjs <address>');
   process.exit(2);
 }
 const OWNER = process.env.OWNER ?? 'alice';
 const MEMBER = process.env.MEMBER ?? 'carol';
-const sql = (statements) => sqlRunner(process.env.PSQL ?? '')(statements);
 
 const CANDIDATES = [
   process.env.CHROME_PATH,
@@ -342,71 +340,49 @@ try {
   if (await page.$('[aria-label="Nom de la catégorie 5"]')) fail('the category is still there');
   step('a category is taken out only after a confirmation');
 
-  // 3b. the notifications: a table of boxes, a column that can be ticked once its channel is set up, several channels at once
+  // 3b. the notifications have a page of their own: where each goes, saved by the bar of the page, and a channel that is not linked while its
+  // test fails
   const SLACK = 'https://hooks.slack.com/services/T123/B456/e2eslacksecret';
-  // the boxes of the notifications form only: other sections of the page have boxes of their own
-  const countBoxes = (selector) =>
+  const BAR = 'section[aria-label="Modifications non enregistrées"]';
+  const sentOnDiscord = () =>
     page.evaluate(
-      (wanted) =>
-        document
-          .querySelector('#setup-notification-channels')
-          .closest('form')
-          .querySelectorAll(wanted).length,
-      selector,
+      () => document.querySelectorAll('[data-notification] button[aria-pressed="true"]').length,
     );
-  const ticked = () => countBoxes('input[type="checkbox"]:checked');
-  const enabledBoxes = () => countBoxes('input[type="checkbox"]:not(:disabled)');
-  const reloadNotifications = async () => {
-    await page.reload({ waitUntil: 'networkidle0' });
-    await waitText('Qui est prévenu, et où');
+  const openNotifications = async () => {
+    await page.goto(`${base}/fr/notifications`, { waitUntil: 'networkidle0' });
+    await waitText('Chaque notification');
   };
-  const saveNotifications = async () => {
-    const answered = page.waitForResponse(
-      (r) => r.request().method() === 'POST' && r.url().includes('/settings'),
-    );
-    await page.evaluate(() => {
-      const form = document.querySelector('#setup-notification-channels').closest('form');
-      [...form.querySelectorAll('button')]
-        .find((b) => b.textContent.trim().startsWith('Enregistrer'))
-        .click();
-    });
-    await answered;
-    await networkRests(page, { idleTime: 500 });
-  };
+  await page.goto(`${base}/fr/settings`, { waitUntil: 'networkidle0' });
+  await waitText('Ouvrir Notifications');
+  await openNotifications();
+  // the installer ticked Discord for the eight notifications it can reach (the two answers to a proposal are by e-mail only)
+  if ((await sentOnDiscord()) !== 8)
+    fail(`${await sentOnDiscord()} notifications sent after the installation, not 8`);
+  await page.click('[data-notification="eventReminder"] button[aria-pressed="true"]');
+  await waitText('1 modification non enregistrée');
+  await clickButton('Enregistrer', BAR);
+  await page.waitForFunction((bar) => !document.querySelector(bar), {}, BAR);
+  await openNotifications();
+  if ((await sentOnDiscord()) !== 7) fail('the notification that was turned off is still sent');
+  await shot('notifications');
+  step('a notification is turned off, saved by the bar of the page, and still off after a reload');
+
+  await page.evaluate(() => {
+    [...document.querySelectorAll('button')].find((b) => /^Slack/.test(b.textContent)).click();
+  });
+  await page.waitForSelector('#setup-slack');
+  await page.type('#setup-slack', SLACK);
+  await clickButton('Tester et relier', '[role="dialog"]');
+  await page.waitForFunction(
+    () => document.querySelector('[role="dialog"] [role="alert"]')?.textContent.trim(),
+    { timeout: 30000 },
+  );
+  await openNotifications();
+  if (!(await text()).includes('Pas encore relié')) fail('a channel whose test failed was linked');
+  if ((await page.content()).includes('e2eslacksecret')) fail('the Slack address is shown back');
+  step('a channel whose test fails is not linked, and its address is kept nowhere');
 
   await page.goto(`${base}/fr/settings`, { waitUntil: 'networkidle0' });
-  await waitText('Qui est prévenu, et où');
-  // the installer ticked Discord for the eight notifications it can reach (the two answers to a proposal are by e-mail only); only the Discord column can be ticked
-  if ((await ticked()) !== 8) fail(`${await ticked()} boxes ticked after the installation, not 8`);
-  if ((await enabledBoxes()) !== 8) fail('a box of a channel that is not set up can be ticked');
-  await page.type('#setup-slack', SLACK);
-  if ((await enabledBoxes()) !== 8 + 8) fail('typing a Slack address did not open its column');
-  await clickButton('Slack : tout cocher');
-  if ((await ticked()) !== 16) fail(`${await ticked()} boxes ticked with two columns, not 16`);
-  await saveNotifications();
-  // The owner who has just added Slack is asked for their Slack id like anybody else (the server holds the whole platform until they give it): they give it.
-  sql(`UPDATE "User" SET "slackUserId" = 'U0123456789' WHERE login = '${OWNER}'`);
-  await reloadNotifications();
-  if ((await ticked()) !== 16) fail('the two channels are not there after a reload');
-  if ((await text()).includes('e2eslacksecret')) fail('the Slack address is shown back');
-  await shot('notifications-two-channels');
-  step(
-    'two channels ticked at once, saved, and still there after a reload (the address is never shown back)',
-  );
-
-  await clickButton('Discord : tout décocher');
-  await saveNotifications();
-  await reloadNotifications();
-  if ((await ticked()) !== 8) fail('clearing the Discord column did not leave the Slack one');
-  step('a column is cleared with its shortcut, and the other one stays');
-
-  await clickButton('Retirer Slack');
-  await saveNotifications();
-  await reloadNotifications();
-  if ((await ticked()) !== 0) fail('a removed channel left boxes ticked');
-  if ((await enabledBoxes()) !== 8) fail('the removed channel can still be ticked');
-  step('a channel is removed: its settings are forgotten and its boxes cleared');
-
   // 4. the 42 application: a wrong secret is refused, the real one saved without leaving the page
   // a secret that is saved is not a field: it says "Configuré", and "Remplacer" opens an empty one
   if (await page.$('#setup-secret'))

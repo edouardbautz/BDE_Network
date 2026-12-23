@@ -1,3 +1,4 @@
+import { NOTIFICATION_EVENTS } from '@/config/schema';
 import { FIXTURES } from '../dataset';
 import type { PersonaKey, PlatformVariant } from '../personas';
 import type { Queryable } from '../invariants';
@@ -170,44 +171,64 @@ const TEMPLATE_TABLES = [
 
 const TEMPLATE_CASES: readonly ActionCase[] = [
   {
-    action: 'notifications.saveTemplate',
-    label: 'write a template for all channels',
+    action: 'notifications.saveNotificationsPage',
+    label: 'save the style of the BDE',
+    effect: ['NotificationStyle', 'NotificationStyleVersion', 'AuditLog'],
+    allowed: templates,
+    args: () => [
+      { style: { content: { tone: 'fun', signature: 'The access matrix' }, expectedVersion: 1 } },
+    ],
+    strictThrow: true,
+  },
+  {
+    action: 'notifications.saveNotificationsPage',
+    label: 'save where each notification goes (no channel is linked: there is nothing to change)',
+    allowed: templates,
+    args: () => [{ matrix: Object.fromEntries(NOTIFICATION_EVENTS.map((event) => [event, []])) }],
+    strictThrow: true,
+    control: 'answers',
+  },
+  {
+    action: 'notifications.saveNotification',
+    label: 'write the texts of a notification',
     effect: TEMPLATE_TABLES,
     allowed: templates,
     args: () => [
       {
         type: 'memberPending',
-        scope: 'all',
-        content: { eyebrow: 'Written by the access matrix' },
-        expectedVersion: 0,
+        changes: [
+          {
+            scope: 'all',
+            content: { eyebrow: 'Written by the access matrix' },
+            expectedVersion: 0,
+          },
+        ],
       },
     ],
     strictThrow: true,
   },
   {
-    action: 'notifications.customizeChannel',
-    label: 'make a channel different from the others',
-    effect: TEMPLATE_TABLES,
-    allowed: templates,
-    args: () => [{ type: 'memberPending', channel: 'discord' }],
-    strictThrow: true,
-  },
-  {
-    action: 'notifications.resetTemplate',
-    label: 'put one tab back as the platform writes it',
+    action: 'notifications.saveNotification',
+    label: 'put a notification back in the style of the BDE',
     effect: TEMPLATE_TABLES,
     allowed: templates,
     prepare: prepareTemplate,
-    args: () => [{ type: 'memberPending', scope: 'all' }],
+    args: () => [
+      { type: 'memberPending', changes: [{ scope: 'all', content: null, expectedVersion: 2 }] },
+    ],
     strictThrow: true,
   },
   {
-    action: 'notifications.resetNotification',
-    label: 'put a whole notification back as the platform writes it',
-    effect: TEMPLATE_TABLES,
+    action: 'notifications.acknowledgeConversion',
+    label: 'close the notice of what became of the earlier templates',
+    effect: ['NotificationStyle'],
     allowed: templates,
-    prepare: prepareTemplate,
-    args: () => [{ type: 'memberPending' }],
+    prepare: async (db) => {
+      await db.query(
+        `INSERT INTO "NotificationStyle" ("id", "content", "version", "conversion", "updatedAt", "updatedByLogin") VALUES ('bde', '{}'::jsonb, 1, '{"status":"done","style":{},"styleTypes":0,"merged":[],"own":[],"kept":["memberPending"]}'::jsonb, now(), 'qa-admin') ON CONFLICT (id) DO UPDATE SET "conversion" = EXCLUDED."conversion"`,
+      );
+    },
+    args: () => [],
     strictThrow: true,
   },
   {

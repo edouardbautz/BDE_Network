@@ -1,161 +1,221 @@
 import type { Page } from '@playwright/test';
+import { forgetWords, linkChannels, removeChannels, sql, tile } from './channels';
 import { expect, test } from './fixtures';
 import { giveOwnerIds, takeIdsBack } from './owner-ids';
 import { atRest } from './rest';
 
 /**
- * The table of the notifications of the settings page, in every engine: a column can be ticked only when its channel is set up,
- * the shortcut of a column ticks all of it, two channels work at once, what is saved is there after a reload, and on a phone the
- * table is a list that does not scroll sideways, with boxes a finger can hit. Nothing is sent: saving a webhook only checks
- * its shape, and the platform of the suite has no channel set up, which the journeys leave as they found it.
+ * The page of the notifications, in every engine: who may open it, the first setup in one click, the style and the boxes saved by one bar and
+ * found again after a reload, a page that is not left without a question, a channel that is not linked while its test fails, and its
+ * removal. Nothing is sent: the addresses are made up, and each journey leaves the platform with no channel and no style.
  */
 
-const WEBHOOK = 'https://discord.com/api/webhooks/123456789/qa-browsers-secret';
-const SLACK = 'https://hooks.slack.com/services/T123/B456/qabrowsers';
-
-/** The form of the notifications: the settings page holds one form per section, each with its own Save button. */
-const form = (page: Page) =>
-  page.locator('form', { has: page.getByRole('heading', { name: 'Who is told, and where' }) });
-
-// the boxes of the table only: other sections of the page have boxes of their own
-const ticked = (page: Page) => form(page).locator('input[type="checkbox"]:checked').count();
-const tickable = (page: Page) =>
-  form(page).locator('input[type="checkbox"]:not(:disabled)').count();
-
-/** The settings page, drawn and hydrated: a field filled before React has taken the page over loses what was typed (WebKit does it). */
-async function openSettings(page: Page) {
-  await page.goto('/en/settings');
-  await expect(page.getByRole('heading', { name: 'Who is told, and where' })).toBeVisible();
+async function open(page: Page) {
+  await page.goto('/en/notifications');
+  await expect(page.getByRole('heading', { name: 'Notifications', level: 1 })).toBeVisible();
   await atRest(page);
 }
+
+const row = (page: Page, type: string) => page.locator(`[data-notification="${type}"]`);
+const chip = (page: Page, type: string, channel: string) =>
+  row(page, type).getByRole('button', { name: channel, exact: true });
+const bar = (page: Page) => page.getByRole('region', { name: 'Unsaved changes' });
 
 async function save(page: Page) {
-  await form(page).getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByText('Saved', { exact: true })).toBeVisible();
-  await atRest(page);
+  await bar(page).getByRole('button', { name: 'Save' }).click();
+  await expect(bar(page)).toHaveCount(0);
 }
 
-/** Whatever happened, the platform is left with no channel set up, as it came. */
-async function leaveNoChannel(page: Page) {
-  await openSettings(page);
-  for (const name of ['Discord', 'Slack']) {
-    const remove = form(page).getByRole('button', { name: `Remove ${name}` });
-    if (await remove.isVisible()) await remove.click();
-  }
-  const keep = form(page).getByRole('button', { name: /^Keep / });
-  if ((await keep.count()) > 0) {
-    await save(page);
-  }
-}
+const sideways = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-test.describe('the table of notifications', () => {
-  // the owner who sets a webhook up has answered the platform's question about their ids (owner-ids.ts)
-  test.beforeEach(giveOwnerIds);
-  test.afterEach(takeIdsBack);
-
-  test('opens with nothing ticked, and a channel to set up before any box', async ({ as }) => {
-    const page = await as('owner');
-    await openSettings(page);
-    await expect(page.getByRole('heading', { name: 'Who is told, and where' })).toBeVisible();
-
-    await expect.poll(() => ticked(page)).toBe(0);
-    // no box can be ticked: every channel is still to be set up
-    await expect.poll(() => tickable(page)).toBe(0);
-    await expect(form(page).getByRole('button', { name: 'Discord: check all' })).toBeDisabled();
-    // the e-mail of a member who was removed does not exist
-    await expect(page.getByRole('checkbox', { name: 'Member removed — E-mail' })).toHaveCount(0);
-    // the answers to a proposal are personal: an e-mail to the author, never a chat box
-    for (const row of ['Proposal validated', 'Proposal refused']) {
-      await expect(page.getByRole('checkbox', { name: `${row} — Discord` })).toHaveCount(0);
-      await expect(page.getByRole('checkbox', { name: `${row} — Slack` })).toHaveCount(0);
-      await expect(page.getByRole('checkbox', { name: `${row} — E-mail` })).toHaveCount(1);
-    }
-  });
-
-  test('sets up two channels, ticks a column and a box, saves, and finds them after a reload', async ({
+test.describe('who may open the page', () => {
+  test('the Admin role sees every notification, and that a channel is linked by an owner', async ({
     as,
   }) => {
-    const page = await as('owner');
-    await openSettings(page);
-    try {
-      await form(page).getByLabel('Discord webhook address').fill(WEBHOOK);
-      await form(page).getByLabel('Slack webhook address').fill(SLACK);
-      await expect.poll(() => tickable(page)).toBe(8 + 8); // not the e-mail of a member removed, nor a chat box for the two answers to a proposal
-
-      await form(page).getByRole('button', { name: 'Discord: check all' }).click();
-      await expect.poll(() => ticked(page)).toBe(8);
-      await expect(form(page).getByRole('button', { name: 'Discord: clear all' })).toBeVisible();
-
-      await page.getByRole('checkbox', { name: 'Event confirmed — Slack' }).check();
-      await save(page);
-
-      await page.reload();
-      await expect(page.getByRole('heading', { name: 'Who is told, and where' })).toBeVisible();
-      await atRest(page);
-      await expect.poll(() => ticked(page)).toBe(9);
-      await expect(page.getByRole('checkbox', { name: 'Event confirmed — Slack' })).toBeChecked();
-      await expect(page.getByRole('checkbox', { name: 'Event confirmed — Discord' })).toBeChecked();
-      await expect(
-        page.getByRole('checkbox', { name: 'Event reminder — Slack' }),
-      ).not.toBeChecked();
-      // an address saved is never shown back, only that there is one and how it ends (secrets.spec.ts plays the rest)
-      await expect(page.getByRole('group', { name: 'Discord webhook address' })).toContainText(
-        'Configured · ends with …cret',
-      );
-      await expect(page.getByRole('group', { name: 'Slack webhook address' })).toContainText(
-        'Configured',
-      );
-      expect(await page.locator('body').innerText()).not.toContain('qa-browsers-secret');
-    } finally {
-      await leaveNoChannel(page);
+    const page = await as('admin');
+    await open(page);
+    for (const name of ['Event confirmed', 'Proposal refused', 'Member removed']) {
+      await expect(page.getByRole('button', { name: `Edit: ${name}` })).toBeVisible();
     }
+    await expect(page.getByText('Only owners can link or remove a channel.')).toBeVisible();
+    await expect(page.getByRole('button', { name: /Discord.*Link/ })).toHaveCount(0);
   });
 
-  test('refuses a wrong address under its field, and saves nothing', async ({ as }) => {
-    const page = await as('owner');
-    await openSettings(page);
-    try {
-      await form(page).getByLabel('Discord webhook address').fill('https://evil.example/x');
-      await form(page).getByRole('button', { name: 'Save' }).click();
-      await expect(form(page).getByRole('alert').first()).toBeVisible();
-      await page.reload();
-      await atRest(page);
-      await expect.poll(() => tickable(page)).toBe(0);
-    } finally {
-      await leaveNoChannel(page);
-    }
-  });
-
-  test('on a phone is a list of notifications with their boxes, with nothing that scrolls sideways', async ({
+  test('a member who does not hold the right is sent back to the dashboard, with no menu entry', async ({
     as,
   }) => {
-    const page = await as('owner', { viewport: { width: 390, height: 800 } });
-    await openSettings(page);
-    try {
-      await form(page).getByLabel('Discord webhook address').fill(WEBHOOK);
-      await form(page).getByRole('button', { name: 'Discord: check all' }).click();
-
-      const table = page.getByRole('table').filter({ hasText: 'Access request waiting' });
-      await table.scrollIntoViewIfNeeded();
-      const sideways = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      );
-      expect(sideways, 'the page scrolls sideways').toBeLessThanOrEqual(0);
-      const tableOverflow = await table.evaluate((element) => {
-        const container = element.parentElement;
-        return container ? container.scrollWidth - container.clientWidth : 0;
-      });
-      expect(tableOverflow, 'the table scrolls sideways').toBeLessThanOrEqual(0);
-
-      // each box is in a line a finger can hit: at least 44 px high, and the channel is written next to it
-      const line = page
-        .getByRole('checkbox', { name: 'Access request waiting — Discord' })
-        .locator('xpath=ancestor::label');
-      const box = await line.boundingBox();
-      expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
-      await expect(line).toContainText('Discord');
-    } finally {
-      await leaveNoChannel(page);
-    }
+    const page = await as('custom');
+    await page.goto('/en/notifications');
+    await expect(page).toHaveURL(/\/en\/dashboard/);
+    await expect(page.getByRole('link', { name: 'Messages' })).toHaveCount(0);
   });
 });
+
+test.describe('the page of the notifications', () => {
+  test.beforeEach(async () => {
+    await giveOwnerIds();
+    // the dataset has a style: each journey starts from a BDE that chose nothing
+    await forgetWords('eventProposed');
+  });
+  test.afterEach(async () => {
+    await removeChannels();
+    await forgetWords('eventProposed');
+    await takeIdsBack();
+  });
+
+  test('offers nothing to send while no channel is linked', async ({ as }) => {
+    const page = await as('owner');
+    await open(page);
+    await expect(page.getByText(/Link a channel above first/)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Use the recommended setup' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: /^Test:/ }).first()).toBeDisabled();
+    await expect(page.locator('[data-notification] [aria-pressed]')).toHaveCount(0);
+  });
+
+  test('sets everything up in one click once a channel is linked, and keeps it', async ({ as }) => {
+    await linkChannels(['discord']);
+    const page = await as('owner');
+    await open(page);
+    await page.getByRole('button', { name: 'Use the recommended setup' }).click();
+    await expect(chip(page, 'eventReminder', 'Discord')).toHaveAttribute('aria-pressed', 'true');
+    await expect(row(page, 'eventReminder')).toContainText('Mentions the members in charge');
+    await save(page);
+
+    await open(page);
+    await expect(chip(page, 'eventConfirmed', 'Discord')).toHaveAttribute('aria-pressed', 'true');
+    await expect(row(page, 'eventReminder')).toContainText('Mentions the members in charge');
+    // the answers to a proposal are personal: an e-mail, never a chat channel
+    await expect(row(page, 'eventApproved').getByRole('button', { name: 'Discord' })).toHaveCount(
+      0,
+    );
+    expect(await page.content()).not.toContain('qa-browsers-secret');
+  });
+
+  test('draws the style as it is chosen, saves it with the boxes, and finds both again', async ({
+    as,
+  }) => {
+    await linkChannels(['discord', 'slack']);
+    const page = await as('owner');
+    await open(page);
+    await page.getByText('Sober', { exact: true }).click();
+    // the picture is the real message, drawn by the server: a sober one leaves the description out
+    await expect(page.getByTestId('preview-discord')).not.toContainText('DJ set');
+    await page.getByRole('textbox', { name: 'Signature' }).fill('The BDE team');
+    await expect(page.getByTestId('preview-discord')).toContainText('The BDE team');
+    await chip(page, 'eventProposed', 'Slack').click();
+    await expect(bar(page)).toContainText('3 unsaved changes');
+    await save(page);
+
+    await open(page);
+    await expect(page.getByRole('radio', { name: /^Sober/ })).toBeChecked();
+    await expect(page.getByRole('textbox', { name: 'Signature' })).toHaveValue('The BDE team');
+    await expect(chip(page, 'eventProposed', 'Slack')).toHaveAttribute('aria-pressed', 'true');
+    await expect(chip(page, 'eventProposed', 'Discord')).toHaveAttribute('aria-pressed', 'false');
+    // a notification that says nothing of its own follows the style
+    await page.goto('/en/notifications?type=eventProposed');
+    // it goes to Slack only: that is the picture the page opens with
+    await expect(page.getByTestId('preview-slack')).toContainText('The BDE team');
+  });
+
+  test('is not left with changes without a question', async ({ as }) => {
+    const page = await as('owner');
+    await open(page);
+    await page.getByText('Fun', { exact: true }).click();
+    const link = page.getByRole('button', { name: 'Edit: Event proposed' });
+    await link.click();
+    const dialog = page.getByRole('dialog', { name: 'Leave without saving?' });
+    await expect(dialog).toContainText('1 change will be lost.');
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByRole('radio', { name: /^Fun/ })).toBeChecked();
+
+    await link.click();
+    await dialog.getByRole('button', { name: 'Leave the page' }).click();
+    await expect(page).toHaveURL(/type=eventProposed/);
+    await open(page);
+    await expect(page.getByRole('radio', { name: /^Fun/ })).not.toBeChecked();
+  });
+
+  test('does not link a channel whose test fails, and says why under the field', async ({ as }) => {
+    const page = await as('owner');
+    await open(page);
+    await tile(page, 'Discord').click();
+    const dialog = page.getByRole('dialog', { name: 'Link Discord' });
+    await dialog
+      .getByRole('textbox', { name: 'Discord webhook address' })
+      .fill('https://evil.example/x');
+    await dialog.getByRole('button', { name: 'Test and link' }).click();
+    await expect(dialog.getByRole('alert').first()).toBeVisible();
+    await expect(dialog.getByRole('textbox', { name: 'Discord webhook address' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(tile(page, 'Discord')).toBeFocused();
+    await open(page);
+    await expect(tile(page, 'Discord').filter({ hasText: 'Not linked yet' })).toBeVisible();
+  });
+
+  test('removes a channel after a question, with what was sent there', async ({ as }) => {
+    await linkChannels(['discord', 'slack'], { eventReminder: ['discord', 'slack'] });
+    const page = await as('owner');
+    await open(page);
+    await tile(page, 'Discord').click();
+    await page.getByRole('button', { name: 'Remove this channel' }).click();
+    const question = page.getByRole('dialog', { name: 'Remove Discord?' });
+    await question.getByRole('button', { name: 'Remove this channel' }).click();
+    await expect(page.getByText(/^Discord is removed/)).toBeVisible();
+    await expect(chip(page, 'eventReminder', 'Discord')).toHaveCount(0);
+
+    await open(page);
+    await expect(tile(page, 'Discord').filter({ hasText: 'Not linked yet' })).toBeVisible();
+    await expect(chip(page, 'eventReminder', 'Slack')).toHaveAttribute('aria-pressed', 'true');
+    const [settings] = await sql(
+      `SELECT config->'notifications'->'eventReminder' AS sent FROM "PlatformSettings"`,
+    );
+    expect(settings?.sent).toEqual(['slack']);
+  });
+});
+
+for (const [screen, viewport] of Object.entries({
+  phone: { width: 390, height: 844 },
+  tablet: { width: 768, height: 1024 },
+  computer: { width: 1280, height: 800 },
+})) {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`every notification is whole on a ${screen}, ${colorScheme}`, async ({ as }) => {
+      await giveOwnerIds();
+      await linkChannels(['discord', 'slack']);
+      try {
+        const page = await as('owner', { viewport, colorScheme });
+        await open(page);
+        expect(await sideways(page), 'the page scrolls sideways').toBeLessThanOrEqual(0);
+        const rows = page.locator('[data-notification]');
+        expect(await rows.count()).toBeGreaterThan(5);
+        const facts = await rows.evaluateAll((all) =>
+          all.flatMap((one) => {
+            const frame = one.getBoundingClientRect();
+            return [...one.querySelectorAll('a, button')].map((control) => {
+              const box = control.getBoundingClientRect();
+              return {
+                name: control.textContent,
+                outside: box.left < frame.left - 1 || box.right > frame.right + 1,
+                cut: control.scrollWidth > control.clientWidth + 1,
+                height: box.height,
+              };
+            });
+          }),
+        );
+        expect(facts.filter((fact) => fact.outside || fact.cut)).toEqual([]);
+        if (screen === 'phone') {
+          expect(
+            facts.filter((fact) => fact.height < 44),
+            'too small for a finger',
+          ).toEqual([]);
+        }
+      } finally {
+        await removeChannels();
+        await takeIdsBack();
+      }
+    });
+  }
+}

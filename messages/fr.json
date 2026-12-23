@@ -1574,7 +1574,7 @@
         "body": "Téléchargez régulièrement une sauvegarde (bouton « Télécharger » ci-dessous) et gardez-la ailleurs que sur ce serveur, avec sa phrase de passe. Elle est la seule à porter les clés : sur un serveur neuf, elle restaure tout. Sans elle, une restauration sur un autre serveur remet la base mais vous demande de ressaisir la clé de l’application 42, le mot de passe du serveur d’e-mail et les webhooks, et tout le monde doit se reconnecter."
       },
       "where": "Les sauvegardes sont dans le dossier « backups/auto » à côté de docker-compose.yml sur le serveur (BDE_BACKUP_DIR), hors des volumes de Docker : elles survivent à « docker compose down -v ». Elles sont sur le même disque que la plateforme : copiez-les ailleurs de temps en temps.",
-      "notTold": "Aucun message ne prévient les propriétaires si une sauvegarde échoue : choisissez un canal pour « Sauvegarde échouée » et « Aucune sauvegarde depuis 2 jours » dans la section Notifications ci-dessous. Sans cela, ils ne le voient qu'ici."
+      "notTold": "Aucun message ne prévient les propriétaires si une sauvegarde échoue : choisissez un canal pour « Sauvegarde échouée » et « Aucune sauvegarde depuis 2 jours » sur la page Notifications. Sans cela, ils ne le voient qu'ici."
     },
     "oauthRejected": {
       "title": "42 refuse l'application de ce BDE",
@@ -1665,6 +1665,11 @@
       "testSent": "Message de test envoyé.",
       "remove": "Retirer {channel}",
       "keep": "Garder {channel}"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "text": "Canaux, style et messages se règlent maintenant au même endroit.",
+      "open": "Ouvrir Notifications"
     }
   },
   "updates": {
@@ -1683,16 +1688,14 @@
   "templates": {
     "page": {
       "title": "Notifications",
-      "intro": "Personnaliser les messages que la plateforme envoie : les mots, les couleurs, les informations montrées et leur ordre, le bouton, l'objet des e-mails. Ce qui n'est pas modifié reste comme la plateforme l'écrit, et suit ses améliorations.",
-      "listLabel": "Notifications à personnaliser",
+      "intro": "Où partent les messages, à quoi ils ressemblent et qui ils préviennent.",
+      "customised": "Modifiée",
       "groups": {
         "events": "Événements",
         "members": "Membres",
         "intra": "Publication sur l'intra",
         "backups": "Sauvegardes"
-      },
-      "customised": "Personnalisée",
-      "notSent": "Envoyée nulle part"
+      }
     },
     "channels": {
       "discord": "Discord",
@@ -1761,90 +1764,13 @@
         "when": "Envoyé aux propriétaires (e-mail) et dans le salon du BDE, une fois par jour, tant qu'aucune sauvegarde n'a réussi."
       }
     },
-    "editor": {
-      "tabsLabel": "Canaux",
-      "tabs": {
-        "all": "Tous les canaux",
-        "discord": "Discord",
-        "slack": "Slack",
-        "email": "E-mail"
-      },
-      "unsavedTab": "Modifications non enregistrées",
-      "viewLabel": "Affichage",
-      "viewEdit": "Modifier",
-      "viewPreview": "Aperçu",
-      "following": "{channel} suit le modèle commun",
-      "followingHelp": "Ce canal envoie le message écrit pour tous les canaux. Pour le rendre différent, il faut le personnaliser : il part alors d'une copie du modèle commun et ne suit plus les modifications faites ensuite pour tous les canaux.",
-      "customise": "Personnaliser ce canal",
-      "customiseTitle": "Personnaliser {channel} ?",
-      "customiseDescription": "Ce canal partira d'une copie du modèle commun et ne suivra plus ses modifications. Le retour au modèle commun est possible à tout moment.",
-      "customiseDescriptionDirty": "Ce canal partira d'une copie du modèle commun enregistré. Les modifications non enregistrées de cette page seront perdues : mieux vaut enregistrer d'abord.",
-      "customised": "{channel} a son propre modèle : les modifications du modèle commun ne le concernent plus.",
-      "backToCommon": "Revenir au modèle commun",
-      "backToCommonTitle": "Revenir au modèle commun ?",
-      "backToCommonDescription": "Le modèle propre à {channel} est supprimé : ce canal suit de nouveau le modèle commun. Il reste dans l'historique.",
-      "ownMessage": "Ce canal a son propre message : le modèle commun ne s'y applique pas.",
-      "save": "Enregistrer",
-      "saving": "Enregistrement…",
-      "saved": "Modèle enregistré",
-      "nothingChanged": "Rien à enregistrer : le modèle est déjà celui-ci",
-      "unsaved": "Modifications non enregistrées",
-      "discard": "Annuler les modifications",
-      "more": "Plus",
-      "history": "Historique des versions",
-      "resetTab": "Revenir au message de la plateforme ({scope})",
-      "resetAll": "Tout remettre comme la plateforme (tous les canaux)",
-      "reset": "Revenir au défaut",
-      "resetTabTitle": "Revenir au message de la plateforme ({scope}) ?",
-      "resetTabDescription": "Les personnalisations de cet onglet sont supprimées : le message redevient celui que la plateforme écrit. La version précédente reste dans l'historique.",
-      "resetAllTitle": "Tout remettre comme la plateforme ?",
-      "resetAllDescription": "Toutes les personnalisations de cette notification, sur tous les canaux, sont supprimées. Les versions précédentes restent dans l'historique."
-    },
-    "sections": {
-      "header": "En-tête",
-      "above": "Message au-dessus de la carte",
-      "items": "Informations montrées",
-      "button": "Bouton",
-      "footer": "Pied du message",
-      "email": "E-mail"
-    },
     "fields": {
-      "emoji": "Emoji du titre",
-      "eyebrow": "Petit texte au-dessus du titre",
-      "eyebrowHint": "Par exemple « Nouvel événement confirmé ».",
-      "title": "Titre",
-      "color": "Couleur de la barre",
-      "colorAutomatic": "Automatique (celle de la catégorie ou du type de message)",
-      "colorPick": "Choisir la couleur",
-      "above": "Texte au-dessus de la carte",
-      "aboveHint": "Le seul endroit où une mention prévient vraiment quelqu'un. Les titres, lieux et noms insérés par une variable ne mentionnent jamais personne.",
       "buttonShow": "Montrer un bouton",
       "buttonLabel": "Texte du bouton",
       "buttonUrl": "Adresse du bouton",
-      "buttonUrlHint": "Vide : le bouton ouvre la page de l'événement ou du membre sur la plateforme. Sinon, une adresse https:// (un formulaire, un site).",
-      "footer": "Pied du message",
-      "subject": "Objet de l'e-mail",
-      "preheader": "Ligne d'aperçu dans la boîte de réception",
-      "preheaderHint": "Ce que le client mail montre après l'objet.",
-      "note": "Note en bas du message"
-    },
-    "field": {
-      "insertVariable": "Insérer une variable",
-      "bold": "Gras",
-      "italic": "Italique"
+      "buttonUrlHint": "Vide : le bouton ouvre la page de l'événement ou du membre sur la plateforme. Sinon, une adresse https:// (un formulaire, un site)."
     },
     "items": {
-      "help": "Choisir les informations montrées, leur ordre et leur intitulé. Une phrase libre peut être ajoutée.",
-      "listLabel": "Informations du message",
-      "moveUp": "Monter : {name}",
-      "moveDown": "Descendre : {name}",
-      "remove": "Supprimer : {name}",
-      "addText": "Ajouter un texte",
-      "freeText": "Texte libre",
-      "textLabel": "Texte",
-      "summaryLabel": "Texte de la phrase",
-      "nameLabel": "Intitulé",
-      "emojiLabel": "Emoji",
       "names": {
         "when": "Date et heure",
         "repeats": "Répétition",
@@ -2024,7 +1950,7 @@
       "removed": "Retiré",
       "inUse": "Impossible : ce nom est encore utilisé par {where}. Le retirer d'abord du message.",
       "who": "Qui mentionner ?",
-      "whoHint": "Chaque personne est prévenue par l'identifiant Discord ou Slack de son profil. Seul ce qui est coché ou écrit ici mentionne quelqu'un.",
+      "whoHint": "Sur Discord et Slack, par l'identifiant du profil de chacun. L'e-mail va déjà droit aux personnes.",
       "groups": {
         "assignees": "Membres en charge",
         "author": "Auteur de l'événement",
@@ -2041,7 +1967,8 @@
         "managers": "Tous ceux qui peuvent approuver, propriétaires compris",
         "staff": "Les membres qui publient sur l'intra",
         "owners": "Tous les propriétaires de la plateforme"
-      }
+      },
+      "everyoneWarning": "@everyone dérange tout le serveur à chaque envoi de cette notification."
     },
     "history": {
       "title": "Historique : {scope}",
@@ -2055,7 +1982,8 @@
       "actions": {
         "save": "Enregistrée",
         "reset": "Retour au message de la plateforme",
-        "restore": "Restaurée depuis la version"
+        "restore": "Restaurée depuis la version",
+        "convert": "Reprise lors de la mise à jour"
       },
       "resetEntry": "Le message de la plateforme, sans personnalisation.",
       "restore": "Restaurer",
@@ -2066,20 +1994,16 @@
       "close": "Fermer"
     },
     "preview": {
-      "title": "Aperçu",
       "on": "Aperçu sur",
       "updating": "Mise à jour de l'aperçu…",
       "updated": "Aperçu à jour",
       "loading": "Préparation de l'aperçu…",
       "invalid": "Le modèle contient une erreur : l'aperçu montre la dernière version valide.",
       "failed": "L'aperçu n'a pas pu être préparé. Réessayer dans un instant.",
-      "disclaimer": "Aperçu avec un événement d'exemple. Discord, Slack et chaque messagerie dessinent à leur façon : le message de test montre le vrai rendu.",
       "mailFrame": "Aperçu de l'e-mail"
     },
     "test": {
-      "send": "Envoyer un test sur {channel}",
       "sending": "Envoi…",
-      "sent": "Test envoyé sur {channel}.",
       "notConfigured": "{channel} n'est pas configuré : un propriétaire peut le faire dans les paramètres.",
       "rateLimited": "Un test vient de partir. Réessayer dans {seconds} s.",
       "failed": "Le test n'a pas pu être envoyé : {detail}",
@@ -2098,8 +2022,7 @@
       "acknowledgeDescription": "Le modèle reste tel quel. Cette alerte disparaît jusqu'à la prochaine amélioration.",
       "conflictTitle": "Quelqu'un a enregistré avant",
       "conflict": "Ce modèle a été modifié par quelqu'un d'autre pendant l'édition. Recharger la page pour voir sa version, puis refaire les changements.",
-      "reload": "Recharger",
-      "notTicked": "Cette notification n'est pas envoyée sur {channel} pour l'instant : un propriétaire peut cocher la case dans les paramètres."
+      "reload": "Recharger"
     },
     "fallbackReasons": {
       "invalid": "il contenait une erreur",
@@ -2107,12 +2030,9 @@
       "unknown": "raison inconnue"
     },
     "revisions": {
-      "proposalDetails": "L'annonce d'un événement venu d'une proposition peut désormais dire qui l'a proposé et qui l'a validé (nouvelles informations « Proposé par » et « Validé par », variables {author} et {reviewer}), et mentionner son auteur avec {@author}. Votre modèle ne change pas : ajoutez-les si vous le souhaitez."
+      "proposalDetails": "L'annonce d'un événement venu d'une proposition peut désormais dire qui l'a proposé et qui l'a validé (cochez « Proposé par » et « Traité par » dans les informations affichées) et mentionner son auteur. Votre message ne change pas tant que vous ne cochez rien."
     },
     "notices": {
-      "customised": "Ce canal a maintenant son propre modèle.",
-      "reset": "Retour au message de la plateforme.",
-      "resetAll": "Tous les canaux sont revenus au message de la plateforme.",
       "restored": "Version restaurée.",
       "acknowledged": "Noté."
     },
@@ -2156,6 +2076,186 @@
         "memberPending": "Une nouvelle tête frappe à la porte !",
         "memberApproved": "Une nouvelle tête dans l'équipe, faites-lui bon accueil !",
         "memberApprovedEmail": "On est contents de vous compter parmi nous !"
+      }
+    },
+    "home": {
+      "recommended": "Configuration recommandée",
+      "useRecommended": "Utiliser la configuration recommandée",
+      "saved": "Notifications enregistrées",
+      "readOnly": "Les réglages de cette plateforme sont encore dans ses fichiers : ils ne peuvent pas être changés ici.",
+      "where": "1. Où envoyer",
+      "linked": "Relié",
+      "link": "Relier",
+      "notLinked": "Pas encore relié",
+      "linkedDetail": "Prêt à envoyer",
+      "webhookTail": "Adresse finissant par …{tail}",
+      "ownersLink": "Relier ou retirer un canal est réservé aux propriétaires.",
+      "linkedNow": "{channel} est relié : le message de test est bien parti.",
+      "removedNow": "{channel} est retiré : plus rien n'y est envoyé.",
+      "linkTitle": "Relier {channel}",
+      "editTitle": "{channel}",
+      "how": {
+        "discord": "Dans Discord : paramètres du salon, Intégrations, Webhooks, Nouveau webhook, Copier l'URL.",
+        "slack": "Dans Slack : l'application du BDE, Incoming Webhooks, Ajouter au canal, Copier l'adresse.",
+        "email": "Le serveur d'envoi de la messagerie du BDE. Son hébergeur donne ces informations."
+      },
+      "testTo": "Envoyer le test à",
+      "myId": "Votre identifiant {channel}",
+      "myIdHint": {
+        "discord": "Un long nombre de 17 à 20 chiffres : mode développeur, clic droit sur votre nom, « Copier l'identifiant ». Une fois Discord relié, il sera demandé à tout le monde.",
+        "slack": "Il commence par U ou W : votre profil, « Copier l'ID du membre ». Une fois Slack relié, il sera demandé à tout le monde."
+      },
+      "tryAndLink": "Tester et relier",
+      "tryAndSave": "Tester et enregistrer",
+      "trying": "Test en cours…",
+      "cancel": "Annuler",
+      "close": "Fermer",
+      "remove": "Retirer ce canal",
+      "removeTitle": "Retirer {channel} ?",
+      "removeDescription": "Plus aucune notification n'y sera envoyée et son adresse sera oubliée. Il faudra la saisir à nouveau pour le relier.",
+      "oneClick": "Tout régler en un clic",
+      "oneClickText": "Les messages utiles sur les canaux reliés, à votre couleur, en mentionnant seulement les personnes concernées. Tout reste modifiable ensuite.",
+      "oneClickFirst": "Reliez d'abord un canal ci-dessus : tout le reste se règle ensuite en un clic.",
+      "styleTitle": "2. Le style du BDE",
+      "styleText": "Réglé une fois, appliqué à toutes les notifications, sur tous les canaux.",
+      "example": "Aperçu : {name}",
+      "each": "3. Chaque notification",
+      "eachText": "Facultatif : le style du BDE suffit. Choisissez où elle part, testez-la, ou modifiez-la.",
+      "eachFirst": "Reliez d'abord un canal : vous pourrez ensuite choisir où part chaque notification.",
+      "sentOn": "Où envoyer : {name}",
+      "linkFirst": "Reliez un canal",
+      "needsOther": "Aucun canal relié ne convient",
+      "test": "Tester",
+      "testLabel": "Tester : {name}",
+      "edit": "Modifier",
+      "editLabel": "Modifier : {name}",
+      "tested": "Test de « {name} » envoyé sur {channels}. Personne n'a été mentionné.",
+      "personal": "Personnel : va droit à la personne",
+      "nowhere": "N'est envoyée nulle part",
+      "mentions": "Mentionne {who}",
+      "mentionsNobody": "Ne mentionne personne",
+      "who": {
+        "assignees": "les membres en charge",
+        "author": "l'auteur",
+        "validators": "ceux qui valident",
+        "managers": "ceux qui gèrent les membres",
+        "staff": "le staff de l'intra",
+        "owners": "les propriétaires"
+      },
+      "whoGets": {
+        "eventConfirmed": "Tous les membres, dès la confirmation",
+        "eventReminder": "La veille, aux membres en charge",
+        "eventProposed": "Ceux qui peuvent valider",
+        "eventApproved": "L'auteur, par e-mail",
+        "eventRefused": "L'auteur, par e-mail, avec le motif",
+        "memberPending": "Ceux qui gèrent les membres",
+        "memberApproved": "Le membre par e-mail, l'équipe dans le salon",
+        "memberRemoved": "L'équipe, dans le salon",
+        "intraRequested": "Le staff de l'école",
+        "intraChanged": "Le staff de l'école",
+        "intraCancelled": "Le staff de l'école",
+        "intraPublished": "L'auteur par e-mail, le salon du BDE",
+        "intraRefused": "L'auteur par e-mail, le salon du BDE",
+        "backupFailed": "Les propriétaires",
+        "backupStale": "Les propriétaires"
+      },
+      "style": {
+        "tone": "Ton",
+        "tones": {
+          "sober": "Sobre",
+          "detailed": "Détaillé",
+          "fun": "Fun"
+        },
+        "toneHints": {
+          "sober": "Quoi, quand, où. Rien de plus.",
+          "detailed": "Toutes les informations.",
+          "fun": "Des mots chaleureux, des emojis."
+        },
+        "color": "Couleur",
+        "colorBde": "Celle du BDE",
+        "colorCategory": "Catégorie",
+        "colorOther": "Une autre",
+        "colorPick": "Choisir la couleur",
+        "emoji": "Emoji du titre",
+        "emojiEach": "⏰ 🎉 💡",
+        "emojiEachHint": "Selon le message",
+        "emojiOwn": "Le nôtre",
+        "emojiOwnHint": "Toujours le même",
+        "emojiNone": "Aucun",
+        "emojiFirst": "🌴",
+        "emojiPick": "Notre emoji",
+        "emojiInvalid": "Un seul emoji est attendu.",
+        "signature": "Signature",
+        "signaturePlaceholder": "Par exemple : Le bureau du BDE",
+        "mention": "Mentionner les personnes concernées",
+        "mentionHint": "Rappel : les membres en charge. Proposition : ceux qui valident. Demande d'accès : ceux qui gèrent les membres. Annonce : l'auteur."
+      }
+    },
+    "edit": {
+      "howTo": "Cliquez sur un texte de l'aperçu pour le changer.",
+      "change": "Modifier {name} :",
+      "insert": "Insérer une information",
+      "subject": "Objet :",
+      "saved": "Notification enregistrée",
+      "tested": "Test envoyé sur {channels}. Personne n'a été mentionné.",
+      "testedLive": "Test envoyé sur {channels}, avec les mentions.",
+      "test": "Tester",
+      "nothingToTest": "Pour envoyer un test, il faut d'abord relier un canal.",
+      "message": "Le message",
+      "texts": {
+        "title": "le titre",
+        "intro": "le petit mot",
+        "footer": "la signature"
+      },
+      "addIntro": "Ajouter un petit mot…",
+      "own": "{channel} a gardé ce qui lui était propre : {parts}. Les autres canaux ne l'ont pas.",
+      "useCommon": "Utiliser le texte commun",
+      "parts": {
+        "emoji": "l'emoji",
+        "eyebrow": "le petit texte au-dessus du titre",
+        "title": "le titre",
+        "color": "la couleur",
+        "intro": "le petit mot",
+        "above": "les mentions",
+        "items": "les informations affichées",
+        "button": "le bouton",
+        "footer": "la signature",
+        "preheader": "la ligne d'aperçu",
+        "note": "la note"
+      },
+      "oneText": "Un seul texte pour tous les canaux : chacun l'affiche à sa façon. Exemple inventé.",
+      "ownMessage": "Cet e-mail s'adresse à la personne : il a son propre texte. Exemple inventé.",
+      "backToStyle": "Revenir au style du BDE",
+      "facts": "Informations affichées",
+      "more": "Plus d'options",
+      "history": "Versions précédentes",
+      "scopes": {
+        "all": "Tous les canaux",
+        "discord": "Propre à Discord",
+        "slack": "Propre à Slack",
+        "email": "Propre à l'e-mail"
+      }
+    },
+    "conversion": {
+      "title": "Vos réglages ont été repris",
+      "style": "{count, plural, one {Ce que # notification avait en commun est} other {Ce que # notifications avaient en commun est}} maintenant le style du BDE.",
+      "same": "Les messages envoyés sont identiques à ceux d'avant.",
+      "own": "{count, plural, one {# texte propre à un canal a été gardé.} other {# textes propres à un canal ont été gardés.}}",
+      "detail": "Voir le détail",
+      "read": "J'ai compris",
+      "detailTitle": "Ce qui a été repris",
+      "becameStyle": "Devenu le style du BDE ({count, plural, one {# notification} other {# notifications}})",
+      "merged": "Écrit une seule fois pour tous les canaux",
+      "keptOwn": "Gardé, propre à un canal",
+      "kept": "Gardé tel quel",
+      "history": "Les anciens modèles restent dans l'historique de chaque notification.",
+      "close": "Fermer",
+      "parts": {
+        "tone": "le ton",
+        "color": "la couleur",
+        "emoji": "l'emoji du titre",
+        "signature": "la signature",
+        "mention": "les mentions"
       }
     }
   },
@@ -2203,10 +2303,10 @@
     "gateSubmit": "Enregistrer",
     "saving": "Enregistrement…",
     "logout": "Se déconnecter",
-    "openSettings": "Ouvrir les paramètres",
+    "openNotifications": "Ouvrir les notifications",
     "ownerNotice": {
       "title": "Il vous manque votre identifiant {platforms}",
-      "body": "Les autres pages restent fermées tant que vous ne l'avez pas donné. Vous pouvez aussi retirer ou modifier le canal ici.",
+      "body": "Les autres pages restent fermées tant que vous ne l'avez pas donné. Vous pouvez aussi retirer ou modifier le canal dans Notifications.",
       "link": "Renseigner mon identifiant"
     },
     "gateAnnounce": "Une information est nécessaire pour continuer : donnez votre identifiant, ou déconnectez-vous.",
@@ -2245,5 +2345,15 @@
     },
     "savedNotice": "Enregistré.",
     "stepTitleShort": "Votre identifiant"
+  },
+  "saveBar": {
+    "label": "Modifications non enregistrées",
+    "count": "{count, plural, one {# modification non enregistrée} other {# modifications non enregistrées}}",
+    "discard": "Annuler",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "leaveTitle": "Quitter sans enregistrer ?",
+    "leaveDescription": "{count, plural, one {# modification sera perdue.} other {# modifications seront perdues.}}",
+    "leave": "Quitter la page"
   }
 }
