@@ -348,3 +348,24 @@ describe('the test', () => {
     expect(screen.getByText(/^Test envoyé sur E-mail/)).toBeTruthy();
   });
 });
+
+describe('an improvement of the platform', () => {
+  it('is said once when it reaches several channels, and is marked as seen for each', async () => {
+    const improved = { ...scope({ title: 'Le nôtre' }), outdated: ['proposalDetails'] };
+    actions.acknowledgeRevision.mockResolvedValue({ ok: false, code: 'unknown' });
+    actions.acknowledgeRevision.mockResolvedValueOnce({ href: '/fr/notifications' });
+    await open(dataWith({ all: improved, discord: improved }));
+    expect(screen.getAllByText('La plateforme a amélioré ce message')).toHaveLength(1);
+    expect(screen.getAllByText(/venu d'une proposition peut désormais/)).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole('button', { name: "C'est noté" }));
+    fireEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: "C'est noté" }),
+    );
+    await waitFor(() => expect(actions.acknowledgeRevision).toHaveBeenCalledTimes(2));
+    expect(actions.acknowledgeRevision.mock.calls.map(([input]) => input.scope)).toEqual([
+      'all',
+      'discord',
+    ]);
+  });
+});

@@ -2030,7 +2030,7 @@
       "unknown": "raison inconnue"
     },
     "revisions": {
-      "proposalDetails": "L'annonce d'un événement venu d'une proposition peut désormais dire qui l'a proposé et qui l'a validé (nouvelles informations « Proposé par » et « Validé par », variables {author} et {reviewer}), et mentionner son auteur avec {@author}. Votre modèle ne change pas : ajoutez-les si vous le souhaitez."
+      "proposalDetails": "L'annonce d'un événement venu d'une proposition peut désormais dire qui l'a proposé et qui l'a validé (cochez « Proposé par » et « Traité par » dans les informations affichées) et mentionner son auteur. Votre message ne change pas tant que vous ne cochez rien."
     },
     "notices": {
       "restored": "Version restaurée.",

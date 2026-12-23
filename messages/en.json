@@ -2030,7 +2030,7 @@
       "unknown": "unknown reason"
     },
     "revisions": {
-      "proposalDetails": "The announcement of an event that came from a proposal can now say who proposed it and who validated it (new facts \"Proposed by\" and \"Validated by\", variables {author} and {reviewer}), and mention its author with {@author}. Your template is unchanged: add them if you want them."
+      "proposalDetails": "The announcement of an event that came from a proposal can now say who proposed it and who validated it (tick “Proposed by” and “Handled by” in the information shown) and mention its author. Your message does not change until you tick something."
     },
     "notices": {
       "restored": "Version restored.",

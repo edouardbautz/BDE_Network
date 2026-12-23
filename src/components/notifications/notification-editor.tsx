@@ -297,6 +297,8 @@ export function NotificationEditor({
   const written = SCOPES.some((scope) => !isBlank(drafts[scope]));
   const troubled = SCOPES.filter((scope) => data.scopes[scope].fallback);
   const outdated = SCOPES.filter((scope) => data.scopes[scope].outdated.length > 0);
+  // the same improvement can reach several channels: it is said once
+  const improvements = [...new Set(outdated.flatMap((scope) => data.scopes[scope].outdated))];
 
   const testButton = (
     <Button
@@ -365,12 +367,12 @@ export function NotificationEditor({
           </Alert>
         );
       })}
-      {outdated.map((scope) => (
-        <Alert key={scope}>
+      {outdated.length > 0 && (
+        <Alert>
           <AlertTitle>{t('banners.outdatedTitle')}</AlertTitle>
           <AlertDescription>
             <ul className="list-disc ps-5">
-              {data.scopes[scope].outdated.map((note) => (
+              {improvements.map((note) => (
                 <li key={note}>{t.has(`revisions.${note}`) ? t(`revisions.${note}`) : note}</li>
               ))}
             </ul>
@@ -383,9 +385,16 @@ export function NotificationEditor({
                 description={t('banners.acknowledgeDescription')}
                 confirmLabel={t('banners.acknowledge')}
                 onConfirm={async () => {
-                  const result = await acknowledgeRevision({ type, scope });
-                  if (isActionTarget(result)) return result;
-                  toast.error(tCodes('unknown'));
+                  let target;
+                  for (const scope of outdated) {
+                    const result = await acknowledgeRevision({ type, scope });
+                    if (!isActionTarget(result)) {
+                      toast.error(tCodes('unknown'));
+                      return;
+                    }
+                    target = result;
+                  }
+                  return target;
                 }}
               >
                 {t('banners.acknowledge')}
@@ -393,7 +402,7 @@ export function NotificationEditor({
             </div>
           </AlertDescription>
         </Alert>
-      ))}
+      )}
       {conflict && (
         <Alert variant="destructive">
           <AlertTitle>{t('banners.conflictTitle')}</AlertTitle>

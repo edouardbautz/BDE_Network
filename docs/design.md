@@ -379,7 +379,12 @@ in ink (700), a text in ink, a link in 700 underlined. `role="alert"` for an err
 
 `components/ui/sonner.tsx`. `surface`, `elev-2`, a pill for one line and radius 18 beyond, padding 12 × 18, 48 high at least; an icon of 20 in the colour of the meaning, the text 700, an optional
 action ("Undo") as a card link. Bottom right at 24 on a computer, centred above the tab bar on a phone, three at most, 4 s (6 with an action), paused on hover and focus, in an
-`aria-live="polite"` region.
+`aria-live="polite"` region. While the bar of unsaved changes is there, they stand over it.
+
+### Unsaved changes
+
+`components/save-bar.tsx`. A page saved as a whole has one bar at the bottom, only while something is not saved: `surface`, `elev-3`, radius `xl`, a dot of `warning`, the number of changes and
+what they touch, then "Discard" (ghost) and "Save" (the main button). It sticks 12 px from the bottom of a computer, above the tab bar of a phone. Leaving the page with something unsaved asks first.
 
 ## Copywriting
 
