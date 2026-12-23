@@ -145,9 +145,8 @@ See [Notifications](notifications.md).
 
 ### Can a notification go through several channels, or a different one for each type?
 
-Yes, both. In **Settings**, **Notifications** section, a table has a row per notification and a column per channel:
-tick the boxes you want (Discord **and** email for the access requests, only Slack for the reminders…). A row with no
-box ticked sends nothing. See [Notifications](notifications.md#one-notification-several-channels).
+Yes, both. On the **Notifications** page, each notification has a button per linked channel: turn on the ones you want (Discord **and**
+email for the access requests, only Slack for the reminders…). A notification with no button on is not sent. See [Notifications](notifications.md#one-notification-several-channels).
 
 ### Why does the removed person not get an email?
 

@@ -209,7 +209,6 @@ async function shootLanguage(browser, lang) {
     await page.click(
       `input[aria-label="${t.setup.notifications.types.eventReminder.name} — ${names.email}"]`,
     );
-    await shootSection(t.setup.notifications.matrixTitle, 'notifications.webp');
     await click(t.setup.nav.next);
     await waitText(t.setup.summary.title);
     await click(t.setup.summary.install);
@@ -389,35 +388,17 @@ async function shootLanguage(browser, lang) {
     log('settings.webp');
     await shootSection(t.settings.events.title, 'settings-events.webp');
 
-    // The editor of the notifications: a Discord message made different from the others, as a BDE would write it.
-    const board = lang === 'fr' ? 'Le Bureau' : 'The board';
-    const quoted = (value) => value.replace(/'/g, "''");
-    const written = JSON.stringify({
-      emoji: '🥳',
-      eyebrow: lang === 'fr' ? 'Nouvelle soirée au BDE' : 'New party at the BDE',
-      above:
-        lang === 'fr'
-          ? '{@role:bureau} une nouvelle date vient de tomber !'
-          : '{@role:bureau} a new date just dropped!',
-      items: {
-        order: 'custom',
-        list: [
-          { id: 'when', enabled: true },
-          { id: 'where', enabled: true },
-          { id: 'description', enabled: true },
-          { id: 'category', enabled: false },
-          { id: 'assignees', enabled: false },
-          { id: 'repeats', enabled: false },
-          {
-            id: 'text:demo01',
-            enabled: true,
-            text:
-              lang === 'fr'
-                ? '**Venez nombreux**, entrée libre !'
-                : '**Come in numbers**, free entry!',
-          },
-        ],
-      },
+    // The notifications: the style of the BDE, then one of them changed, as a BDE would.
+    const quoted = (value) => JSON.stringify(value).replace(/'/g, "''");
+    const style = quoted({
+      tone: 'fun',
+      color: 'bde',
+      emoji: 'each',
+      signature: lang === 'fr' ? 'Le bureau du BDE' : 'The board of the BDE',
+      mention: true,
+    });
+    const written = quoted({
+      intro: lang === 'fr' ? 'Entrée libre, venez nombreux !' : 'Free entry, bring your friends!',
       button: {
         enabled: true,
         label: lang === 'fr' ? "Je m'inscris" : 'Sign me up',
@@ -425,16 +406,19 @@ async function shootLanguage(browser, lang) {
       },
     });
     sql(
-      `INSERT INTO "NotificationMention" (id, key, platform, kind, label, "externalId", "createdByLogin") VALUES ('demo-mention', 'bureau', 'discord', 'role', '${board}', '123456789012345678', 'demo-owner')`,
+      `INSERT INTO "NotificationStyle" (id, content, version, "updatedAt", "updatedByLogin") VALUES ('bde', '${style}'::jsonb, 1, now(), 'demo-owner')`,
     );
     sql(
-      `INSERT INTO "NotificationTemplate" (id, type, scope, content, version, "basedOnRevision", "updatedAt", "updatedByLogin") VALUES ('demo-template', 'eventConfirmed', 'discord', '${quoted(written)}'::jsonb, 1, 1, now(), 'demo-owner')`,
+      `INSERT INTO "NotificationTemplate" (id, type, scope, content, version, "basedOnRevision", "updatedAt", "updatedByLogin") VALUES ('demo-template', 'eventConfirmed', 'all', '${written}'::jsonb, 1, 1, now(), 'demo-owner')`,
     );
     sql(
-      `INSERT INTO "NotificationTemplateVersion" (id, type, scope, version, content, "basedOnRevision", action, "authorLogin") VALUES ('demo-template-v1', 'eventConfirmed', 'discord', 1, '${quoted(written)}'::jsonb, 1, 'save', 'demo-owner')`,
+      `INSERT INTO "NotificationTemplateVersion" (id, type, scope, version, content, "basedOnRevision", action, "authorLogin") VALUES ('demo-template-v1', 'eventConfirmed', 'all', 1, '${written}'::jsonb, 1, 'save', 'demo-owner')`,
     );
     await page.setViewport({ width: 1280, height: 1100 });
-    await open('/notifications?type=eventConfirmed&scope=discord', { settle: 2000 });
+    await open('/notifications', { settle: 2000 });
+    await save('notifications.webp');
+    log('notifications.webp');
+    await open('/notifications?type=eventConfirmed', { settle: 2000 });
     await save('notification-editor.webp');
     log('notification-editor.webp');
     await page.setViewport({
@@ -444,19 +428,11 @@ async function shootLanguage(browser, lang) {
       isMobile: true,
       hasTouch: true,
     });
-    await open('/notifications?type=eventConfirmed&scope=discord', { settle: 2000 });
-    await click(t.templates.editor.viewPreview);
-    await new Promise((resolve) => setTimeout(resolve, 800));
-    // the card itself, not the head of the page
-    await page.evaluate(() => {
-      const card = document.querySelector('[data-testid="preview-discord"]');
-      if (card) window.scrollTo(0, card.getBoundingClientRect().top + window.scrollY - 110);
-    });
-    await new Promise((resolve) => setTimeout(resolve, 500));
+    await open('/notifications?type=eventConfirmed', { settle: 2000 });
     await save('notification-editor-mobile.webp');
     log('notification-editor-mobile.webp');
     sql(
-      `DELETE FROM "NotificationTemplateVersion"; DELETE FROM "NotificationTemplate"; DELETE FROM "NotificationMention"`,
+      `DELETE FROM "NotificationTemplateVersion"; DELETE FROM "NotificationTemplate"; DELETE FROM "NotificationStyle"`,
     );
 
     await page.setViewport({ width: 1280, height: 800 });

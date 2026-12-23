@@ -22,6 +22,16 @@ import {
 import { COUNTED_TABLES, fixtureSql, OCCURRENCE_TABLES, OLD } from './fixture';
 import { CURRENT, fixtureSqlCurrent } from './fixture-proposals';
 import {
+  conversionOf,
+  EXPECTED,
+  OLD_TEMPLATES,
+  REMINDER_SUBJECT,
+  sameJson,
+  templatesAs,
+  templatesOf,
+  writeTemplates,
+} from './fixture-templates';
+import {
   appAt,
   archiveHolds,
   archivesOf,
@@ -49,7 +59,7 @@ import { addWorktree, removeWorktree } from '../worktree.mjs';
  * the old version with the copy the platform made by itself. What the old version says about its own data (its calendar feeds,
  * its roles, the rows of its tables) is the reference the new one is held to: no date moved, no right lost, nothing missing.
  *
- *   tsx qa/upgrade/run.ts --from 1.0.0|1.1.0|1.2.0|1.3.0|1.4.0|1.5.0|1.6.0 [--report report.json]
+ *   tsx qa/upgrade/run.ts --from 1.0.0|1.1.0|1.2.0|1.3.0|1.4.0|1.5.0|1.6.0|1.6.1 [--report report.json]
  *
  * The image of the version under test is built before (`docker build -t bde-network:local .`, the name of
  * `docker-compose.build.yml`); the old ones come from their tag (1.0.0 was never published: it is built from its folder, as its
@@ -61,7 +71,7 @@ const flag = (name: string): string | undefined => {
   return index === -1 ? undefined : process.argv[index + 1];
 };
 
-const VERSIONS = ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.5.0', '1.6.0'] as const;
+const VERSIONS = ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.5.0', '1.6.0', '1.6.1'] as const;
 
 /**
  * From 1.3.0 on the schema has the proposal circuit and the repeat rules: the old version holds the data of `fixture-proposals.ts`
@@ -70,13 +80,20 @@ const VERSIONS = ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.5.0', '1.6.0']
  * to 1.6.1), and it makes no copy: the way back is then the operator's own backup.
  */
 const holdsProposals = (from: (typeof VERSIONS)[number]) =>
-  from === '1.3.0' || from === '1.4.0' || from === '1.5.0' || from === '1.6.0';
+  VERSIONS.indexOf(from) >= VERSIONS.indexOf('1.3.0');
 
 /**
  * From 1.6.0 on the platform backs itself up every night: the old version is a server that has lived (`server.ts`): its own keys, a logo,
  * nights that went by, everybody's Discord and Slack ids (1.6.0 already asks them).
  */
-const hasNights = (from: (typeof VERSIONS)[number]) => from === '1.6.0';
+const hasNights = (from: (typeof VERSIONS)[number]) =>
+  VERSIONS.indexOf(from) >= VERSIONS.indexOf('1.6.0');
+
+/** 1.6.0 wrote the keys of the platform in its archives; 1.6.1 no longer does, and the update has nothing to take out of them. */
+const archivesHoldKeys = (from: (typeof VERSIONS)[number]) => from === '1.6.0';
+
+/** The BDE that comes from 1.6.1 had customised its notifications (`fixture-templates.ts`): the update makes a style of what they repeat. */
+const hasTemplates = (from: (typeof VERSIONS)[number]) => from === '1.6.1';
 
 interface Facts {
   counts: Record<string, number>;
@@ -208,6 +225,7 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
   }
   const stack = new Stack(dir, `qaupg${index}`, 3200 + index, 55440 + index);
   const nights = hasNights(from);
+  const templated = hasTemplates(from);
   const fortyTwo = nights ? startFortyTwo(project) : null;
   /** The folder at the old version or at the one under test, the platform's clock at a moment (a server that has lived only). */
   const prepareOld = (now: string = CLOCK.noon) =>
@@ -246,6 +264,8 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
       db.query(proposals ? fixtureSqlCurrent() : fixtureSql({ occurrences: hasOccurrences })),
     );
 
+    if (templated) await stack.database(writeTemplates);
+
     // ---- 1 bis. a server that has lived: its own keys, a logo, two nights ------------------------------------------------------------
     const oldArchives: ArchiveFacts[] = [];
     let keys = { auth: '', settings: '' };
@@ -270,14 +290,45 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
         oldArchives.push(readArchive(stack, name));
       }
       check(
-        'the archives of the old version carry the keys of the platform in clear (what the update must take out)',
-        oldArchives.every((archive) => 'secrets.tar' in archive.members) &&
-          oldArchives.every((archive) => 'logo.tar' in archive.members),
+        archivesHoldKeys(from)
+          ? 'the archives of the old version carry the keys of the platform in clear (what the update must take out)'
+          : 'the archives of the old version hold no key',
+        oldArchives.every(
+          (archive) => 'secrets.tar' in archive.members === archivesHoldKeys(from),
+        ) && oldArchives.every((archive) => 'logo.tar' in archive.members),
         oldArchives
           .map((archive) => `${archive.name}: ${Object.keys(archive.members).join(' ')}`)
           .join('; '),
       );
     }
+
+    const reminderPage = '/en/notifications?type=eventReminder&scope=email';
+    const readsTemplates = async (name: string) => {
+      const shown = await page(stack, reminderPage, OLD.owner);
+      check(
+        name,
+        shown.status === 200 && !isDenied(shown) && shown.body.includes(REMINDER_SUBJECT),
+        `${shown.status} ${shown.location ?? ''}`,
+      );
+    };
+    /** What the update made of the templates: read once the platform has done it. */
+    const converted = async (name: string) => {
+      const facts = await eventually(async () => {
+        const now = await stack.database(conversionOf);
+        return now.status === 'done' ? now : undefined;
+      });
+      check(
+        name,
+        facts !== undefined &&
+          sameJson(facts.style, EXPECTED.style) &&
+          facts.templates === templatesAs(EXPECTED.templates) &&
+          facts.history === OLD_TEMPLATES.length &&
+          facts.audit === 1,
+        JSON.stringify(facts ?? 'the conversion is not done').slice(0, 600),
+      );
+    };
+    if (templated)
+      await readsTemplates('the owner reads the messages they changed on the old version');
 
     const before = await stack.database(readFacts);
     const feedsBefore = await readFeeds(stack, paths);
@@ -452,17 +503,19 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
     // ---- 3 bis. the archives of the nights before are rewritten without the keys, by the platform itself ------------------------------
     if (nights) {
       const names = oldArchives.map((archive) => archive.name);
-      // The loop looks a minute after the start and says it when it is done; nobody did anything.
-      const said = await eventually(() =>
-        /2 sauvegarde\(s\) gardée\(s\) réécrite\(s\) sans les clés/.test(stack.logs(200))
-          ? true
-          : undefined,
-      );
-      check(
-        'the platform says it rewrote the two archives without its keys, by itself',
-        said === true,
-        said ? '' : stack.logs(30).slice(-500),
-      );
+      if (archivesHoldKeys(from)) {
+        // The loop looks a minute after the start and says it when it is done; nobody did anything.
+        const said = await eventually(() =>
+          /2 sauvegarde\(s\) gardée\(s\) réécrite\(s\) sans les clés/.test(stack.logs(200))
+            ? true
+            : undefined,
+        );
+        check(
+          'the platform says it rewrote the two archives without its keys, by itself',
+          said === true,
+          said ? '' : stack.logs(30).slice(-500),
+        );
+      }
       check(
         'no archive is lost and none appears',
         archivesOf(stack).join() === names.join(),
@@ -507,21 +560,36 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
       );
     }
 
+    if (templated) {
+      await converted(
+        'the templates of before are tidied up: the look they repeated is the style of the BDE, what was written twice is written once, what one channel said stays on it, and the old ones are in the history',
+      );
+      const said = await page(stack, '/en/notifications', OLD.owner);
+      check(
+        'the page of the notifications says that the settings were carried over',
+        said.body.includes('>Your settings were carried over<'),
+        `${said.status}`,
+      );
+      await readsTemplates('and the page of the reminder still has the subject the BDE wrote');
+    }
+
     // The notification templates came with this update: their tables are there and hold nothing (every notification is still the
     // platform's own, byte for byte: the golden files hold that), the page where they are customised opens for the owner and for
     // the Admin role, and a role that was not given the right is turned away like any other page.
-    const tables = await stack.database((db) =>
-      db.query(
-        `SELECT (SELECT count(*) FROM "NotificationTemplate")::int AS templates, (SELECT count(*) FROM "NotificationTemplateVersion")::int AS versions, (SELECT count(*) FROM "NotificationMention")::int AS mentions`,
-      ),
-    );
-    check(
-      'the tables of the notification templates are there and empty: every notification is still the platform’s own',
-      Number(tables.rows[0]?.templates) === 0 &&
-        Number(tables.rows[0]?.versions) === 0 &&
-        Number(tables.rows[0]?.mentions) === 0,
-      JSON.stringify(tables.rows[0]),
-    );
+    if (!templated) {
+      const tables = await stack.database((db) =>
+        db.query(
+          `SELECT (SELECT count(*) FROM "NotificationTemplate")::int AS templates, (SELECT count(*) FROM "NotificationTemplateVersion")::int AS versions, (SELECT count(*) FROM "NotificationMention")::int AS mentions`,
+        ),
+      );
+      check(
+        'the tables of the notification templates are there and empty: every notification is still the platform’s own',
+        Number(tables.rows[0]?.templates) === 0 &&
+          Number(tables.rows[0]?.versions) === 0 &&
+          Number(tables.rows[0]?.mentions) === 0,
+        JSON.stringify(tables.rows[0]),
+      );
+    }
     // The stack posts on Discord and Slack (see `writeEnvironment`), and from 1.6.0 the platform asks everybody for their id on each platform
     // the BDE posts on. An update must not shut the owner out: they are shown the step to give theirs (the platform answers, with the gate and
     // not a page), and `qa/browsers/mention-ids.spec.ts` plays giving it. The ids are then given to every account, as they would be by the
@@ -675,13 +743,13 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
     // A BDE that customised its notifications on the new version: the backup holds it, and so does the restore.
     await stack.database(async (db) => {
       await db.query(
-        `INSERT INTO "NotificationMention" ("id","key","platform","kind","label","externalId","createdByLogin") VALUES ('upg-mention','bureau','discord','role','Le Bureau','123456789012345678','qa-owner')`,
+        `INSERT INTO "NotificationMention" ("id","key","platform","kind","label","externalId","createdByLogin") VALUES ('upg-mention','equipe','discord','role','Le Bureau','223456789012345678','qa-owner')`,
       );
       await db.query(
-        `INSERT INTO "NotificationTemplate" ("id","type","scope","content","version","basedOnRevision","updatedAt","updatedByLogin") VALUES ('upg-template','eventConfirmed','discord','{"above":"{@role:bureau} à vos agendas !","title":"{title} · {place}"}'::jsonb,1,1,now(),'qa-owner')`,
+        `INSERT INTO "NotificationTemplate" ("id","type","scope","content","version","basedOnRevision","updatedAt","updatedByLogin") VALUES ('upg-template','eventProposed','discord','{"above":"{@role:equipe} à vos agendas !","title":"{title} · {place}"}'::jsonb,1,1,now(),'qa-owner')`,
       );
       await db.query(
-        `INSERT INTO "NotificationTemplateVersion" ("id","type","scope","version","content","basedOnRevision","action","authorLogin") VALUES ('upg-template-v1','eventConfirmed','discord',1,'{"above":"{@role:bureau} à vos agendas !","title":"{title} · {place}"}'::jsonb,1,'save','qa-owner')`,
+        `INSERT INTO "NotificationTemplateVersion" ("id","type","scope","version","content","basedOnRevision","action","authorLogin") VALUES ('upg-template-v1','eventProposed','discord',1,'{"above":"{@role:equipe} à vos agendas !","title":"{title} · {place}"}'::jsonb,1,'save','qa-owner')`,
       );
     });
     const second = stack.script('backup.sh');
@@ -736,7 +804,7 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
         );
         check(
           'a template, its version and the person it mentions are in the backup, and come back with the restore',
-          kept.rows[0]?.above === '{@role:bureau} à vos agendas !' &&
+          kept.rows[0]?.above === '{@role:equipe} à vos agendas !' &&
             Number(kept.rows[0]?.versions) === 1 &&
             kept.rows[0]?.mention === 'Le Bureau',
           JSON.stringify(kept.rows[0]),
@@ -814,13 +882,14 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
       const restored = stack.script('restore.sh', '--auto', archive, '--yes');
       const back = restored.ok ? await stack.healthy(180) : null;
       check(
-        'an archive of the old version, rewritten, is restored by restore.sh --auto',
+        'an archive of the old version is restored by restore.sh --auto',
         back !== null,
         restored.ok ? '' : restored.out.slice(-500),
       );
       if (back !== null) {
         const facts = await stack.database(readFacts);
-        const differences = sameCounts(before.counts, facts.counts);
+        // the start that followed did the conversion again, on the templates of that night: it is one more line of the audit log
+        const differences = diffCounts(before.counts, facts.counts, templated ? ['AuditLog'] : []);
         const alice = await stack.database((db) =>
           db.query(`SELECT 1 FROM "User" WHERE "login" = 'alice'`),
         );
@@ -829,6 +898,10 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
           differences.length === 0 && alice.rows.length === 0,
           differences.join('; ') || JSON.stringify(facts.counts),
         );
+        if (templated)
+          await converted(
+            'the templates in it, written before the style, are tidied up in the same way',
+          );
         const path = await logoPath(stack);
         check('and so is the logo', path === oldLogo && (await logoServed(stack, path, 128)), path);
         const settings = await page(stack, '/fr/settings', OLD.owner);
@@ -867,6 +940,15 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
       JSON.stringify(old.roles),
     );
 
+    if (templated) {
+      const back = await stack.database(templatesOf);
+      check(
+        'the messages the BDE had changed are back as they were written, word for word',
+        back === templatesAs(OLD_TEMPLATES),
+        back.slice(0, 400),
+      );
+    }
+
     run('git', ['checkout', '--detach', '-f', `v${from}`], { cwd: dir });
     prepareOld();
     const again = stack.up({ build: false });
@@ -893,6 +975,9 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
       }
     }
 
+    if (templated && againReady !== null)
+      await readsTemplates(`version ${from} shows them to the owner again`);
+
     // ---- 6. the old version again, on a server that has lived: its archives, without the keys, are still good for it --------------------
     if (nights && againReady !== null) {
       const settings = await page(stack, '/fr/settings', OLD.owner);
@@ -905,7 +990,7 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
       const back = restored.ok ? await stack.healthy(180) : null;
       const facts = back === null ? null : await stack.database(readFacts);
       check(
-        `the restore.sh of version ${from} still restores an archive the new version rewrote`,
+        `the restore.sh of version ${from} still restores an archive the new version ${archivesHoldKeys(from) ? 'rewrote' : 'kept'}`,
         facts !== null && sameCounts(before.counts, facts.counts).length === 0,
         restored.ok ? JSON.stringify(facts?.counts) : restored.out.slice(-500),
       );

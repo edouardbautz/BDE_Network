@@ -148,9 +148,8 @@ deux clics. Voir [Notifications](notifications.md).
 
 ### Une notification peut-elle passer par plusieurs canaux, ou par un canal différent selon le type ?
 
-Oui, les deux. Dans **Paramètres**, section **Notifications**, un tableau a une ligne par notification et une colonne
-par canal : cochez les cases voulues (Discord **et** e-mail pour les demandes d'accès, seulement Slack pour les
-rappels…). Une ligne sans case cochée n'envoie rien. Voir
+Oui, les deux. Sur la page **Notifications**, chaque notification a un bouton par canal relié : allumez ceux que vous voulez (Discord
+**et** e-mail pour les demandes d'accès, seulement Slack pour les rappels…). Une notification sans bouton allumé n'est pas envoyée. Voir
 [Notifications](notifications.md#une-notification-plusieurs-canaux).
 
 ### Pourquoi la personne retirée ne reçoit-elle pas d'e-mail ?

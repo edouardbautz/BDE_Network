@@ -208,7 +208,7 @@ les nouvelles valeurs, puis répondez de nouveau.
 
 ### Qui est prévenu
 
-La page et le compteur du menu sont toujours justes ; les **messages** s'y ajoutent quand le BDE les a cochés (voir [Messages sur la
+La page et le compteur du menu sont toujours justes ; les **messages** s'y ajoutent quand le BDE leur a choisi un canal (voir [Messages sur la
 publication sur l'intra](notifications.md#messages-sur-la-publication-sur-lintra)) : le staff est prévenu d'une demande, d'un changement
 et d'un événement retiré ; l'auteur et le salon du BDE sont prévenus que l'événement est publié ou refusé.
 
@@ -466,7 +466,7 @@ calendrier avec abonnement**, puis collez le lien.
 ## Notifications
 
 Les canaux (e-mail, Discord, Slack : aucun, un ou plusieurs pour chaque notification) et leurs réglages se choisissent
-dans **Paramètres**, section **Notifications**, avec un message de test pour chaque canal. Pour que les messages contiennent un lien vers l'événement,
+sur la page **Notifications**, avec un message de test pour chaque canal. Pour que les messages contiennent un lien vers l'événement,
 renseignez l'adresse de la plateforme (section **Adresse de la plateforme**) : sans elle, les messages partent sans lien.
 
 | Notification                        | Quand                                                                                                                                                         | Qui la reçoit                                                                                 |

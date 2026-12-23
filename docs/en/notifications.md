@@ -6,9 +6,23 @@ The platform can notify the BDE by **email**, through a **Discord** channel, thr
 all, and **each type of notification can go through several of them at once** (for example Discord and email).
 **Discord is the easiest to set up.**
 
-The channels (webhook address, mail server) and **what goes through which** are chosen in **Settings**,
-**Notifications** section, and in the installer, step 7. They apply at once. See
-[One notification, several channels](#one-notification-several-channels).
+Everything is set on one page, **Notifications** in the menu: [link a channel](#linking-a-channel), [choose the BDE's
+style](#the-bdes-style) and, if you want, [where each notification goes](#one-notification-several-channels) and [what it
+says](#customising-the-messages). The installer asks for the channels too, at step 7.
+
+![The Notifications page: the channels, the BDE's style, then each notification](../images/en/notifications.webp)
+
+## In five minutes
+
+1. Open **Notifications** and click **Link** for Discord (or Slack, or email). Paste the address, then **Test and link**: an example
+   message arrives in the channel.
+2. Click **Use the recommended setup**: each notification goes to the linked channels, in the BDE's colour, mentioning the people it
+   concerns.
+3. **Save**, in the bar at the bottom of the page.
+
+That is all. The rest of this guide is for going further.
+
+## Who is told, and when
 
 | Notification                             | When                             | Who is notified                                                                                                                                                                 |
 | ---------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -36,45 +50,73 @@ written to twice either: the announcement email skips an author who receives the
 not customised the announcement for a channel gets this **by default**: "@author, your proposal was validated." above the
 card, only when the author gave an id for that platform and did not validate their own proposal. A BDE that already
 customised the announcement keeps its template as it is; to get the mention, tick **Author of
-the event** under **Whom to mention?**.
+the event** under **Whom to mention?**. When the BDE's style says whether to **mention the people concerned**, the style decides.
 
 Messages are sent **after** the action. **Each channel is sent on its own**: a Discord channel that is down never
 holds back the emails or the Slack message, and cancels nothing that already went. A send that fails never prevents
 the action either: it is written to the server's logs (`docker compose logs app`), with the name of the channel.
 
+## Linking a channel
+
+At the top of the page, **1. Where to send** shows Discord, email and Slack, each **Linked** or to be linked. Linking or removing a channel
+is **for the owners only**: its address and passwords are secrets.
+
+- The window of a channel asks for what it needs (the webhook address, the mail server) and, if you have not given it yet, **your own id** on
+  that platform (see [The ids](#the-discord-and-slack-ids-of-the-members)).
+- **Test and link** first sends a real message, with an invented event marked "Test message". **A channel is linked only if that message went
+  out**: when the test fails, the window says why and nothing is saved.
+- **Remove this channel** asks first: no notification goes there any more and its address is forgotten.
+
+The step by step is below: [Discord](#setting-up-discord), [Slack](#setting-up-slack-step-by-step), [email](#setting-up-email).
+
+## The BDE's style
+
+**2. The BDE's style** is set once and applies to every notification, on every channel. The preview next to it changes as you go.
+
+| Setting                          | What it changes                                                                                                                                               |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tone**                         | **Sober**: what, when, where, nothing more. **Detailed**: all the information. **Fun**: a warm word on top (never on bad news).                               |
+| **Colour**                       | The BDE's, the one of the event's category, or another.                                                                                                       |
+| **Title emoji**                  | According to the message, always yours, or none.                                                                                                              |
+| **Signature**                    | A line at the bottom of every message, for example "The board of the BDE".                                                                                    |
+| **Mention the people concerned** | Reminder: the members in charge. Proposal: those who validate. Access request: those who manage members. Announcement: the author. See [Mentions](#mentions). |
+
+A BDE that sets nothing keeps the platform's own messages, as they are.
+
 ## One notification, several channels
 
-In **Settings**, **Notifications** section (and in the installer), two blocks:
+**3. Each notification** has a row per notification, with a button per channel: when it is on, the notification goes to that channel; turn
+several on to send it to several places. **No button on: nothing is sent.**
 
-1. **Channels.** One panel for each of Discord, Slack and email, with what it needs (the webhook address, the mail
-   server), a **Set up** or **Not set up** badge and its own **test**. The test sends the **real card or email**, with
-   an invented event ("Game night (example)") marked "Test message", through what is typed in the panel, saved or
-   not: you see how your channel will look, with your BDE's name, logo and color. **Remove** forgets a channel's
-   settings and clears its boxes (when you press Save).
-2. **Who is told, and where.** A table with **a row per notification** and **a column per channel**. Tick a box to
-   send that notification through that channel; tick several in a row to send it through several. A row with **no
-   box ticked sends nothing**.
-   - A box can only be ticked when its **channel is set up**. Until then its column is greyed and says "Not set up".
-   - The **shortcuts** above the table tick (or clear) a whole column in one click: "Discord: check all". "Clear all"
-     empties the table.
-   - **Member removed** has no box for email: the removed person is never written to.
-   - The rows of the Events module only show when the module is on (what they hold is kept).
-   - On a phone, each notification is a block with its boxes one under the other, each at least 44 px high: nothing
-     scrolls sideways.
+- Only **linked channels** can be chosen.
+- **Proposal validated** and **Proposal refused** are personal: they go straight to their author, by email only.
+- **Member removed** has no email: the removed person never receives anything.
+- The notifications of the Events module only show when the module is on (what you had chosen is kept).
+- **Test** sends the notification as it is, on its channels, with an invented event and without mentioning anybody.
 
-![The table of notifications: a row per notification, a column per channel](../images/en/notifications.webp)
-
-A configuration written before version 1.5.0, with **one channel per notification**, is read as it was meant:
-`discord` becomes the Discord box ticked, `none` no box. Nothing is lost, and nothing changes until you save from
-Settings (see [Configuration](configuration.md#notifications-1)).
+A configuration written before version 1.5.0, with **one channel per notification**, is read as it was meant. Nothing is lost, and nothing
+changes until you save (see [Configuration](configuration.md#notifications-1)).
 
 Texts are written in the language of the messages chosen in **Settings**, Your BDE section.
+
+### Saving
+
+Nothing applies before you save. **A bar at the bottom of the page** says how many changes are not saved: **Save** writes them all,
+**Cancel** gives back what was saved. Leaving the page with changes waiting asks first. A saved change applies to the next message sent.
+
+### Who can do what
+
+|                                                           | Owners | "Customise notifications" right |
+| --------------------------------------------------------- | ------ | ------------------------------- |
+| Link or remove a channel, the staff's room                | Yes    | No                              |
+| Turn a notification on or off on a channel already linked | Yes    | Yes                             |
+| The BDE's style, the texts, the mentions, test messages   | Yes    | Yes                             |
 
 ## Messages about publishing on the intra
 
 When the platform **publishes the events on the intra** (an owner turns it on in Settings, Events; see
-[Events](events.md#publishing-on-the-intra)), five more notifications appear, in the table of Settings and in the
-customisation page, under **Publication on the intra**. They are off until you tick them.
+[Events](events.md#publishing-on-the-intra)), five more notifications appear on the **Notifications** page, under
+**Publication on the intra**. They are off until you choose a channel for them.
 
 | Notification                                    | When                                                                              | Who is notified                                                                              |
 | ----------------------------------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
@@ -87,21 +129,20 @@ customisation page, under **Publication on the intra**. They are off until you t
 - **Who "the staff" is.** The members whose role **lists** the right **Publish on the intra** (a role that holds every
   right, such as Admin, is not the staff: it would receive every request). When nobody was given the right, the
   **owners** receive the messages by email instead.
-- **The staff's room.** The staff is not necessarily on the BDE's Discord or Slack: in Settings, Events, **Staff room**, the
+- **The staff's room.** The staff is not necessarily on the BDE's Discord or Slack: at the bottom of the **Notifications** page, **Staff room**, the
   owners can give it a webhook of its own (Discord and/or Slack, each with a test message). The three messages for the
   staff go there; without a webhook, they go to the BDE's room. The messages for the author always go to the BDE's room.
 - **Mentioning the staff.** In the customisation of the three messages for the staff, tick **Intra staff** under
   **Whom to mention?**: it pings the staff members who gave their **Discord id and/or Slack id** on their profile, and nobody
   else (Discord is told exactly those people). A test message writes it as plain text unless you ask for
   the mentions to be live.
-- Like every notification, these are sent **after** the action, never block it, and can be customised (words, facts shown,
-  order, colour, button) in **Notifications**. The **date** shown is the next one still to come; a series says how many
+- Like every notification, these are sent **after** the action, never block it, and can be customised in **Notifications**. The **date** shown is the next one still to come; a series says how many
   dates it has and the staff's page lists them.
 
 ## Messages about the backups
 
-Two notifications for the owners, **off until you choose a channel for them** (**Settings**, **Notifications** section, group
-"Backups"; the [Backups](backups.md) section of the same page says so while none is chosen):
+Two notifications for the owners, **off until you choose a channel for them** (**Notifications** page, group
+"Backups"; the [Backups](backups.md) section of the Settings says so while none is chosen):
 
 | Notification                             | When                                 | Who is notified                                                                      |
 | ---------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------ |
@@ -118,7 +159,7 @@ now** and that fails is shown on the page, not sent.
 To mention somebody, the platform needs their **Discord id** and **Slack id**, so it **asks them of every member** for each platform the BDE
 posts on. The rule is the same for everyone, owners and staff included:
 
-- **A webhook of the BDE** is saved (Discord and/or Slack, in **Settings**): the id of that platform is **required** of everybody.
+- **A webhook of the BDE** is saved (Discord and/or Slack, on the **Notifications** page): the id of that platform is **required** of everybody.
 - **A webhook for the staff's room** is saved (and the publication on the intra is on): the id of that platform is also required of the members who
   hold a right to publish on the intra, so that `{@staff}` can ping them.
 - A platform that is not set up is **not asked**; when none is, nothing is asked.
@@ -129,7 +170,7 @@ outside, not by going elsewhere): the only other way out is **Sign out**. It sho
 platform), but never during the installation, on the sign-in page or on an error page. While an id is missing the platform sends nothing else: taking the
 window out of the browser leaves an empty page, and every action is refused until the id is given.
 
-**An owner is never locked out.** An owner who has no account on a platform the BDE posts on cannot give an id for it, so they keep one page: the **Settings** (with its actions), where they can remove or change the channel. A notice above it, which cannot be dismissed, reminds them of the missing id and links to the window that asks for it; the window itself has a link to the Settings. Everywhere else the window applies as for everybody, and members, staff and every role (the Admin role included) have no such exception. Once the owner removes the channel, nobody is asked for that id any more, at their very next page.
+**An owner is never locked out.** An owner who has no account on a platform the BDE posts on cannot give an id for it, so they keep two pages: **Notifications**, where they can remove or change the channel (and nothing else), and the **Settings**. A notice above it, which cannot be dismissed, reminds them of the missing id and links to the window that asks for it; the window itself has a link to the channels. Everywhere else the window applies as for everybody, and members, staff and every role (the Admin role included) have no such exception. Once the owner removes the channel, nobody is asked for that id any more, at their very next page.
 
 Both give a short guide, with diagrams, to find the id (Discord: _Settings → Advanced → Developer mode_, then right-click, or long-press on a phone, your
 name → _Copy User ID_; Slack: your profile → ⋮ → _Copy member ID_), and say why: to be mentioned in the BDE's notifications. An id is checked (Discord: a
@@ -138,61 +179,42 @@ the same rules (an id that is required is never emptied). The copy of your data 
 
 ## Customising the messages
 
-The words, the colours, the information shown and its order, the button and the subject of e-mails can all be changed,
-for each notification and each channel, from the **Notifications** page of the menu. No code, nothing to restart: a
-change applies to the next message sent.
+This is optional: the BDE's style is enough. To change **one** notification, click **Edit** on its row. No code, nothing to restart.
 
-Who can do it: the owners, and the members whose role has the **Customise notifications** right (see
-[Roles and rights](roles.md)). The channels themselves (webhook addresses, mail server) stay with the owners, in
-**Settings**.
+![Changing a notification: a click on a text of the preview changes it](../images/en/notification-editor.webp)
 
-![The editor: a Discord message made different from the others, with its preview](../images/en/notification-editor.webp)
+### Changing a text
 
-### The page
+The preview is **the real message**, drawn by the platform with an invented event. **Click a text to change it**, where it is: the title, the
+short note before the information, the signature. The switch above shows the same message on Discord, on Slack and by email.
 
-- On the left, **the list of notifications** (those of the Events module only show while it is on). Each shows where it
-  goes and a **Customised** badge when you changed it.
-- A tab **All channels** and one per channel. What you write in **All channels** applies to every channel that
-  follows it. A channel that needs something different is **customised**: it starts from a copy of the common
-  template and no longer follows later changes made for all channels. **Back to the common template** undoes that.
-  The e-mail to an approved member speaks to that person alone, so it always has a template of its own.
-- On the right, **the preview**, drawn by the platform with an example event and the very code that writes the
-  real message. A Discord card and a Slack message are pictures of the real thing: the test message (below) shows the
-  real result.
-- On a phone, fields and preview are two views of the same page (**Edit** and **Preview**), the fields of each row stack,
-  and nothing scrolls sideways.
+- **One text for every channel.** Each channel shows it in its own way, and the **subject of the email** follows the title. Only the email of
+  an approved member has a text of its own: it speaks to that person.
+- **Insert information** adds to the text what changes from one message to the next: the event's title, the date, the place… It shows as a
+  pill.
+- **Information shown**: tick what the message shows.
+- **More options**: the button (show it or not, its text, an `https://` address of yours), the mentions during tests, and the earlier
+  versions.
+- **Back to the BDE's style** takes out everything that is specific to this notification.
 
-![The editor on a phone: the preview of the same message](../images/en/notification-editor-mobile.webp)
+![The same page on a phone](../images/en/notification-editor-mobile.webp)
 
-### What can be changed
+A BDE that had written, before this version, a text **specific to one channel** keeps it: the page says what that channel kept, and **Use the
+common text** lets it go. New ones can no longer be made.
 
-| Section                    | What you can do                                                                                                                                                                                               |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Header**                 | The small text above the title, the title, the emoji in front of it (Discord), the colour of the bar (automatic: the category's or the kind of message's).                                                    |
-| **Message above the card** | A text above the card (Discord and Slack), with [mentions](#mentions).                                                                                                                                        |
-| **Information shown**      | Switch each fact on or off, move it up or down with the arrows, rename it, give it an emoji (Discord), and add up to 8 free texts. Each channel keeps its own order until you move one.                       |
-| **Button**                 | Show it or not, change its text, give it an address of your own (`https://` only). Without an address it opens the page of the event or the member on the platform. On Discord it is a link line in the card. |
-| **Footer**                 | The line at the bottom of the card or the e-mail.                                                                                                                                                             |
-| **E-mail** (E-mail tab)    | The subject, the line shown in the inbox after the subject, and a note at the bottom.                                                                                                                         |
+Only what you changed is stored: the rest keeps following the BDE's style, then the platform (see
+[When the platform improves a message](#when-the-platform-improves-a-message)).
 
-The fields show **what the platform writes by itself** until you write your own. Only what you changed is stored: the
-rest keeps following the platform (see [When the platform improves a message](#when-the-platform-improves-a-message)).
-
-**Variables** put what is specific to a message in a text: choose **Insert a variable** under a field, or type
-the name between braces, for example `{title}`. They are shown by name in the language of the interface (`{titre}`,
-`{catégorie}` in French) and are written the same way whichever language you type. Bold (`**text**`) and italic
-(`_text_`) work in free texts.
-
-| Variable                                         | What it stands for                                                                                   |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `{title}` `{place}` `{category}` `{description}` | The event's title, place, category and description.                                                  |
-| `{date}` `{time}` `{end_time}` `{when}`          | The day written out, the start time, the end time, and date and times together.                      |
-| `{assignees}` `{repeat}` `{link}` `{bde}`        | The members in charge, the sentence that describes a repetition, the page's address, the BDE's name. |
-| `{day}`                                          | "today" or "tomorrow" (reminders only).                                                              |
-| `{author}` `{reviewer}` `{comment}`              | Who proposed, who answered, the reason for a refusal (proposals only).                               |
-| `{name}` `{login}` `{campus}` `{role}` `{actor}` | A member's name, 42 login, campus and role, and who approved or removed them.                        |
-
-A notification only offers the variables it has (a reminder has `{day}`, a member has no `{place}`).
+| Information                                                                        | In which notifications   |
+| ---------------------------------------------------------------------------------- | ------------------------ |
+| Title, place, category and description of the event, repetition, members in charge | Those of the events      |
+| The day written out, start time, end time, date and times together                 | Those of the events      |
+| "today" or "tomorrow"                                                              | The reminder             |
+| Who proposed, who answered, the reason for a refusal                               | The proposals            |
+| Name, 42 login, campus and role of the person, and who approved or removed them    | Those of the members     |
+| Who asked, who changed it, why, who answered, the address on the intra             | Publication on the intra |
+| The reason of a failure, the last good backup, the number of days                  | The backups              |
+| The address of the page on the platform, the BDE's name                            | All                      |
 
 ### Mentions
 
@@ -213,45 +235,49 @@ Tick under **Whom to mention?** the people the message must notify. Each notific
 - For a **Discord role** or a **Slack group**, open **Discord roles and people…** (or **Slack groups and people…**) and
   give a readable name ("The board") and the identifier of the platform. On Discord, turn on developer mode (Settings,
   Advanced), then right-click the role and choose _Copy ID_. On Slack, a group's identifier starts with `S`. It becomes a
-  box like the others. In the template for all channels, a Discord role is only mentioned on Discord.
+  box like the others. A Discord role is only mentioned on Discord.
 
-A ticked box writes the mention in **the message above the card** (`{@assignees}`, `{@role:bureau}`…), the only place that
-notifies anybody: you can move it inside your sentence.
+The mention is written in **the message above the card**, the only place that notifies anybody. An email has no mention: it already goes
+straight to the people. As long as you change nothing here, the BDE's style says whether the people concerned are mentioned.
 
-What a **variable** stands for (a title, a place, a name typed by a member) **never mentions anybody**, whatever it
-contains: only what you wrote yourself in the template can. A name still used in a template cannot be removed from
-the list.
+**Inserted information** (a title, a place, a name typed by a member) **never mentions anybody**, whatever it
+contains: only the ticked boxes can. A name still used by a notification cannot be removed from the list.
 
 ### Trying it
 
-**Send a test on Discord** (or Slack, or E-mail) sends the notification **as it is on screen, saved or not**, through the channel's real
-connection, marked "Test message", with the example event. The e-mail goes to **your own address**.
+**Test** sends the notification **as it is on screen, saved or not**, through the real connection of each of its channels, marked "Test
+message", with an invented event. The email goes to **your own address**.
 
 - A test is limited to **one every ten seconds per channel**.
-- In a test, **mentions are written as plain names and notify nobody**. To notify for real, turn on the switch under the preview and confirm.
-- A channel that is not set up cannot be tested: the page says so, and an owner sets it up in **Settings**.
+- In a test, **mentions are written as plain names and notify nobody**. To notify for real, turn on **Really notify the people mentioned during this test** in **More options**, and
+  confirm.
 
-### Saving, history, going back
+### History, going back
 
-- **Save** saves the tab you are on. A template with an error (an unknown variable, a text too long, an address that
-  is not `https://`) is refused with the place of the problem, and the preview says so as you type. Somebody else
-  saving the same template first is told to you: reload to see their version rather than overwrite it.
-- **More** opens the **version history** (the last 50 versions of the tab). **Restoring** a version creates a new one:
-  nothing is lost, and it is checked again like any other.
-- **Back to the platform's message** (a tab) and **Reset everything** (all channels of a notification) return to what
-  the platform writes by itself. They ask first, and stay in the history.
+- The same **bar** as on the main page saves or cancels. A message with an error (a text too long, an address that is not `https://`) is
+  refused with the place of the problem. When somebody else saved the same notification before you, the page says so rather than overwrite
+  their work.
+- **Earlier versions**, in **More options**, keeps the last 50. **Restoring** a version creates a new one: nothing is lost, and it is checked
+  again like any other.
 - Every change is written in the **audit log** (who, what, which version), never the text itself.
 
-If a saved template cannot be used when a message goes out (for example it no longer matches what the platform accepts), **the
-platform's own message is sent instead**, so a notification is never lost, and the page of that notification says
-so, with the date and the reason, until you fix it.
+If a saved message cannot be used when it has to go out (for example it no longer matches what the platform accepts), **the platform's own
+message is sent instead**: a notification is never lost, and the page of that notification says so, with the date and the reason, until you
+fix it.
+
+### If you had already customised your messages
+
+At the first start after the update, the platform **tidies up** the templates written before the BDE had a style: what all your notifications had
+in common (the colour, the emoji, the signature) becomes the style, what was written the same way for each channel is kept once, and what was
+specific to a channel stays on that channel. **The messages sent do not change**: the platform draws each one before and after, and tidies up only
+if both are identical. The Notifications page says once what was carried over, and the earlier templates stay in the earlier versions.
 
 ### When the platform improves a message
 
-A template only holds what you changed, so a later version of the platform that improves its messages improves
+A notification only keeps what you changed, so a later version of the platform that improves its messages improves
 everything you did not touch. **What you wrote is never replaced.** When a message you modified has been improved,
-the page tells you what changed, and you decide: adapt your template, or mark it as seen. Variables are never removed
-in a minor version.
+the page tells you what changed, and you decide: adapt your message, or mark it as seen. The information to insert is
+never removed in a minor version.
 
 ### Limits
 
@@ -270,19 +296,18 @@ Discord and Slack have their own limits: the platform cuts what goes over them, 
 
 ### Good to know
 
-- Templates live in **the database**: the backup of `scripts/backup.sh` holds them, and `restore.sh` puts them back
+- The style and your texts live in **the database**: the backup of `scripts/backup.sh` holds them, and `restore.sh` puts them back
   (see [Upgrading](upgrading.md) and [Deployment](deployment.md)).
-- A template keeps the **login** of whoever wrote it (and of whoever added a person to the list of mentions), as
+- A changed message keeps the **login** of whoever wrote it (and of whoever added a person to the list of mentions), as
   plain text, even after that account is removed. See the privacy policy.
-- Nothing typed in a template can inject code into a message: every text is escaped for the channel it goes to, links
+- Nothing typed in a message can inject code into a message: every text is escaped for the channel it goes to, links
   in the button must be `https://`, and the e-mail preview is shown in a frame that runs nothing.
 
 ## Setting up Discord
 
 1. In Discord, open the channel's settings: **Integrations** → **Webhooks** → **New webhook**.
 2. Choose the channel, then **Copy webhook URL**.
-3. In the platform: **Settings** → **Notifications** → **Discord**, paste the address, then use **Send a test
-   message**.
+3. In the platform: **Notifications** → **Discord** → **Link**, paste the address, then **Test and link**.
 
 The webhook address is a secret: never publish it. The platform keeps it encrypted and does not show it again.
 
@@ -377,8 +402,8 @@ mail app that loads the image.
    [`slack-app-manifest.yml`](../slack-app-manifest.yml). Choose your workspace, check the summary, click **Create**.
 2. In the left menu, open **Incoming Webhooks**, then **Add New Webhook to Workspace**, choose the channel where
    messages should arrive, and **Allow**.
-3. Copy the **webhook URL** (it starts with `https://hooks.slack.com/services/`). In the platform: **Settings** →
-   **Notifications** → **Slack**, paste it, then **Send a test message**. This address is a secret: never publish it.
+3. Copy the **webhook URL** (it starts with `https://hooks.slack.com/services/`). In the platform: **Notifications** →
+   **Slack** → **Link**, paste it, then **Test and link**. This address is a secret: never publish it.
 
 Optional: in the Slack application's **Basic Information**, you can upload your BDE's logo as its icon.
 
@@ -434,9 +459,10 @@ Windows, dark mode for Apple Mail, Gmail and Outlook, and a small-screen layout.
 
 ### Setting up email
 
-In **Settings** → **Notifications** → **E-mail**, enter the SMTP server (server, port, username and password if
+In **Notifications** → **E-mail** → **Link**, enter the sender address and the SMTP server (server, port, username and password if
 needed). The server is a name or an address only, without `smtp://` or a port (the port has its own field):
-`smtp.my-school.org`, a name with no dot such as `mailpit`, `localhost`, or an IPv4 or IPv6 address and the sender address. The password is encrypted and never shown again. Use the test message.
+`smtp.my-school.org`, a name with no dot such as `mailpit`, `localhost`, or an IPv4 or IPv6 address. The password is encrypted and never shown again. **Test and link** sends an email to your
+address before anything is saved.
 
 ## A problem?
 

@@ -199,7 +199,7 @@ again.
 
 ### Who is told
 
-The page and the counter of the menu are always right; **messages** come on top when the BDE ticked them (see [Messages about
+The page and the counter of the menu are always right; **messages** come on top when the BDE chose a channel for them (see [Messages about
 publishing on the intra](notifications.md#messages-about-publishing-on-the-intra)): the staff is told of a request, of a change
 and of an event taken back; the author and the BDE's room are told that it was published or refused.
 
@@ -449,7 +449,7 @@ Calendar**, then paste the link.
 ## Notifications
 
 The channels (email, Discord, Slack: none, one or several for each notification) and their settings are chosen in
-**Settings**, **Notifications** section, with a test message for each channel. For messages to contain a link to the event, set the address of the platform (**Address of the
+the **Notifications** page, with a test message for each channel. For messages to contain a link to the event, set the address of the platform (**Address of the
 platform** section): without it, messages go out without a link.
 
 | Notification                        | When                                                                                                                           | Who receives it                                                                                         |

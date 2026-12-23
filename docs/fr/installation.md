@@ -102,7 +102,7 @@ clé de session et le mot de passe de la base sont **créés automatiquement** :
 
 À l'étape 7, configurez les canaux que vous utilisez (chacun a son test), puis cochez, dans un tableau, quelle
 notification passe par quel canal : aucun, un ou plusieurs. Rien de coché n'envoie rien, et vous pourrez tout changer
-plus tard dans Paramètres. Voir [Notifications](notifications.md#une-notification-plusieurs-canaux).
+plus tard sur la page Notifications. Voir [Notifications](notifications.md#une-notification-plusieurs-canaux).
 
 ### Créer l'application sur l'intra 42
 

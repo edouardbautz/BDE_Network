@@ -6,9 +6,23 @@ La plateforme peut prévenir le BDE par **e-mail**, par un salon **Discord**, pa
 tout, et **chaque type de notification peut passer par plusieurs de ces canaux à la fois** (par exemple Discord et
 e-mail). **Discord est le plus simple à mettre en place.**
 
-Les canaux (adresse du webhook, serveur e-mail) et **ce qui passe par lequel** se choisissent dans **Paramètres**,
-section **Notifications**, et dans l'installateur, à l'étape 7. Ils s'appliquent tout de suite. Voir
-[Une notification, plusieurs canaux](#une-notification-plusieurs-canaux).
+Tout se règle sur une seule page, **Notifications** dans le menu : [relier un canal](#relier-un-canal), [choisir le style du
+BDE](#le-style-du-bde), et, si vous le voulez, [où part chaque notification](#une-notification-plusieurs-canaux) et [ce qu'elle
+dit](#personnaliser-les-messages). L'installateur demande aussi les canaux, à l'étape 7.
+
+![La page Notifications : les canaux, le style du BDE, puis chaque notification](../images/fr/notifications.webp)
+
+## En cinq minutes
+
+1. Ouvrez **Notifications** et cliquez sur **Relier** pour Discord (ou Slack, ou l'e-mail). Collez l'adresse, puis **Tester et
+   relier** : un message d'exemple arrive dans le salon.
+2. Cliquez sur **Utiliser la configuration recommandée** : chaque notification part sur les canaux reliés, à la couleur du BDE, en
+   mentionnant les personnes qu'elle concerne.
+3. **Enregistrer**, dans la barre en bas de la page.
+
+C'est tout. Le reste de ce guide sert à aller plus loin.
+
+## Qui est prévenu, et quand
 
 | Notification                              | Quand                             | Qui est prévenu                                                                                                                                                                     |
 | ----------------------------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -36,45 +50,74 @@ l'**identifiant Discord ou Slack** qu'il a donné dans son profil (personne d'au
 personne). Un BDE qui n'a pas personnalisé l'annonce pour un canal l'a **par défaut** : « @auteur, votre proposition a été
 validée. » au-dessus de la carte, seulement quand l'auteur a donné un identifiant pour cette plateforme et n'a pas validé
 lui-même sa proposition. Un BDE qui a déjà personnalisé l'annonce garde son modèle tel quel ; pour avoir la mention, cochez
-**Auteur de l'événement** sous **Qui mentionner ?**.
+**Auteur de l'événement** sous **Qui mentionner ?**. Si le style du BDE dit s'il faut **mentionner les personnes concernées**, c'est lui qui décide.
 
 Les messages sont envoyés **après** l'action. **Chaque canal part de son côté** : un salon Discord en panne ne retient
 jamais les e-mails ni le message Slack, et n'annule rien de ce qui est déjà parti. Un envoi qui échoue n'empêche pas
 non plus l'action : il est écrit dans les journaux du serveur (`docker compose logs app`), avec le nom du canal.
 
+## Relier un canal
+
+En haut de la page, **1. Où envoyer** montre Discord, l'e-mail et Slack, chacun **Relié** ou à **relier**. Relier ou retirer un canal est
+**réservé aux propriétaires** : son adresse et ses mots de passe sont des secrets.
+
+- La fenêtre d'un canal demande ce qu'il lui faut (l'adresse du webhook, le serveur e-mail) et, si vous ne l'avez pas encore donné, **votre
+  propre identifiant** sur cette plateforme (voir [Les identifiants](#les-identifiants-discord-et-slack-des-membres)).
+- **Tester et relier** envoie d'abord un vrai message, avec un événement inventé marqué « Message de test ». **Un canal n'est relié que si
+  ce message est parti** : si le test échoue, la fenêtre dit pourquoi et rien n'est enregistré.
+- **Retirer ce canal** demande confirmation : plus aucune notification n'y part et son adresse est oubliée.
+
+Le pas à pas est plus bas : [Discord](#configurer-discord), [Slack](#configurer-slack-pas-à-pas), [e-mail](#configurer-le-mail).
+
+## Le style du BDE
+
+**2. Le style du BDE** se règle une fois et s'applique à toutes les notifications, sur tous les canaux. L'aperçu à côté change à mesure.
+
+| Réglage                                 | Ce qu'il change                                                                                                                                                         |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Ton**                                 | **Sobre** : quoi, quand, où, rien de plus. **Détaillé** : toutes les informations. **Fun** : un mot chaleureux en plus (jamais sur une mauvaise nouvelle).              |
+| **Couleur**                             | Celle du BDE, celle de la catégorie de l'événement, ou une autre.                                                                                                       |
+| **Emoji du titre**                      | Selon le message, toujours le vôtre, ou aucun.                                                                                                                          |
+| **Signature**                           | Une ligne en bas de chaque message, par exemple « Le bureau du BDE ».                                                                                                   |
+| **Mentionner les personnes concernées** | Rappel : les membres en charge. Proposition : ceux qui valident. Demande d'accès : ceux qui gèrent les membres. Annonce : l'auteur. Voir [Les mentions](#les-mentions). |
+
+Un BDE qui ne règle rien garde les messages de la plateforme, tels quels.
+
 ## Une notification, plusieurs canaux
 
-Dans **Paramètres**, section **Notifications** (et dans l'installateur), deux blocs :
+**3. Chaque notification** a une ligne par notification, avec un bouton par canal : allumé, elle part sur ce canal ; allumez-en plusieurs
+pour l'envoyer à plusieurs endroits. **Aucun bouton allumé : rien n'est envoyé.**
 
-1. **Canaux.** Un panneau pour Discord, Slack et l'e-mail, avec ce qu'il demande (l'adresse du webhook, le serveur
-   e-mail), un badge **Configuré** ou **Non configuré** et son **test**. Le test envoie la **vraie carte ou le vrai
-   e-mail**, avec un événement inventé (« Soirée jeux (exemple) ») marqué « Message de test », par ce qui est tapé dans
-   le panneau, enregistré ou non : vous voyez à quoi ressemblera votre canal, avec le nom, le logo et la couleur de
-   votre BDE. **Retirer** oublie les réglages d'un canal et décoche ses cases (quand vous enregistrez).
-2. **Qui est prévenu, et où.** Un tableau avec **une ligne par notification** et **une colonne par canal**. Cochez une
-   case pour envoyer cette notification par ce canal ; cochez-en plusieurs sur une ligne pour l'envoyer par plusieurs.
-   Une ligne **sans case cochée n'envoie rien**.
-   - Une case ne se coche que si son **canal est configuré**. Avant, sa colonne est grisée et dit « Non configuré ».
-   - Les **raccourcis** au-dessus du tableau cochent (ou décochent) toute une colonne en un clic : « Discord : tout
-     cocher ». « Tout décocher » vide le tableau.
-   - **Membre retiré** n'a pas de case e-mail : la personne retirée ne reçoit jamais rien.
-   - Les lignes du module Événements ne s'affichent que si le module est activé (ce qu'elles contiennent est conservé).
-   - Sur téléphone, chaque notification est un bloc dont les cases sont les unes sous les autres, d'au moins 44 px de
-     haut : rien ne défile sur le côté.
+- Seuls les **canaux reliés** peuvent être choisis.
+- **Proposition validée** et **Proposition refusée** sont personnelles : elles vont droit à leur auteur, par e-mail seulement.
+- **Membre retiré** n'a pas d'e-mail : la personne retirée ne reçoit jamais rien.
+- Les notifications du module Événements ne s'affichent que si le module est activé (ce que vous aviez choisi est conservé).
+- **Tester** envoie la notification telle qu'elle est, sur ses canaux, avec un événement inventé et sans mentionner personne.
 
-![Le tableau des notifications : une ligne par notification, une colonne par canal](../images/fr/notifications.webp)
-
-Une configuration écrite avant la version 1.5.0, avec **un canal par notification**, est lue comme elle était voulue :
-`discord` devient la case Discord cochée, `none` aucune case. Rien ne se perd, et rien ne change tant que vous
-n'enregistrez pas depuis Paramètres (voir [Configuration](configuration.md#notifications)).
+Une configuration écrite avant la version 1.5.0, avec **un canal par notification**, est lue comme elle était voulue. Rien ne se perd, et
+rien ne change tant que vous n'enregistrez pas (voir [Configuration](configuration.md#notifications)).
 
 Les textes sont écrits dans la langue des messages choisie dans **Paramètres**, section Votre BDE.
+
+### Enregistrer
+
+Rien ne part avant que vous enregistriez. **Une barre en bas de la page** dit combien de modifications ne sont pas enregistrées :
+**Enregistrer** les écrit toutes, **Annuler** remet ce qui était enregistré. Quitter la page avec des modifications en attente demande
+d'abord confirmation. Un changement enregistré s'applique au prochain message envoyé.
+
+### Qui peut faire quoi
+
+|                                                                 | Propriétaires | Droit « Personnaliser les notifications » |
+| --------------------------------------------------------------- | ------------- | ----------------------------------------- |
+| Relier ou retirer un canal, salon du staff                      | Oui           | Non                                       |
+| Activer ou couper une notification sur un canal déjà relié      | Oui           | Oui                                       |
+| Le style du BDE, les textes, les mentions, les messages de test | Oui           | Oui                                       |
 
 ## Messages sur la publication sur l'intra
 
 Quand la plateforme **publie les événements sur l'intra** (un propriétaire l'active dans Paramètres, Événements ; voir
-[Événements](events.md#publier-sur-lintra)), cinq notifications de plus apparaissent, dans le tableau des Paramètres et
-dans la page de personnalisation, sous **Publication sur l'intra**. Elles sont éteintes tant que vous ne les cochez pas.
+[Événements](events.md#publier-sur-lintra)), cinq notifications de plus apparaissent sur la page **Notifications**, sous
+**Publication sur l'intra**. Elles sont éteintes tant que vous ne leur choisissez pas de canal.
 
 | Notification                                       | Quand                                                                                     | Qui est prévenu                                                                              |
 | -------------------------------------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
@@ -87,7 +130,7 @@ dans la page de personnalisation, sous **Publication sur l'intra**. Elles sont �
 - **Qui est « le staff ».** Les membres dont le rôle **liste** le droit **Publier sur l'intra** (un rôle qui détient tous
   les droits, comme Admin, n'est pas le staff : il recevrait toutes les demandes). Quand personne n'a reçu ce droit, ce
   sont les **propriétaires** qui reçoivent les messages par e-mail.
-- **Le salon du staff.** Le staff n'est pas forcément sur le Discord ou le Slack du BDE : dans Paramètres, Événements,
+- **Le salon du staff.** Le staff n'est pas forcément sur le Discord ou le Slack du BDE : en bas de la page **Notifications**,
   **Salon du staff**, les propriétaires peuvent lui donner un webhook à lui (Discord et/ou Slack, chacun avec un message de
   test). Les trois messages pour le staff y vont ; sans webhook, ils vont dans le salon du BDE. Les messages pour l'auteur
   vont toujours dans le salon du BDE.
@@ -95,14 +138,13 @@ dans la page de personnalisation, sous **Publication sur l'intra**. Elles sont �
   **Qui mentionner ?** : cela notifie les membres du staff qui ont donné leur **identifiant Discord et/ou Slack** dans leur profil,
   et personne d'autre (Discord reçoit exactement cette liste). Un message de
   test l'écrit en texte simple, sauf si vous demandez des mentions réelles.
-- Comme toute notification, elles partent **après** l'action, ne la bloquent jamais, et se personnalisent (mots,
-  informations affichées, ordre, couleur, bouton) dans **Notifications**. La **date** affichée est la prochaine à venir ; une
+- Comme toute notification, elles partent **après** l'action, ne la bloquent jamais, et se personnalisent dans **Notifications**. La **date** affichée est la prochaine à venir ; une
   série dit combien elle a de dates, et la page du staff les liste.
 
 ## Messages sur les sauvegardes
 
-Deux notifications pour les propriétaires, **éteintes tant que vous ne leur choisissez pas de canal** (**Paramètres**, section
-**Notifications**, groupe « Sauvegardes » ; la section [Sauvegardes](backups.md) de la même page le dit tant qu'aucun n'est choisi) :
+Deux notifications pour les propriétaires, **éteintes tant que vous ne leur choisissez pas de canal** (page **Notifications**,
+groupe « Sauvegardes » ; la section [Sauvegardes](backups.md) des Paramètres le dit tant qu'aucun n'est choisi) :
 
 | Notification                                         | Quand                                          | Qui est prévenu                                                                          |
 | ---------------------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -119,7 +161,7 @@ demandez avec **Sauvegarder maintenant** et qui échoue est montrée sur la page
 Pour mentionner quelqu'un, la plateforme a besoin de son **identifiant Discord** et de son **identifiant Slack** : elle les **demande à chaque
 membre**, pour chaque plateforme sur laquelle le BDE publie. La règle est la même pour tous, propriétaires et staff compris :
 
-- **Un webhook du BDE** est enregistré (Discord et/ou Slack, dans les **Paramètres**) : l'identifiant de cette plateforme est **obligatoire** pour tout le monde.
+- **Un webhook du BDE** est enregistré (Discord et/ou Slack, sur la page **Notifications**) : l'identifiant de cette plateforme est **obligatoire** pour tout le monde.
 - **Un webhook pour le salon du staff** est enregistré (et la publication sur l'intra est activée) : l'identifiant de cette plateforme est aussi obligatoire pour
   les membres qui ont un droit de publier sur l'intra, pour que `{@staff}` puisse les notifier.
 - Une plateforme qui n'est pas configurée **n'est pas demandée** ; quand aucune ne l'est, rien n'est demandé.
@@ -131,7 +173,7 @@ toutes les pages, pour un propriétaire aussi (celui qui vient d'ajouter la plat
 page d'erreur. Tant qu'un identifiant manque, la plateforme n'envoie rien d'autre : retirer la fenêtre du navigateur laisse une page vide, et toute action est
 refusée jusqu'à ce que l'identifiant soit donné.
 
-**Un propriétaire n'est jamais enfermé dehors.** Un propriétaire qui n'a pas de compte sur une plateforme où le BDE publie ne peut pas donner d'identifiant pour elle : il garde donc une page, les **Paramètres** (avec leurs actions), où il peut retirer ou modifier le canal. Un bandeau au-dessus, impossible à masquer, lui rappelle l'identifiant manquant et renvoie vers la fenêtre qui le demande ; la fenêtre a elle-même un lien vers les Paramètres. Partout ailleurs la fenêtre s'applique comme pour tout le monde, et les membres, le staff et tous les rôles (le rôle Admin compris) n'ont aucune exception. Dès que le propriétaire retire le canal, plus personne n'a cet identifiant à donner, dès sa page suivante.
+**Un propriétaire n'est jamais enfermé dehors.** Un propriétaire qui n'a pas de compte sur une plateforme où le BDE publie ne peut pas donner d'identifiant pour elle : il garde donc deux pages : **Notifications**, où il peut retirer ou modifier le canal (et rien d'autre), et les **Paramètres**. Un bandeau au-dessus, impossible à masquer, lui rappelle l'identifiant manquant et renvoie vers la fenêtre qui le demande ; la fenêtre a elle-même un lien vers les canaux. Partout ailleurs la fenêtre s'applique comme pour tout le monde, et les membres, le staff et tous les rôles (le rôle Admin compris) n'ont aucune exception. Dès que le propriétaire retire le canal, plus personne n'a cet identifiant à donner, dès sa page suivante.
 
 Les deux donnent un petit guide, avec des schémas, pour trouver l'identifiant (Discord : _Paramètres → Avancés → Mode développeur_, puis clic droit, ou appui
 long sur téléphone, sur votre nom → _Copier l'identifiant de l'utilisateur_ ; Slack : votre profil → ⋮ → _Copier l'ID du membre_), et disent pourquoi : être
@@ -141,62 +183,44 @@ La copie de vos données que vous pouvez télécharger le contient, et il est su
 
 ## Personnaliser les messages
 
-Les mots, les couleurs, les informations montrées et leur ordre, le bouton et l'objet des e-mails peuvent se
-changer, pour chaque notification et chaque canal, depuis la page **Notifications** du menu. Pas de code, rien à
-redémarrer : un changement s'applique au prochain message envoyé.
+C'est facultatif : le style du BDE suffit. Pour changer **une** notification, cliquez sur **Modifier** sur sa ligne. Pas de code, rien à
+redémarrer.
 
-Qui peut le faire : les propriétaires, et les membres dont le rôle a le droit **Personnaliser les notifications**
-(voir [Rôles et droits](roles.md)). Les canaux eux-mêmes (adresses des webhooks, serveur e-mail) restent aux
-propriétaires, dans **Paramètres**.
+![Modifier une notification : on clique sur un texte de l'aperçu pour le changer](../images/fr/notification-editor.webp)
 
-![L'éditeur : un message Discord rendu différent des autres, avec son aperçu](../images/fr/notification-editor.webp)
+### Changer un texte
 
-### La page
+L'aperçu est **le vrai message**, dessiné par la plateforme avec un événement inventé. **Cliquez sur un texte pour le changer**, là où il
+est : le titre, le petit mot avant les informations, la signature. Le sélecteur au-dessus montre le même message sur Discord, sur Slack et
+par e-mail.
 
-- À gauche, **la liste des notifications** (celles du module Événements ne s'affichent que s'il est activé). Chacune
-  dit où elle part et porte un badge **Personnalisée** quand vous l'avez modifiée.
-- Un onglet **Tous les canaux** et un par canal. Ce que vous écrivez dans **Tous les canaux** s'applique à chaque
-  canal qui le suit. Un canal qui a besoin d'autre chose est **personnalisé** : il part d'une copie du modèle commun
-  et ne suit plus les modifications faites ensuite pour tous les canaux. **Revenir au modèle commun** annule cela.
-  L'e-mail d'un membre approuvé s'adresse à cette personne seule : il a donc toujours son propre modèle.
-- À droite, **l'aperçu**, dessiné par la plateforme avec un événement d'exemple et le code même qui écrit le vrai
-  message. Une carte Discord et un message Slack sont des images de la réalité : le message de test (plus bas) montre
-  le vrai rendu.
-- Sur téléphone, les champs et l'aperçu sont deux affichages de la même page (**Modifier** et **Aperçu**), les champs
-  de chaque ligne s'empilent, et rien ne défile sur le côté.
+- **Un seul texte pour tous les canaux.** Chaque canal l'affiche à sa façon, et l'**objet de l'e-mail** suit le titre. Seul l'e-mail d'un
+  membre approuvé a son propre texte : il s'adresse à la personne.
+- **Insérer une information** ajoute au texte ce qui change d'un message à l'autre : le titre de l'événement, la date, le lieu… Elle
+  s'affiche en pastille.
+- **Informations affichées** : cochez ce que le message montre.
+- **Plus d'options** : le bouton (le montrer ou non, son texte, une adresse `https://` à vous), les mentions pendant les tests, et les
+  versions précédentes.
+- **Revenir au style du BDE** retire tout ce qui est propre à cette notification.
 
-![L'éditeur sur téléphone : l'aperçu du même message](../images/fr/notification-editor-mobile.webp)
+![La même page sur téléphone](../images/fr/notification-editor-mobile.webp)
 
-### Ce qui peut changer
+Un BDE qui avait écrit, avant cette version, un texte **propre à un canal** le garde : la page dit ce que ce canal a gardé, et **Utiliser le
+texte commun** l'abandonne. On ne peut plus en créer de nouveau.
 
-| Section                           | Ce que vous pouvez faire                                                                                                                                                                                                             |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **En-tête**                       | Le petit texte au-dessus du titre, le titre, l'emoji devant lui (Discord), la couleur de la barre (automatique : celle de la catégorie ou du type de message).                                                                       |
-| **Message au-dessus de la carte** | Un texte au-dessus de la carte (Discord et Slack), avec des [mentions](#les-mentions).                                                                                                                                               |
-| **Informations montrées**         | Activer ou masquer chaque information, la monter ou la descendre avec les flèches, la renommer, lui donner un emoji (Discord), et ajouter jusqu'à 8 textes libres. Chaque canal garde son ordre tant que vous n'en déplacez pas une. |
-| **Bouton**                        | Le montrer ou non, changer son texte, lui donner une adresse à vous (`https://` uniquement). Sans adresse, il ouvre la page de l'événement ou du membre sur la plateforme. Sur Discord, c'est une ligne de lien dans la carte.       |
-| **Pied du message**               | La ligne en bas de la carte ou de l'e-mail.                                                                                                                                                                                          |
-| **E-mail** (onglet E-mail)        | L'objet, la ligne affichée dans la boîte de réception après l'objet, et une note en bas du message.                                                                                                                                  |
-
-Les champs montrent **ce que la plateforme écrit d'elle-même** tant que vous n'écrivez pas le vôtre. Seul ce que vous
-avez changé est enregistré : le reste continue de suivre la plateforme (voir
+Seul ce que vous avez changé est enregistré : le reste continue de suivre le style du BDE, puis la plateforme (voir
 [Quand la plateforme améliore un message](#quand-la-plateforme-améliore-un-message)).
 
-Les **variables** mettent dans un texte ce qui est propre à un message : choisir **Insérer une variable** sous un
-champ, ou taper le nom entre accolades, par exemple `{titre}`. Elles s'affichent par leur nom dans la langue de
-l'interface (`{titre}`, `{catégorie}`) et s'écrivent de la même façon quelle que soit la langue dans laquelle vous
-tapez. Le gras (`**texte**`) et l'italique (`_texte_`) fonctionnent dans les textes libres.
-
-| Variable                                         | Ce qu'elle représente                                                                            |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| `{titre}` `{lieu}` `{catégorie}` `{description}` | Le titre, le lieu, la catégorie et la description de l'événement.                                |
-| `{date}` `{heure}` `{fin}` `{quand}`             | Le jour en toutes lettres, l'heure de début, l'heure de fin, la date et les heures ensemble.     |
-| `{responsables}` `{répétition}` `{lien}` `{bde}` | Les membres en charge, la phrase qui décrit une répétition, l'adresse de la page, le nom du BDE. |
-| `{jour}`                                         | « aujourd'hui » ou « demain » (rappels uniquement).                                              |
-| `{auteur}` `{valideur}` `{commentaire}`          | Qui a proposé, qui a répondu, le motif d'un refus (propositions uniquement).                     |
-| `{nom}` `{login}` `{campus}` `{rôle}` `{acteur}` | Le nom d'un membre, son login 42, son campus et son rôle, et qui l'a approuvé ou retiré.         |
-
-Une notification ne propose que les variables qu'elle a (un rappel a `{jour}`, un membre n'a pas de `{lieu}`).
+| Information                                                                         | Dans quelles notifications |
+| ----------------------------------------------------------------------------------- | -------------------------- |
+| Titre, lieu, catégorie et description de l'événement, répétition, membres en charge | Celles des événements      |
+| Jour en toutes lettres, heure de début, heure de fin, date et heures ensemble       | Celles des événements      |
+| « aujourd'hui » ou « demain »                                                       | Le rappel                  |
+| Qui a proposé, qui a répondu, le motif d'un refus                                   | Les propositions           |
+| Nom, login 42, campus et rôle de la personne, et qui l'a approuvée ou retirée       | Celles des membres         |
+| Qui a demandé, qui a modifié, pourquoi, qui a répondu, l'adresse sur l'intra        | La publication sur l'intra |
+| La raison d'un échec, la dernière sauvegarde réussie, le nombre de jours            | Les sauvegardes            |
+| L'adresse de la page sur la plateforme, le nom du BDE                               | Toutes                     |
 
 ### Les mentions
 
@@ -218,51 +242,52 @@ qu'elle concerne :
 - Pour un **rôle Discord** ou un **groupe Slack**, ouvrez **Rôles et personnes Discord…** (ou **Groupes et personnes
   Slack…**) et donnez un nom lisible (« Le Bureau ») et l'identifiant de la plateforme. Sur Discord, activez le mode
   développeur (Paramètres, Avancés), puis faites un clic droit sur le rôle et choisissez _Copier l'identifiant_. Sur
-  Slack, l'identifiant d'un groupe commence par `S`. Il devient une case comme les autres. Dans le modèle de tous les
-  canaux, un rôle Discord n'est mentionné que sur Discord.
+  Slack, l'identifiant d'un groupe commence par `S`. Il devient une case comme les autres. Un rôle Discord n'est
+  mentionné que sur Discord.
 
-Une case cochée écrit la mention dans **le message au-dessus de la carte** (`{@assignees}`, `{@role:bureau}`…), le seul
-endroit qui prévient quelqu'un : vous pouvez l'y déplacer dans votre phrase.
+La mention s'écrit dans **le message au-dessus de la carte**, le seul endroit qui prévient quelqu'un. L'e-mail n'a pas de mention : il va
+déjà droit aux personnes. Tant que vous ne changez rien ici, c'est le style du BDE qui dit s'il faut mentionner les personnes concernées.
 
-Ce que représente une **variable** (un titre, un lieu, un nom saisi par un membre) **ne mentionne jamais personne**,
-quoi qu'il contienne : seul ce que vous avez écrit vous-même dans le modèle le peut. Un nom encore utilisé dans un
-modèle ne peut pas être retiré de la liste.
+Une **information insérée** (un titre, un lieu, un nom saisi par un membre) **ne mentionne jamais personne**,
+quoi qu'il contienne : seules les cases cochées le peuvent. Un nom encore utilisé par une notification ne peut pas
+être retiré de la liste.
 
 ### L'essayer
 
-**Envoyer un test sur Discord** (ou Slack, ou E-mail) envoie la notification **telle qu'elle est à l'écran,
-enregistrée ou non**, par la vraie connexion du canal, marquée « Message de test », avec l'événement d'exemple.
-L'e-mail part vers **votre propre adresse**.
+**Tester** envoie la notification **telle qu'elle est à l'écran, enregistrée ou non**, par la vraie connexion de chacun de ses canaux,
+marquée « Message de test », avec un événement inventé. L'e-mail part vers **votre propre adresse**.
 
 - Un test est limité à **un toutes les dix secondes par canal**.
-- Dans un test, **les mentions sont écrites en clair et ne préviennent personne**. Pour prévenir pour de vrai,
-  activez l'interrupteur sous l'aperçu et confirmez.
-- Un canal qui n'est pas configuré ne peut pas être testé : la page le dit, et un propriétaire le configure dans
-  **Paramètres**.
+- Dans un test, **les mentions sont écrites en clair et ne préviennent personne**. Pour prévenir pour de vrai, activez **Prévenir vraiment
+  les personnes mentionnées pendant ce test** dans **Plus d'options**, et confirmez.
 
-### Enregistrer, historique, revenir en arrière
+### Historique, revenir en arrière
 
-- **Enregistrer** enregistre l'onglet où vous êtes. Un modèle avec une erreur (une variable inconnue, un texte trop
-  long, une adresse qui n'est pas en `https://`) est refusé avec l'endroit du problème, et l'aperçu le dit pendant
-  que vous tapez. Si quelqu'un d'autre a enregistré le même modèle avant vous, la page vous le dit : recharger pour
-  voir sa version plutôt que l'écraser.
-- **Plus** ouvre l'**historique des versions** (les 50 dernières de l'onglet). **Restaurer** une version en crée une
-  nouvelle : rien n'est perdu, et elle est revérifiée comme n'importe quelle autre.
-- **Revenir au message de la plateforme** (un onglet) et **Tout remettre comme la plateforme** (tous les canaux
-  d'une notification) reviennent à ce que la plateforme écrit d'elle-même. Ils demandent confirmation, et restent
-  dans l'historique.
+- La même **barre** que sur la page principale enregistre ou annule. Un message avec une erreur (un texte trop long, une adresse qui n'est
+  pas en `https://`) est refusé avec l'endroit du problème. Si quelqu'un d'autre a enregistré la même notification avant vous, la page
+  vous le dit plutôt que d'écraser son travail.
+- **Versions précédentes**, dans **Plus d'options**, garde les 50 dernières. **Restaurer** une version en crée une nouvelle : rien n'est
+  perdu, et elle est revérifiée comme n'importe quelle autre.
 - Chaque changement est écrit dans le **journal d'audit** (qui, quoi, quelle version), jamais le texte lui-même.
 
-Si un modèle enregistré ne peut pas être utilisé au moment d'un envoi (par exemple parce qu'il ne correspond plus à
-ce que la plateforme accepte), **le message de la plateforme part à sa place** : une notification n'est donc jamais
-perdue, et la page de cette notification le dit, avec la date et la raison, jusqu'à ce que vous corrigiez.
+Si un message enregistré ne peut pas être utilisé au moment d'un envoi (par exemple parce qu'il ne correspond plus à ce que la plateforme
+accepte), **le message de la plateforme part à sa place** : une notification n'est donc jamais perdue, et la page de cette notification le
+dit, avec la date et la raison, jusqu'à ce que vous corrigiez.
+
+### Si vous aviez déjà personnalisé vos messages
+
+Au premier démarrage après la mise à jour, la plateforme **range** les modèles écrits avant le style du BDE : ce que toutes vos notifications
+avaient en commun (la couleur, l'emoji, la signature) devient le style, ce qui était écrit à l'identique pour chaque canal n'est gardé qu'une
+fois, et ce qui était propre à un canal reste sur ce canal. **Les messages envoyés ne changent pas** : la plateforme dessine chacun avant et
+après, et ne range que si les deux sont identiques. La page Notifications dit une fois ce qui a été repris, et les anciens modèles restent
+dans les versions précédentes.
 
 ### Quand la plateforme améliore un message
 
-Un modèle ne contient que ce que vous avez changé : une version plus récente de la plateforme qui améliore ses
+Une notification ne garde que ce que vous avez changé : une version plus récente de la plateforme qui améliore ses
 messages améliore donc tout ce que vous n'avez pas touché. **Ce que vous avez écrit n'est jamais remplacé.** Quand un
 message que vous avez modifié a été amélioré, la page vous dit ce qui a changé, et vous décidez : adapter votre
-modèle, ou le marquer comme vu. Les variables ne sont jamais retirées dans une version mineure.
+message, ou le marquer comme vu. Les informations à insérer ne sont jamais retirées dans une version mineure.
 
 ### Limites
 
@@ -281,11 +306,11 @@ Discord et Slack ont leurs propres limites : la plateforme coupe ce qui les dép
 
 ### À savoir
 
-- Les modèles sont dans **la base de données** : la sauvegarde de `scripts/backup.sh` les contient, et `restore.sh` les
+- Le style et vos textes sont dans **la base de données** : la sauvegarde de `scripts/backup.sh` les contient, et `restore.sh` les
   remet (voir [Mise à jour](upgrading.md) et [Déploiement](deployment.md)).
-- Un modèle garde le **login** de celui qui l'a écrit (et de celui qui a ajouté une personne à la liste des
+- Un message modifié garde le **login** de celui qui l'a écrit (et de celui qui a ajouté une personne à la liste des
   mentions), en texte, même après la suppression de ce compte. Voir la politique de confidentialité.
-- Rien de ce qui est tapé dans un modèle ne peut injecter de code dans un message : chaque texte est échappé pour le
+- Rien de ce qui est tapé dans un message ne peut injecter de code dans un message : chaque texte est échappé pour le
   canal où il part, les liens du bouton doivent être en `https://`, et l'aperçu de l'e-mail s'affiche dans un cadre
   qui n'exécute rien.
 
@@ -293,8 +318,7 @@ Discord et Slack ont leurs propres limites : la plateforme coupe ce qui les dép
 
 1. Dans Discord, ouvrez les paramètres du salon : **Intégrations** → **Webhooks** → **Nouveau webhook**.
 2. Choisissez le salon, puis **Copier l'URL du webhook**.
-3. Dans la plateforme : **Paramètres** → **Notifications** → **Discord**, collez l'adresse, puis utilisez
-   **Envoyer un message de test**.
+3. Dans la plateforme : **Notifications** → **Discord** → **Relier**, collez l'adresse, puis **Tester et relier**.
 
 L'adresse du webhook est un secret : ne la publiez jamais. La plateforme la garde chiffrée et ne la montre plus.
 
@@ -393,7 +417,7 @@ messagerie de la personne qui charge l'image.
 2. Dans le menu de gauche, ouvrez **Incoming Webhooks**, puis **Add New Webhook to Workspace**, choisissez le salon
    où les messages doivent arriver, et **Allow**.
 3. Copiez l'**URL du webhook** (elle commence par `https://hooks.slack.com/services/`). Dans la plateforme :
-   **Paramètres** → **Notifications** → **Slack**, collez-la, puis **Envoyer un message de test**. Cette adresse est un
+   **Notifications** → **Slack** → **Relier**, collez-la, puis **Tester et relier**. Cette adresse est un
    secret : ne la publiez jamais.
 
 Facultatif : dans **Basic Information** de l'application Slack, vous pouvez déposer le logo de votre BDE comme
@@ -454,10 +478,10 @@ du code. La mise en page est faite pour les messageries les plus difficiles : ta
 
 ### Configurer l'e-mail
 
-Dans **Paramètres** → **Notifications** → **E-mail**, indiquez le serveur SMTP (serveur, port, identifiant et mot de
+Dans **Notifications** → **E-mail** → **Relier**, indiquez l'adresse d'expéditeur et le serveur SMTP (serveur, port, identifiant et mot de
 passe si besoin). Le serveur est un nom ou une adresse seulement, sans `smtp://` ni port (le port a son propre champ) :
-`smtp.mon-ecole.fr`, un nom sans point comme `mailpit`, `localhost`, ou une adresse IPv4 ou IPv6 et l'adresse d'expéditeur. Le mot de passe est chiffré et ne reparaît jamais. Utilisez le message
-de test.
+`smtp.mon-ecole.fr`, un nom sans point comme `mailpit`, `localhost`, ou une adresse IPv4 ou IPv6. Le mot de passe est chiffré et ne reparaît jamais. **Tester et relier** envoie un e-mail à
+votre adresse avant d'enregistrer.
 
 ## Un problème ?
 

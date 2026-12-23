@@ -36,7 +36,6 @@ vide pour garder celui qui est enregistré.
 | **Propriétaires**            | Les logins 42 des propriétaires.                                                                                                                                      |
 | **Modules**                  | Activer ou désactiver le module Événements.                                                                                                                           |
 | **Événements**               | Les catégories et l'heure du rappel de la veille (si le module est activé).                                                                                           |
-| **Notifications**            | Les canaux (Discord, Slack, e-mail), ce qui passe par lequel, et un message de test pour chaque canal.                                                                |
 | **Nouvelles versions**       | Prévenir ou non les propriétaires quand une nouvelle version de la plateforme est publiée (activé par défaut).                                                        |
 
 ![La section Événements de la page Paramètres](../images/fr/settings-events.webp)
@@ -138,10 +137,9 @@ oublié avant **Enregistrer**).
 
 ### Les notifications
 
-Dans Paramètres, chaque canal (Discord, Slack, e-mail) se configure dans son panneau, avec son message de test, puis
-un **tableau** dit quelle notification passe par quel canal : une ligne par notification, une colonne par canal,
-**aucune, une ou plusieurs cases** par ligne. Une case ne se coche que pour un canal configuré ; le retrait d'un membre
-n'a jamais de case e-mail. Retirer un canal oublie ses réglages et décoche ses cases. Voir
+Les notifications ont leur propre page, **Notifications**, dans le menu : relier un canal (Discord, Slack, e-mail ; réservé aux
+propriétaires), choisir le style du BDE, puis dire où part chaque notification : **nulle part, sur un canal ou sur plusieurs**. Un canal n'est
+relié que si son message de test est parti ; le retirer oublie son adresse et arrête ce qui y était envoyé. Voir
 [Notifications](notifications.md).
 
 ### Nouvelles versions

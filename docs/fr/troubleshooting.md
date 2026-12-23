@@ -169,7 +169,7 @@ corriger » et son journal nomme le cas et le chemin vérifié. Si un **dossier*
 | Constat                                                                 | Cause probable                                                                                                                                                                                               |
 | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Un message n'arrive pas                                                 | Regardez `docker compose logs app` : les lignes `[events]` et `[members]` disent pourquoi. Un envoi qui échoue n'empêche jamais l'action (créer un événement, approuver un membre).                          |
-| Tous les messages échouent                                              | L'adresse du webhook est absente, mal copiée, ou le webhook a été supprimé dans le salon. Renseignez-la de nouveau dans **Paramètres**, section Notifications.                                               |
+| Tous les messages échouent                                              | L'adresse du webhook est absente, mal copiée, ou le webhook a été supprimé dans le salon. Un propriétaire la renseigne de nouveau sur la page **Notifications**.                                             |
 | Le titre de la carte n'est pas cliquable, ou l'e-mail n'a pas de bouton | L'adresse de la plateforme n'est pas renseignée.                                                                                                                                                             |
 | Pas d'avatar sur Discord, mais le nom du BDE                            | L'adresse de la plateforme est absente ou locale (`localhost`, réseau privé), ou le logo n'est pas une image que Discord peut lire. Voir [Le logo de l'expéditeur](notifications.md#le-logo-de-lexpéditeur). |
 | E-mail sans logo                                                        | L'adresse de la plateforme est absente, ou le logo n'est pas servi comme une image. Le nom du BDE s'affiche à la place.                                                                                      |
@@ -178,7 +178,7 @@ corriger » et son journal nomme le cas et le chemin vérifié. Si un **dossier*
 
 - **« La configuration est invalide … events »** : une installation par fichiers a activé le module sans section
   `events` ou sans catégorie. Dans une installation normale, les catégories se règlent dans **Paramètres**.
-- **Un rappel n'est pas parti.** Vérifiez qu'une case est cochée pour le rappel (Paramètres, Notifications), que le serveur tournait à partir de
+- **Un rappel n'est pas parti.** Vérifiez qu'un canal est choisi pour le rappel (page **Notifications**), que le serveur tournait à partir de
   l'heure du rappel, et que les membres en charge existent (pour l'e-mail). Cherchez `[events]` dans les journaux.
 - **Le lien d'agenda ne se met pas à jour.** C'est le rythme de rafraîchissement de votre application d'agenda :
   Google peut mettre plusieurs heures.

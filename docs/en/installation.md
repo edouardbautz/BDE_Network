@@ -99,7 +99,7 @@ password, webhooks) **never go back to the browser** and are **encrypted** in th
 database password are **created automatically**: you never see them.
 
 At step 7, set up the channels you use (each has its own test), then tick, in a table, which notification goes
-through which channel: none, one or several. Nothing ticked sends nothing, and you can change it all later in Settings.
+through which channel: none, one or several. Nothing ticked sends nothing, and you can change it all later on the Notifications page.
 See [Notifications](notifications.md#one-notification-several-channels).
 
 ### Create the application on the 42 intra

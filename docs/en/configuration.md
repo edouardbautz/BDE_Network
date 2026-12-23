@@ -34,7 +34,6 @@ The page never sends a secret back to the browser: leave the field empty to keep
 | **Owners**                  | The owners' 42 logins.                                                                                                                            |
 | **Modules**                 | Turn the Events module on or off.                                                                                                                 |
 | **Events**                  | The categories and the hour of the day-before reminder (if the module is on).                                                                     |
-| **Notifications**           | The channels (Discord, Slack, email), what goes through which, and a test message for each channel.                                               |
 | **New versions**            | Whether owners are told when a new version of the platform is published (on by default).                                                          |
 
 ![The Events section of the Settings page](../images/en/settings-events.webp)
@@ -131,10 +130,9 @@ and keeps the saved one) and **Remove** takes it out (nothing is forgotten befor
 
 ### Notifications
 
-In Settings, each channel (Discord, Slack, email) is set up in its own panel, with its own test message, then a
-**table** says which notification goes through which channel: a row per notification, a column per channel, **none, one
-or several boxes** per row. A box can only be ticked for a channel that is set up; removing a member never has an email
-box. Removing a channel forgets its settings and clears its boxes. See [Notifications](notifications.md).
+Notifications have a page of their own, **Notifications**, in the menu: link a channel (Discord, Slack, email; for the owners only),
+choose the BDE's style, then say where each notification goes: **nowhere, one channel or several**. A channel is linked only if its test
+message went out; removing it forgets its address and stops what was sent there. See [Notifications](notifications.md).
 
 ### New versions
 

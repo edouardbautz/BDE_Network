@@ -52,11 +52,11 @@ droits un par un : un nouveau module n'apparaîtra alors dans ce rôle que si vo
 
 ## Les droits disponibles
 
-| Droit                               | Ce qu'il permet                                                                                                                                                                                                                           |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Gérer les membres**               | Approuver ou refuser les demandes d'accès, retirer des membres et leur donner un rôle.                                                                                                                                                    |
-| **Gérer les rôles**                 | Créer, modifier et supprimer des rôles, et choisir les droits de chacun.                                                                                                                                                                  |
-| **Personnaliser les notifications** | Changer ce que disent les cartes Discord, les messages Slack et les e-mails et leur apparence (page **Notifications**), et choisir qui ils mentionnent. Les canaux eux-mêmes (webhooks, serveur de messagerie) restent aux propriétaires. |
+| Droit                               | Ce qu'il permet                                                                                                                                                                                                                                 |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Gérer les membres**               | Approuver ou refuser les demandes d'accès, retirer des membres et leur donner un rôle.                                                                                                                                                          |
+| **Gérer les rôles**                 | Créer, modifier et supprimer des rôles, et choisir les droits de chacun.                                                                                                                                                                        |
+| **Personnaliser les notifications** | Régler la page **Notifications** : le style du BDE, où part chaque notification parmi les canaux déjà reliés, ce que disent les messages et qui ils mentionnent. Relier ou retirer un canal (webhooks, serveur e-mail) reste aux propriétaires. |
 
 Et, **pour chaque module activé** :
 
