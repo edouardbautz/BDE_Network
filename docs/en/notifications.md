@@ -6,7 +6,7 @@ The platform can notify the BDE by **email**, through a **Discord** channel, thr
 all, and **each type of notification can go through several of them at once** (for example Discord and email).
 **Discord is the easiest to set up.**
 
-Everything is set on one page, **Notifications** (the bell of the menu, "Messages"): [link a channel](#linking-a-channel), [choose the BDE's
+Everything is set on one page, **Notifications** (the bell of the menu): [link a channel](#linking-a-channel), [choose the BDE's
 style](#the-bdes-style) and, if you want, [where each notification goes](#one-notification-several-channels) and [what it
 says](#customising-the-messages). The installer asks for the channels too, at step 7.
 
