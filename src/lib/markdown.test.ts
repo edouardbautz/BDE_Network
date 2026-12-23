@@ -109,6 +109,8 @@ describe('parseInline', () => {
     'javascript:alert(1)',
     'data:text/html,x',
     'xhttps://a.org',
+    '<iframe src="https://a.org">',
+    'a=https://a.org',
     '<b>',
     'https://',
   ])('makes no link of %s', (typed) =>

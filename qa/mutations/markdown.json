@@ -131,5 +131,12 @@
     "longest < FENCE.length ? FENCE : '`'.repeat(longest + 1)",
     "FENCE",
     ["src/lib/markdown-edit.test.ts"]
+  ],
+  [
+    "markdown: the address inside a tag typed by hand is a link",
+    "src/lib/markdown.ts",
+    "(i === 0 || BEFORE_ADDRESS.test(text[i - 1]!))",
+    "!isWord(text[i - 1])",
+    ["src/lib/markdown.test.ts"]
   ]
 ]

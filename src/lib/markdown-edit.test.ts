@@ -141,6 +141,7 @@ describe('lists inside lists', () => {
   it('do nothing when there is nothing to go under, or out of', () => {
     expect(run('indent', '[- a]')).toBeNull();
     expect(run('indent', '- a\n[  - b]')).toBeNull();
+    expect(run('indent', '- a\n[    - b]')).toBeNull();
     expect(run('indent', '- a\n\nun texte\n[- b]')).toBeNull();
     expect(run('outdent', '[- a]')).toBeNull();
     expect(run('outdent', '[un texte]')).toBeNull();

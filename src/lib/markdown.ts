@@ -85,6 +85,8 @@ function closing(text: string, delimiter: string, from: number): number {
 
 /** An address typed as it is, from `from`: up to a space, without the punctuation of the sentence around it. */
 const BARE_ADDRESS = /https?:\/\/[^\s<>]{1,2000}/iy;
+/** What may stand before it, as in GitHub's Markdown: not a quote or an equals sign, so the address inside a tag typed by hand stays text. */
+const BEFORE_ADDRESS = /[\s*_~(]/;
 const ENDS_A_SENTENCE = '.,;:!?\'"*_~]';
 
 function bareAddress(text: string, from: number): string | null {
@@ -195,7 +197,11 @@ export function parseInline(text: string, depth = 0, inLink = false): Inline[] {
       }
     }
 
-    if ((char === 'h' || char === 'H') && !inLink && !isWord(text[i - 1])) {
+    if (
+      (char === 'h' || char === 'H') &&
+      !inLink &&
+      (i === 0 || BEFORE_ADDRESS.test(text[i - 1]!))
+    ) {
       const address = bareAddress(text, i);
       if (address) {
         const href = safeHref(address)!;
