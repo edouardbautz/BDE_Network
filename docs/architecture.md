@@ -617,7 +617,8 @@ app` shows it); warnings (placeholder owner `votre-login-42`, public `http://` `
     - **A channel is linked by a message that went through** (`channel-tiles.tsx`): the window of a channel sends the test, takes the owner's own id for that platform (`saveMentionIds` with `linking`, which counts from an
       owner only), then saves. A test that fails saves nothing, says why and gives the focus to the field. Removing a channel asks first and takes its notifications with it.
     - **One bar says what is not saved** (`components/save-bar.tsx`): the count, Save, Discard; a link out of the page asks first, and so does the browser. The passing messages (`sonner.tsx`) stand over the bar
-      (`--save-bar` in `globals.css`): they covered its buttons for four seconds, which Playwright, who waits, did not show and `e2e/actions.mjs` did.
+      (`--save-bar`): they covered its buttons for four seconds, which Playwright, who waits, did not show and `e2e/actions.mjs` did. A first fix gave the bar a fixed height; the same script then lost a click one time in
+      three on `main`: a message slid in from the bottom, in front of Save, and at the end of the page the bar is higher than that height. So the bar **measures** where it is, and a message fades in place.
     - **A text is changed where it is** (`editable-text.tsx`, `slots.ts`): the picture is the real notification (`previewTemplate` → `renderPreview`, the code that draws the real one, debounced and ignoring stale answers)
       drawn with a marker in place of each text that can be changed, and the browser puts a field there. The variables are pills, a paste is plain text, what is typed is read back as identifiers (`variable-names.ts`). A text
       node that holds only a zero-width space stands next to a pill, because Firefox types nothing where the cursor has no text; it is never stored.

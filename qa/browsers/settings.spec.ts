@@ -15,6 +15,54 @@ async function open(page: Page) {
   await atRest(page);
 }
 
+/** How far from its place the next message is drawn while it comes, in pixels: 0 when it fades where it is. */
+const slideOfMessages = (page: Page) =>
+  page.evaluate(async () => {
+    const shown = () => document.querySelector('[data-sonner-toast]');
+    const until = performance.now() + 10_000;
+    while (!shown() && performance.now() < until) await new Promise(requestAnimationFrame);
+    if (!shown()) return Infinity;
+    let far = 0;
+    const settled = performance.now() + 500;
+    while (performance.now() < settled && shown()) {
+      far = Math.max(far, Math.abs(new DOMMatrix(getComputedStyle(shown()!).transform).f));
+      await new Promise(requestAnimationFrame);
+    }
+    return far;
+  });
+
+/**
+ * With a message just come, the bar opened again at the end of the page (where it is higher) and then at the top: at every frame of a second the
+ * message is there and leaves the bar alone. What it did before: slide in front of Save, and stay on it at the end of the page.
+ */
+async function neverCovered(page: Page) {
+  await contact(page).fill('other@example.org');
+  await expect(bar(page)).toHaveCount(1);
+  for (const end of [true, false]) {
+    const seen = await page.evaluate(async (atEnd) => {
+      window.scrollTo(0, atEnd ? document.documentElement.scrollHeight : 0);
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      let frames = 0;
+      let covered = 0;
+      const until = performance.now() + 500;
+      while (performance.now() < until) {
+        const box = document.querySelector('[data-save-bar]')!.getBoundingClientRect();
+        for (const one of document.querySelectorAll('[data-sonner-toast]')) {
+          const message = one.getBoundingClientRect();
+          frames += 1;
+          if (message.bottom > box.top + 1 && message.top < box.bottom - 1) covered += 1;
+        }
+        await new Promise(requestAnimationFrame);
+      }
+      return { frames, covered };
+    }, end);
+    expect(seen.frames).toBeGreaterThan(0);
+    expect(seen.covered).toBe(0);
+  }
+  await contact(page).fill('bureau@example.org');
+  await expect(bar(page)).toHaveCount(0);
+}
+
 for (const [size, viewport] of [
   ['a computer', { width: 1280, height: 800 }],
   ['a phone', { width: 390, height: 844 }],
@@ -43,9 +91,12 @@ for (const [size, viewport] of [
       await contact(page).fill('bureau@example.org');
       await updates(page).click();
       try {
+        const slid = slideOfMessages(page);
         await bar(page).getByRole('button', { name: 'Save' }).click();
         await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+        expect(await slid).toBeLessThan(1);
         await expect(bar(page)).toHaveCount(0);
+        await neverCovered(page);
         await open(page);
         await expect(contact(page)).toHaveValue('bureau@example.org');
         await expect(updates(page)).toBeChecked({ checked: !told });

@@ -379,7 +379,8 @@ in ink (700), a text in ink, a link in 700 underlined. `role="alert"` for an err
 
 `components/ui/sonner.tsx`. `surface`, `elev-2`, a pill for one line and radius 18 beyond, padding 12 × 18, 48 high at least; an icon of 20 in the colour of the meaning, the text 700, an optional
 action ("Undo") as a card link. Bottom right at 24 on a computer, centred above the tab bar on a phone, three at most, 4 s (6 with an action), paused on hover and focus, in an
-`aria-live="polite"` region. While the bar of unsaved changes is there, they stand over it.
+`aria-live="polite"` region. They come and go by fading, where they are. While the bar of unsaved changes is there, they stand 8 px over it, wherever it is (the bar measures
+itself: `--save-bar`), and never pass in front of its buttons.
 
 ### Unsaved changes
 

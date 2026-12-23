@@ -274,17 +274,16 @@
   }
 }
 
-/* The room the bar of what is not saved takes at the bottom of the page: the messages that pass (sonner.tsx) stand over it. */
+/* How far the bar of what is not saved reaches from the bottom of the screen: the messages that pass (sonner.tsx) stand over it. Measured by
+   the bar (save-bar.tsx): it is higher at the end of the page, and taller when its words wrap. */
 :root {
   --save-bar: 0px;
 }
-:root:has([data-save-bar]) {
-  --save-bar: 72px;
-}
-@media (max-width: 639px) {
-  :root:has([data-save-bar]) {
-    --save-bar: 112px;
-  }
+/* A message comes and goes where it is, by fading: sliding from the bottom, it would pass in front of the buttons of the bar. */
+[data-sonner-toaster] [data-sonner-toast][data-y-position='bottom'][data-mounted='false'],
+[data-sonner-toaster]
+  [data-sonner-toast][data-y-position='bottom'][data-removed='true'][data-front='true'][data-swipe-out='false'] {
+  --y: translateY(0);
 }
 
 @layer base {
