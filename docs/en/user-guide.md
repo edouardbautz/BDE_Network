@@ -120,7 +120,8 @@ messages, where each goes and what it says. See [Notifications](notifications.md
 ### The history (owners)
 
 **History** lists, read-only, the sensitive actions: who approved whom, who was removed, which role changed,
-which setting was modified… Each line has the date, the author, the action and the target. It cannot be edited or
+which setting was modified… Each line says when, who, what and on what, in words ("Validated a
+proposal"). It cannot be edited or
 deleted from the interface.
 
 ### The platform's settings (owners)

@@ -181,6 +181,9 @@ meetings do not exist yet.
   This is the pattern to replicate on any future business entity: keep a text field with the
   author's login so history survives the author being removed, alongside the normal relation for
   when the account still exists.
+  **The page says it in words** (`lib/audit-view.ts`): the row keeps its code (`member.approve`), the catalog has a sentence for each (`auditLog.actions`, at the place the code
+  names), and `audit-view.test.ts` reads the source and fails for a code without one, or a sentence without a code. A code the catalog does not know is shown as it is. These words
+  are read by the server alone and are not sent to the browser with every page (`i18n/browser-messages.ts`: a namespace no client component reads can be listed there).
 
 **Convention for business entities** (`Event` is the reference implementation; finances and
 meetings will follow): give each one a `schoolYear: String` field (format `"2025-2026"`, September

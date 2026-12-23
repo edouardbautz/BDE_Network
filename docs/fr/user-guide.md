@@ -124,7 +124,8 @@ le style des messages, où part chacun et ce qu'il dit. Voir [Notifications](not
 ### L'historique (propriétaires)
 
 **Historique** liste, en lecture seule, les actions sensibles : qui a approuvé qui, qui a été retiré, quel rôle
-a changé, quel réglage a été modifié… Chaque ligne a la date, l'auteur, l'action et la cible. Il ne peut être ni
+a changé, quel réglage a été modifié… Chaque ligne dit quand, qui, quoi et sur quoi, avec des mots (« A validé une
+proposition »). Il ne peut être ni
 modifié ni supprimé depuis l'interface.
 
 ### Les réglages de la plateforme (propriétaires)

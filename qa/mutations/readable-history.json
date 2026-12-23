@@ -1,0 +1,37 @@
+[
+  [
+    "history: the code is shown again in place of the sentence",
+    "src/app/[locale]/(app)/audit-log/page.tsx",
+    "{said.action ?? (",
+    "{(null as string | null) ?? (",
+    ["src/app/[locale]/(app)/audit-log/page.test.ts"]
+  ],
+  [
+    "history: a code has no sentence",
+    "messages/fr.json",
+    "\"approve\": \"A approuvé une demande d'accès\",\n",
+    "",
+    ["src/lib/audit-view.test.ts"]
+  ],
+  [
+    "history: what an update did is signed by nobody",
+    "src/lib/audit-view.ts",
+    "entry.actorLogin === SYSTEM_ACTOR ? words.platform : entry.actorLogin",
+    "entry.actorLogin",
+    ["src/lib/audit-view.test.ts"]
+  ],
+  [
+    "history: an event named like a notification is renamed",
+    "src/lib/audit-view.ts",
+    "entry.targetType === 'NotificationTemplate' ? words.notification(type) : undefined",
+    "words.notification(type)",
+    ["src/lib/audit-view.test.ts"]
+  ],
+  [
+    "history: its words travel with every page",
+    "src/i18n/browser-messages.ts",
+    "['auditLog']",
+    "[]",
+    ["src/i18n/browser-messages.test.ts"]
+  ]
+]

@@ -369,7 +369,101 @@
       "target": "Sur quoi"
     },
     "empty": "Rien pour l'instant",
-    "emptyHint": "Ce que font les propriétaires et les membres (approuver, valider, modifier…) s'affichera ici."
+    "emptyHint": "Ce que font les propriétaires et les membres (approuver, valider, modifier…) s'affichera ici.",
+    "system": "La plateforme",
+    "actions": {
+      "event": {
+        "create": "A créé un événement",
+        "update": "A modifié un événement",
+        "delete": "A supprimé un événement",
+        "propose": "A proposé un événement",
+        "withdraw": "A repris une proposition",
+        "approve": "A validé une proposition",
+        "refuse": "A refusé une proposition",
+        "status_change": "A confirmé un événement ou l'a remis en brouillon",
+        "occurrence_cancel": "A annulé une date d'un événement",
+        "occurrence_restore": "A rétabli une date annulée"
+      },
+      "intra": {
+        "request": "A demandé la publication sur l'intra",
+        "publish": "A publié un événement sur l'intra",
+        "refuse": "A refusé de publier un événement sur l'intra",
+        "update": "A mis un événement à jour sur l'intra"
+      },
+      "calendar_feed": {
+        "enable": "A activé l'agenda partagé du BDE",
+        "regenerate": "A remplacé le lien de l'agenda partagé du BDE",
+        "disable": "A désactivé l'agenda partagé du BDE"
+      },
+      "member": {
+        "approve": "A approuvé une demande d'accès",
+        "reject": "A refusé une demande d'accès",
+        "remove": "A retiré quelqu'un du BDE",
+        "role_change": "A changé le rôle d'un membre"
+      },
+      "role": {
+        "create": "A créé un rôle",
+        "update": "A modifié un rôle",
+        "delete": "A supprimé un rôle",
+        "set_default": "A choisi le rôle proposé par défaut",
+        "migrate": "A converti les rôles lors d'une mise à jour"
+      },
+      "profile": {
+        "mention_ids": "A changé son identifiant Discord ou Slack"
+      },
+      "settings": {
+        "identity": {
+          "update": "A changé le nom, la couleur ou le contact du BDE"
+        },
+        "logo": {
+          "update": "A changé le logo du BDE"
+        },
+        "address": {
+          "update": "A changé l'adresse de la plateforme"
+        },
+        "oauth": {
+          "update": "A changé la connexion avec 42"
+        },
+        "campuses": {
+          "update": "A changé les campus acceptés"
+        },
+        "owner": {
+          "add": "A ajouté un propriétaire",
+          "remove": "A retiré un propriétaire",
+          "sync": "A accordé un compte avec la liste des propriétaires"
+        },
+        "modules": {
+          "update": "A changé les fonctionnalités activées"
+        },
+        "events": {
+          "update": "A changé les réglages des événements"
+        },
+        "notifications": {
+          "update": "A changé les canaux ou leurs notifications"
+        },
+        "updates": {
+          "update": "A changé l'annonce des nouvelles versions"
+        }
+      },
+      "notification_template": {
+        "update": "A personnalisé une notification",
+        "reset": "A remis une notification comme au départ",
+        "restore": "A repris une ancienne version d'une notification",
+        "acknowledge": "A vu l'amélioration d'une notification"
+      },
+      "notification_style": {
+        "update": "A changé le style des notifications",
+        "convert": "A repris les notifications déjà personnalisées dans le nouveau style"
+      },
+      "notification_mention": {
+        "add": "A ajouté quelqu'un à mentionner",
+        "remove": "A retiré quelqu'un à mentionner"
+      },
+      "backup": {
+        "run": "A lancé une sauvegarde",
+        "download": "A téléchargé une sauvegarde"
+      }
+    }
   },
   "privacy": {
     "title": "Politique de confidentialité",
