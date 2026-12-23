@@ -26,6 +26,8 @@ export async function GET() {
     cancelledDates,
     templatesEdited,
     templateVersions,
+    styleEdited,
+    styleVersions,
   ] = await Promise.all([
     prisma.user.findUniqueOrThrow({
       where: { id: userId },
@@ -89,6 +91,15 @@ export async function GET() {
     prisma.notificationTemplateVersion.findMany({
       where: { authorId: userId },
       select: { type: true, scope: true, version: true, action: true, createdAt: true },
+      orderBy: { createdAt: 'desc' },
+    }),
+    prisma.notificationStyle.findMany({
+      where: { updatedById: userId },
+      select: { version: true, updatedAt: true },
+    }),
+    prisma.notificationStyleVersion.findMany({
+      where: { authorId: userId },
+      select: { version: true, action: true, createdAt: true },
       orderBy: { createdAt: 'desc' },
     }),
   ]);
@@ -166,7 +177,13 @@ export async function GET() {
         intraRequestsSent,
         intraRequestsAnswered,
       },
-      notifications: { templatesEdited, templateVersions, mentionsAdded },
+      notifications: {
+        templatesEdited,
+        templateVersions,
+        styleEdited,
+        styleVersions,
+        mentionsAdded,
+      },
     },
     null,
     2,

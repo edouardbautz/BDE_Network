@@ -12,6 +12,8 @@ vi.mock('@/lib/prisma', () => ({
     eventCancellation: { findMany: vi.fn() },
     notificationTemplate: { findMany: vi.fn() },
     notificationTemplateVersion: { findMany: vi.fn() },
+    notificationStyle: { findMany: vi.fn() },
+    notificationStyleVersion: { findMany: vi.fn() },
     notificationMention: { findMany: vi.fn() },
     intraRequest: { findMany: vi.fn() },
   },
@@ -65,6 +67,10 @@ beforeEach(() => {
       version: 3,
       updatedAt: new Date('2026-10-20T10:00:00Z'),
     },
+  ] as never);
+  vi.mocked(prisma.notificationStyle.findMany).mockResolvedValue([{ version: 2 }] as never);
+  vi.mocked(prisma.notificationStyleVersion.findMany).mockResolvedValue([
+    { version: 2, action: 'save' },
   ] as never);
   vi.mocked(prisma.notificationTemplateVersion.findMany).mockResolvedValue([
     {
@@ -128,6 +134,14 @@ describe('GET /api/me/export', () => {
     // every query is made for this account alone
     expect(prisma.notificationTemplate.findMany).toHaveBeenCalledWith(
       expect.objectContaining({ where: { updatedById: 'u1' } }),
+    );
+    expect(body.notifications.styleEdited).toEqual([{ version: 2 }]);
+    expect(body.notifications.styleVersions).toEqual([{ version: 2, action: 'save' }]);
+    expect(prisma.notificationStyle.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { updatedById: 'u1' } }),
+    );
+    expect(prisma.notificationStyleVersion.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { authorId: 'u1' } }),
     );
     expect(prisma.notificationTemplateVersion.findMany).toHaveBeenCalledWith(
       expect.objectContaining({ where: { authorId: 'u1' } }),

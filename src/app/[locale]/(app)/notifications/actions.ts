@@ -12,6 +12,7 @@ import { renderPreview, type Preview } from '@/lib/notifications/templates/previ
 import { TEMPLATE_SCOPES, type TemplateIssue } from '@/lib/notifications/templates/schema';
 import * as service from '@/lib/notifications/templates/service';
 import { loadMentions } from '@/lib/notifications/templates/store';
+import { withStyle } from '@/lib/notifications/templates/style-store';
 import {
   previewOptions,
   sendTemplateTest,
@@ -141,7 +142,8 @@ export async function previewTemplate(input: unknown): Promise<Answer<{ preview:
   const { directory } = await loadMentions();
   const composed = composeDrafts(parsed.type, parsed.channel, parsed.drafts, directory);
   if (!composed.ok) return { ok: false, code: 'invalid', issues: composed.issues };
-  const preview = await renderPreview(parsed.type, parsed.channel, composed.template, {
+  const template = await withStyle(parsed.type, parsed.channel, composed.template);
+  const preview = await renderPreview(parsed.type, parsed.channel, template, {
     ...(await previewOptions()),
     mentions: directory,
   });

@@ -23,7 +23,7 @@ export const isCustomItem = (id: string): id is CustomItemId => id.startsWith('t
  * The items a channel shows of a notification, in the order it shows them. Without a choice of the BDE: what the platform
  * shows, in the channel's own order. With one: only the items that are in the list and switched on (an item of the type
  * that is not in the list is not shown), in the channel's order or, when the BDE ordered them, in theirs, free texts
- * after the facts when the order is the channel's.
+ * after the facts when the order is the channel's. The sentence of the BDE (`intro`) always comes first.
  */
 export function resolveItems(
   template: TemplateContent | undefined,
@@ -31,8 +31,11 @@ export function resolveItems(
   type: TemplateType,
 ): ResolvedItem[] {
   const native = nativeOrder(channel, type);
+  const intro: ResolvedItem[] = template?.intro
+    ? [{ id: 'text:intro', custom: true, text: template.intro }]
+    : [];
   const chosen = template?.items;
-  if (!chosen) return native.map((id) => ({ id, custom: false }));
+  if (!chosen) return [...intro, ...native.map((id) => ({ id, custom: false }))];
 
   const known = new Set<string>(native);
   const seen = new Set<string>();
@@ -48,13 +51,16 @@ export function resolveItems(
   const ordered =
     chosen.order === 'custom' ? shown : [...[...facts].sort((a, b) => rank(a) - rank(b)), ...texts];
 
-  return ordered.map((item) => ({
-    id: item.id,
-    custom: isCustomItem(item.id),
-    ...(item.label !== undefined && { label: item.label }),
-    ...(item.emoji !== undefined && { emoji: item.emoji }),
-    ...(item.text !== undefined && { text: item.text }),
-  }));
+  return [
+    ...intro,
+    ...ordered.map((item) => ({
+      id: item.id,
+      custom: isCustomItem(item.id),
+      ...(item.label !== undefined && { label: item.label }),
+      ...(item.emoji !== undefined && { emoji: item.emoji }),
+      ...(item.text !== undefined && { text: item.text }),
+    })),
+  ];
 }
 
 /** An emoji and a label as one string ("📅 When"), either part left out when empty. */

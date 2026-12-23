@@ -125,6 +125,8 @@ const TABLES = [
   'NotificationTemplate',
   'NotificationTemplateVersion',
   'NotificationMention',
+  'NotificationStyle',
+  'NotificationStyleVersion',
   'PlatformSettings',
 ] as const;
 

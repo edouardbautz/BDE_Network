@@ -4,6 +4,7 @@ import { ITEMS, VARIABLES } from './catalog';
 import { TEMPLATE_LIMITS } from './limits';
 import { GROUPS_OF, MENTION_GROUPS } from './mention-groups';
 import { directoryKey, mentionsIn, type MentionDirectory, type MentionKind } from './mentions';
+import { isOneEmoji } from './one-emoji';
 import { variablesIn } from './text';
 import type { TemplateChannel, TemplateContent, TemplateType } from './types';
 
@@ -39,20 +40,6 @@ export type TemplateValidation =
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const CUSTOM_ID = /^text:[a-z0-9]{1,12}$/;
-const KEYCAP = /^[0-9#*]️?⃣$/u;
-
-/** One emoji, and nothing else: a picture, a flag or a keycap, however many code points it is made of. */
-export function isOneEmoji(value: string): boolean {
-  if (value.length === 0 || value.length > 16) return false;
-  const graphemes = [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(value)];
-  if (graphemes.length !== 1) return false;
-  return (
-    KEYCAP.test(value) ||
-    /\p{Extended_Pictographic}/u.test(value) ||
-    /\p{Regional_Indicator}/u.test(value)
-  );
-}
-
 const text = (max: number) => z.string().trim().min(1, 'required').max(max, 'tooLong');
 const emoji = z.string().refine((value) => value === '' || isOneEmoji(value), 'notAnEmoji');
 
@@ -77,6 +64,7 @@ const shape = z
       .regex(HEX, 'badColor')
       .transform((value) => value.toLowerCase())
       .optional(),
+    intro: z.string().trim().max(TEMPLATE_LIMITS.freeText, 'tooLong').optional(),
     items: z
       .object({
         order: z.enum(['native', 'custom']),
@@ -149,6 +137,7 @@ function textsOf(content: TemplateContent): Array<{ path: string; value: string 
   };
   add('eyebrow', content.eyebrow);
   add('title', content.title);
+  add('intro', content.intro);
   add('footer', content.footer);
   add('subject', content.subject);
   add('preheader', content.preheader);

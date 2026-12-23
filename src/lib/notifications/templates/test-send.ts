@@ -15,6 +15,7 @@ import { STAFF_TYPES } from './kinds';
 import { renderPreview, type PreviewOptions } from './preview';
 import type { TemplateIssue } from './schema';
 import { loadMentions } from './store';
+import { withStyle } from './style-store';
 import type { TemplateChannel, TemplateContent, TemplateType } from './types';
 
 /**
@@ -130,6 +131,7 @@ export async function sendTemplateTest(
   const { directory } = await loadMentions();
   const composed = composeDrafts(type, channel, input.drafts, directory);
   if (!composed.ok) return { ok: false, code: 'invalid', issues: composed.issues };
+  const content = await withStyle(type, channel, composed.template);
 
   // from here on a test counts, whatever happens: a failing channel is not asked again at once either
   clock().set(channel, now);
@@ -139,7 +141,7 @@ export async function sendTemplateTest(
     // A group pings the people it stands for only when the person asked for live mentions; the event being an example, whoever asks is
     // its author and the member in charge of it.
     const groups = await getNotificationTranslate(options.locale, 'templates.mentions.groups');
-    const spelled = mentionsIn(composed.template?.above ?? '').map((token) => token.kind);
+    const spelled = mentionsIn(content?.above ?? '').map((token) => token.kind);
     options.people = input.withMentions
       ? await peopleOf(
           GROUPS_OF[type].filter((group) => (spelled as string[]).includes(group)),
@@ -147,8 +149,8 @@ export async function sendTemplateTest(
         )
       : {};
     const template = input.withMentions
-      ? composed.template
-      : withInertAbove(composed.template, directory, channel, (group) => groups(group));
+      ? content
+      : withInertAbove(content, directory, channel, (group) => groups(group));
     const preview = await renderPreview(type, channel, template, {
       ...options,
       mentions: directory,

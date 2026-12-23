@@ -283,6 +283,26 @@ describeWithDatabase('the dataset in a real database, and the invariants over it
         'a_version_that_is_not_a_reset_holds_a_template',
       ],
       [
+        'a style whose current version is not in its history',
+        `UPDATE "NotificationStyle" SET "version" = 9`,
+        'the_style_has_its_version_in_the_history',
+      ],
+      [
+        'a style the engine refuses',
+        `UPDATE "NotificationStyle" SET "content" = '{"color":"red"}'`,
+        'the_style_is_valid_for_the_engine',
+      ],
+      [
+        'a style written under another login than the account that wrote it',
+        `UPDATE "NotificationStyle" SET "updatedByLogin" = 'someone-else'`,
+        'a_style_author_id_is_the_account_of_the_author_login',
+      ],
+      [
+        'a conversion in a state nobody knows',
+        `UPDATE "NotificationStyle" SET "conversion" = '{"status":"maybe"}'`,
+        'a_conversion_is_asked_for_or_done',
+      ],
+      [
         'an intra kind the intra does not offer',
         `UPDATE "Event" SET "intraKind" = 'Meet/party' WHERE id = (SELECT min(id) FROM "Event" WHERE "intraKind" IS NOT NULL)`,
         'an_intra_kind_is_one_the_intra_offers',

@@ -32,6 +32,8 @@ const LOGIN_MAY_STAY = new Set([
   'NotificationTemplate.updatedByLogin',
   'NotificationTemplateVersion.authorLogin',
   'NotificationMention.createdByLogin',
+  'NotificationStyle.updatedByLogin',
+  'NotificationStyleVersion.authorLogin',
 ]);
 
 describe.skipIf(!ADMIN_URL)('what is left of a person once their account is removed', () => {

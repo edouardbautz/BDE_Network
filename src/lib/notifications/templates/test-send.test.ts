@@ -17,7 +17,9 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('..', () => ({ notify: mocks.notify }));
-vi.mock('@/lib/prisma', () => ({ prisma: { user: { findMany: mocks.people } } }));
+vi.mock('@/lib/prisma', () => ({
+  prisma: { user: { findMany: mocks.people }, notificationStyle: { findUnique: async () => null } },
+}));
 vi.mock('@/lib/events/intra-audience', () => ({ staffAudience: mocks.audience }));
 vi.mock('@/config', () => ({
   getConfig: () => ({

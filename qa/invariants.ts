@@ -4,6 +4,7 @@ import { readContent } from '../src/lib/events/intra-request';
 import { expandRepeat, readRepeatRule } from '../src/lib/events/repeat';
 import { directoryKey, type MentionDirectory } from '../src/lib/notifications/templates/mentions';
 import { validateTemplate } from '../src/lib/notifications/templates/schema';
+import { validateStyle } from '../src/lib/notifications/templates/style';
 import type { TemplateType } from '../src/lib/notifications/templates/types';
 
 /**
@@ -26,6 +27,7 @@ export interface Violation {
 // (the columns are `timestamp` without a zone, in UTC: `pg` would read them in the zone of the machine, so they are converted)
 const SQL = readFileSync(join(__dirname, 'invariants.sql'), 'utf8');
 const TEMPLATES_SQL = readFileSync(join(__dirname, 'invariants-templates.sql'), 'utf8');
+const STYLE_SQL = readFileSync(join(__dirname, 'invariants-style.sql'), 'utf8');
 const INTRA_SQL = readFileSync(join(__dirname, 'invariants-intra.sql'), 'utf8');
 const INTRA_REQUESTS_SQL = readFileSync(join(__dirname, 'invariants-intra-requests.sql'), 'utf8');
 
@@ -151,6 +153,20 @@ export async function checkInvariants(
         invariant: 'a_template_is_valid_for_the_engine',
         detail: `${template.id} (${checked.issues[0]?.path}: ${checked.issues[0]?.code})`,
       });
+    }
+  }
+
+  const { rows: styled } = await db.query(
+    `SELECT to_regclass('public."NotificationStyle"') IS NOT NULL AS there`,
+  );
+  if (styled[0]?.there !== true) return violations;
+  for (const row of (await db.query(STYLE_SQL)).rows) {
+    violations.push({ invariant: String(row.invariant), detail: String(row.detail) });
+  }
+  const { rows: styles } = await db.query(`SELECT "id", "content" FROM "NotificationStyle"`);
+  for (const style of styles) {
+    if (!validateStyle(style.content).ok) {
+      violations.push({ invariant: 'the_style_is_valid_for_the_engine', detail: String(style.id) });
     }
   }
   return violations;

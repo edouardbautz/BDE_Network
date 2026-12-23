@@ -17,4 +17,4 @@ SELECT 'a_version_author_id_is_the_account_of_the_author_login', v."id"
 FROM "NotificationTemplateVersion" v JOIN "User" u ON u."id" = v."authorId" WHERE u."login" <> v."authorLogin"
 UNION ALL
 SELECT 'a_version_that_is_not_a_reset_holds_a_template', "id"
-FROM "NotificationTemplateVersion" WHERE "content" IS NULL AND "action" <> 'reset'
+FROM "NotificationTemplateVersion" WHERE "content" IS NULL AND "action" NOT IN ('reset', 'convert')

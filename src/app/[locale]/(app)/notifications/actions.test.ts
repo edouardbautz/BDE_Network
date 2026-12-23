@@ -47,7 +47,10 @@ vi.mock('@/lib/notifications/templates/test-send', () => ({
   sendTemplateTest: mocks.sendTest,
 }));
 vi.mock('@/lib/prisma', () => ({
-  prisma: { notificationTemplateVersion: { findMany: mocks.findVersions } },
+  prisma: {
+    notificationTemplateVersion: { findMany: mocks.findVersions },
+    notificationStyle: { findUnique: async () => ({ content: { signature: 'Le BDE' } }) },
+  },
 }));
 
 const actions = await import('./actions');
@@ -221,7 +224,7 @@ describe('the preview', () => {
     });
     expect(answer).toEqual({ ok: true, preview: { channel: 'discord', embed: { title: 'T' } } });
     const template = mocks.renderPreview.mock.calls[0]![2];
-    expect(template).toEqual({ title: 'Mon {title}' });
+    expect(template).toEqual({ title: 'Mon {title}', footer: 'Le BDE' });
     for (const service of Object.values(mocks.service)) expect(service).not.toHaveBeenCalled();
   });
 

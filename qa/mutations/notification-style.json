@@ -1,0 +1,93 @@
+[
+  [
+    "style: it wins over what a notification says of its own",
+    "src/lib/notifications/templates/resolve.ts",
+    "cascade(layers.get(channel), written)",
+    "cascade(written, layers.get(channel))",
+    ["src/lib/notifications/templates/resolve.test.ts"]
+  ],
+  [
+    "style: \"mention nobody\" still tells the author of a proposal",
+    "src/lib/notifications/templates/resolve.ts",
+    "(style.mention ?? rows.every((row) => !scopes.includes(row.scope)))",
+    "rows.every((row) => !scopes.includes(row.scope))",
+    ["src/lib/notifications/templates/resolve.test.ts"]
+  ],
+  [
+    "style: the people it mentions are not looked up",
+    "src/lib/notifications/templates/resolve.ts",
+    ", ...layers.values()]",
+    "]",
+    ["src/lib/notifications/templates/resolve.test.ts"]
+  ],
+  [
+    "style: an e-mail gets a mention",
+    "src/lib/notifications/templates/style.ts",
+    "style.mention && channel !== 'email' && CONCERNED[type]",
+    "style.mention && CONCERNED[type]",
+    ["src/lib/notifications/templates/style.test.ts"]
+  ],
+  [
+    "style: a sober refusal loses its reason",
+    "src/lib/notifications/templates/style.ts",
+    "  'reason',\n  'changes',",
+    "  'changes',",
+    ["src/lib/notifications/templates/style.test.ts"]
+  ],
+  [
+    "style: a signature may mention everybody",
+    "src/lib/notifications/templates/style.ts",
+    "(value) => !value.includes('{@')",
+    "() => true",
+    ["src/lib/notifications/templates/style.test.ts"]
+  ],
+  [
+    "style: a row that is not a style is used as it is",
+    "src/lib/notifications/templates/style-store.ts",
+    "  return {};\n}",
+    "  return content as NotificationStyle;\n}",
+    ["src/lib/notifications/templates/style.test.ts"]
+  ],
+  [
+    "conversion: a look one notification does not have becomes the style",
+    "src/lib/notifications/templates/convert.ts",
+    "values.some((other) => other !== value)",
+    "false",
+    ["src/lib/notifications/templates/convert.test.ts"]
+  ],
+  [
+    "conversion: one notification alone makes the style",
+    "src/lib/notifications/templates/convert.ts",
+    "saying.size < 2",
+    "saying.size < 1",
+    ["src/lib/notifications/templates/convert.test.ts"]
+  ],
+  [
+    "conversion: a channel that is sent without the text gets it",
+    "src/lib/notifications/templates/convert.ts",
+    "!said.every((other) => same(other, value))",
+    "false",
+    ["src/lib/notifications/templates/convert.test.ts"]
+  ],
+  [
+    "conversion: a text for all channels that reaches one that is not sent today is replaced",
+    "src/lib/notifications/templates/convert.ts",
+    "const reached = !isEmpty(before.get(type)!.all);",
+    "const reached = false;",
+    ["src/lib/notifications/templates/convert.test.ts"]
+  ],
+  [
+    "conversion: the author of a proposal starts to be told",
+    "src/lib/notifications/templates/convert.ts",
+    "if (silent.length > 0 && old.all)",
+    "if (silent.length > 99)",
+    ["src/lib/notifications/templates/convert.test.ts"]
+  ],
+  [
+    "conversion: a plan that changes a message is written",
+    "src/lib/notifications/templates/convert-run.ts",
+    "if (JSON.stringify(one) !== JSON.stringify(other))",
+    "if (false)",
+    ["src/lib/notifications/templates/convert.test.ts"]
+  ]
+]

@@ -152,7 +152,7 @@ SECURITY.md                  private vulnerability reporting; .github/ has issue
 
 `User`, `UserStatus` (enum), `Role`, `AuditLog`, `PlatformSettings` (see "Settings in the database"), plus the events module's `Event`,
 `EventAssignee`, `EventCancellation`, `EventOccurrence` (+ `EventOccurrenceAssignee`), `EventReminder`,
-`BdeCalendarFeed` and `IntraRequest` (see "Events module"), and the notification templates' `NotificationTemplate`, `NotificationTemplateVersion` and `NotificationMention` (see "Notifications"). Finances and
+`BdeCalendarFeed` and `IntraRequest` (see "Events module"), and the notification templates' `NotificationTemplate`, `NotificationTemplateVersion`, `NotificationMention`, `NotificationStyle` and `NotificationStyleVersion` (see "Notifications"). Finances and
 meetings do not exist yet.
 
 - **`UserStatus`**: `OWNER | MEMBER | PENDING`. OWNER comes only from the list of owners in the platform's
@@ -577,6 +577,18 @@ app` shows it); warnings (placeholder owner `votre-login-42`, public `http://` `
     listed roles and users, which must still be in the text after it was cut to 2000 characters). Everything else in a card is neutralized by the adapters, as before, whether a template is applied or not.
     A template for all channels may mention what either platform's directory knows (the other platform's message leaves it out), and no other field of a template may hold a mention
     (`validateTemplate`: `mentionNotAllowed`). The button's own address (`button.url`) is `https` only, with a host and no credentials, and audited.
+  - **The style of the BDE** (`style.ts`, `style-store.ts`, model `NotificationStyle`; mutations `qa/mutations/notification-style.json`). What every notification looks like, said once: the tone (sober,
+    detailed, fun), the colour, the emoji of the title, the signature, and whether the people a message concerns are mentioned (`CONCERNED`). It is **one more layer of `cascade`**, under the
+    templates: `styleLayer(type, channel, style)` is an ordinary `TemplateContent`, so the builders know nothing of it, and an absent field is the platform's own. **No style is the
+    notification of before, to the byte.** The fun tone brings a sentence (`templates.style.words`, in the BDE's language) in `intro`, a field any template can have: a sentence before the facts. Bad news (a
+    refusal, a removal, a failed backup) has none, and no tone hides what a message is for (`ESSENTIAL`). A style that cannot be read is no style. The mention of the author of a proposal follows
+    the style when it says something (`mention`), and the rule of before when it does not.
+  - **The conversion of the templates written before the style** (`convert.ts` pure, `convert-run.ts`). The migration `20261223120000_notification_style` leaves a row that asks for it
+    (`conversion: { status: 'pending' }`) **only where there are templates**; the next start does it, before anything is sent, in one SERIALIZABLE transaction with its history (action `convert`) and its audit
+    entry (`notification_style.convert`). What every notification that is sent repeats (colour, emoji, footer; two notifications at least) becomes the style; what a notification says the same way on every
+    channel is written once; the rest stays on its channel. **A plan is written only if every message is drawn exactly as before** (`differences`: each type and channel, old templates against new ones, by the code
+    that draws the real ones), else a smaller plan is tried, then none. A failure never stops the platform: the templates stay, and it is tried again at the next start. A random test (60 seeds) holds the
+    rule itself; `convert-run.db.test.ts` the transaction, on a real PostgreSQL.
   - **Groups of accounts** (`mention-groups.ts`, `mention-people.ts`; mutations `qa/mutations/mention-groups.json`). `{@assignees}` (the members in charge **of the date** the message is about),
     `{@author}`, `{@validators}`, `{@managers}`, `{@staff}` and `{@owners}` stand for accounts, each pinged by the id of its profile. `GROUPS_OF` says which notification offers which group: a group a
     message has nothing to say to is not offered and is refused (`mentionNotForType`). `templatesFor(type, subject)` looks up **only the groups the saved templates spell** (`subject` carries the author and the
