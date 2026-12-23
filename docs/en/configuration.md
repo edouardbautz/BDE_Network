@@ -34,7 +34,6 @@ The page never sends a secret back to the browser: leave the field empty to keep
 | **Owners**                  | The owners' 42 logins.                                                                                                                            |
 | **Modules**                 | Turn the Events module on or off.                                                                                                                 |
 | **Events**                  | The categories and the hour of the day-before reminder (if the module is on).                                                                     |
-| **Notifications**           | The channels (Discord, Slack, email), what goes through which, and a test message for each channel.                                               |
 | **New versions**            | Whether owners are told when a new version of the platform is published (on by default).                                                          |
 
 ![The Events section of the Settings page](../images/en/settings-events.webp)
@@ -109,10 +108,10 @@ A person removed from the list becomes a member with the **default role**.
 - **Publish events on the 42 intra**: when on, every event asks for the fields the staff needs for the intra (see [the fields of the
   intra](events.md#the-fields-of-the-intra)) and none can be confirmed without them. **Off by default**: nothing changes for a
   platform until an owner turns it on.
-- **Staff room** (shown when the publication on the intra is on): the school's staff is not necessarily on the BDE's Discord or
-  Slack, so the messages about publishing events can go to a room of their own, with its own webhook (Discord and/or Slack, each with
-  a test message). Left empty, they go to the BDE's room, with the mentions. The addresses are secrets, like the BDE's: they are
-  never shown again, a blank field keeps the saved one, and they are kept in the `secrets` volume's sealed settings.
+- **Staff room** (at the bottom of the **Notifications** page, when the publication on the intra is on): the school's staff is not
+  necessarily on the BDE's Discord or Slack, so the messages about publishing events can go to a room of their own, with its own webhook.
+  See [Notifications](notifications.md#messages-about-publishing-on-the-intra). The addresses are secrets, like the BDE's: never shown again,
+  and kept encrypted.
 
 ### How a secret is shown
 
@@ -131,10 +130,9 @@ and keeps the saved one) and **Remove** takes it out (nothing is forgotten befor
 
 ### Notifications
 
-In Settings, each channel (Discord, Slack, email) is set up in its own panel, with its own test message, then a
-**table** says which notification goes through which channel: a row per notification, a column per channel, **none, one
-or several boxes** per row. A box can only be ticked for a channel that is set up; removing a member never has an email
-box. Removing a channel forgets its settings and clears its boxes. See [Notifications](notifications.md).
+Notifications have a page of their own, **Notifications**, in the menu: link a channel (Discord, Slack, email; for the owners only),
+choose the BDE's style, then say where each notification goes: **nowhere, one channel or several**. A channel is linked only if its test
+message went out; removing it forgets its address and stops what was sent there. See [Notifications](notifications.md).
 
 ### New versions
 

@@ -113,10 +113,9 @@ A role that is still given to members cannot be deleted: give those members anot
 ### Being told about new requests
 
 The BDE can receive an alert when someone asks for access, when a request is approved (the member then receives an
-email) and when a member is removed (a message in the Discord or Slack channel, never an email). An owner sets this up
-in **Settings**, Notifications section. See [Notifications](notifications.md). Owners, and members whose role allows it,
-can also change what the messages say and how they look, from the **Notifications** page
-([Customising the messages](notifications.md#customising-the-messages)).
+email) and when a member is removed (a message in the Discord or Slack channel, never an email). Everything is set
+on the **Notifications** page: an owner links the channel or the email, then they and the members whose role allows it choose the style of the
+messages, where each goes and what it says. See [Notifications](notifications.md#in-five-minutes).
 
 ### The audit log (owners)
 

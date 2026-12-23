@@ -36,7 +36,6 @@ vide pour garder celui qui est enregistré.
 | **Propriétaires**            | Les logins 42 des propriétaires.                                                                                                                                      |
 | **Modules**                  | Activer ou désactiver le module Événements.                                                                                                                           |
 | **Événements**               | Les catégories et l'heure du rappel de la veille (si le module est activé).                                                                                           |
-| **Notifications**            | Les canaux (Discord, Slack, e-mail), ce qui passe par lequel, et un message de test pour chaque canal.                                                                |
 | **Nouvelles versions**       | Prévenir ou non les propriétaires quand une nouvelle version de la plateforme est publiée (activé par défaut).                                                        |
 
 ![La section Événements de la page Paramètres](../images/fr/settings-events.webp)
@@ -114,11 +113,10 @@ Une personne retirée de la liste devient un membre avec le **rôle par défaut*
 - **Publier les événements sur l'intra 42** : activé, chaque événement demande les champs dont le staff a besoin pour l'intra (voir [les champs de
   l'intra](events.md#les-champs-de-lintra)) et aucun ne peut être confirmé sans eux. **Désactivé par défaut** : rien ne change pour une
   plateforme tant qu'un propriétaire ne l'active pas.
-- **Salon du staff** (affiché quand la publication sur l'intra est activée) : le staff de l'école n'est pas forcément sur le Discord ou le
-  Slack du BDE, alors les messages sur la publication des événements peuvent aller dans un salon à lui, avec son propre webhook (Discord
-  et/ou Slack, chacun avec un message de test). Laissé vide, ils vont dans le salon du BDE, avec les mentions. Les adresses sont des
-  secrets, comme celles du BDE : elles ne sont jamais réaffichées, un champ vide garde l'adresse enregistrée, et elles sont conservées
-  chiffrées dans les réglages.
+- **Salon du staff** (en bas de la page **Notifications**, quand la publication sur l'intra est activée) : le staff de l'école n'est pas
+  forcément sur le Discord ou le Slack du BDE, alors les messages sur la publication des événements peuvent aller dans un salon à lui, avec
+  son propre webhook. Voir [Notifications](notifications.md#messages-sur-la-publication-sur-lintra). Les adresses sont des secrets, comme
+  celles du BDE : jamais réaffichées, et conservées chiffrées.
 
 ### Comment un secret est affiché
 
@@ -138,10 +136,9 @@ oublié avant **Enregistrer**).
 
 ### Les notifications
 
-Dans Paramètres, chaque canal (Discord, Slack, e-mail) se configure dans son panneau, avec son message de test, puis
-un **tableau** dit quelle notification passe par quel canal : une ligne par notification, une colonne par canal,
-**aucune, une ou plusieurs cases** par ligne. Une case ne se coche que pour un canal configuré ; le retrait d'un membre
-n'a jamais de case e-mail. Retirer un canal oublie ses réglages et décoche ses cases. Voir
+Les notifications ont leur propre page, **Notifications**, dans le menu : relier un canal (Discord, Slack, e-mail ; réservé aux
+propriétaires), choisir le style du BDE, puis dire où part chaque notification : **nulle part, sur un canal ou sur plusieurs**. Un canal n'est
+relié que si son message de test est parti ; le retirer oublie son adresse et arrête ce qui y était envoyé. Voir
 [Notifications](notifications.md).
 
 ### Nouvelles versions

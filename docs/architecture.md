@@ -1914,7 +1914,7 @@ checks`), only that exact message, a known behaviour of Next.js's client in Safa
     reminder loop with a tick that fails for months (phase 10, with the virtual clock), a disk that is full (the logo's folder), and the
     supervisor's own handling of a database that is absent at start (`e2e/safe-update.sh` plays it).
 - **Updates** (`qa/upgrade/`, the `upgrade` job of `qa.yml`, one job per version to leave; `npx tsx qa/upgrade/run.ts --from
-1.0.0|1.1.0|1.2.0|1.3.0|1.4.0|1.5.0|1.6.0`, after `docker build -t bde-network:local .`). The guide of upgrading played for real, the way an operator does
+1.0.0|1.1.0|1.2.0|1.3.0|1.4.0|1.5.0|1.6.0|1.6.1`, after `docker build -t bde-network:local .`). The guide of upgrading played for real, the way an operator does
   it: a folder of the project at the old version (a **worktree of its tag**, moved to the version under test with `git checkout`, as
   `git pull` does), its `.env` and `bde.config.yml`, a Docker Compose project whose volumes stay through the update. 1.1.0 and
   1.2.0, 1.3.0 and 1.4.0 come from the registry; **1.0.0 was never published as an image and is built from its folder**, as its compose file says.
@@ -1963,6 +1963,12 @@ checks`), only that exact message, a known behaviour of Next.js's client in Safa
     and back), the owner sends a new logo to the read-only container, the backup of the next night has no key and is read again; a rewritten archive is
     restored by `restore.sh --auto` with nothing lost; and, back on 1.6.0, its own `restore.sh` still restores one. **There is no migration between 1.6.0 and
     1.6.1**, so the platform makes no copy before the update (the suite asks for a copy exactly when there is a migration) and the way back is the backup the operator made.
+  - **From 1.6.1** (`fixture-templates.ts`): the same server, whose archives hold no key (the update must leave them alone, to the byte), of a BDE that **had customised its
+    notifications**: the same look written on five of them, a title written twice, a sentence with a mention on Discord only, the subject of an e-mail. After the update, the look
+    is the style of the BDE, what was written twice is written once, what Discord said stays on Discord, the six old templates are in the history, the audit log has one entry and
+    the page says it was carried over; an archive of a night on 1.6.1, restored, is converted again in the same way; and, on the way back, the six templates are word for word those of
+    before and 1.6.1 shows them. `fixture-templates.test.ts` holds the expected result against the rules of the repository, drawing included (no message changes); the suite does not
+    compare messages sent by the two versions.
   - **Traps met writing it**: the tokens of the calendar links have a format an invariant checks (43 characters of the URL-safe
     alphabet), and the first fixture's did not have it, so the feeds were empty and the comparison compared nothing (`the old version
 gives calendar files with the data in them` guards that); the not-found page marks itself, the words are in every page's payload.

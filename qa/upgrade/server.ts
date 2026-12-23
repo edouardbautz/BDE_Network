@@ -118,10 +118,12 @@ export function archiveHolds(stack: Stack, name: string, texts: readonly string[
 }
 
 /** Waits for the platform to do something by itself (the loop looks a minute after the start), at most three minutes. */
-export async function eventually<T>(look: () => T | undefined): Promise<T | undefined> {
+export async function eventually<T>(
+  look: () => T | undefined | Promise<T | undefined>,
+): Promise<T | undefined> {
   const deadline = Date.now() + 3 * 60_000;
   for (;;) {
-    const seen = look();
+    const seen = await look();
     if (seen !== undefined || Date.now() > deadline) return seen;
     await sleep(3_000);
   }

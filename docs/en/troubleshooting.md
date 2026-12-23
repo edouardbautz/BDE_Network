@@ -165,7 +165,7 @@ page and its log names the case and the path it checked. If a **folder** named `
 | What you see                                                  | Likely cause                                                                                                                                                                                |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A message does not arrive                                     | Look at `docker compose logs app`: the `[events]` and `[members]` lines say why. A failing send never blocks the action (creating an event, approving a member).                            |
-| Every message fails                                           | The webhook address is missing, badly copied, or the webhook was deleted in the channel. Enter it again in **Settings**, Notifications section.                                             |
+| Every message fails                                           | The webhook address is missing, badly copied, or the webhook was deleted in the channel. An owner enters it again on the **Notifications** page.                                            |
 | The card's title is not clickable, or the email has no button | The address of the platform is not set.                                                                                                                                                     |
 | No avatar on Discord, but the BDE's name                      | The address of the platform is missing or local (`localhost`, a private network), or the logo is not an image Discord can read. See [The sender's logo](notifications.md#the-senders-logo). |
 | Email without a logo                                          | The address of the platform is missing, or the logo is not served as an image. The BDE's name is shown instead.                                                                             |
@@ -174,7 +174,7 @@ page and its log names the case and the path it checked. If a **folder** named `
 
 - **"The configuration is invalid … events"**: a files-driven installation turned the module on without an `events`
   section or without a category. In a normal installation, categories are set in **Settings**.
-- **A reminder did not go out.** Check that a box is ticked for the reminder (Settings, Notifications), that the server was running from the reminder
+- **A reminder did not go out.** Check that a channel is chosen for the reminder (**Notifications** page), that the server was running from the reminder
   hour on, and that the members in charge exist (for email). Look for `[events]` in the logs.
 - **The calendar link does not update.** That is the refresh rhythm of your calendar app: Google can take several
   hours.

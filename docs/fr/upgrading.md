@@ -159,6 +159,13 @@ saisies depuis la sauvegarde sont perdues** : la restauration remet la base dans
 Faites-les **dans cet ordre**. Pour reprendre ensuite la dernière version du projet, revenez sur votre branche
 (`git switch main`).
 
+## Vos notifications déjà personnalisées
+
+La page **Notifications** a changé : un BDE choisit maintenant un **style**, commun à tous ses messages. Si vous aviez modifié des messages,
+la mise à jour les range toute seule au premier démarrage, **sans changer ce qui est envoyé**, et la page dit une fois ce qui a été repris (voir
+[Si vous aviez déjà personnalisé vos messages](notifications.md#si-vous-aviez-déjà-personnalisé-vos-messages)). Il n'y a rien à faire. Revenir à la
+version précédente remet vos messages tels que vous les aviez écrits.
+
 ## Historique : le droit sur les événements se divise en deux
 
 Le droit « Gérer les événements » est devenu deux droits : **Proposer des événements** et **Valider les événements**
