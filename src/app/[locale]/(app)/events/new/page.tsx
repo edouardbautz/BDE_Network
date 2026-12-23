@@ -113,7 +113,6 @@ export default async function NewEventPage({
         categories={categories.map(({ key, label }) => ({ key, label }))}
         members={members}
         timeZone={timeZone}
-        submitLabel={t('form.create')}
         cancelHref={
           source && copied
             ? isRepeating(source)

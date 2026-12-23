@@ -140,7 +140,7 @@ describe('the sections', () => {
       'Application 42',
       'Campus',
       'Propriétaires',
-      'Modules',
+      'Fonctionnalités',
       'Événements',
       'Notifications',
     ]) {

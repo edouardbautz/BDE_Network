@@ -7,18 +7,18 @@ chose dans cette documentation.
 
 ## Les personnes
 
-| Mot                 | Sens                                                                                                                                                             |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **BDE**             | Bureau Des Étudiants : l'association étudiante d'une école. « Le bureau » désigne les membres qui la dirigent.                                                   |
-| **Plateforme**      | Le site que fait tourner un BDE avec BDE_Network. Une plateforme appartient à un seul BDE (une _instance_).                                                      |
-| **Propriétaire**    | Compte qui a **tous les droits**, y compris le journal d'audit et les Paramètres. La liste des propriétaires se gère dans **Paramètres**, section Propriétaires. |
-| **Membre**          | Compte approuvé. Ses droits sont ceux de son **rôle**.                                                                                                           |
-| **En attente**      | Compte qui vient de se connecter et que personne n'a encore approuvé. Il n'a accès qu'à la page d'attente.                                                       |
-| **Approuver**       | Ce que l'on fait d'une **demande d'accès** : on l'approuve (le compte devient membre) ou on la refuse. Un seul mot pour les demandes : jamais « valider ».       |
-| **Rôle**            | Un ensemble de droits, avec un nom (Président, Trésorier…). Chaque membre a **un seul** rôle.                                                                    |
-| **Rôle par défaut** | Le rôle proposé en premier quand on approuve une demande d'accès. Il y en a toujours un.                                                                         |
-| **Droit**           | Ce qu'un rôle permet de faire (« Gérer les membres », « Consulter les événements »…). Dans le code, on parle de _permission_.                                    |
-| **Tous les droits** | Option d'un rôle : il reçoit tous les droits, y compris ceux des modules ajoutés plus tard.                                                                      |
+| Mot                 | Sens                                                                                                                                                       |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **BDE**             | Bureau Des Étudiants : l'association étudiante d'une école. « Le bureau » désigne les membres qui la dirigent.                                             |
+| **Plateforme**      | Le site que fait tourner un BDE avec BDE_Network. Une plateforme appartient à un seul BDE (une _instance_).                                                |
+| **Propriétaire**    | Compte qui a **tous les droits**, y compris l'historique et les Paramètres. La liste des propriétaires se gère dans **Paramètres**, section Propriétaires. |
+| **Membre**          | Compte approuvé. Ses droits sont ceux de son **rôle**.                                                                                                     |
+| **En attente**      | Compte qui vient de se connecter et que personne n'a encore approuvé. Il n'a accès qu'à la page d'attente.                                                 |
+| **Approuver**       | Ce que l'on fait d'une **demande d'accès** : on l'approuve (le compte devient membre) ou on la refuse. Un seul mot pour les demandes : jamais « valider ». |
+| **Rôle**            | Un ensemble de droits, avec un nom (Président, Trésorier…). Chaque membre a **un seul** rôle.                                                              |
+| **Rôle par défaut** | Le rôle proposé en premier quand on approuve une demande d'accès. Il y en a toujours un.                                                                   |
+| **Droit**           | Ce qu'un rôle permet de faire (« Gérer les membres », « Consulter les événements »…). Dans le code, on parle de _permission_.                              |
+| **Tous les droits** | Option d'un rôle : il reçoit tous les droits, y compris ceux qui seront ajoutés plus tard.                                                                 |
 
 ## Se connecter
 
@@ -34,7 +34,7 @@ chose dans cette documentation.
 
 | Mot                         | Sens                                                                                                                                                                        |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Module**                  | Une fonction que l'on active : pour l'instant, le module **Événements**.                                                                                                    |
+| **Fonctionnalité**          | Ce que le BDE choisit d'activer sur sa plateforme : pour l'instant, les **événements**.                                                                                     |
 | **Événement**               | Une activité du BDE, avec un titre, un début, une fin, un lieu, une description et une catégorie.                                                                           |
 | **Brouillon**               | Un événement pas encore publié : seuls son auteur et ceux qui valident les événements le voient.                                                                            |
 | **Proposition**             | Un événement proposé par quelqu'un qui ne peut pas le publier, **en attente de validation** jusqu'à la réponse d'un validateur.                                             |
@@ -42,7 +42,7 @@ chose dans cette documentation.
 | **Validateur**              | Quelqu'un dont le rôle a le droit de valider les événements : il valide ou refuse les propositions.                                                                         |
 | **Confirmé**                | Un événement visible de tous les membres. Le confirmer prévient les membres.                                                                                                |
 | **Série**                   | Un événement qui se répète (chaque jour, semaine, mois ou année, aux jours choisis) jusqu'à une date ou un nombre de fois.                                                  |
-| **Occurrence**              | Une date d'une série. On peut la modifier, la confirmer, l'annuler seule, ou agir sur elle et les suivantes.                                                                |
+| **Date d'une série**        | Un des jours d'un événement qui se répète. On peut la modifier, la confirmer, l'annuler seule, ou agir sur elle et les suivantes.                                           |
 | **Catégorie**               | Un type d'événement, avec un nom et une couleur (Soirée, Sport…). Chaque BDE a les siennes.                                                                                 |
 | **Année scolaire**          | De septembre à août (`2025-2026`), calculée d'après la date de début.                                                                                                       |
 | **Lien d'agenda personnel** | Le lien secret d'un membre, à ajouter à Google Agenda, Outlook ou Apple Calendar. Voir **Mon profil**.                                                                      |
@@ -72,7 +72,7 @@ chose dans cette documentation.
 | **Installateur**        | La page qui guide l'installation dans le navigateur. Elle disparaît définitivement une fois la plateforme installée.                   |
 | **Code d'installation** | Le code à 8 caractères (`K7QM-4XPD`) affiché dans le terminal, qui empêche une autre personne d'installer la plateforme à votre place. |
 | **Paramètres**          | La page où les propriétaires modifient les réglages, section par section.                                                              |
-| **Journal d'audit**     | La liste en lecture seule des actions sensibles (qui a fait quoi, quand). Réservé aux propriétaires.                                   |
+| **Historique**          | La liste en lecture seule des actions sensibles (qui a fait quoi, quand). Réservé aux propriétaires.                                   |
 | **Volume « secrets »**  | Le volume Docker qui garde les clés de la plateforme. Il faut le **sauvegarder** avec la base de données.                              |
 | **Sauvegarde**          | Deux fichiers créés par `./scripts/backup.sh` : la base de données et les clés.                                                        |
 | **Proxy HTTPS**         | Le programme (Caddy, Nginx…) qui reçoit les visiteurs en HTTPS et les envoie à la plateforme.                                          |

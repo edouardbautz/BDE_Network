@@ -78,7 +78,7 @@ Réservée aux propriétaires. La section **Sauvegardes** de la page Paramètres
 
 - **la dernière sauvegarde** : sa date, sa taille, et jusqu'où elle a été vérifiée ;
 - un avertissement quand **aucune sauvegarde n'a réussi depuis deux jours**, et la raison de l'échec de la dernière tentative ;
-- **Sauvegarder maintenant** : la même sauvegarde que celle de la nuit (quelques secondes), écrite dans le journal d'audit avec le nom de qui l'a demandée ;
+- **Sauvegarder maintenant** : la même sauvegarde que celle de la nuit (quelques secondes), écrite dans l'historique avec le nom de qui l'a demandée ;
 - **les sauvegardes gardées**, chacune avec un bouton **Télécharger**.
 
 ### Télécharger une sauvegarde
@@ -92,8 +92,7 @@ fichier avec elle.
 - **Si vous perdez la phrase de passe, personne ne peut plus ouvrir le fichier, nous non plus.** La plateforme ne la garde pas et ne peut pas
   la retrouver. Les sauvegardes gardées sur le serveur ne sont pas concernées.
 - Le fichier contient la base de données **et les clés** (ajoutées au téléchargement, sous la phrase de passe seulement ; la copie du serveur
-  n'est pas modifiée) : qui l'a avec la phrase de passe a tout. Chaque téléchargement est écrit dans le
-  journal d'audit (qui, quelle sauvegarde), jamais la phrase de passe.
+  n'est pas modifiée) : qui l'a avec la phrase de passe a tout. Chaque téléchargement est écrit dans l'historique (qui, quelle sauvegarde), jamais la phrase de passe.
 
 ## Comment une sauvegarde est vérifiée
 

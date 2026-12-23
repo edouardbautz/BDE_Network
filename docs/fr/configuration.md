@@ -22,7 +22,7 @@ Les **propriétaires** (et eux seuls) ont une entrée **Paramètres** dans le me
 Dès qu'un réglage change, une barre en bas dit **combien de modifications ne sont pas enregistrées** et dans quelles sections :
 **Enregistrer** les écrit, **Annuler** remet ce qui était enregistré, et quitter la page demande d'abord confirmation. Seules les sections
 modifiées sont écrites, chacune vérifiée à part : une section refusée ne bloque pas les autres et reste dans la barre, avec son erreur. Ce
-qui est enregistré **s'applique tout de suite** (sans redémarrer ni reconstruire) et est inscrit au **journal d'audit**. Pour un secret, le journal dit
+qui est enregistré **s'applique tout de suite** (sans redémarrer ni reconstruire) et est inscrit à l'**historique**. Pour un secret, le journal dit
 seulement qu'il a changé, jamais sa valeur. La page ne renvoie jamais un secret au navigateur : laissez le champ
 vide pour garder celui qui est enregistré.
 
@@ -34,8 +34,8 @@ vide pour garder celui qui est enregistré.
 | **Application 42**           | L'UID et la clé secrète de l'application OAuth.                                                                                                                       |
 | **Campus**                   | Les campus autorisés, le campus du BDE et le fuseau horaire.                                                                                                          |
 | **Propriétaires**            | Les logins 42 des propriétaires.                                                                                                                                      |
-| **Modules**                  | Activer ou désactiver le module Événements.                                                                                                                           |
-| **Événements**               | Les catégories et l'heure du rappel de la veille (si le module est activé).                                                                                           |
+| **Fonctionnalités**          | Activer ou désactiver les événements.                                                                                                                                 |
+| **Événements**               | Les catégories et l'heure du rappel de la veille (s'ils sont activés).                                                                                                |
 | **Nouvelles versions**       | Prévenir ou non les propriétaires quand une nouvelle version de la plateforme est publiée (activé par défaut).                                                        |
 
 ![La section Événements de la page Paramètres](../images/fr/settings-events.webp)
@@ -144,14 +144,14 @@ relié que si son message de test est parti ; le retirer oublie son adresse et a
 ### Nouvelles versions
 
 Quand une version plus récente de la plateforme est publiée, les **propriétaires** (et eux seuls) voient un bandeau en
-haut du **tableau de bord** et de cette page : la nouvelle version, de quoi il s'agit, un lien vers ses notes, et les
+haut de l'**accueil** et de cette page : la nouvelle version, de quoi il s'agit, un lien vers ses notes, et les
 deux commandes qui la mettent en place (`git pull`, puis `docker compose up -d` ; voir [Mettre à jour](upgrading.md)).
 **Masquer jusqu'à la prochaine version** le cache dans ce navigateur jusqu'à la sortie d'une version plus récente. Rien
 ne se met à jour tout seul : la plateforme ne touche jamais à sa propre installation.
 
 Pour le savoir, la plateforme demande à **GitHub** la dernière version publiée du projet (une simple requête vers
 `api.github.com`, répondue depuis une mémoire de six heures, trente minutes après un échec). La requête est faite par le
-serveur, seulement quand un propriétaire ouvre le tableau de bord ou cette page, et ne transporte **rien de votre BDE
+serveur, seulement quand un propriétaire ouvre l'accueil ou cette page, et ne transporte **rien de votre BDE
 ni de ses membres** : ni adresse, ni réglage, ni login. GitHub voit l'adresse du serveur et la version qu'il fait
 tourner, comme pour n'importe quel téléchargement. Si GitHub est injoignable, rien n'est affiché et rien n'est ralenti
 (le bandeau se charge après la page).
@@ -237,7 +237,7 @@ rôles, sans effet.
 
 ### `events`
 
-Obligatoire **uniquement** si `events` est dans `modules.enabled`. Voir le [module Événements](events.md).
+Obligatoire **uniquement** si `events` est dans `modules.enabled`. Voir [Événements](events.md).
 
 | Champ              | Type                 | Description                                                                                                                          |
 | ------------------ | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |

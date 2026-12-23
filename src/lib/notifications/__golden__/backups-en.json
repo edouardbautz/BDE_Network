@@ -366,7 +366,7 @@
       "fields": [
         {
           "name": "🔎  Reason",
-          "value": "The export does not load into a test database.",
+          "value": "The copy could not be put back during the check.",
           "inline": false
         },
         {
@@ -412,7 +412,7 @@
           "fields": [
             {
               "type": "mrkdwn",
-              "text": "*Reason*\nThe export does not load into a test database."
+              "text": "*Reason*\nThe copy could not be put back during the check."
             },
             {
               "type": "mrkdwn",
@@ -450,10 +450,10 @@
       ]
     },
     "email": {
-      "text": "BDE Nice\nAUTOMATIC BACKUPS\n\nBackup failed\n\nThe automatic backup failed. The platform will try again in 30 minutes.\n\nReason : The export does not load into a test database.\nLast good backup : Jan 1, 2025, 3:00 AM · 123.5 GB\n\nOpen the backups : https://bde.example.fr/en/settings\n\n--\nYou receive this message because you are an owner of BDE Nice.\nBDE_Network\n",
+      "text": "BDE Nice\nAUTOMATIC BACKUPS\n\nBackup failed\n\nThe automatic backup failed. The platform will try again in 30 minutes.\n\nReason : The copy could not be put back during the check.\nLast good backup : Jan 1, 2025, 3:00 AM · 123.5 GB\n\nOpen the backups : https://bde.example.fr/en/settings\n\n--\nYou receive this message because you are an owner of BDE Nice.\nBDE_Network\n",
       "html": {
-        "sha256": "3ab16ea84b2f9d07935fac2d991f65a14a47df90b8303d0dab4d67a408b3420e",
-        "length": 8345
+        "sha256": "b9720c1125507b0c8d9c64b4746fd95ed904a59f46864a5736b43582d99ab43f",
+        "length": 8347
       }
     }
   },
@@ -466,7 +466,7 @@
       "fields": [
         {
           "name": "🔎  Reason",
-          "value": "The export does not load into a test database.",
+          "value": "The copy could not be put back during the check.",
           "inline": false
         },
         {
@@ -512,7 +512,7 @@
           "fields": [
             {
               "type": "mrkdwn",
-              "text": "*Reason*\nThe export does not load into a test database."
+              "text": "*Reason*\nThe copy could not be put back during the check."
             },
             {
               "type": "mrkdwn",
@@ -550,21 +550,21 @@
       ]
     },
     "email": {
-      "text": "BDE Nice\nAUTOMATIC BACKUPS\n\nNo recent backup\n\nNo backup has succeeded for 300 days.\n\nReason : The export does not load into a test database.\nLast good backup : Jan 1, 2025, 3:00 AM · 123.5 GB\n\nOpen the backups : https://bde.example.fr/en/settings\n\n--\nYou receive this message because you are an owner of BDE Nice.\nBDE_Network\n",
+      "text": "BDE Nice\nAUTOMATIC BACKUPS\n\nNo recent backup\n\nNo backup has succeeded for 300 days.\n\nReason : The copy could not be put back during the check.\nLast good backup : Jan 1, 2025, 3:00 AM · 123.5 GB\n\nOpen the backups : https://bde.example.fr/en/settings\n\n--\nYou receive this message because you are an owner of BDE Nice.\nBDE_Network\n",
       "html": {
-        "sha256": "9d2882521209c30c31c6033b45545477d64fae0030fd47b9a35223a26d5a8554",
-        "length": 8283
+        "sha256": "466107340c27fe04dece46cb12fe79144c478c83e43b7c6b046efcf15dd33371",
+        "length": 8285
       }
     }
   },
   "longer/plain": {
     "failed": {
       "subject": "BDE Nice: the automatic backup failed",
-      "body": "The automatic backup failed. The platform will try again in 30 minutes.\nReason : The export does not load into a test database.\nLast good backup : Jan 1, 2025, 3:00 AM · 123.5 GB\nOpen the backups : https://bde.example.fr/en/settings"
+      "body": "The automatic backup failed. The platform will try again in 30 minutes.\nReason : The copy could not be put back during the check.\nLast good backup : Jan 1, 2025, 3:00 AM · 123.5 GB\nOpen the backups : https://bde.example.fr/en/settings"
     },
     "stale": {
       "subject": "BDE Nice: no backup for 300 days",
-      "body": "No backup has succeeded for 300 days.\nReason : The export does not load into a test database.\nLast good backup : Jan 1, 2025, 3:00 AM · 123.5 GB\nOpen the backups : https://bde.example.fr/en/settings"
+      "body": "No backup has succeeded for 300 days.\nReason : The copy could not be put back during the check.\nLast good backup : Jan 1, 2025, 3:00 AM · 123.5 GB\nOpen the backups : https://bde.example.fr/en/settings"
     }
   }
 }

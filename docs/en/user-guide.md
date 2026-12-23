@@ -23,9 +23,9 @@ normal.
 
 ## Once your account is approved
 
-You land on the **dashboard**: the next event, the ones after it, shortcuts and your account.
+You land on the **home page**: the next event, the ones after it, shortcuts and your account.
 
-![The dashboard](../images/en/dashboard.webp)
+![The home page](../images/en/dashboard.webp)
 
 ### Finding your way around
 
@@ -33,15 +33,15 @@ On a computer or a tablet, the menu is a **column of icons on the left**, each w
 is a **bar at the bottom of the screen**: Home, Calendar, a round **Create** button, Members and **More** (the rest of the
 platform, your profile, the theme, the language and sign-out). It only shows what **your role** allows:
 
-| Entry               | Who sees it                                     |
-| ------------------- | ----------------------------------------------- |
-| **Home**            | Everyone.                                       |
-| **Calendar**        | Those who can view events, if the module is on. |
-| **To validate**     | Those who can validate events (it counts them). |
-| **Members**         | Those who have the "Manage members" right.      |
-| **Roles**           | Those who have the "Manage roles" right.        |
-| **Log** (audit log) | Owners.                                         |
-| **Settings**        | Owners.                                         |
+| Entry           | Who sees it                                      |
+| --------------- | ------------------------------------------------ |
+| **Home**        | Everyone.                                        |
+| **Events**      | Those who can view events, if the BDE uses them. |
+| **To validate** | Those who can validate events (it counts them).  |
+| **Members**     | Those who have the "Manage members" right.       |
+| **Roles**       | Those who have the "Manage roles" right.         |
+| **History**     | Owners.                                          |
+| **Settings**    | Owners.                                          |
 
 At the foot of the column, your **round picture or initials** open the menu of your account: your name and role,
 **My profile**, the theme, the language and **Sign out**. On a phone the same picture is at the top right of the page,
@@ -68,7 +68,7 @@ red: it is reversible.
 ## My profile
 
 In the menu of your name, **My profile** shows your account information and your **personal calendar link**, to add
-to Google Calendar, Outlook or Apple Calendar. See [Events module](events.md#adding-it-to-your-calendar).
+to Google Calendar, Outlook or Apple Calendar. See [Events](events.md#adding-it-to-your-calendar).
 
 The BDE asks your **Discord id** and/or **Slack id** (for each platform it posts on) when you first sign in, and the profile lets you change them:
 they are used only to mention you in the messages that concern you (the announcement of an event you proposed that a
@@ -83,7 +83,7 @@ You need the **Manage members** right. The **Members** page shows two lists.
 
 ![The Members page](../images/en/members.webp)
 
-- **Awaiting approval**: new accounts. Next to each request, a menu offers the **role to give** (the default role
+- **Access requests to approve**: new accounts. Next to each request, a menu offers the **role to give** (the default role
   is picked in advance), then **Approve** or **Reject**.
 - **Active members**: all the members. The menu in the **Role** column changes a member's role, after a
   confirmation that recalls the old and the new role.
@@ -106,7 +106,7 @@ You need the **Manage roles** right. The **Roles** page lists the BDE's roles.
 
 **Create a role**: give it a name (Treasurer, Secretary…) and tick what its members will be able to do. Each box has
 a sentence of explanation. Two roles exist from the installation, and you can edit them: **Admin** (all rights,
-except the audit log and Settings, which are for owners only) and **Membre** (view events).
+except the history and Settings, which are for owners only) and **Membre** (view events).
 
 A role that is still given to members cannot be deleted: give those members another role first.
 
@@ -117,9 +117,9 @@ email) and when a member is removed (a message in the Discord or Slack channel, 
 on the **Notifications** page: an owner links the channel or the email, then they and the members whose role allows it choose the style of the
 messages, where each goes and what it says. See [Notifications](notifications.md#in-five-minutes).
 
-### The audit log (owners)
+### The history (owners)
 
-**Audit log** lists, read-only, the sensitive actions: who approved whom, who was removed, which role changed,
+**History** lists, read-only, the sensitive actions: who approved whom, who was removed, which role changed,
 which setting was modified… Each line has the date, the author, the action and the target. It cannot be edited or
 deleted from the interface.
 
@@ -130,9 +130,9 @@ bar says what is not saved yet; once saved, a change applies at once. See [Confi
 
 ## Events
 
-If the module is on, **Events** shows the board's calendar, as a calendar or a list, with filters. You can add an
+If the BDE uses events, **Events** shows the board's calendar, as a calendar or a list, with filters. You can add an
 event to your calendar or subscribe to a feed that updates by itself. If your role allows proposing or validating
-events, you create and edit them here (a proposal waits for a validator). See [Events module](events.md).
+events, you create and edit them here (a proposal waits for a validator). See [Events](events.md).
 
 ![The events calendar](../images/en/calendar.webp)
 
@@ -141,7 +141,7 @@ events, you create and edit them here (a proposal waits for a validator). See [E
 The platform works on a phone. The menu is the bar at the bottom of the screen. Events open as a list; the Calendar
 view shows a colored dot for each day.
 
-<img src="../images/en/mobile.webp" alt="The dashboard on a phone" width="260">
+<img src="../images/en/mobile.webp" alt="The home page on a phone" width="260">
 
 ## Your personal data
 
@@ -154,7 +154,7 @@ Open the menu of your account, then click **Sign out**.
 
 ## If something does not work
 
-- **"Page not found"**: the address does not exist, or the item was deleted. The _Back to the dashboard_ button takes
+- **"Page not found"**: the address does not exist, or the item was deleted. The _Back to the home page_ button takes
   you home.
 - **"Something went wrong"**: an error occurred on the server. Your data is not lost. Try _Try again_. If it
   continues, give the person who runs the server the **error reference** shown under the message: it helps find the

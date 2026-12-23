@@ -366,7 +366,7 @@
       "fields": [
         {
           "name": "🔎  Raison",
-          "value": "L’export ne se charge pas dans une base de contrôle.",
+          "value": "La copie n’a pas pu être remise en place pendant la vérification.",
           "inline": false
         },
         {
@@ -412,7 +412,7 @@
           "fields": [
             {
               "type": "mrkdwn",
-              "text": "*Raison*\nL’export ne se charge pas dans une base de contrôle."
+              "text": "*Raison*\nLa copie n’a pas pu être remise en place pendant la vérification."
             },
             {
               "type": "mrkdwn",
@@ -450,10 +450,10 @@
       ]
     },
     "email": {
-      "text": "BDE Nice\nSAUVEGARDES AUTOMATIQUES\n\nSauvegarde échouée\n\nLa sauvegarde automatique a échoué. La plateforme réessaiera dans 30 minutes.\n\nRaison : L’export ne se charge pas dans une base de contrôle.\nDernière sauvegarde réussie : 1 janv. 2025, 03:00 · 123,5 Go\n\nOuvrir les sauvegardes : https://bde.example.fr/fr/settings\n\n--\nVous recevez ce message parce que vous êtes propriétaire de BDE Nice.\nBDE_Network\n",
+      "text": "BDE Nice\nSAUVEGARDES AUTOMATIQUES\n\nSauvegarde échouée\n\nLa sauvegarde automatique a échoué. La plateforme réessaiera dans 30 minutes.\n\nRaison : La copie n’a pas pu être remise en place pendant la vérification.\nDernière sauvegarde réussie : 1 janv. 2025, 03:00 · 123,5 Go\n\nOuvrir les sauvegardes : https://bde.example.fr/fr/settings\n\n--\nVous recevez ce message parce que vous êtes propriétaire de BDE Nice.\nBDE_Network\n",
       "html": {
-        "sha256": "6f1dba1ab9eeab3bdaa9868e4ca7f48258fd35c8deb3d806f555859bd5e92534",
-        "length": 8409
+        "sha256": "3569df5080b8dcf3e0411994947e49d58cc6db1212087847204c68652c161448",
+        "length": 8422
       }
     }
   },
@@ -466,7 +466,7 @@
       "fields": [
         {
           "name": "🔎  Raison",
-          "value": "L’export ne se charge pas dans une base de contrôle.",
+          "value": "La copie n’a pas pu être remise en place pendant la vérification.",
           "inline": false
         },
         {
@@ -512,7 +512,7 @@
           "fields": [
             {
               "type": "mrkdwn",
-              "text": "*Raison*\nL’export ne se charge pas dans une base de contrôle."
+              "text": "*Raison*\nLa copie n’a pas pu être remise en place pendant la vérification."
             },
             {
               "type": "mrkdwn",
@@ -550,21 +550,21 @@
       ]
     },
     "email": {
-      "text": "BDE Nice\nSAUVEGARDES AUTOMATIQUES\n\nAucune sauvegarde récente\n\nAucune sauvegarde n'a réussi depuis 300 jours.\n\nRaison : L’export ne se charge pas dans une base de contrôle.\nDernière sauvegarde réussie : 1 janv. 2025, 03:00 · 123,5 Go\n\nOuvrir les sauvegardes : https://bde.example.fr/fr/settings\n\n--\nVous recevez ce message parce que vous êtes propriétaire de BDE Nice.\nBDE_Network\n",
+      "text": "BDE Nice\nSAUVEGARDES AUTOMATIQUES\n\nAucune sauvegarde récente\n\nAucune sauvegarde n'a réussi depuis 300 jours.\n\nRaison : La copie n’a pas pu être remise en place pendant la vérification.\nDernière sauvegarde réussie : 1 janv. 2025, 03:00 · 123,5 Go\n\nOuvrir les sauvegardes : https://bde.example.fr/fr/settings\n\n--\nVous recevez ce message parce que vous êtes propriétaire de BDE Nice.\nBDE_Network\n",
       "html": {
-        "sha256": "b7fca71ba4477350fe70b05500b9f5ed5f41b4e9da9446c3b5174e856f0c74ed",
-        "length": 8369
+        "sha256": "7ef2c7e66e415dd18df3251de914bab57d5f3515b8a99e3f9953b77dfb72b0e3",
+        "length": 8382
       }
     }
   },
   "longer/plain": {
     "failed": {
       "subject": "BDE Nice : la sauvegarde automatique a échoué",
-      "body": "La sauvegarde automatique a échoué. La plateforme réessaiera dans 30 minutes.\nRaison : L’export ne se charge pas dans une base de contrôle.\nDernière sauvegarde réussie : 1 janv. 2025, 03:00 · 123,5 Go\nOuvrir les sauvegardes : https://bde.example.fr/fr/settings"
+      "body": "La sauvegarde automatique a échoué. La plateforme réessaiera dans 30 minutes.\nRaison : La copie n’a pas pu être remise en place pendant la vérification.\nDernière sauvegarde réussie : 1 janv. 2025, 03:00 · 123,5 Go\nOuvrir les sauvegardes : https://bde.example.fr/fr/settings"
     },
     "stale": {
       "subject": "BDE Nice : aucune sauvegarde depuis 300 jours",
-      "body": "Aucune sauvegarde n'a réussi depuis 300 jours.\nRaison : L’export ne se charge pas dans une base de contrôle.\nDernière sauvegarde réussie : 1 janv. 2025, 03:00 · 123,5 Go\nOuvrir les sauvegardes : https://bde.example.fr/fr/settings"
+      "body": "Aucune sauvegarde n'a réussi depuis 300 jours.\nRaison : La copie n’a pas pu être remise en place pendant la vérification.\nDernière sauvegarde réussie : 1 janv. 2025, 03:00 · 123,5 Go\nOuvrir les sauvegardes : https://bde.example.fr/fr/settings"
     }
   }
 }

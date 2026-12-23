@@ -6,7 +6,7 @@ La plateforme peut prévenir le BDE par **e-mail**, par un salon **Discord**, pa
 tout, et **chaque type de notification peut passer par plusieurs de ces canaux à la fois** (par exemple Discord et
 e-mail). **Discord est le plus simple à mettre en place.**
 
-Tout se règle sur une seule page, **Notifications** (la cloche du menu, « Messages ») : [relier un canal](#relier-un-canal), [choisir le style du
+Tout se règle sur une seule page, **Notifications** (la cloche du menu) : [relier un canal](#relier-un-canal), [choisir le style du
 BDE](#le-style-du-bde), et, si vous le voulez, [où part chaque notification](#une-notification-plusieurs-canaux) et [ce qu'elle
 dit](#personnaliser-les-messages). L'installateur demande aussi les canaux, à l'étape 7.
 
@@ -58,7 +58,7 @@ non plus l'action : il est écrit dans les journaux du serveur (`docker compose 
 En haut de la page, **1. Où envoyer** montre Discord, l'e-mail et Slack, chacun **Relié** ou à **relier**. Relier ou retirer un canal est
 **réservé aux propriétaires** : son adresse et ses mots de passe sont des secrets.
 
-- La fenêtre d'un canal demande ce qu'il lui faut (l'adresse du webhook, le serveur e-mail) et, si vous ne l'avez pas encore donné, **votre
+- La fenêtre d'un canal demande ce qu'il lui faut (le lien du salon Discord ou du canal Slack, le serveur e-mail) et, si vous ne l'avez pas encore donné, **votre
   propre identifiant** sur cette plateforme (voir [Les identifiants](#les-identifiants-discord-et-slack-des-membres)).
 - **Tester et relier** envoie d'abord un vrai message, avec un événement inventé marqué « Message de test ». **Un canal n'est relié que si
   ce message est parti** : si le test échoue, la fenêtre dit pourquoi et rien n'est enregistré.
@@ -88,7 +88,7 @@ pour l'envoyer à plusieurs endroits. **Aucun bouton allumé : rien n'est envoy�
 - Seuls les **canaux reliés** peuvent être choisis.
 - **Proposition validée** et **Proposition refusée** sont personnelles : elles vont droit à leur auteur, par e-mail seulement.
 - **Membre retiré** n'a pas d'e-mail : la personne retirée ne reçoit jamais rien.
-- Les notifications du module Événements ne s'affichent que si le module est activé (ce que vous aviez choisi est conservé).
+- Les notifications des événements ne s'affichent que si les événements sont activés (ce que vous aviez choisi est conservé).
 - **Tester** envoie la notification telle qu'elle est, sur ses canaux, avec un événement inventé et sans mentionner personne.
 
 Une configuration écrite avant la version 1.5.0, avec **un canal par notification**, est lue comme elle était voulue. Rien ne se perd, et
@@ -121,7 +121,7 @@ Quand la plateforme **publie les événements sur l'intra** (un propriétaire l'
 | **Publication demandée** (`intraRequested`)        | un événement est confirmé (ou quelqu'un redemande sa publication)                         | **Le staff** : e-mail à ceux qui ont le droit de publier sur l'intra ; le salon du staff.    |
 | **Événement modifié sur l'intra** (`intraChanged`) | un événement qui est sur l'intra change                                                   | **Le staff**, avec ce que contient l'intra et ce que l'événement est devenu.                 |
 | **Événement retiré** (`intraCancelled`)            | un événement qui était sur l'intra repasse en brouillon, est supprimé ou n'a plus de date | **Le staff**, avec la raison. Rien n'est envoyé pour un événement qui n'a jamais été publié. |
-| **Publié sur l'intra** (`intraPublished`)          | le staff répond « Publié sur l'intra »                                                    | E-mail : **l'auteur**. Discord ou Slack : **le salon du BDE**.                               |
+| **Publié sur l'intra** (`intraPublished`)          | le staff répond « J'ai publié l'événement sur l'intra »                                   | E-mail : **l'auteur**. Discord ou Slack : **le salon du BDE**.                               |
 | **Publication refusée** (`intraRefused`)           | le staff refuse une demande                                                               | E-mail : **l'auteur**, avec la raison. Discord ou Slack : **le salon du BDE**.               |
 
 - **Qui est « le staff ».** Les membres dont le rôle **liste** le droit **Publier sur l'intra** (un rôle qui détient tous
@@ -265,7 +265,7 @@ marquée « Message de test », avec un événement inventé. L'e-mail part vers
   vous le dit plutôt que d'écraser son travail.
 - **Versions précédentes**, dans **Plus d'options**, garde les 50 dernières. **Restaurer** une version en crée une nouvelle : rien n'est
   perdu, et elle est revérifiée comme n'importe quelle autre.
-- Chaque changement est écrit dans le **journal d'audit** (qui, quoi, quelle version), jamais le texte lui-même.
+- Chaque changement est écrit dans l'**historique** (qui, quoi, quelle version), jamais le texte lui-même.
 
 Si un message enregistré ne peut pas être utilisé au moment d'un envoi (par exemple parce qu'il ne correspond plus à ce que la plateforme
 accepte), **le message de la plateforme part à sa place** : une notification n'est donc jamais perdue, et la page de cette notification le
@@ -312,7 +312,7 @@ Discord et Slack ont leurs propres limites : la plateforme coupe ce qui les dép
 2. Choisissez le salon, puis **Copier l'URL du webhook**.
 3. Dans la plateforme : **Notifications** → **Discord** → **Relier**, collez l'adresse, puis **Tester et relier**.
 
-L'adresse du webhook est un secret : ne la publiez jamais. La plateforme la garde chiffrée et ne la montre plus.
+Le lien du salon (l'adresse de son webhook) est un secret : ne le publiez jamais. La plateforme le garde chiffré et ne le montre plus.
 
 > **Nom du BDE.** Discord refuse un nom d'expéditeur qui contient « discord » ou « clyde ». Dans ce cas, le
 > message part sous le nom du webhook (celui défini dans les paramètres du salon).

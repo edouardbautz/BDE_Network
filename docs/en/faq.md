@@ -42,9 +42,9 @@ No. Signing in works with 42 accounts only, so that no password has to be manage
 No. Each BDE has **its own platform**: its own database, its own settings, its own 42 application. Nothing is shared
 between two BDEs.
 
-### Where are the other modules (finances, meetings)?
+### Where are the other features (finances, meetings)?
 
-They are planned but do not exist yet. Only the **Events** module is available.
+They are planned but do not exist yet. Only **events** are available.
 
 ## Members and roles
 
@@ -60,8 +60,8 @@ owner. See [Roles and rights](roles.md).
 
 ### What is the difference between an owner and Admin?
 
-An **owner** has every right, including the audit log and Settings, and depends on no role. **Admin** is a role like
-any other, with "All rights": it sees neither Settings nor the audit log.
+An **owner** has every right, including the history and Settings, and depends on no role. **Admin** is a role like
+any other, with "All rights": it sees neither Settings nor the history.
 
 ### Can a member have several roles?
 
@@ -90,7 +90,7 @@ Each person picks the interface language in the menu of their account (their rou
 
 ### Are events public?
 
-No. The module is the board's **internal** calendar. Students' registrations stay on the 42 intra.
+No. It is the board's **internal** calendar. Students' registrations stay on the 42 intra.
 
 ### Does the platform publish my events on the intra by itself?
 
@@ -102,13 +102,13 @@ off by default), each confirmed event becomes a **request** that the school's st
 
 A **draft** is only visible to its author and to those who can validate events. A **proposal** is a draft sent to the
 validators, who validate or refuse it. A **confirmed** event is visible to every member, and confirming it notifies
-them. See [Events module](events.md).
+them. See [Events](events.md).
 
 ### Why can I no longer edit my event?
 
 Once an event is **published**, only a validator can change it, even if you created it: a published event never leaves
 the calendar without a validator doing it. Ask one of them, they edit freely. See
-[Events module](events.md#proposing-and-validating-events).
+[Events](events.md#proposing-and-validating-events).
 
 ### Why does Google Calendar take hours to show an event?
 
@@ -118,7 +118,7 @@ This is not a flaw of the platform.
 ### What if the calendar link leaked?
 
 Regenerate it: the old link stops working at once. Each member does it from **My profile**; the BDE link is
-regenerated from **Events** → **Shared calendar**.
+replaced from **Events** → **Shared calendar**.
 
 ### How do I cancel a single session of a series?
 
@@ -170,10 +170,10 @@ For each member: their login, name, email, campus and 42 photo, resynchronized a
 
 ### How do I delete a person's data?
 
-**Remove from BDE** deletes their account for good. The audit log only keeps their login, as text, with no link to an
+**Remove from BDE** deletes their account for good. The history only keeps their login, as text, with no link to an
 account.
 
-### Who sees the audit log?
+### Who sees the history?
 
 Owners only, read-only. It can be neither edited nor deleted from the interface.
 

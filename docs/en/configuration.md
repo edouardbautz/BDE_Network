@@ -21,7 +21,7 @@ This page has three parts:
 As soon as something changes, a bar at the bottom says **how many changes are not saved** and in which sections: **Save** writes them,
 **Cancel** gives back what was saved, and leaving the page asks first. Only the sections that changed are written, each one checked on its
 own: one that is refused holds back none of the others and stays in the bar, with its error. What is saved **applies at once** (no
-restart, no rebuild) and is written to the **audit log**. For a secret, the log only says that it changed, never its value.
+restart, no rebuild) and is written to the **history**. For a secret, the log only says that it changed, never its value.
 The page never sends a secret back to the browser: leave the field empty to keep the saved one.
 
 | Section                     | What you set there                                                                                                                                |
@@ -32,8 +32,8 @@ The page never sends a secret back to the browser: leave the field empty to keep
 | **42 application**          | The OAuth application's UID and secret.                                                                                                           |
 | **Campuses**                | The allowed campuses, the BDE's campus and the time zone.                                                                                         |
 | **Owners**                  | The owners' 42 logins.                                                                                                                            |
-| **Modules**                 | Turn the Events module on or off.                                                                                                                 |
-| **Events**                  | The categories and the hour of the day-before reminder (if the module is on).                                                                     |
+| **Features**                | Turn events on or off.                                                                                                                            |
+| **Events**                  | The categories and the hour of the day-before reminder (if they are on).                                                                          |
 | **New versions**            | Whether owners are told when a new version of the platform is published (on by default).                                                          |
 
 ![The Events section of the Settings page](../images/en/settings-events.webp)
@@ -137,14 +137,14 @@ message went out; removing it forgets its address and stops what was sent there.
 ### New versions
 
 When a newer version of the platform is published, **owners** (and only owners) see a banner at the top of the
-**dashboard** and of this page: the new version, what it is about, a link to its notes, and the two commands that update
+**home page** and of this page: the new version, what it is about, a link to its notes, and the two commands that update
 it (`git pull`, then `docker compose up -d`; see [Upgrading](upgrading.md)). **Hide until the next version** hides it in
 that browser until a newer version comes out. Nothing is updated by itself: the platform never touches its own
 installation.
 
 To know it, the platform asks **GitHub** for the project's latest published version (a plain request to
 `api.github.com`, answered from a cache for six hours, thirty minutes after a failure). The request is made by the
-server, only when an owner opens the dashboard or this page, and carries **nothing about your BDE or its members**: no
+server, only when an owner opens the home page or this page, and carries **nothing about your BDE or its members**: no
 address, no setting, no login. GitHub sees the server's address and the version it runs, as for any download. If GitHub
 cannot be reached, nothing is shown and nothing is slowed down (the banner is loaded after the page).
 
@@ -228,7 +228,7 @@ with no effect.
 
 ### `events`
 
-Required **only** if `events` is in `modules.enabled`. See the [Events module](events.md).
+Required **only** if `events` is in `modules.enabled`. See [Events](events.md).
 
 | Field              | Type                | Description                                                                                                                       |
 | ------------------ | ------------------- | --------------------------------------------------------------------------------------------------------------------------------- |

@@ -6,7 +6,7 @@ The platform can notify the BDE by **email**, through a **Discord** channel, thr
 all, and **each type of notification can go through several of them at once** (for example Discord and email).
 **Discord is the easiest to set up.**
 
-Everything is set on one page, **Notifications** (the bell of the menu, "Messages"): [link a channel](#linking-a-channel), [choose the BDE's
+Everything is set on one page, **Notifications** (the bell of the menu): [link a channel](#linking-a-channel), [choose the BDE's
 style](#the-bdes-style) and, if you want, [where each notification goes](#one-notification-several-channels) and [what it
 says](#customising-the-messages). The installer asks for the channels too, at step 7.
 
@@ -58,7 +58,7 @@ the action either: it is written to the server's logs (`docker compose logs app`
 At the top of the page, **1. Where to send** shows Discord, email and Slack, each **Linked** or to be linked. Linking or removing a channel
 is **for the owners only**: its address and passwords are secrets.
 
-- The window of a channel asks for what it needs (the webhook address, the mail server) and, if you have not given it yet, **your own id** on
+- The window of a channel asks for what it needs (the link of the Discord or Slack channel, the mail server) and, if you have not given it yet, **your own id** on
   that platform (see [The ids](#the-discord-and-slack-ids-of-the-members)).
 - **Test and link** first sends a real message, with an invented event marked "Test message". **A channel is linked only if that message went
   out**: when the test fails, the window says why and nothing is saved.
@@ -88,7 +88,7 @@ several on to send it to several places. **No button on: nothing is sent.**
 - Only **linked channels** can be chosen.
 - **Proposal validated** and **Proposal refused** are personal: they go straight to their author, by email only.
 - **Member removed** has no email: the removed person never receives anything.
-- The notifications of the Events module only show when the module is on (what you had chosen is kept).
+- The notifications of events only show when events are on (what you had chosen is kept).
 - **Test** sends the notification as it is, on its channels, with an invented event and without mentioning anybody.
 
 A configuration written before version 1.5.0, with **one channel per notification**, is read as it was meant. Nothing is lost, and nothing
@@ -120,7 +120,7 @@ When the platform **publishes the events on the intra** (an owner turns it on in
 | **Publication requested** (`intraRequested`)    | an event is confirmed (or someone asks for its publication again)                 | **The staff**: email to those who hold the right to publish on the intra; the staff's room.  |
 | **Event changed on the intra** (`intraChanged`) | an event that is on the intra changes                                             | **The staff**, with what the intra holds and what the event is now.                          |
 | **Event taken back** (`intraCancelled`)         | an event that was on the intra goes back to draft, is deleted or has no date left | **The staff**, with the reason. Nothing is sent for an event that was never published there. |
-| **Published on the intra** (`intraPublished`)   | the staff answers "Published on the intra"                                        | Email: **the author**. Discord or Slack: **the BDE's room**.                                 |
+| **Published on the intra** (`intraPublished`)   | the staff answers "I published the event on the intra"                            | Email: **the author**. Discord or Slack: **the BDE's room**.                                 |
 | **Publication refused** (`intraRefused`)        | the staff refuses a request                                                       | Email: **the author**, with the reason. Discord or Slack: **the BDE's room**.                |
 
 - **Who "the staff" is.** The members whose role **lists** the right **Publish on the intra** (a role that holds every
@@ -256,7 +256,7 @@ message", with an invented event. The email goes to **your own address**.
   their work.
 - **Earlier versions**, in **More options**, keeps the last 50. **Restoring** a version creates a new one: nothing is lost, and it is checked
   again like any other.
-- Every change is written in the **audit log** (who, what, which version), never the text itself.
+- Every change is written in the **history** (who, what, which version), never the text itself.
 
 If a saved message cannot be used when it has to go out (for example it no longer matches what the platform accepts), **the platform's own
 message is sent instead**: a notification is never lost, and the page of that notification says so, with the date and the reason, until you
@@ -301,7 +301,7 @@ Discord and Slack have their own limits: the platform cuts what goes over them, 
 2. Choose the channel, then **Copy webhook URL**.
 3. In the platform: **Notifications** → **Discord** → **Link**, paste the address, then **Test and link**.
 
-The webhook address is a secret: never publish it. The platform keeps it encrypted and does not show it again.
+The channel link (its webhook address) is a secret: never publish it. The platform keeps it encrypted and does not show it again.
 
 > **The BDE's name.** Discord refuses a sender name that contains "discord" or "clyde". In that case the message goes
 > out under the webhook's name (the one set in the channel's settings).

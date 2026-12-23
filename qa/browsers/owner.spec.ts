@@ -8,12 +8,12 @@ import { atRest } from './rest';
  */
 
 const BOARD = [
-  ['/en/dashboard', /^Dashboard · /],
+  ['/en/dashboard', /^Home · /],
   ['/en/events', /^Events · /],
   ['/en/events/review', /^To validate · /],
-  ['/en/members', /^Member management · /],
+  ['/en/members', /^Members · /],
   ['/en/roles', /^Roles · /],
-  ['/en/audit-log', /^Audit log · /],
+  ['/en/audit-log', /^History · /],
   ['/en/settings', /^Settings · /],
   ['/en/profile', /^My profile · /],
 ] as const;
@@ -34,13 +34,49 @@ test.describe('an owner', () => {
     await page.goto('/en/dashboard');
     const menu = page.getByRole('navigation', { name: 'Navigation' });
     // what the rail prints under each icon: one short word
-    for (const name of ['Home', 'Events', 'Members', 'Roles', 'Log', 'Settings']) {
+    for (const name of ['Home', 'Events', 'Members', 'Roles', 'History', 'Settings']) {
       await expect(menu.getByRole('link', { name, exact: true })).toBeVisible();
     }
     await expect(
       menu.getByRole('link', { name: /^To validate \d+ proposals? to validate$/ }),
     ).toBeVisible();
   });
+
+  for (const locale of ['fr', 'en']) {
+    test(`reads every name of the menu and of the shortcuts uncut (${locale})`, async ({ as }) => {
+      const page = await as('owner');
+      for (const [width, height] of [
+        [1440, 900],
+        [390, 844],
+        [360, 740],
+      ] as const) {
+        await page.setViewportSize({ width, height });
+        await page.goto(`/${locale}/dashboard`);
+        await atRest(page);
+        // A name is one line, or breaks between two words: never in the middle of a word.
+        const cut = await page.evaluate(() => {
+          const names = document.querySelectorAll(
+            'nav a span, main section ul a > span:last-child',
+          );
+          return [...names]
+            .filter((name) => name.children.length === 0 && name.getClientRects().length > 0)
+            .filter((name) => !name.classList.contains('sr-only') && !name.ariaHidden)
+            .flatMap((name) => {
+              const text = name.firstChild as Text | null;
+              return [...(text?.data ?? '').matchAll(/\S+/g)]
+                .filter(({ 0: word, index }) => {
+                  const range = document.createRange();
+                  range.setStart(text!, index);
+                  range.setEnd(text!, index + word.length);
+                  return new Set([...range.getClientRects()].map(({ top }) => top)).size > 1;
+                })
+                .map(({ 0: word }) => word);
+            });
+        });
+        expect(cut, `${width} px`).toEqual([]);
+      }
+    });
+  }
 
   test('uploads a logo, sees it in the menu, and goes back to the default one', async ({ as }) => {
     const page = await as('owner');

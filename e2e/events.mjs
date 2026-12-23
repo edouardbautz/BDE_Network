@@ -134,6 +134,9 @@ async function run(screen, lang) {
   /** Clicks what a person would click (a link by its name or its address) and waits until `until` is true. */
   const clickAndWait = async (selector, until, description, argument) => {
     const element = await page.waitForSelector(selector, { visible: true });
+    // The tab bar of a phone floats over the foot of the page: what is under it is "in view" for Puppeteer, which would then click the bar.
+    // A person scrolls first, so the element is brought to the middle of the screen.
+    await element.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
     await element.click();
     if (!(await waitFor(until, argument))) {
       if (shots)

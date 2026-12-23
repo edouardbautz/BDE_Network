@@ -48,7 +48,7 @@ test.describe('who may open the page', () => {
     const page = await as('custom');
     await page.goto('/en/notifications');
     await expect(page).toHaveURL(/\/en\/dashboard/);
-    await expect(page.getByRole('link', { name: 'Messages' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Notifications' })).toHaveCount(0);
   });
 });
 
@@ -143,11 +143,11 @@ test.describe('the page of the notifications', () => {
     await tile(page, 'Discord').click();
     const dialog = page.getByRole('dialog', { name: 'Link Discord' });
     await dialog
-      .getByRole('textbox', { name: 'Discord webhook address' })
+      .getByRole('textbox', { name: 'Discord channel link' })
       .fill('https://evil.example/x');
     await dialog.getByRole('button', { name: 'Test and link' }).click();
     await expect(dialog.getByRole('alert').first()).toBeVisible();
-    await expect(dialog.getByRole('textbox', { name: 'Discord webhook address' })).toBeFocused();
+    await expect(dialog.getByRole('textbox', { name: 'Discord channel link' })).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
     await expect(tile(page, 'Discord')).toBeFocused();

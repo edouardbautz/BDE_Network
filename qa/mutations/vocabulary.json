@@ -2,8 +2,8 @@
   [
     "vocabulary: the section of the requests is titled validation again (FR)",
     "messages/fr.json",
-    "\"pendingSection\": \"En attente d'approbation\"",
-    "\"pendingSection\": \"En attente de validation\"",
+    "\"pendingSection\": \"Demandes d'accès à approuver\"",
+    "\"pendingSection\": \"Demandes d'accès à valider\"",
     ["src/i18n/vocabulary.test.ts"]
   ],
   [
@@ -54,5 +54,33 @@
     "- **Validate** publishes the event",
     "- **Approve** publishes the event, a proposal",
     ["src/i18n/vocabulary.test.ts"]
+  ],
+  [
+    "plain words: the menu calls the settings by another name (FR)",
+    "messages/fr.json",
+    "\"settings\": \"Paramètres\",\n      ",
+    "\"settings\": \"Réglages\",\n      ",
+    ["src/i18n/plain-words.test.ts"]
+  ],
+  [
+    "plain words: the history is an audit log again (EN)",
+    "messages/en.json",
+    "\"subtitle\": \"Who did what, and when.",
+    "\"subtitle\": \"The audit log.",
+    ["src/i18n/plain-words.test.ts"]
+  ],
+  [
+    "plain words: a repeating event has occurrences again (FR)",
+    "messages/fr.json",
+    "\"countLabel\": \"Nombre de fois\"",
+    "\"countLabel\": \"Nombre d'occurrences\"",
+    ["src/i18n/plain-words.test.ts"]
+  ],
+  [
+    "the button of a new event no longer follows the choice",
+    "src/components/events/event-form.tsx",
+    "t(`form.submit.${status}`)",
+    "t('form.submit.CONFIRMED')",
+    ["src/components/events/event-form.test.tsx"]
   ]
 ]

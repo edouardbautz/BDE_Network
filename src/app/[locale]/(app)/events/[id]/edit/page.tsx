@@ -117,7 +117,6 @@ export default async function EditEventPage({
         ]}
         members={await listAssignableMembers()}
         timeZone={timeZone}
-        submitLabel={t('form.save')}
         cancelHref={back}
         isEditing
         statusChoices={statusChoices(actor, date.status)}

@@ -203,7 +203,7 @@ the write: give it a volume, or remove `read_only` in your override and tell us 
 If the Events module is on, the `app` container must **run continuously**: it is what sends the day-before reminders
 (an internal loop, no cron to set up). If it is stopped at the reminder hour, the reminder goes out when it restarts,
 as long as the event has not started. Set the address of the platform (installer or **Settings**) so that
-notifications contain a link. Details: [Events module](events.md#how-the-day-before-reminder-works).
+notifications contain a link. Details: [Events](events.md#how-the-day-before-reminder-works).
 
 ## Upgrading
 

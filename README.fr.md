@@ -30,15 +30,15 @@ partagé entre deux instances.
 - **Notifications** par e-mail, Discord ou Slack : un événement confirmé, un rappel la veille, une demande d'accès,
   une approbation, un retrait. Sur Discord et Slack, des cartes lisibles. **Chaque message est personnalisable** (mots,
   couleurs, informations montrées, bouton, mentions) depuis un éditeur avec aperçu en direct.
-- **Journal d'audit** des actions sensibles, **export RGPD** de ses propres données, une page de confidentialité.
+- **Historique** des actions sensibles, **export RGPD** de ses propres données, une page de confidentialité.
 - **Français et anglais**, thèmes clair et sombre, votre couleur et votre logo, utilisable sur téléphone.
 - **Simple à exploiter.** Docker seulement, migrations appliquées au démarrage, scripts de sauvegarde et de
   restauration, une vérification de santé, et un guide de mise à jour.
 
-|                                                      |                                                     |
-| ---------------------------------------------------- | --------------------------------------------------- |
-| ![Le tableau de bord](docs/images/fr/dashboard.webp) | ![L'installateur](docs/images/fr/installer.webp)    |
-| ![La gestion des rôles](docs/images/fr/roles.webp)   | ![La page Paramètres](docs/images/fr/settings.webp) |
+|                                                    |                                                     |
+| -------------------------------------------------- | --------------------------------------------------- |
+| ![L'accueil](docs/images/fr/dashboard.webp)        | ![L'installateur](docs/images/fr/installer.webp)    |
+| ![La gestion des rôles](docs/images/fr/roles.webp) | ![La page Paramètres](docs/images/fr/settings.webp) |
 
 <img src="docs/images/fr/mobile.webp" alt="Sur un téléphone" width="260">
 

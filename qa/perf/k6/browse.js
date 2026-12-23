@@ -54,7 +54,7 @@ const PAGES = [
     weight: 12,
     p95: 2500,
     path: () => '/en/events/qa-fx-series',
-    marker: 'Upcoming occurrences',
+    marker: 'Next dates',
   },
   {
     name: 'profile',
@@ -86,7 +86,7 @@ const PAGES = [
     weight: 4,
     p95: 4000,
     path: () => '/en/members',
-    marker: 'Member management',
+    marker: 'Active members',
   },
   {
     name: 'audit-log',
@@ -94,7 +94,7 @@ const PAGES = [
     weight: 2,
     p95: 4000,
     path: () => '/en/audit-log',
-    marker: 'Audit log',
+    marker: 'Who did what, and when',
   },
   { name: 'roles', who: 'owner', weight: 2, p95: 3000, path: () => '/en/roles', marker: '<h1' },
   {

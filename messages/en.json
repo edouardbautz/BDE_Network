@@ -71,7 +71,7 @@
       "permissions": "Rights",
       "permissionsHelp": "Tick what members of this role will be able to do. \"Manage\" always includes \"view\". You can only give rights you hold yourself.",
       "allPermissions": "All rights",
-      "allPermissionsHelp": "This role automatically receives every right, including those of future BDE modules. To reserve a module for some roles, untick this option and pick the rights one by one.",
+      "allPermissionsHelp": "This role receives every right, including those added later. To hold some back, untick this box and pick the rights one by one.",
       "allPermissionsLocked": "Only someone who holds every right can choose this option.",
       "permissionLocked": "You do not hold this right: you cannot give it.",
       "saving": "Saving…",
@@ -123,9 +123,9 @@
     "logout": "Sign out",
     "errors": {
       "title": "Sign-in denied",
-      "missingProfile": "Your 42 profile is incomplete (missing login, campus, or email). Contact an administrator.",
-      "campusNotAllowed": "Your 42 campus ({campus}) isn't allowed to access this platform. Contact an administrator if you think this is a mistake.",
-      "AccessDenied": "Your 42 campus isn't allowed to access this platform. Contact an administrator if you think this is a mistake.",
+      "missingProfile": "Your 42 profile is incomplete (missing login, campus, or email). Write to one of the people who run your BDE.",
+      "campusNotAllowed": "This platform is not open to your 42 campus ({campus}). If you think this is a mistake, write to one of the people who run your BDE.",
+      "AccessDenied": "This platform is not open to your 42 campus. If you think this is a mistake, write to one of the people who run your BDE.",
       "Default": "Sign in failed. Please try again.",
       "backToLogin": "Back to sign in",
       "oauthRejected": "The platform cannot sign in with 42: the identifier or the secret of its application were refused. Trying again will not help: let a BDE owner know.",
@@ -139,7 +139,7 @@
   },
   "pending": {
     "title": "Your account is awaiting approval",
-    "description": "An administrator needs to approve your access before you can use the platform. Check back soon.",
+    "description": "One of the people who run your BDE has to approve your request. There is nothing else for you to do: come back a little later, with the same 42 account.",
     "signedInAs": "Signed in as {name} ({login})"
   },
   "unavailable": {
@@ -150,10 +150,10 @@
     "help": "If it lasts, let the person who runs your BDE's server know."
   },
   "nav": {
-    "dashboard": "Dashboard",
+    "dashboard": "Home",
     "members": "Members",
     "roles": "Roles",
-    "auditLog": "Audit log",
+    "auditLog": "History",
     "privacy": "Privacy",
     "openMenu": "Open navigation menu",
     "menuTitle": "Navigation",
@@ -172,9 +172,9 @@
       "eventsReview": "To validate",
       "members": "Members",
       "roles": "Roles",
-      "auditLog": "Log",
+      "auditLog": "History",
       "settings": "Settings",
-      "notifications": "Messages",
+      "notifications": "Notifications",
       "eventsIntra": "Intra"
     },
     "notifications": "Notifications",
@@ -182,11 +182,11 @@
     "eventsIntraCount": "{count, plural, =0 {Nothing to publish on the intra} one {# request to handle for the intra} other {# requests to handle for the intra}}"
   },
   "dashboard": {
-    "title": "Dashboard",
+    "title": "Home",
     "welcome": "Welcome, {name}.",
     "empty": {
-      "title": "No module turned on",
-      "description": "The Events module (club calendar, reminders, calendar subscription) is available but not turned on. An owner can turn it on in Settings, Modules section.",
+      "title": "Nothing is turned on yet",
+      "description": "Events (the board's calendar, reminders, a link for your own calendar) are available but not turned on. An owner can turn them on in Settings, Features section.",
       "cta": "Manage members"
     },
     "greeting": "Hello {name}",
@@ -205,8 +205,8 @@
     }
   },
   "members": {
-    "title": "Member management",
-    "pendingSection": "Awaiting approval",
+    "title": "Members",
+    "pendingSection": "Access requests to approve",
     "activeSection": "Active members",
     "approve": "Approve",
     "reject": "Reject",
@@ -237,8 +237,8 @@
     },
     "feedRemoval": {
       "title": "{member} was removed from the BDE",
-      "description": "A BDE calendar link is active. Since owning it is enough to read the calendar, a former member who copied it could keep seeing confirmed events. We recommend generating a new link: you will then need to paste it into the shared calendar again.",
-      "regenerate": "Generate a new link",
+      "description": "The BDE calendar link is on: anyone who has it can read the calendar. A former member who copied it would keep seeing confirmed events. We recommend replacing the link: you will then need to paste the new one into the shared calendar.",
+      "regenerate": "Replace the link",
       "later": "Later"
     },
     "notifications": {
@@ -336,16 +336,16 @@
     }
   },
   "auditLog": {
-    "title": "Audit log",
-    "subtitle": "Read-only — visible to owners only.",
+    "title": "History",
+    "subtitle": "Who did what, and when. Only owners see this page, and nobody can change it.",
     "columns": {
       "date": "Date",
-      "actor": "Actor",
-      "action": "Action",
-      "target": "Target"
+      "actor": "Who",
+      "action": "Did what",
+      "target": "On what"
     },
-    "empty": "No events recorded yet.",
-    "emptyHint": "What owners and authorised members do will appear here."
+    "empty": "Nothing yet",
+    "emptyHint": "What owners and members do (approve, validate, edit…) will show up here."
   },
   "privacy": {
     "title": "Privacy policy",
@@ -360,19 +360,19 @@
         "your profile picture",
         "your 42 campus"
       ],
-      "note": "This information is resynced from the 42 API on every sign-in."
+      "note": "This information is updated from your 42 account every time you sign in."
     },
     "purpose": {
       "title": "Why we collect it",
-      "description": "It's used solely to manage access and activity within the organization: identifying members, managing roles and permissions, and keeping an audit trail of sensitive actions."
+      "description": "It's used solely to manage access and activity within the organization: identifying members, managing roles and rights, and keeping a history of important actions."
     },
     "retention": {
       "title": "Retention period",
-      "description": "Your data is kept for as long as you're a member. When an administrator removes you, your account is deleted; some historical records (like the audit log) keep your login as plain text, with no link to an account, for accountability. Events you created, were in charge of or are the organizer of on the intra keep your login as plain text (when the Events module is enabled). So do the notification templates you edited (and their successive versions) and the people you added to the list of mentions. So do the requests to publish events on the intra that you sent or answered, and the copy of what was published (which names the organizer)."
+      "description": "Your data is kept for as long as you're a member. When one of the people who run the BDE removes you, your account is deleted; some historical records (like the history) keep your login as plain text, with no link to an account, for accountability. Events you created, were in charge of or are the organizer of on the intra keep your login as plain text (when the BDE uses events). So do the notification templates you edited (and their successive versions) and the people you added to the list of mentions. So do the requests to publish events on the intra that you sent or answered, and the copy of what was published (which names the organizer)."
     },
     "rights": {
       "title": "Your rights",
-      "description": "You can request access to, correction of, or deletion of your data from an administrator or owner at any time. You can also export a copy of your own data yourself below."
+      "description": "You can ask the people who run your BDE for access to, correction of, or deletion of your data at any time. You can also export a copy of your own data yourself below."
     },
     "cookies": {
       "title": "Cookies",
@@ -380,7 +380,7 @@
     },
     "contact": {
       "title": "Contact",
-      "description": "For any question, contact an administrator or owner of {bdeName}.",
+      "description": "For any question, write to one of the people who run {bdeName}.",
       "withAddress": "For any question or to exercise your rights, write to"
     },
     "export": {
@@ -394,7 +394,7 @@
     },
     "calendar": {
       "title": "Personal calendar link",
-      "description": "If the Events module is turned on, a personal subscription link (a random code) is created for your calendar. Anyone who has this link can read the events you are allowed to see: do not share it. You can replace it at any time from \"My profile\"; it stops working if your account is deleted."
+      "description": "If the BDE uses events, a personal link (a random code) is created for your calendar. Anyone who has this link can read the events you are allowed to see: do not share it. You can replace it at any time from \"My profile\"; it stops working if your account is deleted."
     }
   },
   "events": {
@@ -538,9 +538,9 @@
       "authorValidated": "your proposal was validated."
     },
     "title": "Events",
-    "subtitle": "The board's internal calendar: plan and organise the BDE's events.",
+    "subtitle": "All the BDE's events, month by month or as a list.",
     "new": "New event",
-    "recurring": "Recurring event",
+    "recurring": "Repeating event",
     "status": {
       "DRAFT": "Draft",
       "CONFIRMED": "Confirmed",
@@ -571,14 +571,14 @@
       "allAssignees": "All members",
       "allSchoolYears": "All years",
       "apply": "Filter",
-      "reset": "Reset"
+      "reset": "Clear the filters"
     },
     "empty": {
       "title": "No upcoming events",
       "description": "The board's upcoming events will appear here once they are confirmed.",
       "descriptionManager": "Create the board's first event: keep it as a draft while you organise it, then confirm it to let members know.",
       "filteredTitle": "No events match",
-      "filteredDescription": "Try widening or resetting the filters.",
+      "filteredDescription": "Choose other filters, or clear them.",
       "monthTitle": "Nothing planned this month",
       "monthDescription": "No events in this period. Go to the next month or switch to the list view."
     },
@@ -595,15 +595,15 @@
       "repeats": "Repeats",
       "where": "Location",
       "inCharge": "In charge",
-      "noneInCharge": "Nobody is assigned yet",
+      "noneInCharge": "Nobody yet",
       "description": "Description",
       "meta": "Created by {author} · school year {schoolYear}",
       "occurrences": {
-        "title": "Upcoming occurrences",
-        "allPast": "All occurrences of this series are in the past.",
+        "title": "Next dates",
+        "allPast": "All the dates of this series are in the past.",
         "restore": "Restore",
-        "truncated": "{count, plural, one {# more occurrence not shown} other {# more occurrences not shown}}.",
-        "past": "{count, plural, one {# past occurrence} other {# past occurrences}}."
+        "truncated": "{count, plural, one {# more date not shown} other {# more dates not shown}}.",
+        "past": "{count, plural, one {# past date} other {# past dates}}."
       },
       "delete": {
         "button": "Delete event",
@@ -623,19 +623,19 @@
       "occurrenceEdited": "Edited",
       "restoreDate": "Restore this date",
       "review": {
-        "propose": "Propose for validation",
+        "propose": "Send the proposal",
         "withdraw": "Withdraw the proposal",
         "approve": "Validate",
         "refuse": "Refuse",
         "proposedTitle": "Awaiting validation",
-        "proposedAuthor": "You proposed this event: a validator will validate or refuse it. You can still edit it, or withdraw your proposal.",
-        "proposedValidator": "{author} proposes this event. Validate it to publish it, or refuse it with a comment.",
+        "proposedAuthor": "Your proposal has been sent. Someone who validates events will validate or refuse it. Until then, you can still edit it or withdraw it.",
+        "proposedValidator": "{author} proposes this event. Validate it so that every member sees it, or refuse it and say what needs to change.",
         "proposedOn": "Proposed on {date}.",
         "refusedTitle": "Refused by {reviewer} on {date}",
         "refusedHintAuthor": "Edit the event to take this comment into account, then propose it again.",
         "refusedHintValidator": "{author} can edit it and propose it again.",
-        "lockedTitle": "This event is published",
-        "lockedBody": "Only a validator can change a published event. To correct something, ask one of them.",
+        "lockedTitle": "This event is confirmed",
+        "lockedBody": "Every member sees it: only someone who validates events can still change it. To correct something, ask them.",
         "approveDialog": {
           "title": "Validate this proposal?",
           "confirm": "Validate"
@@ -649,9 +649,9 @@
         }
       },
       "intra": {
-        "title": "42 intra",
+        "title": "Information for the 42 intra",
         "hours": "{count, plural, =0 {Until the start} one {# hour before the start} other {# hours before the start}}",
-        "missing": "The intra fields are not filled in. Edit the event to complete them: it cannot be confirmed without them."
+        "missing": "The information for the intra is missing. Edit the event to complete it: it cannot be confirmed without it."
       }
     },
     "form": {
@@ -663,14 +663,13 @@
         "date": "The original: {date}. Choose the start of the copy: the end follows, with the same duration. Members are only told when it is confirmed.",
         "series": "The repetition is not copied: the copy is a single event, unless you choose one."
       },
-      "create": "Create event",
       "save": "Save",
       "saving": "Saving…",
       "cancel": "Cancel",
       "title": "Title",
       "category": "Category",
-      "status": "Status",
-      "statusHelp": "A draft is only visible to the board. Confirming notifies all members.",
+      "status": "What to do with this event?",
+      "statusHelp": "Only the board sees a draft. Confirming tells the members.",
       "startsAt": "Start",
       "endsAt": "End",
       "timeZoneHelp": "Times are in the BDE's time zone ({timeZone}).",
@@ -689,7 +688,7 @@
         "tooManyOccurrences": "This series has too many dates (400 at most). Shorten it.",
         "intervalInvalid": "The interval must be a whole number from 1 to 99.",
         "weekdaysRequired": "Choose at least one day of the week.",
-        "countInvalid": "Enter a number of occurrences between 1 and 400.",
+        "countInvalid": "Enter a number of times between 1 and 400.",
         "monthlyUnavailable": "This choice does not exist for this date.",
         "tooMany": "There are too many keywords (20 at most).",
         "tooBig": "This value is too large."
@@ -700,7 +699,7 @@
       },
       "requiredLegend": "* Required field",
       "optional": "optional",
-      "statusHelpProposer": "A draft is only visible to you and the validators. A proposal is sent to the validators, who publish it or refuse it with a comment.",
+      "statusHelpProposer": "A proposal goes to the people who validate events: they validate it, or tell you what needs to change. A draft waits until you send it.",
       "markdown": {
         "write": "Write",
         "preview": "Preview",
@@ -737,10 +736,10 @@
         }
       },
       "intra": {
-        "title": "Publication on the 42 intra",
-        "description": "The school's staff uses these fields to publish the event on the intra.",
-        "legacy": "This event predates publication on the intra. Fill in these fields to be able to confirm it: the staff will copy them to the intra.",
-        "seriesHint": "These fields apply to the whole series: they are saved with \"this one and the following\".",
+        "title": "Information for the 42 intra",
+        "description": "The school's staff copies them to announce the event on the intra.",
+        "legacy": "This event was created before this information was asked for. Fill it in to be able to confirm the event.",
+        "seriesHint": "This information applies to every date: it is saved with \"this one and the following\".",
         "organizer": "Organizer's login",
         "organizerHelp": "Filled in with the author's login, editable.",
         "audience": "Available for",
@@ -755,12 +754,22 @@
         "no": "No",
         "kind": "Kind",
         "kindPlaceholder": "Choose a kind",
-        "unsubscribe": "Delay before unsubscribing is no longer possible (hours)",
-        "unsubscribeHelp": "Number of hours before the start after which nobody can unsubscribe.",
+        "unsubscribe": "Last moment to unsubscribe (hours before the start)",
+        "unsubscribeHelp": "For example 12: people can unsubscribe up to 12 hours before the start.",
         "keywords": "Keywords",
         "keywordsPlaceholder": "Add a keyword",
         "keywordsHelp": "Enter or comma to add; {max} at most.",
         "keywordRemove": "Remove the keyword {word}"
+      },
+      "submit": {
+        "DRAFT": "Save the draft",
+        "PROPOSED": "Send the proposal",
+        "CONFIRMED": "Create and confirm"
+      },
+      "statusOptions": {
+        "DRAFT": "Draft: not visible to members yet",
+        "PROPOSED": "Proposal: waits for validation",
+        "CONFIRMED": "Confirmed: visible to every member"
       }
     },
     "dashboard": {
@@ -773,10 +782,10 @@
       "open": "Shared calendar",
       "back": "All events",
       "title": "BDE shared calendar",
-      "subtitle": "A single link for the whole BDE, to paste once into the board's shared calendar (Google Calendar, Outlook, Apple Calendar). It then updates by itself. Each member's personal link is unchanged.",
+      "subtitle": "A single link for the whole BDE, to paste once into the board's shared calendar (Google Calendar, Outlook, Apple Calendar): events are then added to it by themselves. Each member's personal link is unchanged.",
       "status": {
         "enabled": "The BDE link is on. Copy it and paste it into the shared calendar.",
-        "regenerated": "New link generated. The old link no longer works: paste the new one into the shared calendar.",
+        "regenerated": "The link was replaced. The old one no longer works: paste the new one into the shared calendar.",
         "disabled": "The BDE link is off. The old link no longer works."
       },
       "inactive": {
@@ -785,22 +794,22 @@
         "enable": "Turn on the BDE link"
       },
       "active": {
-        "title": "BDE subscription link",
+        "title": "BDE calendar link",
         "description": "Paste this link into the BDE's shared calendar: events then update there automatically.",
-        "linkLabel": "BDE subscription link",
+        "linkLabel": "BDE calendar link",
         "confirmedOnly": "This link only contains confirmed, non-cancelled events. Never drafts.",
-        "guide": "Google can take several hours to refresh a subscribed calendar: that is normal.",
-        "limit": "This link feeds a calendar, but it does not decide who can view that calendar. If you paste it into a shared calendar (for example a BDE Google Calendar), the people who have access to it, including former members, are managed in Google (or Outlook, Apple), not in this platform. Generating a new link only stops the old link from working."
+        "guide": "Google can take several hours to show a change: that is normal.",
+        "limit": "This link fills a calendar, but does not decide who can read it. If you paste it into a shared calendar (for example a BDE Google Calendar), it is in Google (or Outlook, Apple) that you remove a former member's access, not here. Replacing the link only stops the old one from working."
       },
       "regenerate": {
-        "summary": "Generate a new link",
-        "warning": "The old link stops working immediately. You will need to paste the new link into the shared calendar (and remove the old subscription), otherwise the calendar will stop updating.",
-        "confirm": "Generate a new link",
-        "title": "Generate a new link?"
+        "summary": "Replace the link",
+        "warning": "The old link stops working immediately. Paste the new one into the shared calendar and remove the old one, otherwise the calendar will stop updating.",
+        "confirm": "Replace the link",
+        "title": "Replace the link?"
       },
       "disable": {
         "summary": "Turn off the link",
-        "warning": "The link stops working immediately and the subscribed calendar will stop updating. You can turn on a new link later.",
+        "warning": "The link stops working immediately, and the calendar it is pasted into will stop updating. You can turn on a new one later.",
         "confirm": "Turn off the link",
         "title": "Turn the link off?"
       }
@@ -810,7 +819,7 @@
       "occurrenceGone": "This date no longer exists: the series was edited in the meantime. Here is the up-to-date state.",
       "seriesBusy": "Somebody else was changing this series at the same moment: nothing was changed. Here is the current state, you can try again.",
       "alreadyReviewed": "Somebody else already answered this proposal. Here is its current state.",
-      "intraFieldsMissing": "This event cannot be confirmed: it lacks the intra fields. Edit it to fill them in, then confirm it.",
+      "intraFieldsMissing": "This event cannot be confirmed: the information for the intra is missing. Edit it to complete them, then confirm it.",
       "changedMeanwhile": "The proposal was changed by its author while you were reading it: nothing was validated or refused. Read it again below, then answer."
     },
     "scope": {
@@ -883,8 +892,8 @@
         "endUntil": "On",
         "endCount": "After",
         "untilLabel": "End date (this day is included)",
-        "countLabel": "Number of occurrences",
-        "countUnit": "{count, plural, one {occurrence} other {occurrences}}",
+        "countLabel": "Number of times",
+        "countUnit": "{count, plural, one {time} other {times}}",
         "limit": "At most {max} dates for one event: beyond that, cut the series in two.",
         "customLegend": "Custom repetition",
         "every": "Repeat every",
@@ -933,14 +942,14 @@
       },
       "list": {
         "title": "To publish on the intra",
-        "subtitle": "The BDE's events to publish on the 42 intra, in the order they were asked for. Open one to copy its fields onto the intra, then answer.",
+        "subtitle": "The BDE's events to announce on the 42 intra, in the order they were asked for. Open one, copy its information onto the intra, then say it is done.",
         "subtitleReadOnly": "Where the publication of each event on the 42 intra stands. You follow these requests without being able to answer them.",
         "emptyTitle": "No request",
         "emptyDescription": "Requests show up here as soon as an event is confirmed, or someone asks for one.",
         "nothingWaitingTitle": "Nothing to handle",
         "nothingWaitingDescription": "Every request has been answered. New ones will show up here.",
-        "waiting": "To handle",
-        "answered": "Already handled",
+        "waiting": "To do",
+        "answered": "Already done",
         "moreDates": "{count, plural, one {(+ # other date)} other {(+ # other dates)}}",
         "sentBy": "Requested by {login} on {date}",
         "outdatedNote": "The event changed since it was published: the intra has to be updated.",
@@ -953,13 +962,13 @@
         "refusedBy": "Refused by {login}",
         "publishedBy": "Published on the intra by {login} on {date}.",
         "openOnIntra": "See it on the intra",
-        "publish": "Published on the intra",
+        "publish": "I published the event on the intra",
         "publishDialog": {
-          "title": "Published on the intra?",
-          "body": "The request is marked as published, and the author is told (according to the notifications ticked). If the event changes afterwards, it goes back to \"To update\" in your list, and you are told.",
+          "title": "Is the event on the intra?",
+          "body": "It moves to \"Already done\", and the person who asked is told if the BDE set it up. If it changes afterwards, it comes back to \"To do\".",
           "address": "Address on the intra (optional)",
           "addressHint": "An https link to the event on the intra (intra.42.fr), if you want to keep it.",
-          "confirm": "Yes, published"
+          "confirm": "Yes, it is there"
         },
         "refuse": "Refuse",
         "refuseDialog": {
@@ -969,7 +978,7 @@
           "commentHint": "Say what has to change so that you can publish the event.",
           "confirm": "Refuse the request"
         },
-        "updated": "Intra updated",
+        "updated": "I updated the intra",
         "updatedDialog": {
           "title": "Is the intra up to date?",
           "body": "Confirm that the event on the intra now has the values shown below.",
@@ -986,8 +995,8 @@
           "added": "Dates to add to the intra",
           "edited": "Dates whose text changed"
         },
-        "copyTitle": "To copy into the intra",
-        "copyIntro": "Copy the fields one by one onto the intra. Dates are written DD/MM/YYYY and times HH:mm, in the BDE's time zone.",
+        "copyTitle": "To copy onto the intra",
+        "copyIntro": "Copy this information onto the intra, one item at a time. Dates and times are the BDE's.",
         "dates": "{count, plural, one {# date} other {# dates}}",
         "dateNumber": "Date {number}",
         "ownValues": "Specific to this date:"
@@ -1007,7 +1016,7 @@
         "gone": "This request no longer exists: the event went back to draft, was deleted or has no published date left.",
         "alreadyAnswered": "Somebody already answered this request. Here is its current state.",
         "changedMeanwhile": "The event changed while you had the page open: nothing was saved. Check the values below, then answer again.",
-        "notPublishable": "This event cannot be requested: it has no confirmed date or lacks the intra fields.",
+        "notPublishable": "This event cannot be requested: it has no confirmed date, or the information for the intra is missing.",
         "alreadyRequested": "A request already exists for this event.",
         "busy": "Somebody else was changing this event at the same moment: nothing was saved. You can try again."
       }
@@ -1018,19 +1027,19 @@
     "title": "My profile",
     "subtitle": "Your account details and personal settings.",
     "calendar": {
-      "title": "Sync with my calendar",
-      "description": "Add this link to Google Calendar, Outlook or Apple Calendar: BDE events then update there automatically.",
-      "linkLabel": "Personal calendar subscription link",
+      "title": "See the events in my own calendar",
+      "description": "Paste this link just once into Google Calendar, Outlook or Apple Calendar: the BDE's events show up there and update by themselves.",
+      "linkLabel": "My personal calendar link",
       "copy": "Copy",
       "copied": "Copied",
       "google": "Google Calendar: “Other calendars” → “From URL”, then paste the link.",
       "outlook": "Outlook: “Add calendar” → “Subscribe from web”, then paste the link.",
       "apple": "Apple Calendar: File → “New Calendar Subscription”, then paste the link.",
       "regenerate": {
-        "summary": "Generate a new link",
+        "summary": "Replace the link",
         "warning": "The old link stops working immediately. You will need to add the new link to your calendar app.",
-        "confirm": "Generate a new link",
-        "title": "Generate a new link?"
+        "confirm": "Replace the link",
+        "title": "Replace the link?"
       },
       "privacy": "This link is personal: anyone who has it can read the events you are allowed to see. Do not share it. It stops working if you leave the BDE."
     },
@@ -1068,21 +1077,21 @@
       "notifications": {
         "templates": {
           "label": "Customise notifications",
-          "description": "Change what the cards, Slack messages and e-mails say and how they look, and choose whom they mention."
+          "description": "Change the text and the look of the messages sent (Discord, Slack, email), and choose whom they mention."
         }
       },
       "events": {
         "view": {
           "label": "View events",
-          "description": "See the calendar of confirmed events and subscribe to it."
+          "description": "See the confirmed events, and add them to one's own calendar."
         },
         "shared_calendar": {
           "label": "Manage the shared calendar",
-          "description": "Create, renew or turn off the BDE's common calendar link."
+          "description": "Turn on, replace or turn off the BDE's common calendar link."
         },
         "propose": {
           "label": "Propose events",
-          "description": "Create events that wait for a validator, and edit your own until they are published."
+          "description": "Propose an event to those who validate them, and edit one's own until they are confirmed."
         },
         "validate": {
           "label": "Validate events",
@@ -1090,7 +1099,7 @@
         },
         "intra_publish": {
           "label": "Publish on the intra",
-          "description": "See the publication requests, copy their fields into the intra and answer (published or refused). Gives neither the calendar, nor the members, nor the settings. Needs the publication on the intra to be turned on (Settings, Events)."
+          "description": "For the school's staff: see the events to announce on the 42 intra, copy their information and say it is done. Gives access to nothing else. Only useful when publishing on the intra is turned on (Settings, Events)."
         },
         "intra_view": {
           "label": "Follow the publications on the intra",
@@ -1105,15 +1114,15 @@
     "generic": {
       "view": {
         "label": "View: {module}",
-        "description": "See the content of the {module} module."
+        "description": "See everything about: {module}."
       },
       "manage": {
         "label": "Manage: {module}",
-        "description": "Create, edit and delete in the {module} module."
+        "description": "Create, edit and delete in: {module}."
       },
       "extra": {
         "label": "{module}: {name}",
-        "description": "Additional right of the {module} module."
+        "description": "One more right, for: {module}."
       }
     }
   },
@@ -1124,11 +1133,11 @@
     },
     "error": {
       "title": "Something went wrong",
-      "description": "An error occurred on our side. Your data has not been lost. You can try again, or go back to the dashboard.",
+      "description": "An error occurred on our side. Your data has not been lost. You can try again, or go back to the home page.",
       "reference": "Error reference: {digest}",
       "retry": "Try again"
     },
-    "backToDashboard": "Back to the dashboard"
+    "backToDashboard": "Back to the home page"
   },
   "confirmDialog": {
     "cancel": "Cancel",
@@ -1163,7 +1172,7 @@
         "42 application",
         "Campuses",
         "Owners",
-        "Modules",
+        "Features",
         "Notifications",
         "Summary"
       ]
@@ -1264,10 +1273,10 @@
       "hint": "You can add more later."
     },
     "modules": {
-      "title": "Modules",
+      "title": "Features",
       "description": "Choose what the platform offers from the start. You can change it later.",
       "eventsTitle": "Events",
-      "eventsBody": "The BDE's calendar, reminders the day before, calendar subscription."
+      "eventsBody": "The BDE's calendar, reminders the day before, a link to add to one's own calendar."
     },
     "notifications": {
       "title": "Notifications",
@@ -1282,18 +1291,18 @@
       "channelBodies": {
         "discord": "A message in a channel of your server.",
         "slack": "A message in a channel of your workspace.",
-        "email": "E-mails sent by your mail server (SMTP)."
+        "email": "E-mails sent from the BDE's mailbox."
       },
       "configured": "Set up",
       "notConfigured": "Not set up",
       "removeChannel": "Remove {channel}",
       "removalPending": "{channel} will be removed when you save: its boxes will be cleared.",
       "undoRemoval": "Keep {channel}",
-      "discordLabel": "Discord webhook address",
-      "discordHelp": "In Discord: channel settings, Integrations, Webhooks, New webhook, then \"Copy webhook URL\".",
-      "slackLabel": "Slack webhook address",
-      "slackHelp": "Create a Slack app, turn on \"Incoming Webhooks\" and copy the webhook address (see the notifications documentation).",
-      "smtpHost": "SMTP server",
+      "discordLabel": "Discord channel link",
+      "discordHelp": "It lets the platform write in this channel. In Discord: channel settings, Integrations, Webhooks, New webhook, then \"Copy webhook URL\".",
+      "slackLabel": "Slack channel link",
+      "slackHelp": "It lets the platform write in this channel. Create a Slack app, turn on \"Incoming Webhooks\" and copy the address given (see the notifications documentation).",
+      "smtpHost": "Outgoing server (SMTP)",
       "smtpPort": "Port",
       "smtpUser": "Login (optional)",
       "smtpPassword": "Password (optional)",
@@ -1415,7 +1424,7 @@
       "signIn": "Sign in with 42",
       "tipsTitle": "To do now",
       "tipBackground": "If you ran \"docker compose up\" without \"-d\", press Ctrl+C in the terminal, then run \"docker compose up -d\": the platform will then run in the background.",
-      "tipBackup": "Back up the \"secrets\" volume with ./scripts/backup.sh: without it, the saved secrets cannot be decrypted after a restore."
+      "tipBackup": "Make a first backup with ./scripts/backup.sh and keep it somewhere other than this server: it holds the keys without which the saved passwords would have to be typed again."
     },
     "test": {
       "message": "Test message from {name}. If you read it, this channel works.",
@@ -1450,8 +1459,8 @@
       "login": "A 42 login is made of letters, digits and dashes (40 characters at most).",
       "loginMissing": "This login does not exist on the 42 intra.",
       "noOwner": "Add at least one owner.",
-      "discord": "That is not a Discord webhook address (https://discord.com/api/webhooks/…).",
-      "slack": "That is not a Slack webhook address (https://hooks.slack.com/services/…).",
+      "discord": "That is not the link of a Discord channel (https://discord.com/api/webhooks/…).",
+      "slack": "That is not the link of a Slack channel (https://hooks.slack.com/services/…).",
       "smtpHost": "Not a server name (examples: smtp.my-school.org, mailpit, 192.168.1.10). Letters, digits, dots and hyphens, no spaces.",
       "smtpHostScheme": "Write only the server name, without \"smtp://\" or \"https://\".",
       "smtpHostPath": "Write only the server name: remove the path or anything after a \"/\".",
@@ -1486,21 +1495,21 @@
   },
   "settings": {
     "title": "Settings",
-    "subtitle": "The platform's settings, for owners only. A saved change applies at once, with no restart, and is written to the audit log.",
+    "subtitle": "The platform's settings, for owners only. What you save applies at once, and shows up in the history.",
     "saved": "Saved",
-    "since": "Settings stored in the database, installed on {date}.",
+    "since": "Platform installed on {date}.",
     "readOnly": {
       "title": "The settings are still in files",
       "body": "This platform still reads its settings from bde.config.yml and .env, which are not complete: they cannot be changed here. Once those files are completed and the platform restarted, they are copied into the database and this page becomes usable (see the configuration guide)."
     },
     "backups": {
       "title": "Backups",
-      "description": "The platform backs itself up every night at 3:00 (the time of your BDE), with nobody doing anything. Each backup is one file that holds the database and the logo, and it is checked right after it is made. It does not hold the platform's keys: no file kept on the server carries them in clear.",
+      "description": "Every night at 3:00, the platform makes a copy of all its data and checks that the copy works. There is nothing for you to do.",
       "last": {
         "title": "Last backup",
         "size": "{size}",
-        "restored": "Checked: put back into a test database, and its encrypted settings opened with the platform's keys.",
-        "read": "Checked: opened and compared with its manifest. (This database server does not let the platform make a test database.)",
+        "restored": "Checked: the copy opens and can be put back.",
+        "read": "Checked: the copy opens and is complete.",
         "unknown": "Checked when it was made.",
         "none": "No backup yet",
         "noneBody": "The first one is made tonight at 3:00. You can also make one now, below."
@@ -1535,9 +1544,9 @@
         "space": "there is not enough room on the disk of the backups.",
         "dump": "the database could not be exported.",
         "secrets": "the keys could not be read.",
-        "archive": "the archive could not be written.",
-        "verify-archive": "the file written is not what its manifest says.",
-        "verify-restore": "the export does not load into a test database.",
+        "archive": "the backup file could not be written.",
+        "verify-archive": "the file written is incomplete or damaged.",
+        "verify-restore": "the copy could not be put back during the check.",
         "verify-secrets": "the platform's keys do not open the encrypted settings of the copy.",
         "unexpected": "an unexpected error (see the logs).",
         "lock": "another backup was running."
@@ -1582,15 +1591,15 @@
           "tooShort": "The passphrase must have at least 12 characters.",
           "tooLong": "The passphrase must have at most 200 characters.",
           "mismatch": "The two passphrases are not the same.",
-          "missing": "This backup no longer exists (it was deleted by the rotation?). Reload the page.",
+          "missing": "This backup no longer exists (the oldest are deleted by themselves). Reload the page.",
           "generic": "The file could not be prepared. Try again."
         }
       },
       "keysNote": {
-        "title": "To restore everything without typing your secrets again",
-        "body": "Download a backup regularly (the \"Download\" button below) and keep it somewhere other than this server, with its passphrase. It is the only one that carries the keys: on a new server it restores everything. Without it, a restore on another server puts the database back but asks you to type again the key of the 42 application, the mail server password and the webhooks, and everybody has to sign in again."
+        "title": "Keep a backup somewhere other than this server",
+        "body": "Download one from time to time (the \"Download\" button below) and keep it with its passphrase. It is the only one that puts everything back on another server: without it, the key of the 42 application, the e-mail password and the Discord and Slack links have to be typed again, and everybody has to sign in again."
       },
-      "where": "The backups are in the folder “backups/auto” next to docker-compose.yml on the server (BDE_BACKUP_DIR), outside Docker’s volumes: they survive “docker compose down -v”. They are on the same disk as the platform, so copy them somewhere else from time to time.",
+      "where": "On the server, the backups are in the folder “backups/auto”, next to docker-compose.yml (setting BDE_BACKUP_DIR). It is on the same disk as the platform.",
       "notTold": "No message tells the owners when a backup fails: choose a channel for “Backup failed” and “No backup for 2 days” on the Notifications page. Without one, they only see it here."
     },
     "oauthRejected": {
@@ -1606,7 +1615,7 @@
     },
     "owners": {
       "title": "Owners",
-      "description": "Owners have every right: members, roles, settings, audit log. Adding or removing an owner takes effect immediately.",
+      "description": "Owners have every right: members, roles, settings, history. Adding or removing an owner takes effect immediately.",
       "you": "you",
       "cannotRemoveSelf": "You cannot remove yourself: ask another owner.",
       "loginLabel": "Add an owner (42 login)",
@@ -1616,7 +1625,7 @@
       "listTitle": "Current owners",
       "remove": "Remove {login}",
       "addTitle": "Add {login} as an owner?",
-      "addBody": "This person will have every right on the platform, from now on: members, roles, settings and the audit log.",
+      "addBody": "This person will have every right on the platform, from now on: members, roles, settings and history.",
       "addBodyUnverified": "42 could not confirm that this login exists. Check the spelling: a wrong login could never sign in, and you would believe somebody has every right. This person will have every right from now on.",
       "addConfirm": "Add as an owner",
       "removeTitle": "Remove {login} from the owners?",
@@ -1665,17 +1674,17 @@
     "version": "Platform version: {version}",
     "updates": {
       "title": "New versions",
-      "description": "Owners can be told on the dashboard and on this page when a new version of the platform is published.",
+      "description": "Owners can be told on the home page and on this page when a new version of the platform is published.",
       "checkTitle": "Tell me about new versions",
-      "checkBody": "The platform asks GitHub for the latest published version, at most every few hours and only when an owner opens the dashboard or this page. The request carries nothing about your BDE or its members. Turned off, the platform asks nobody."
+      "checkBody": "When an owner opens the home page or this page, the platform asks GitHub whether there is a newer version (at most every few hours). Nothing about your BDE or its members is sent. Turned off, it asks nothing."
     },
     "staffChannel": {
       "title": "Staff room (optional)",
-      "description": "The school's staff is not necessarily on the BDE's Discord or Slack. A room of its own, with its own webhook, receives the messages about publishing events on the intra. Without a webhook, those messages go to the BDE's room (with the mentions).",
-      "discord": "Staff Discord webhook address",
-      "slack": "Staff Slack webhook address",
-      "emptyHint": "No address: the messages will go to the BDE's room.",
-      "willRemove": "The address will be removed when you save.",
+      "description": "The school's staff is not necessarily on the BDE's Discord or Slack. Give here the link of a channel of its own: that is where it will get the messages about the events to publish on the intra. Without a link, those messages go to the BDE's channel.",
+      "discord": "Staff Discord channel link",
+      "slack": "Staff Slack channel link",
+      "emptyHint": "No link: the messages will go to the BDE's channel.",
+      "willRemove": "The link will be removed when you save.",
       "test": "Send a test message ({channel})",
       "testSent": "Test message sent.",
       "remove": "Remove {channel}",
@@ -2103,7 +2112,7 @@
       "link": "Link",
       "notLinked": "Not linked yet",
       "linkedDetail": "Ready to send",
-      "webhookTail": "Address ending in …{tail}",
+      "webhookTail": "Link ending in …{tail}",
       "ownersLink": "Only owners can link or remove a channel.",
       "linkedNow": "{channel} is linked: the test message was sent.",
       "removedNow": "{channel} is removed: nothing is sent there any more.",

@@ -139,7 +139,7 @@ describe('RepeatFields — how the series ends', () => {
     choose('WEEKLY');
 
     const until = screen.getByLabelText('Date de fin (ce jour est inclus)');
-    const count = screen.getByLabelText("Nombre d'occurrences");
+    const count = screen.getByLabelText('Nombre de fois');
     expect(screen.getByRole('radio', { name: 'Le' })).toBeChecked();
     expect(until).toBeEnabled();
     expect(count).toBeDisabled();
@@ -168,7 +168,7 @@ describe('RepeatFields — how the series ends', () => {
     });
 
     fireEvent.click(screen.getByRole('radio', { name: 'Après' }));
-    fireEvent.change(screen.getByLabelText("Nombre d'occurrences"), { target: { value: '8' } });
+    fireEvent.change(screen.getByLabelText('Nombre de fois'), { target: { value: '8' } });
     expect(posted()).toMatchObject({ repeatEnd: 'count', repeatCount: '8' });
   });
 });
@@ -205,7 +205,7 @@ describe('RepeatFields — the preview', () => {
       fireEvent.click(screen.getByRole('checkbox', { name: 'lundi' }));
       fireEvent.click(screen.getByRole('checkbox', { name: 'mercredi' }));
       fireEvent.click(screen.getByRole('radio', { name: 'Après' }));
-      fireEvent.change(screen.getByLabelText("Nombre d'occurrences"), { target: { value: '10' } });
+      fireEvent.change(screen.getByLabelText('Nombre de fois'), { target: { value: '10' } });
       return view;
     };
 
@@ -394,7 +394,7 @@ describe('RepeatFields — custom', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: 'lundi' }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'mercredi' }));
     fireEvent.click(screen.getByRole('radio', { name: 'Après' }));
-    fireEvent.change(screen.getByLabelText("Nombre d'occurrences"), { target: { value: '10' } });
+    fireEvent.change(screen.getByLabelText('Nombre de fois'), { target: { value: '10' } });
 
     const preview = screen.getByRole('status', { name: 'Aperçu' });
     expect(preview).toHaveTextContent('Toutes les 2 semaines le lundi et le mercredi, 10 fois');

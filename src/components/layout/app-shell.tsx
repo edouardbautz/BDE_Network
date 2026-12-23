@@ -162,7 +162,7 @@ function Rail({
             href={item.href}
             aria-current={isActive ? 'page' : undefined}
             className={cn(
-              'group relative flex w-18.5 flex-col items-center gap-1 rounded-lg px-2 py-2.5 text-center focus-visible:outline-offset-1',
+              'group relative flex w-22 flex-col items-center gap-1 rounded-lg px-0.5 py-2.5 text-center focus-visible:outline-offset-1',
               'transition-colors duration-(--dur-fast) ease-(--ease-standard)',
               isActive ? 'bg-accent-soft hover:bg-accent-soft-hover' : 'hover:bg-hover-on-bg',
             )}
@@ -286,7 +286,7 @@ function TabBar({
         )}
       >
         <Icon aria-hidden="true" strokeWidth={isActive ? 2.4 : 2} className="size-6" />
-        <span className="text-micro">{item.shortLabel}</span>
+        <span className="text-micro whitespace-nowrap">{item.shortLabel}</span>
         <Counter item={item} className="absolute top-1.5 left-1/2 ml-2" />
       </Link>
     );
@@ -296,7 +296,7 @@ function TabBar({
     <div className="fixed inset-x-4 bottom-[calc(var(--tabbar-gap)+env(safe-area-inset-bottom))] z-30 sm:hidden">
       <nav
         aria-label={label}
-        className="bg-surface elev-2 grid h-(--tabbar-height) auto-cols-fr grid-flow-col items-center rounded-pill px-2"
+        className="bg-surface elev-2 grid h-(--tabbar-height) auto-cols-fr grid-flow-col items-center rounded-pill px-1"
       >
         {before.map(tab)}
 

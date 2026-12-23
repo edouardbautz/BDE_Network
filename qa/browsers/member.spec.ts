@@ -172,7 +172,7 @@ test.describe('a member', () => {
         .toBe(true);
       await expect(
         page.getByRole('heading', {
-          name: /Members|Roles|Settings|Audit log|To validate/,
+          name: /Members|Roles|Settings|History|To validate/,
           level: 1,
         }),
         path,

@@ -68,7 +68,7 @@ test.describe('the intra fields', () => {
       await page.goto(`/en/events/new?date=${aDayAhead(60)}`);
       await expect(page.getByRole('heading', { name: 'New event', level: 1 })).toBeVisible();
       await expect(
-        page.getByRole('heading', { name: 'Publication on the 42 intra' }),
+        page.getByRole('heading', { name: 'Information for the 42 intra' }),
       ).toBeVisible();
       // the author is the organizer to begin with
       await expect(page.getByRole('textbox', { name: /^Organizer's login/ })).toHaveValue(
@@ -81,7 +81,7 @@ test.describe('the intra fields', () => {
       const preview = page.getByRole('region', { name: 'Preview' });
       await expect(preview.getByRole('heading', { name: 'Titre' })).toBeVisible();
       await expect(preview.locator('strong')).toHaveText('mot');
-      await page.getByRole('button', { name: 'Create event' }).click();
+      await page.getByRole('button', { name: 'Save the draft' }).click();
       await expect(page.getByText('This field is required.').first()).toBeVisible();
       await expect(page).toHaveURL(/\/events\/new/);
 
@@ -89,7 +89,7 @@ test.describe('the intra fields', () => {
       await page.getByRole('spinbutton', { name: /^Maximum number of people/ }).fill('40');
       await choose(page, 'No');
       await page.getByRole('combobox', { name: /^Kind/ }).selectOption('Meet/meet_up');
-      await page.getByRole('spinbutton', { name: /^Delay before unsubscribing/ }).fill('12');
+      await page.getByRole('spinbutton', { name: /^Last moment to unsubscribe/ }).fill('12');
       const keywords = page.getByRole('textbox', { name: /^Keywords/ });
       await keywords.fill('jeux');
       await keywords.press('Enter');
@@ -97,7 +97,7 @@ test.describe('the intra fields', () => {
       await keywords.press('Enter');
       await expect(page.getByRole('button', { name: 'Remove the keyword jeux' })).toBeVisible();
 
-      await page.getByRole('button', { name: 'Create event' }).click();
+      await page.getByRole('button', { name: 'Save the draft' }).click();
       await expect(page).toHaveURL(EVENT_PAGE);
       await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
       path = new URL(page.url()).pathname;
@@ -125,18 +125,18 @@ test.describe('the intra fields', () => {
       await setPublication(page, false);
       await page.goto(`/en/events/new?date=${aDayAhead(61)}`);
       await expect(page.getByRole('heading', { name: 'New event', level: 1 })).toBeVisible();
-      await expect(page.getByRole('heading', { name: 'Publication on the 42 intra' })).toHaveCount(
+      await expect(page.getByRole('heading', { name: 'Information for the 42 intra' })).toHaveCount(
         0,
       );
       await fillBasics(page, title, aDayAhead(61));
       await page.getByRole('textbox', { name: 'Description' }).fill('Written before.');
-      await page.getByRole('button', { name: 'Create event' }).click();
+      await page.getByRole('button', { name: 'Save the draft' }).click();
       await expect(page).toHaveURL(EVENT_PAGE);
       path = new URL(page.url()).pathname;
 
       await setPublication(page, true);
       await page.goto(path);
-      await expect(page.getByText('The intra fields are not filled in.')).toBeVisible();
+      await expect(page.getByText('The information for the intra is missing.')).toBeVisible();
       await atRest(page);
 
       // Confirming says no, and says why.
@@ -149,16 +149,20 @@ test.describe('the intra fields', () => {
 
       // Editing asks for the fields (and says why), and then it can be confirmed.
       await page.getByRole('button', { name: 'Edit', exact: true }).click();
-      await expect(page.getByText('This event predates publication on the intra.')).toBeVisible();
+      await expect(
+        page.getByText('This event was created before this information was asked for.'),
+      ).toBeVisible();
       await choose(page, 'Both');
       await page.getByRole('spinbutton', { name: /^Maximum number of people/ }).fill('25');
       await choose(page, 'Yes');
       await page.getByRole('combobox', { name: /^Kind/ }).selectOption('Association');
-      await page.getByRole('spinbutton', { name: /^Delay before unsubscribing/ }).fill('0');
+      await page.getByRole('spinbutton', { name: /^Last moment to unsubscribe/ }).fill('0');
       const keywords = page.getByRole('textbox', { name: /^Keywords/ });
       await keywords.fill('bde');
       await keywords.press('Enter');
-      await page.getByRole('combobox', { name: 'Status' }).selectOption('CONFIRMED');
+      await page
+        .getByRole('combobox', { name: 'What to do with this event?' })
+        .selectOption('CONFIRMED');
       await page.getByRole('button', { name: 'Save' }).click();
       await expect(page).toHaveURL(EVENT_PAGE);
       await expect(page.getByText('Confirmed').first()).toBeVisible();

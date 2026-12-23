@@ -161,9 +161,12 @@ describe('RoleForm — validation before sending', () => {
 
 describe('"all rights" explanation (messages)', () => {
   it.each([
-    ['fr', fr.roles.form.allPermissionsHelp, ['futurs modules', 'décochez', 'un par un']],
-    ['en', en.roles.form.allPermissionsHelp, ['future', 'untick', 'one by one']],
-  ])('says in %s that future modules are included and how to reserve one', (_l, text, parts) => {
-    for (const part of parts) expect(text).toContain(part);
-  });
+    ['fr', fr.roles.form.allPermissionsHelp, ['ajoutés plus tard', 'décochez', 'un par un']],
+    ['en', en.roles.form.allPermissionsHelp, ['added later', 'untick', 'one by one']],
+  ])(
+    'says in %s that rights added later are included and how to reserve one',
+    (_l, text, parts) => {
+      for (const part of parts) expect(text).toContain(part);
+    },
+  );
 });

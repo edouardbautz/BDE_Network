@@ -18,6 +18,8 @@ All notable changes to this project are written here, in English. Format based o
 
 ### Changed
 
+- **Plain words everywhere.** The people who tried the platform did not know what "audit log", "module", "webhook", "occurrence" or "awaiting approval" meant. The interface now says History, Features, channel link, date and access requests, in French and in English; a page has one name, the same in the menu and at its head (Home, Events, Members, Notifications, History, Settings); "administrator" is "the people who run your BDE". The guides and the glossary use the same words. An access request is still approved and an event proposal still validated.
+- **Buttons say what they do.** A new event asks "What to do with this event?", each answer says who will see it, and the button follows: Save the draft, Send the proposal, Create and confirm. The staff presses "I published the event on the intra" and "I updated the intra" instead of the name of a state; a calendar link is replaced, not regenerated.
 - **The guides follow the new Notifications page**, in French and in English: the setup in five minutes, the style, who can do what, and what becomes of messages customised before. The screenshots are taken again.
 - **The update from 1.6.1 is played by the update suite**, by a BDE that had customised its messages, with the way back.
 

@@ -169,7 +169,7 @@ corriger » et son journal nomme le cas et le chemin vérifié. Si un **dossier*
 | Constat                                                                 | Cause probable                                                                                                                                                                                               |
 | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Un message n'arrive pas                                                 | Regardez `docker compose logs app` : les lignes `[events]` et `[members]` disent pourquoi. Un envoi qui échoue n'empêche jamais l'action (créer un événement, approuver un membre).                          |
-| Tous les messages échouent                                              | L'adresse du webhook est absente, mal copiée, ou le webhook a été supprimé dans le salon. Un propriétaire la renseigne de nouveau sur la page **Notifications**.                                             |
+| Tous les messages échouent                                              | Le lien du salon (webhook) est absent, mal copié, ou le webhook a été supprimé dans le salon. Un propriétaire la renseigne de nouveau sur la page **Notifications**.                                         |
 | Le titre de la carte n'est pas cliquable, ou l'e-mail n'a pas de bouton | L'adresse de la plateforme n'est pas renseignée.                                                                                                                                                             |
 | Pas d'avatar sur Discord, mais le nom du BDE                            | L'adresse de la plateforme est absente ou locale (`localhost`, réseau privé), ou le logo n'est pas une image que Discord peut lire. Voir [Le logo de l'expéditeur](notifications.md#le-logo-de-lexpéditeur). |
 | E-mail sans logo                                                        | L'adresse de la plateforme est absente, ou le logo n'est pas servi comme une image. Le nom du BDE s'affiche à la place.                                                                                      |
@@ -182,7 +182,7 @@ corriger » et son journal nomme le cas et le chemin vérifié. Si un **dossier*
   l'heure du rappel, et que les membres en charge existent (pour l'e-mail). Cherchez `[events]` dans les journaux.
 - **Le lien d'agenda ne se met pas à jour.** C'est le rythme de rafraîchissement de votre application d'agenda :
   Google peut mettre plusieurs heures.
-- **Le lien du BDE répond « Not found ».** Il a été régénéré ou désactivé, ou le module est désactivé. Récupérez le
+- **Le lien du BDE répond « Not found ».** Il a été remplacé ou désactivé, ou les événements sont désactivés. Récupérez le
   lien actuel dans _Événements_ → _Agenda partagé_.
 
 ## Le réseau et Docker

@@ -71,7 +71,7 @@
       "permissions": "Droits",
       "permissionsHelp": "Cochez ce que les membres de ce rôle pourront faire. « Gérer » inclut toujours « consulter ». Vous ne pouvez donner que des droits que vous avez vous-même.",
       "allPermissions": "Tous les droits",
-      "allPermissionsHelp": "Ce rôle reçoit automatiquement tous les droits, y compris ceux des futurs modules du BDE. Pour réserver un module à certains rôles, décochez cette option et choisissez les droits un par un.",
+      "allPermissionsHelp": "Ce rôle reçoit tous les droits, y compris ceux qui seront ajoutés plus tard. Pour en garder certains de côté, décochez cette case et choisissez les droits un par un.",
       "allPermissionsLocked": "Seule une personne qui a elle-même tous les droits peut choisir cette option.",
       "permissionLocked": "Vous n'avez pas ce droit : vous ne pouvez pas le donner.",
       "saving": "Enregistrement…",
@@ -123,9 +123,9 @@
     "logout": "Se déconnecter",
     "errors": {
       "title": "Connexion refusée",
-      "missingProfile": "Votre profil 42 est incomplet (identifiant, campus ou email manquant). Contactez un administrateur.",
-      "campusNotAllowed": "Votre campus 42 ({campus}) n'est pas autorisé à accéder à cette plateforme. Contactez un administrateur si vous pensez qu'il s'agit d'une erreur.",
-      "AccessDenied": "Votre campus 42 n'est pas autorisé à accéder à cette plateforme. Contactez un administrateur si vous pensez qu'il s'agit d'une erreur.",
+      "missingProfile": "Votre profil 42 est incomplet (identifiant, campus ou email manquant). Écrivez à un responsable de votre BDE.",
+      "campusNotAllowed": "Cette plateforme n'est pas ouverte à votre campus 42 ({campus}). Si vous pensez que c'est une erreur, écrivez à un responsable de votre BDE.",
+      "AccessDenied": "Cette plateforme n'est pas ouverte à votre campus 42. Si vous pensez que c'est une erreur, écrivez à un responsable de votre BDE.",
       "Default": "La connexion a échoué. Merci de réessayer.",
       "backToLogin": "Retour à la connexion",
       "oauthRejected": "La plateforme ne peut pas se connecter à 42 : l'identifiant ou la clé secrète de son application ont été refusés. Réessayer ne servira à rien : prévenez un propriétaire du BDE.",
@@ -139,7 +139,7 @@
   },
   "pending": {
     "title": "Votre compte est en attente d'approbation",
-    "description": "Un administrateur doit approuver votre accès avant que vous puissiez utiliser la plateforme. Revenez un peu plus tard.",
+    "description": "Un responsable de votre BDE doit approuver votre demande. Vous n'avez rien d'autre à faire : revenez un peu plus tard, avec le même compte 42.",
     "signedInAs": "Connecté en tant que {name} ({login})"
   },
   "unavailable": {
@@ -150,10 +150,10 @@
     "help": "Si cela dure, prévenez la personne qui gère le serveur de votre BDE."
   },
   "nav": {
-    "dashboard": "Tableau de bord",
+    "dashboard": "Accueil",
     "members": "Membres",
     "roles": "Rôles",
-    "auditLog": "Journal d'audit",
+    "auditLog": "Historique",
     "privacy": "Confidentialité",
     "openMenu": "Ouvrir le menu de navigation",
     "menuTitle": "Navigation",
@@ -168,13 +168,13 @@
     "create": "Créer",
     "rail": {
       "dashboard": "Accueil",
-      "events": "Agenda",
+      "events": "Événements",
       "eventsReview": "À valider",
       "members": "Membres",
       "roles": "Rôles",
-      "auditLog": "Journal",
-      "settings": "Réglages",
-      "notifications": "Messages",
+      "auditLog": "Historique",
+      "settings": "Paramètres",
+      "notifications": "Notifications",
       "eventsIntra": "Intra"
     },
     "notifications": "Notifications",
@@ -182,11 +182,11 @@
     "eventsIntraCount": "{count, plural, =0 {Rien à publier sur l'intra} one {# demande à traiter pour l'intra} other {# demandes à traiter pour l'intra}}"
   },
   "dashboard": {
-    "title": "Tableau de bord",
+    "title": "Accueil",
     "welcome": "Bienvenue, {name}.",
     "empty": {
-      "title": "Aucun module activé",
-      "description": "Le module Événements (calendrier du bureau, rappels, abonnement à l'agenda) est disponible mais pas activé. Un propriétaire peut l'activer dans Paramètres, section Modules.",
+      "title": "Rien n'est encore activé",
+      "description": "Les événements (calendrier du bureau, rappels, lien pour son propre agenda) sont disponibles mais pas activés. Un propriétaire peut les activer dans Paramètres, section Fonctionnalités.",
       "cta": "Gérer les membres"
     },
     "greeting": "Bonjour {name}",
@@ -205,8 +205,8 @@
     }
   },
   "members": {
-    "title": "Gestion des membres",
-    "pendingSection": "En attente d'approbation",
+    "title": "Membres",
+    "pendingSection": "Demandes d'accès à approuver",
     "activeSection": "Membres actifs",
     "approve": "Approuver",
     "reject": "Refuser",
@@ -237,8 +237,8 @@
     },
     "feedRemoval": {
       "title": "{member} a été retiré du BDE",
-      "description": "Un lien d'agenda du BDE est actif. Comme il suffit de le posséder pour lire l'agenda, un ancien membre qui l'aurait copié pourrait continuer à voir les événements confirmés. Nous vous conseillons de générer un nouveau lien : vous devrez alors le coller de nouveau dans l'agenda partagé.",
-      "regenerate": "Générer un nouveau lien",
+      "description": "Le lien d'agenda du BDE est activé : toute personne qui l'a peut lire l'agenda. Un ancien membre qui l'aurait copié continuerait à voir les événements confirmés. Nous vous conseillons de remplacer ce lien : vous devrez alors coller le nouveau dans l'agenda partagé.",
+      "regenerate": "Remplacer le lien",
       "later": "Plus tard"
     },
     "notifications": {
@@ -336,16 +336,16 @@
     }
   },
   "auditLog": {
-    "title": "Journal d'audit",
-    "subtitle": "Lecture seule — visible uniquement par les propriétaires.",
+    "title": "Historique",
+    "subtitle": "Qui a fait quoi, et quand. Seuls les propriétaires voient cette page, et personne ne peut la modifier.",
     "columns": {
       "date": "Date",
-      "actor": "Auteur",
-      "action": "Action",
-      "target": "Cible"
+      "actor": "Qui",
+      "action": "A fait quoi",
+      "target": "Sur quoi"
     },
-    "empty": "Aucun événement enregistré.",
-    "emptyHint": "Les actions des propriétaires et des membres autorisés apparaîtront ici."
+    "empty": "Rien pour l'instant",
+    "emptyHint": "Ce que font les propriétaires et les membres (approuver, valider, modifier…) s'affichera ici."
   },
   "privacy": {
     "title": "Politique de confidentialité",
@@ -360,19 +360,19 @@
         "votre photo de profil",
         "votre campus 42"
       ],
-      "note": "Ces informations sont resynchronisées depuis l'API 42 à chaque connexion."
+      "note": "Ces informations sont mises à jour depuis votre compte 42 à chaque connexion."
     },
     "purpose": {
       "title": "Pourquoi ces données",
-      "description": "Elles servent uniquement à gérer les accès et les activités du bureau : identifier les membres, gérer les rôles et permissions, et assurer un suivi (journal d'audit) des actions sensibles."
+      "description": "Elles servent uniquement à gérer les accès et les activités du bureau : identifier les membres, gérer les rôles et les droits, et garder un historique des actions importantes."
     },
     "retention": {
       "title": "Durée de conservation",
-      "description": "Vos données sont conservées tant que vous êtes membre du BDE. Lorsqu'un administrateur vous retire du bureau, votre compte est supprimé ; certains enregistrements historiques (comme le journal d'audit) conservent votre login en texte, sans lien vers un compte, à des fins de traçabilité. Les événements que vous avez créés, dont vous étiez en charge ou dont vous êtes l'organisateur sur l'intra conservent votre login en texte (le module Événements, s'il est activé). Il en va de même pour les modèles de notification que vous avez modifiés (leurs versions successives) et les personnes que vous avez ajoutées à la liste des mentions. C'est aussi le cas des demandes de publication d'événements sur l'intra que vous avez envoyées ou auxquelles vous avez répondu, et de la copie de ce qui a été publié (qui nomme l'organisateur)."
+      "description": "Vos données sont conservées tant que vous êtes membre du BDE. Lorsqu'un responsable vous retire du BDE, votre compte est supprimé ; certains enregistrements historiques (comme l'historique) conservent votre login en texte, sans lien vers un compte, à des fins de traçabilité. Les événements que vous avez créés, dont vous étiez en charge ou dont vous êtes l'organisateur sur l'intra conservent votre login en texte (si le BDE utilise les événements). Il en va de même pour les modèles de notification que vous avez modifiés (leurs versions successives) et les personnes que vous avez ajoutées à la liste des mentions. C'est aussi le cas des demandes de publication d'événements sur l'intra que vous avez envoyées ou auxquelles vous avez répondu, et de la copie de ce qui a été publié (qui nomme l'organisateur)."
     },
     "rights": {
       "title": "Vos droits",
-      "description": "Vous pouvez à tout moment demander l'accès, la rectification ou la suppression de vos données auprès d'un administrateur ou propriétaire du bureau. Vous pouvez aussi exporter vous-même une copie de vos données ci-dessous."
+      "description": "Vous pouvez à tout moment demander l'accès, la rectification ou la suppression de vos données à un responsable de votre BDE. Vous pouvez aussi exporter vous-même une copie de vos données ci-dessous."
     },
     "cookies": {
       "title": "Cookies",
@@ -380,7 +380,7 @@
     },
     "contact": {
       "title": "Contact",
-      "description": "Pour toute question, contactez un administrateur ou propriétaire de {bdeName}.",
+      "description": "Pour toute question, écrivez à un responsable de {bdeName}.",
       "withAddress": "Pour toute question ou pour exercer vos droits, écrivez à"
     },
     "export": {
@@ -394,7 +394,7 @@
     },
     "calendar": {
       "title": "Lien d'agenda personnel",
-      "description": "Si le module Événements est activé, un lien d'abonnement personnel (un code aléatoire) est créé pour votre agenda. Quiconque possède ce lien peut lire les événements que vous avez le droit de voir : ne le partagez pas. Vous pouvez le remplacer à tout moment depuis « Mon profil » ; il cesse de fonctionner si votre compte est supprimé."
+      "description": "Si le BDE utilise les événements, un lien personnel (un code tiré au hasard) est créé pour votre agenda. Toute personne qui a ce lien peut lire les événements que vous avez le droit de voir : ne le partagez pas. Vous pouvez le remplacer à tout moment depuis « Mon profil » ; il cesse de fonctionner si votre compte est supprimé."
     }
   },
   "events": {
@@ -538,9 +538,9 @@
       "authorValidated": "votre proposition a été validée."
     },
     "title": "Événements",
-    "subtitle": "Le calendrier interne du bureau : planifiez et organisez les événements du BDE.",
+    "subtitle": "Tous les événements du BDE, mois par mois ou en liste.",
     "new": "Nouvel événement",
-    "recurring": "Événement récurrent",
+    "recurring": "Événement qui se répète",
     "status": {
       "DRAFT": "Brouillon",
       "CONFIRMED": "Confirmé",
@@ -571,14 +571,14 @@
       "allAssignees": "Tous les membres",
       "allSchoolYears": "Toutes les années",
       "apply": "Filtrer",
-      "reset": "Réinitialiser"
+      "reset": "Effacer les filtres"
     },
     "empty": {
       "title": "Aucun événement à venir",
       "description": "Les prochains événements du bureau apparaîtront ici dès qu'ils seront confirmés.",
       "descriptionManager": "Créez le premier événement du bureau : gardez-le en brouillon le temps de l'organiser, puis confirmez-le pour prévenir les membres.",
       "filteredTitle": "Aucun événement ne correspond",
-      "filteredDescription": "Essayez d'élargir ou de réinitialiser les filtres.",
+      "filteredDescription": "Choisissez d'autres filtres, ou effacez-les.",
       "monthTitle": "Rien de prévu ce mois-ci",
       "monthDescription": "Aucun événement sur cette période. Passez au mois suivant ou à la vue liste."
     },
@@ -595,15 +595,15 @@
       "repeats": "Répétition",
       "where": "Lieu",
       "inCharge": "En charge",
-      "noneInCharge": "Personne n'est assigné pour l'instant",
+      "noneInCharge": "Personne pour l'instant",
       "description": "Description",
       "meta": "Créé par {author} · année scolaire {schoolYear}",
       "occurrences": {
-        "title": "Occurrences à venir",
-        "allPast": "Toutes les occurrences de cette série sont passées.",
+        "title": "Prochaines dates",
+        "allPast": "Toutes les dates de cette série sont passées.",
         "restore": "Rétablir",
-        "truncated": "{count, plural, one {# autre occurrence non affichée} other {# autres occurrences non affichées}}.",
-        "past": "{count, plural, one {# occurrence passée} other {# occurrences passées}}."
+        "truncated": "{count, plural, one {# autre date non affichée} other {# autres dates non affichées}}.",
+        "past": "{count, plural, one {# date passée} other {# dates passées}}."
       },
       "delete": {
         "button": "Supprimer l'événement",
@@ -623,19 +623,19 @@
       "occurrenceEdited": "Modifiée",
       "restoreDate": "Rétablir cette date",
       "review": {
-        "propose": "Proposer à la validation",
+        "propose": "Envoyer la proposition",
         "withdraw": "Retirer la proposition",
         "approve": "Valider",
         "refuse": "Refuser",
         "proposedTitle": "En attente de validation",
-        "proposedAuthor": "Vous avez proposé cet événement : un validateur va le valider ou le refuser. Vous pouvez encore le modifier ou retirer votre proposition.",
-        "proposedValidator": "{author} propose cet événement. Validez-le pour le publier, ou refusez-le avec un commentaire.",
+        "proposedAuthor": "Votre proposition est envoyée. Une personne qui valide les événements va la valider ou la refuser. D'ici là, vous pouvez encore la modifier ou la retirer.",
+        "proposedValidator": "{author} propose cet événement. Validez-le pour que tous les membres le voient, ou refusez-le en disant ce qu'il faut changer.",
         "proposedOn": "Proposé le {date}.",
         "refusedTitle": "Refusé par {reviewer} le {date}",
         "refusedHintAuthor": "Modifiez l'événement pour tenir compte de ce commentaire, puis proposez-le de nouveau.",
         "refusedHintValidator": "{author} peut le modifier et le proposer de nouveau.",
-        "lockedTitle": "Cet événement est publié",
-        "lockedBody": "Seul un validateur peut modifier un événement publié. Pour corriger quelque chose, demandez à l'un d'eux.",
+        "lockedTitle": "Cet événement est confirmé",
+        "lockedBody": "Tous les membres le voient : seule une personne qui valide les événements peut encore le modifier. Pour corriger quelque chose, demandez-lui.",
         "approveDialog": {
           "title": "Valider cette proposition ?",
           "confirm": "Valider"
@@ -649,9 +649,9 @@
         }
       },
       "intra": {
-        "title": "Intra 42",
+        "title": "Informations pour l'intra 42",
         "hours": "{count, plural, =0 {Jusqu'au début} one {# heure avant le début} other {# heures avant le début}}",
-        "missing": "Les champs de l'intra ne sont pas renseignés. Modifiez l'événement pour les compléter : il ne peut pas être confirmé sans eux."
+        "missing": "Il manque les informations pour l'intra. Modifiez l'événement pour les compléter : il ne peut pas être confirmé sans elles."
       }
     },
     "form": {
@@ -663,14 +663,13 @@
         "date": "L'original : {date}. Choisissez le début de la copie : la fin suit, avec la même durée. Les membres ne sont prévenus qu'à la confirmation.",
         "series": "La répétition n'est pas copiée : la copie est un événement simple, sauf si vous en choisissez une."
       },
-      "create": "Créer l'événement",
       "save": "Enregistrer",
       "saving": "Enregistrement…",
       "cancel": "Annuler",
       "title": "Titre",
       "category": "Catégorie",
-      "status": "Statut",
-      "statusHelp": "Un brouillon n'est visible que du bureau. Confirmer prévient tous les membres.",
+      "status": "Que faire de cet événement ?",
+      "statusHelp": "Un brouillon n'est visible que du bureau. Confirmer prévient les membres.",
       "startsAt": "Début",
       "endsAt": "Fin",
       "timeZoneHelp": "Heures dans le fuseau du BDE ({timeZone}).",
@@ -689,7 +688,7 @@
         "tooManyOccurrences": "Cette série contient trop de dates (400 au maximum). Raccourcissez-la.",
         "intervalInvalid": "L'intervalle doit être un nombre entier de 1 à 99.",
         "weekdaysRequired": "Choisissez au moins un jour de la semaine.",
-        "countInvalid": "Indiquez un nombre d'occurrences entre 1 et 400.",
+        "countInvalid": "Indiquez un nombre de fois entre 1 et 400.",
         "monthlyUnavailable": "Ce choix n'existe pas pour cette date.",
         "tooMany": "Il y a trop de mots-clés (20 au maximum).",
         "tooBig": "Cette valeur est trop grande."
@@ -700,7 +699,7 @@
       },
       "requiredLegend": "* Champ obligatoire",
       "optional": "facultatif",
-      "statusHelpProposer": "Un brouillon n'est visible que de vous et des validateurs. Une proposition est envoyée aux validateurs, qui la publient ou la refusent avec un commentaire.",
+      "statusHelpProposer": "Une proposition est envoyée aux personnes qui valident les événements : elles la valident, ou vous disent ce qu'il faut changer. Un brouillon attend que vous l'envoyiez.",
       "markdown": {
         "write": "Écrire",
         "preview": "Aperçu",
@@ -737,10 +736,10 @@
         }
       },
       "intra": {
-        "title": "Publication sur l'intra 42",
-        "description": "Le staff de l'école utilise ces champs pour publier l'événement sur l'intra.",
-        "legacy": "Cet événement date d'avant la publication sur l'intra. Renseignez ces champs pour pouvoir le confirmer : le staff les copiera sur l'intra.",
-        "seriesHint": "Ces champs valent pour toute la série : ils sont enregistrés avec « celui-ci et les suivants ».",
+        "title": "Informations pour l'intra 42",
+        "description": "Le staff de l'école les recopie pour annoncer l'événement sur l'intra.",
+        "legacy": "Cet événement a été créé avant que ces informations soient demandées. Complétez-les pour pouvoir le confirmer.",
+        "seriesHint": "Ces informations valent pour toutes les dates : elles sont enregistrées avec « celui-ci et les suivants ».",
         "organizer": "Login de l'organisateur",
         "organizerHelp": "Prérempli avec le login de l'auteur, modifiable.",
         "audience": "Disponible pour",
@@ -755,12 +754,22 @@
         "no": "Non",
         "kind": "Genre",
         "kindPlaceholder": "Choisir un genre",
-        "unsubscribe": "Délai avant de ne plus pouvoir se désinscrire (heures)",
-        "unsubscribeHelp": "Nombre d'heures avant le début, après lesquelles on ne peut plus se désinscrire.",
+        "unsubscribe": "Dernier moment pour se désinscrire (heures avant le début)",
+        "unsubscribeHelp": "Par exemple 12 : on peut se désinscrire jusqu'à 12 heures avant le début.",
         "keywords": "Mots-clés",
         "keywordsPlaceholder": "Ajouter un mot-clé",
         "keywordsHelp": "Entrée ou virgule pour ajouter ; {max} au plus.",
         "keywordRemove": "Retirer le mot-clé {word}"
+      },
+      "submit": {
+        "DRAFT": "Enregistrer le brouillon",
+        "PROPOSED": "Envoyer la proposition",
+        "CONFIRMED": "Créer et confirmer"
+      },
+      "statusOptions": {
+        "DRAFT": "Brouillon : pas encore visible des membres",
+        "PROPOSED": "Proposition : à faire valider",
+        "CONFIRMED": "Confirmé : visible de tous les membres"
       }
     },
     "dashboard": {
@@ -773,10 +782,10 @@
       "open": "Agenda partagé",
       "back": "Tous les événements",
       "title": "Agenda partagé du BDE",
-      "subtitle": "Un seul lien pour tout le BDE, à coller une fois dans l'agenda partagé du bureau (Google Agenda, Outlook, Apple Calendar). Il se met ensuite à jour tout seul. Les liens personnels de chaque membre ne changent pas.",
+      "subtitle": "Un seul lien pour tout le BDE, à coller une fois dans l'agenda partagé du bureau (Google Agenda, Outlook, Apple Calendar) : les événements s'y ajoutent ensuite tout seuls. Le lien personnel de chaque membre ne change pas.",
       "status": {
         "enabled": "Le lien du BDE est activé. Copiez-le puis collez-le dans l'agenda partagé.",
-        "regenerated": "Nouveau lien généré. L'ancien lien ne fonctionne plus : collez le nouveau dans l'agenda partagé.",
+        "regenerated": "Le lien a été remplacé. L'ancien ne fonctionne plus : collez le nouveau dans l'agenda partagé.",
         "disabled": "Le lien du BDE est désactivé. L'ancien lien ne fonctionne plus."
       },
       "inactive": {
@@ -785,22 +794,22 @@
         "enable": "Activer le lien du BDE"
       },
       "active": {
-        "title": "Lien d'abonnement du BDE",
+        "title": "Lien d'agenda du BDE",
         "description": "Collez ce lien dans l'agenda partagé du BDE : les événements s'y mettent à jour automatiquement.",
-        "linkLabel": "Lien d'abonnement du BDE",
+        "linkLabel": "Lien d'agenda du BDE",
         "confirmedOnly": "Ce lien contient uniquement les événements confirmés et non annulés. Jamais de brouillon.",
-        "guide": "Google peut mettre plusieurs heures à rafraîchir un agenda abonné : c'est normal.",
-        "limit": "Ce lien alimente un agenda, mais il ne décide pas de qui peut consulter cet agenda. Si vous le collez dans un agenda partagé (par exemple un Google Agenda du BDE), les personnes qui y ont accès, y compris d'anciens membres, se gèrent dans Google (ou Outlook, Apple), pas dans cette plateforme. Générer un nouveau lien empêche seulement l'ancien lien de continuer à fonctionner."
+        "guide": "Google peut mettre plusieurs heures à afficher un changement : c'est normal.",
+        "limit": "Ce lien remplit un agenda, mais ne décide pas de qui peut le lire. Si vous le collez dans un agenda partagé (par exemple un Google Agenda du BDE), c'est dans Google (ou Outlook, Apple) que vous retirez l'accès d'un ancien membre, pas ici. Remplacer le lien empêche seulement l'ancien de fonctionner."
       },
       "regenerate": {
-        "summary": "Générer un nouveau lien",
-        "warning": "L'ancien lien cesse de fonctionner immédiatement. Vous devrez coller le nouveau lien dans l'agenda partagé (et retirer l'ancien abonnement), sinon l'agenda ne se mettra plus à jour.",
-        "confirm": "Générer un nouveau lien",
-        "title": "Générer un nouveau lien ?"
+        "summary": "Remplacer le lien",
+        "warning": "L'ancien lien cesse de fonctionner immédiatement. Collez le nouveau dans l'agenda partagé et retirez l'ancien, sinon l'agenda ne se mettra plus à jour.",
+        "confirm": "Remplacer le lien",
+        "title": "Remplacer le lien ?"
       },
       "disable": {
         "summary": "Désactiver le lien",
-        "warning": "Le lien cesse de fonctionner immédiatement et l'agenda abonné ne se mettra plus à jour. Vous pourrez activer un nouveau lien plus tard.",
+        "warning": "Le lien cesse de fonctionner immédiatement, et l'agenda où il est collé ne se mettra plus à jour. Vous pourrez en activer un nouveau plus tard.",
         "confirm": "Désactiver le lien",
         "title": "Désactiver le lien ?"
       }
@@ -810,7 +819,7 @@
       "occurrenceGone": "Cette date n'existe plus : la série a été modifiée entre-temps. Voici l'état à jour.",
       "seriesBusy": "Quelqu'un d'autre modifiait cette série au même moment : rien n'a été changé. Voici l'état à jour, vous pouvez recommencer.",
       "alreadyReviewed": "Quelqu'un d'autre a déjà répondu à cette proposition. Voici son état actuel.",
-      "intraFieldsMissing": "Cet événement ne peut pas être confirmé : il lui manque les champs de l'intra. Modifiez-le pour les renseigner, puis confirmez-le.",
+      "intraFieldsMissing": "Cet événement ne peut pas être confirmé : il manque les informations pour l'intra. Modifiez-le pour les compléter, puis confirmez-le.",
       "changedMeanwhile": "La proposition a été modifiée par son auteur pendant votre lecture : rien n'a été validé ni refusé. Relisez-la ci-dessous, puis répondez."
     },
     "scope": {
@@ -883,8 +892,8 @@
         "endUntil": "Le",
         "endCount": "Après",
         "untilLabel": "Date de fin (ce jour est inclus)",
-        "countLabel": "Nombre d'occurrences",
-        "countUnit": "{count, plural, one {occurrence} other {occurrences}}",
+        "countLabel": "Nombre de fois",
+        "countUnit": "fois",
         "limit": "Au plus {max} dates pour un événement : au-delà, coupez la série en deux.",
         "customLegend": "Répétition personnalisée",
         "every": "Répéter tous les",
@@ -933,14 +942,14 @@
       },
       "list": {
         "title": "À publier sur l'intra",
-        "subtitle": "Les événements du BDE à publier sur l'intra 42, dans l'ordre où ils ont été demandés. Ouvrez-en un pour recopier ses champs sur l'intra, puis répondez.",
+        "subtitle": "Les événements du BDE à annoncer sur l'intra 42, dans l'ordre où ils ont été demandés. Ouvrez-en un, recopiez ses informations sur l'intra, puis dites que c'est fait.",
         "subtitleReadOnly": "Où en est la publication de chaque événement sur l'intra 42. Vous suivez ces demandes sans pouvoir y répondre.",
         "emptyTitle": "Aucune demande",
         "emptyDescription": "Les demandes apparaissent ici dès qu'un événement est confirmé, ou qu'on en demande une.",
         "nothingWaitingTitle": "Rien à traiter",
         "nothingWaitingDescription": "Toutes les demandes ont reçu une réponse. Les nouvelles arriveront ici.",
-        "waiting": "À traiter",
-        "answered": "Déjà traités",
+        "waiting": "À faire",
+        "answered": "Déjà faits",
         "moreDates": "{count, plural, one {(+ # autre date)} other {(+ # autres dates)}}",
         "sentBy": "Demandé par {login} le {date}",
         "outdatedNote": "L'événement a changé depuis sa publication : l'intra est à mettre à jour.",
@@ -953,13 +962,13 @@
         "refusedBy": "Refusé par {login}",
         "publishedBy": "Publié sur l'intra par {login} le {date}.",
         "openOnIntra": "Voir sur l'intra",
-        "publish": "Publié sur l'intra",
+        "publish": "J'ai publié l'événement sur l'intra",
         "publishDialog": {
-          "title": "Publié sur l'intra ?",
-          "body": "La demande est marquée comme publiée, et l'auteur en est prévenu (selon les notifications cochées). Si l'événement change ensuite, elle repasse à « À mettre à jour » dans votre liste, et vous en êtes prévenu.",
+          "title": "L'événement est-il sur l'intra ?",
+          "body": "Il passe dans « Déjà faits », et la personne qui l'a demandé est prévenue si le BDE l'a prévu. S'il change ensuite, il revient dans « À faire ».",
           "address": "Adresse sur l'intra (facultatif)",
           "addressHint": "Un lien https vers l'événement sur l'intra (intra.42.fr), si vous voulez le garder.",
-          "confirm": "Oui, publié"
+          "confirm": "Oui, il y est"
         },
         "refuse": "Refuser",
         "refuseDialog": {
@@ -969,7 +978,7 @@
           "commentHint": "Dites ce qu'il faut changer pour que vous puissiez publier l'événement.",
           "confirm": "Refuser la demande"
         },
-        "updated": "Intra mis à jour",
+        "updated": "J'ai mis l'intra à jour",
         "updatedDialog": {
           "title": "L'intra est-il à jour ?",
           "body": "Confirmez que l'événement de l'intra reprend maintenant les valeurs affichées ci-dessous.",
@@ -986,8 +995,8 @@
           "added": "Dates à ajouter à l'intra",
           "edited": "Dates dont le texte a changé"
         },
-        "copyTitle": "À copier dans l'intra",
-        "copyIntro": "Recopiez les champs un par un sur l'intra. Les dates sont au format JJ/MM/AAAA et les heures en HH:mm, dans le fuseau horaire du BDE.",
+        "copyTitle": "À recopier sur l'intra",
+        "copyIntro": "Recopiez ces informations une par une sur l'intra. Les dates et les heures sont celles du BDE.",
         "dates": "{count, plural, one {# date} other {# dates}}",
         "dateNumber": "Date {number}",
         "ownValues": "Propre à cette date :"
@@ -1007,7 +1016,7 @@
         "gone": "Cette demande n'existe plus : l'événement a été remis en brouillon, supprimé ou n'a plus de date publiée.",
         "alreadyAnswered": "Quelqu’un a déjà répondu à cette demande. Voici son état actuel.",
         "changedMeanwhile": "L'événement a changé pendant que vous aviez la page ouverte : rien n'a été enregistré. Vérifiez les valeurs ci-dessous, puis répondez à nouveau.",
-        "notPublishable": "Cet événement ne peut pas être demandé : il n'a pas de date confirmée ou il lui manque les champs de l'intra.",
+        "notPublishable": "Cet événement ne peut pas être demandé : il n'a pas de date confirmée, ou il manque les informations pour l'intra.",
         "alreadyRequested": "Une demande existe déjà pour cet événement.",
         "busy": "Quelqu'un d'autre modifiait cet événement au même moment : rien n'a été enregistré. Vous pouvez réessayer."
       }
@@ -1018,19 +1027,19 @@
     "title": "Mon profil",
     "subtitle": "Vos informations de compte et vos réglages personnels.",
     "calendar": {
-      "title": "Synchroniser avec mon agenda",
-      "description": "Ajoutez ce lien à Google Agenda, Outlook ou Apple Calendar : les événements du BDE s'y mettent à jour automatiquement.",
-      "linkLabel": "Lien d'abonnement personnel à l'agenda",
+      "title": "Voir les événements dans mon agenda",
+      "description": "Collez ce lien une seule fois dans Google Agenda, Outlook ou Apple Calendar : les événements du BDE s'y affichent et se mettent à jour tout seuls.",
+      "linkLabel": "Mon lien d'agenda personnel",
       "copy": "Copier",
       "copied": "Copié",
       "google": "Google Agenda : « Autres agendas » → « À partir de l'URL », puis collez le lien.",
       "outlook": "Outlook : « Ajouter un calendrier » → « S'abonner à partir du web », puis collez le lien.",
       "apple": "Apple Calendar : Fichier → « Nouvel abonnement à un calendrier », puis collez le lien.",
       "regenerate": {
-        "summary": "Générer un nouveau lien",
+        "summary": "Remplacer le lien",
         "warning": "L'ancien lien cessera de fonctionner immédiatement. Vous devrez ajouter le nouveau lien dans votre application d'agenda.",
-        "confirm": "Générer un nouveau lien",
-        "title": "Générer un nouveau lien ?"
+        "confirm": "Remplacer le lien",
+        "title": "Remplacer le lien ?"
       },
       "privacy": "Ce lien est personnel : toute personne qui le possède peut lire les événements que vous avez le droit de voir. Ne le partagez pas. Il cesse de fonctionner si vous quittez le BDE."
     },
@@ -1062,7 +1071,7 @@
       "notifications": {
         "templates": {
           "label": "Personnaliser les notifications",
-          "description": "Changer ce que disent les cartes, les messages Slack et les e-mails et leur apparence, et choisir qui ils mentionnent."
+          "description": "Changer le texte et l'apparence des messages envoyés (Discord, Slack, e-mail), et choisir qui ils mentionnent."
         }
       },
       "roles": {
@@ -1074,15 +1083,15 @@
       "events": {
         "view": {
           "label": "Consulter les événements",
-          "description": "Voir le calendrier des événements confirmés et s'y abonner."
+          "description": "Voir les événements confirmés, et les ajouter à son propre agenda."
         },
         "shared_calendar": {
           "label": "Gérer l'agenda partagé",
-          "description": "Créer, renouveler ou désactiver le lien d'agenda commun du BDE."
+          "description": "Activer, remplacer ou désactiver le lien d'agenda commun du BDE."
         },
         "propose": {
           "label": "Proposer des événements",
-          "description": "Créer des événements qui attendent la validation d'un validateur, et modifier les siens tant qu'ils ne sont pas publiés."
+          "description": "Proposer un événement à ceux qui les valident, et modifier les siens tant qu'ils ne sont pas confirmés."
         },
         "validate": {
           "label": "Valider les événements",
@@ -1090,7 +1099,7 @@
         },
         "intra_publish": {
           "label": "Publier sur l'intra",
-          "description": "Voir les demandes de publication, copier leurs champs dans l'intra et répondre (publié ou refusé). Ne donne ni le calendrier, ni les membres, ni les réglages. Demande que la publication sur l'intra soit activée (Paramètres, Événements)."
+          "description": "Pour le staff de l'école : voir les événements à annoncer sur l'intra 42, recopier leurs informations et dire que c'est fait. Ne donne accès à rien d'autre. Ne sert que si la publication sur l'intra est activée (Paramètres, Événements)."
         },
         "intra_view": {
           "label": "Suivre les publications sur l'intra",
@@ -1105,15 +1114,15 @@
     "generic": {
       "view": {
         "label": "Consulter : {module}",
-        "description": "Voir le contenu du module {module}."
+        "description": "Voir tout ce qui concerne : {module}."
       },
       "manage": {
         "label": "Gérer : {module}",
-        "description": "Créer, modifier et supprimer dans le module {module}."
+        "description": "Créer, modifier et supprimer dans : {module}."
       },
       "extra": {
         "label": "{module} : {name}",
-        "description": "Droit supplémentaire du module {module}."
+        "description": "Un droit en plus, pour : {module}."
       }
     }
   },
@@ -1124,11 +1133,11 @@
     },
     "error": {
       "title": "Quelque chose s'est mal passé",
-      "description": "Une erreur est survenue de notre côté. Vos données n'ont pas été perdues. Vous pouvez réessayer, ou revenir au tableau de bord.",
+      "description": "Une erreur est survenue de notre côté. Vos données n'ont pas été perdues. Vous pouvez réessayer, ou revenir à l'accueil.",
       "reference": "Référence de l'erreur : {digest}",
       "retry": "Réessayer"
     },
-    "backToDashboard": "Retour au tableau de bord"
+    "backToDashboard": "Retour à l'accueil"
   },
   "confirmDialog": {
     "cancel": "Annuler",
@@ -1163,7 +1172,7 @@
         "Application 42",
         "Campus",
         "Propriétaires",
-        "Modules",
+        "Fonctionnalités",
         "Notifications",
         "Récapitulatif"
       ]
@@ -1264,10 +1273,10 @@
       "hint": "Vous pourrez en ajouter d'autres plus tard."
     },
     "modules": {
-      "title": "Modules",
+      "title": "Fonctionnalités",
       "description": "Choisissez ce que la plateforme propose dès le départ. Vous pourrez le changer plus tard.",
       "eventsTitle": "Événements",
-      "eventsBody": "Calendrier du BDE, rappels la veille, abonnement à l'agenda."
+      "eventsBody": "Calendrier du BDE, rappels la veille, lien à ajouter à son propre agenda."
     },
     "notifications": {
       "title": "Notifications",
@@ -1282,18 +1291,18 @@
       "channelBodies": {
         "discord": "Un message dans un salon de votre serveur.",
         "slack": "Un message dans un canal de votre espace de travail.",
-        "email": "Des e-mails envoyés par votre serveur d'envoi (SMTP)."
+        "email": "Des e-mails envoyés par la messagerie du BDE."
       },
       "configured": "Configuré",
       "notConfigured": "Non configuré",
       "removeChannel": "Retirer {channel}",
       "removalPending": "{channel} sera retiré à l’enregistrement : ses cases seront décochées.",
       "undoRemoval": "Garder {channel}",
-      "discordLabel": "Adresse du webhook Discord",
-      "discordHelp": "Dans Discord : Paramètres du salon, Intégrations, Webhooks, Nouveau webhook, puis « Copier l'URL du webhook ».",
-      "slackLabel": "Adresse du webhook Slack",
-      "slackHelp": "Créez une application Slack, activez les « Incoming Webhooks » et copiez l'adresse du webhook (voir la documentation des notifications).",
-      "smtpHost": "Serveur SMTP",
+      "discordLabel": "Lien du salon Discord",
+      "discordHelp": "Il permet à la plateforme d'écrire dans ce salon. Dans Discord : Paramètres du salon, Intégrations, Webhooks, Nouveau webhook, puis « Copier l'URL du webhook ».",
+      "slackLabel": "Lien du canal Slack",
+      "slackHelp": "Il permet à la plateforme d'écrire dans ce canal. Créez une application Slack, activez les « Incoming Webhooks » et copiez l'adresse donnée (voir la documentation des notifications).",
+      "smtpHost": "Serveur d'envoi (SMTP)",
       "smtpPort": "Port",
       "smtpUser": "Identifiant (facultatif)",
       "smtpPassword": "Mot de passe (facultatif)",
@@ -1415,7 +1424,7 @@
       "signIn": "Se connecter avec 42",
       "tipsTitle": "À faire maintenant",
       "tipBackground": "Si vous avez lancé « docker compose up » sans « -d », appuyez sur Ctrl+C dans le terminal, puis lancez « docker compose up -d » : la plateforme tournera en arrière-plan.",
-      "tipBackup": "Sauvegardez le volume « secrets » avec ./scripts/backup.sh : sans lui, les secrets enregistrés ne peuvent plus être déchiffrés après une restauration."
+      "tipBackup": "Faites une première sauvegarde avec ./scripts/backup.sh et gardez-la ailleurs que sur ce serveur : elle contient les clés sans lesquelles les mots de passe enregistrés seraient à ressaisir."
     },
     "test": {
       "message": "Message de test de {name}. Si vous le lisez, ce canal fonctionne.",
@@ -1450,8 +1459,8 @@
       "login": "Un login 42 s'écrit avec des lettres, des chiffres et des tirets (40 caractères au plus).",
       "loginMissing": "Ce login n'existe pas sur l'intra 42.",
       "noOwner": "Ajoutez au moins un propriétaire.",
-      "discord": "Ce n'est pas une adresse de webhook Discord (https://discord.com/api/webhooks/…).",
-      "slack": "Ce n'est pas une adresse de webhook Slack (https://hooks.slack.com/services/…).",
+      "discord": "Ce n'est pas le lien d'un salon Discord (https://discord.com/api/webhooks/…).",
+      "slack": "Ce n'est pas le lien d'un canal Slack (https://hooks.slack.com/services/…).",
       "smtpHost": "Ce n'est pas un nom de serveur (exemples : smtp.mon-ecole.fr, mailpit, 192.168.1.10). Lettres, chiffres, points et tirets, sans espace.",
       "smtpHostScheme": "Écrivez seulement le nom du serveur, sans « smtp:// » ni « https:// ».",
       "smtpHostPath": "Écrivez seulement le nom du serveur : retirez le chemin ou tout ce qui suit un « / ».",
@@ -1486,21 +1495,21 @@
   },
   "settings": {
     "title": "Paramètres",
-    "subtitle": "Les réglages de la plateforme, réservés aux propriétaires. Un changement enregistré s'applique tout de suite, sans redémarrage, et est inscrit au journal d'audit.",
+    "subtitle": "Les réglages de la plateforme, réservés aux propriétaires. Ce que vous enregistrez s'applique tout de suite, et apparaît dans l'historique.",
     "saved": "Enregistré",
-    "since": "Réglages enregistrés dans la base de données, installés le {date}.",
+    "since": "Plateforme installée le {date}.",
     "readOnly": {
       "title": "Les réglages sont encore dans des fichiers",
       "body": "Cette plateforme lit encore ses réglages dans bde.config.yml et .env, qui ne sont pas complets : ils ne peuvent pas être modifiés ici. Une fois ces fichiers complétés et la plateforme relancée, ils sont copiés dans la base de données et cette page devient utilisable (voir le guide de configuration)."
     },
     "backups": {
       "title": "Sauvegardes",
-      "description": "La plateforme se sauvegarde toute seule chaque nuit à 3 h (l’heure de votre BDE), sans que personne n’ait rien à faire. Chaque sauvegarde est un seul fichier qui contient la base de données et le logo, et elle est vérifiée juste après avoir été faite. Elle ne contient pas les clés de la plateforme : aucun fichier gardé sur le serveur n’en porte en clair.",
+      "description": "Chaque nuit à 3 h, la plateforme fait une copie de toutes ses données et vérifie que cette copie fonctionne. Vous n'avez rien à faire.",
       "last": {
         "title": "Dernière sauvegarde",
         "size": "{size}",
-        "restored": "Vérifiée : remise dans une base de contrôle, et ses réglages chiffrés ouverts avec les clés de la plateforme.",
-        "read": "Vérifiée : ouverte et comparée à son manifeste. (Ce serveur de base de données ne laisse pas la plateforme créer une base de contrôle.)",
+        "restored": "Vérifiée : la copie s'ouvre et peut être remise en place.",
+        "read": "Vérifiée : la copie s'ouvre et elle est complète.",
         "unknown": "Vérifiée au moment où elle a été faite.",
         "none": "Aucune sauvegarde pour l’instant",
         "noneBody": "La première est faite cette nuit à 3 h. Vous pouvez aussi en faire une tout de suite, ci-dessous."
@@ -1535,9 +1544,9 @@
         "space": "il n’y a pas assez de place sur le disque des sauvegardes.",
         "dump": "la base de données n’a pas pu être exportée.",
         "secrets": "les clés n’ont pas pu être lues.",
-        "archive": "l’archive n’a pas pu être écrite.",
-        "verify-archive": "le fichier écrit n’est pas ce que dit son manifeste.",
-        "verify-restore": "l’export ne se charge pas dans une base de contrôle.",
+        "archive": "le fichier de sauvegarde n’a pas pu être écrit.",
+        "verify-archive": "le fichier écrit est incomplet ou abîmé.",
+        "verify-restore": "la copie n’a pas pu être remise en place pendant la vérification.",
         "verify-secrets": "les clés de la plateforme n’ouvrent pas les réglages chiffrés de la copie.",
         "unexpected": "une erreur inattendue (voir les journaux).",
         "lock": "une autre sauvegarde était en cours."
@@ -1582,15 +1591,15 @@
           "tooShort": "La phrase de passe doit avoir au moins 12 caractères.",
           "tooLong": "La phrase de passe doit avoir 200 caractères au plus.",
           "mismatch": "Les deux phrases de passe ne sont pas les mêmes.",
-          "missing": "Cette sauvegarde n’existe plus (supprimée par la rotation ?). Rechargez la page.",
+          "missing": "Cette sauvegarde n’existe plus (les plus anciennes sont supprimées toutes seules). Rechargez la page.",
           "generic": "Le fichier n’a pas pu être préparé. Réessayez."
         }
       },
       "keysNote": {
-        "title": "Pour tout restaurer sans ressaisir vos secrets",
-        "body": "Téléchargez régulièrement une sauvegarde (bouton « Télécharger » ci-dessous) et gardez-la ailleurs que sur ce serveur, avec sa phrase de passe. Elle est la seule à porter les clés : sur un serveur neuf, elle restaure tout. Sans elle, une restauration sur un autre serveur remet la base mais vous demande de ressaisir la clé de l’application 42, le mot de passe du serveur d’e-mail et les webhooks, et tout le monde doit se reconnecter."
+        "title": "Gardez une sauvegarde ailleurs que sur ce serveur",
+        "body": "Téléchargez-en une de temps en temps (bouton « Télécharger » ci-dessous) et gardez-la avec sa phrase de passe. C’est la seule qui remet tout en place sur un autre serveur : sans elle, il faut ressaisir la clé de l’application 42, le mot de passe de l’e-mail et les liens Discord et Slack, et tout le monde doit se reconnecter."
       },
-      "where": "Les sauvegardes sont dans le dossier « backups/auto » à côté de docker-compose.yml sur le serveur (BDE_BACKUP_DIR), hors des volumes de Docker : elles survivent à « docker compose down -v ». Elles sont sur le même disque que la plateforme : copiez-les ailleurs de temps en temps.",
+      "where": "Sur le serveur, les sauvegardes sont dans le dossier « backups/auto », à côté de docker-compose.yml (réglage BDE_BACKUP_DIR). Il est sur le même disque que la plateforme.",
       "notTold": "Aucun message ne prévient les propriétaires si une sauvegarde échoue : choisissez un canal pour « Sauvegarde échouée » et « Aucune sauvegarde depuis 2 jours » sur la page Notifications. Sans cela, ils ne le voient qu'ici."
     },
     "oauthRejected": {
@@ -1606,7 +1615,7 @@
     },
     "owners": {
       "title": "Propriétaires",
-      "description": "Les propriétaires ont tous les droits : membres, rôles, réglages, journal d'audit. Ajouter ou retirer un propriétaire prend effet immédiatement.",
+      "description": "Les propriétaires ont tous les droits : membres, rôles, paramètres, historique. Ajouter ou retirer un propriétaire prend effet immédiatement.",
       "you": "vous",
       "cannotRemoveSelf": "Vous ne pouvez pas vous retirer vous-même : demandez à un autre propriétaire.",
       "loginLabel": "Ajouter un propriétaire (login 42)",
@@ -1616,7 +1625,7 @@
       "listTitle": "Propriétaires actuels",
       "remove": "Retirer {login}",
       "addTitle": "Ajouter {login} comme propriétaire ?",
-      "addBody": "Cette personne aura tous les droits sur la plateforme, dès maintenant : membres, rôles, réglages et journal d'audit.",
+      "addBody": "Cette personne aura tous les droits sur la plateforme, dès maintenant : membres, rôles, paramètres et historique.",
       "addBodyUnverified": "42 n'a pas pu confirmer que ce login existe. Vérifiez l'orthographe : un login erroné ne pourrait jamais se connecter, et vous croiriez que quelqu'un a tous les droits. Cette personne aura tous les droits dès maintenant.",
       "addConfirm": "Ajouter comme propriétaire",
       "removeTitle": "Retirer {login} des propriétaires ?",
@@ -1665,17 +1674,17 @@
     "version": "Version de la plateforme : {version}",
     "updates": {
       "title": "Nouvelles versions",
-      "description": "Les propriétaires peuvent être prévenus, sur le tableau de bord et sur cette page, quand une nouvelle version de la plateforme est publiée.",
+      "description": "Les propriétaires peuvent être prévenus, à l'accueil et sur cette page, quand une nouvelle version de la plateforme est publiée.",
       "checkTitle": "Me prévenir des nouvelles versions",
-      "checkBody": "La plateforme demande à GitHub la dernière version publiée, au plus toutes les quelques heures et seulement quand un propriétaire ouvre le tableau de bord ou cette page. La demande ne transporte rien de votre BDE ni de ses membres. Désactivé, la plateforme ne demande rien à personne."
+      "checkBody": "Quand un propriétaire ouvre l'accueil ou cette page, la plateforme demande à GitHub s'il existe une version plus récente (au plus toutes les quelques heures). Rien sur votre BDE ni sur ses membres n'est envoyé. Désactivé, elle ne demande rien."
     },
     "staffChannel": {
       "title": "Salon du staff (facultatif)",
-      "description": "Le staff de l'école n'est pas forcément sur le Discord ou le Slack du BDE. Un salon à lui, avec son propre webhook, reçoit les messages sur la publication des événements sur l'intra. Sans webhook, ces messages vont sur le salon du BDE (avec les mentions).",
-      "discord": "Adresse du webhook Discord du staff",
-      "slack": "Adresse du webhook Slack du staff",
-      "emptyHint": "Aucune adresse : les messages iront sur le salon du BDE.",
-      "willRemove": "L'adresse sera retirée à l'enregistrement.",
+      "description": "Le staff de l'école n'est pas forcément sur le Discord ou le Slack du BDE. Donnez ici le lien d'un salon à lui : il y recevra les messages sur les événements à publier sur l'intra. Sans lien, ces messages vont dans le salon du BDE.",
+      "discord": "Lien du salon Discord du staff",
+      "slack": "Lien du canal Slack du staff",
+      "emptyHint": "Aucun lien : les messages iront dans le salon du BDE.",
+      "willRemove": "Le lien sera retiré à l'enregistrement.",
       "test": "Envoyer un message de test ({channel})",
       "testSent": "Message de test envoyé.",
       "remove": "Retirer {channel}",
@@ -2103,7 +2112,7 @@
       "link": "Relier",
       "notLinked": "Pas encore relié",
       "linkedDetail": "Prêt à envoyer",
-      "webhookTail": "Adresse finissant par …{tail}",
+      "webhookTail": "Lien finissant par …{tail}",
       "ownersLink": "Relier ou retirer un canal est réservé aux propriétaires.",
       "linkedNow": "{channel} est relié : le message de test est bien parti.",
       "removedNow": "{channel} est retiré : plus rien n'y est envoyé.",
