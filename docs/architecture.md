@@ -901,7 +901,7 @@ recurrenceUntil IS NULL`**, a CHECK of the migration (`Event_repeat_has_an_end`)
   - **Standard Markdown, and nothing of our own**: the description is copied to the intra 42 by the staff, so a mark means what CommonMark says, plus the strikethrough and the bare
     addresses of GitHub's Markdown. The documentation of the intra's API is behind a sign-in and says nothing public of what its event page draws (looked for on 2026-12-23): what is
     typed there stays readable as text even where a mark is not drawn. **No underlining**: Markdown has none, `__` is bold there and underlined on Discord alone, and `<u>` would be HTML. A list goes
-    inside another one only when it starts under the text of the item above (two columns after `- `, three after `1. `), as CommonMark wants it: the preview never promises more than what another reader draws.
+    inside another one only when it starts under the text of the item above (two columns after a bullet, three after `1.`), as CommonMark wants it: the preview never promises more than what another reader draws.
     One liberty, older than this: a line break is kept. Mutations: `qa/mutations/markdown.json`.
   - **Nobody has to know Markdown** (`components/events/description-field.tsx`, `lib/markdown-edit.ts`). A bar of thirteen buttons (bold, italic, struck, three headings, two kinds of
     lists, into and out of a sub-list, quote, code, link) above the field and the shortcuts of `SHORTCUTS` put the marks in (a digit is known by its place on the keyboard: Shift types something else on each layout;
