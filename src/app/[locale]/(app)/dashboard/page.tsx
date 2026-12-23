@@ -136,8 +136,9 @@ export default async function DashboardPage() {
         }
       />
 
-      {/* One sentence: what this person can do here. Nobody explains the platform to a new member, so the first screen does. */}
-      <p className="text-body text-muted-foreground -mt-2 mb-4 max-w-[68ch] sm:-mt-3 sm:mb-5">
+      {/* One sentence: what this person can do here. Nobody explains the platform to a new member, so the first screen does.
+          `relative`: it goes up into the space of the header, which would otherwise lie over its link. */}
+      <p className="text-body text-muted-foreground relative -mt-2 mb-4 max-w-[68ch] sm:-mt-3 sm:mb-5">
         {t.rich(`intro.${intro}`, {
           a: (chunks) => (
             <Link href="/profile" className="text-ink underline underline-offset-3">
