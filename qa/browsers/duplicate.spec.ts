@@ -21,7 +21,7 @@ test('somebody who proposes duplicates an event, chooses its date, and nobody el
   await expect(
     proposer.getByRole('heading', { name: 'Duplicate an event', level: 1 }),
   ).toBeVisible();
-  await expect(proposer.getByRole('alert')).toContainText(original);
+  await expect(proposer.getByRole('status').filter({ hasText: original })).toBeVisible();
   const title = proposer.getByRole('textbox', { name: 'Title' });
   await expect(title).toHaveValue(original);
   await expect(proposer.getByRole('combobox', { name: 'Status' })).toHaveValue('PROPOSED');
@@ -66,7 +66,9 @@ test('a date of a series is duplicated as a single event', async ({ as }) => {
   const validator = await as('validator');
   await validator.goto(`/en/events/${FIXTURES.events.series}`);
   await validator.getByRole('button', { name: 'Duplicate' }).click();
-  await expect(validator.getByRole('alert')).toContainText('The repetition is not copied');
+  await expect(
+    validator.getByRole('status').filter({ hasText: 'The repetition is not copied' }),
+  ).toBeVisible();
   await expect(validator.getByRole('combobox', { name: 'Repeat' })).toHaveValue('NONE');
   await expect(validator.getByRole('combobox', { name: 'Status' })).toHaveValue('DRAFT');
   // Cancel goes back to the date it was opened from.

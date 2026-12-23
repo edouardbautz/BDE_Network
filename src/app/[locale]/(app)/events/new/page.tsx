@@ -71,7 +71,7 @@ export default async function NewEventPage({
     <>
       <PageHeader title={t(copied ? 'form.duplicateTitle' : 'form.createTitle')} />
       {source && copied && (
-        <Alert className="mb-4">
+        <Alert role="status" className="mb-4">
           <Copy />
           <AlertTitle>{t('form.duplicate.title', { title: copied.title })}</AlertTitle>
           <AlertDescription>
