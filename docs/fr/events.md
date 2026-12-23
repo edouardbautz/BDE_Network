@@ -97,8 +97,25 @@ Confirmer, repasser en brouillon et annuler une date restent possibles.
 
 ### Mettre en forme la description
 
-La description peut être mise en forme : une barre de boutons au-dessus du champ donne le **gras**, l'_italique_, un titre, une liste à puces, une liste numérotée et un lien ; sélectionnez du texte puis appuyez sur le bouton, ou faites **Ctrl** (**Cmd** sur Mac) + **B** ou **I**. Le bouton agit sur la sélection, un second appui enlève la mise en forme, et l'annulation (**Ctrl+Z**) reprend le travail d'un bouton. À côté du champ (sous le champ sur téléphone, derrière l'onglet **Aperçu**), le formulaire dessine ce que la description donnera. Derrière les boutons, le texte est du Markdown (`# titre`, `**gras**`, `*italique*`, `- liste`, `1. liste numérotée`, `> citation`, `[lien](https://…)` et `code`), que l'on peut aussi taper à la main, et il est conservé **exactement comme tapé** : il se copie tel quel.
-Une balise écrite à la main, une image ou un lien qui n'est pas `http`, `https` ou `mailto` s'affiche comme du texte et ne s'exécute jamais.
+La description peut être mise en forme. Une barre de boutons au-dessus du champ s'en charge : sélectionnez du texte et appuyez
+sur un bouton (ou utilisez son raccourci). Un second appui enlève la mise en forme, et l'annulation (**Ctrl+Z**) reprend le travail
+d'un bouton. À côté du champ (derrière l'onglet **Aperçu** sur téléphone), le formulaire dessine ce que la description donnera.
+
+| Pour obtenir                    | À la main                                     | Raccourci (**Cmd** sur Mac)    |
+| ------------------------------- | --------------------------------------------- | ------------------------------ |
+| **Gras**, _italique_            | `**gras**`, `*italique*`                      | Ctrl + B, Ctrl + I             |
+| Barré                           | `~~barré~~`                                   | Ctrl + Maj + X                 |
+| Trois tailles de titres         | `# grand`, `## moyen`, `### petit`            |                                |
+| Liste à puces, liste numérotée  | `- élément`, `1. élément`                     | Ctrl + Maj + 8, Ctrl + Maj + 7 |
+| Une liste dans une liste        | l'élément commence sous le texte du précédent |                                |
+| Citation                        | `> citation`                                  | Ctrl + Maj + 9                 |
+| Code, dans une ligne ou en bloc | `` `code` ``, ou des lignes entre ` ``` `     | Ctrl + E                       |
+| Lien                            | `[texte](https://…)`, ou juste l'adresse      | Ctrl + K                       |
+
+Derrière les boutons, le texte est du Markdown standard. Il est conservé **exactement comme tapé** : il se copie tel quel vers un
+outil qui lit le Markdown. Le souligné n'existe pas en Markdown : deux tirets bas (`__mot__`) donnent du gras, là où Discord
+souligne. Une balise écrite à la main, une image ou un lien qui n'est pas `http`, `https` ou `mailto` s'affiche comme du texte et ne
+s'exécute jamais.
 
 ![La description d'un événement : les boutons de mise en forme au-dessus du champ, et l'aperçu à côté](../images/fr/event-form.webp)
 

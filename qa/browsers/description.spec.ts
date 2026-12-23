@@ -11,6 +11,21 @@ import { atRest } from './rest';
 
 const field = (page: Page) => page.getByRole('textbox', { name: /^Description/ });
 const bar = (page: Page) => page.getByRole('toolbar', { name: 'Formatting' });
+const BUTTONS = [
+  'Bold',
+  'Italic',
+  'Strikethrough',
+  'Large heading',
+  'Medium heading',
+  'Small heading',
+  'Bulleted list',
+  'Numbered list',
+  'Move into a sub-list',
+  'Move out of the sub-list',
+  'Quote',
+  'Code',
+  'Link',
+];
 const SELECT_ALL = process.platform === 'darwin' ? 'Meta+a' : 'Control+a';
 const UNDO = process.platform === 'darwin' ? 'Meta+z' : 'Control+z';
 const BOLD = process.platform === 'darwin' ? 'Meta+b' : 'Control+b';
@@ -42,14 +57,16 @@ test.describe('the description of an event', () => {
     const page = await as('owner');
     await open(page);
     await expect(bar(page)).toBeVisible();
-    for (const name of ['Bold', 'Italic', 'Heading', 'Bulleted list', 'Numbered list', 'Link']) {
-      await expect(bar(page).getByRole('button', { name })).toBeVisible();
+    for (const name of BUTTONS) {
+      await expect(bar(page).getByRole('button', { name, exact: true })).toBeVisible();
     }
-    const help = page.getByText('Formatting is possible: bold, italic, lists, links.');
+    const help = page.getByText(
+      'Formatting is possible: bold, italic, strikethrough, headings, lists, quotes, code, links.',
+    );
     await expect(help).toBeVisible();
     await expect(field(page)).toHaveAccessibleDescription(/Formatting is possible/);
     const body = (await help.textContent()) ?? '';
-    expect(body).not.toMatch(/intra|markdown|nice|form\b/i);
+    expect(body).not.toMatch(/intra|markdown|\bnice\b|form\b/i);
   });
 
   test('puts the marks around the selection, and undo takes a button back', async ({ as }) => {
@@ -98,6 +115,39 @@ test.describe('the description of an event', () => {
     ).toHaveAttribute('href', 'https://example.org/');
   });
 
+  test('makes a sub-list, struck text, a quote and code, and draws them', async ({ as }) => {
+    const page = await as('owner');
+    await open(page);
+    const area = field(page);
+    const preview = page.getByRole('region', { name: 'Preview' });
+    await typeAndSelect(page, '- drinks\n- soda\n- food', '- soda');
+    await bar(page).getByRole('button', { name: 'Move into a sub-list' }).click();
+    await expect(area).toHaveValue('- drinks\n  - soda\n- food');
+    await expect(preview.locator('ul > li > ul > li')).toHaveText('soda');
+    await page.keyboard.press(UNDO);
+    await expect(area).toHaveValue('- drinks\n- soda\n- food');
+
+    await typeAndSelect(page, 'on Friday', 'Friday');
+    const MOD = process.platform === 'darwin' ? 'Meta' : 'Control';
+    await page.keyboard.press(`${MOD}+Shift+X`);
+    await expect(area).toHaveValue('on ~~Friday~~');
+    await expect(preview.locator('s')).toHaveText('Friday');
+    await page.keyboard.press(`${MOD}+Shift+Digit9`);
+    await expect(area).toHaveValue('> on ~~Friday~~');
+    await expect(preview.locator('blockquote s')).toHaveText('Friday');
+
+    await area.fill('one\n  two');
+    await area.press(SELECT_ALL);
+    await bar(page).getByRole('button', { name: 'Code' }).click();
+    await expect(area).toHaveValue('```\none\n  two\n```');
+    await expect(preview.locator('pre')).toHaveText('one\n  two', { useInnerText: true });
+
+    // Tab leaves the field: a list never traps the keyboard.
+    await area.focus();
+    await page.keyboard.press('Tab');
+    await expect(area).not.toBeFocused();
+  });
+
   test('answers to Ctrl or Cmd + B and I', async ({ as }) => {
     const page = await as('owner');
     await open(page);
@@ -121,7 +171,7 @@ test.describe('the description of an event', () => {
     await expect(buttons.nth(1)).toBeFocused();
     await page.keyboard.press('End');
     await expect(buttons.last()).toBeFocused();
-    // Tab leaves the bar for the field: six buttons are not six stops
+    // Tab leaves the bar for the field: thirteen buttons are not thirteen stops
     await page.keyboard.press('Tab');
     await expect(field(page)).toBeFocused();
     await page.keyboard.press('Shift+Tab');
@@ -134,8 +184,8 @@ test.describe('the description of an event', () => {
     const page = await as('owner');
     await page.setViewportSize({ width: 390, height: 844 });
     await open(page);
-    for (const name of ['Bold', 'Italic', 'Heading', 'Bulleted list', 'Numbered list', 'Link']) {
-      const box = await bar(page).getByRole('button', { name }).boundingBox();
+    for (const name of BUTTONS) {
+      const box = await bar(page).getByRole('button', { name, exact: true }).boundingBox();
       expect(box?.width, name).toBeGreaterThanOrEqual(44);
       expect(box?.height, name).toBeGreaterThanOrEqual(44);
     }

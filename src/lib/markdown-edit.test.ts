@@ -1,11 +1,14 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { parseMarkdown } from './markdown';
-import { applyFormat, difference, shortcutFormat, type Format } from './markdown-edit';
+import { applyFormat, difference, shortcutFormat, shortcutOf, type Format } from './markdown-edit';
 
 const WORDS = {
   bold: 'texte en gras',
   italic: 'texte en italique',
+  strike: 'texte barré',
+  code: 'code',
+  quote: 'citation',
   item: 'élément',
   heading: 'Titre',
   link: 'texte du lien',
@@ -88,19 +91,111 @@ describe('lists and headings', () => {
   });
 
   it('make a heading, and take it off, and replace one of another size', () => {
-    expect(run('heading', '[Le programme]')).toBe('[## Le programme]');
-    expect(run('heading', '[## Le programme]')).toBe('[Le programme]');
-    expect(run('heading', '[# Le programme]')).toBe('[## Le programme]');
-    expect(run('heading', '[]')).toBe('## [Titre]');
+    expect(run('heading2', '[Le programme]')).toBe('[## Le programme]');
+    expect(run('heading2', '[## Le programme]')).toBe('[Le programme]');
+    expect(run('heading2', '[# Le programme]')).toBe('[## Le programme]');
+    expect(run('heading2', '[]')).toBe('## [Titre]');
   });
 
   it('turn a bullet into a heading and a heading into a bullet, never both at once', () => {
-    expect(run('heading', '[- a]')).toBe('[## a]');
+    expect(run('heading2', '[- a]')).toBe('[## a]');
     expect(run('bullets', '[## a]')).toBe('[- a]');
   });
 
   it('do not take bold text for a bullet', () => {
     expect(run('bullets', '[**a** b]')).toBe('[- **a** b]');
+  });
+});
+
+describe('the three sizes of headings', () => {
+  it('each put their own mark, replace another, and go when pressed again', () => {
+    expect(run('heading1', '[a]')).toBe('[# a]');
+    expect(run('heading3', '[# a]')).toBe('[### a]');
+    expect(run('heading3', '[### a]')).toBe('[a]');
+    expect(run('heading1', '[## a]')).toBe('[# a]');
+  });
+});
+
+describe('struck text', () => {
+  it('has its marks put on and taken off', () => {
+    expect(run('strike', 'une [soirée] ici')).toBe('une ~~[soirée]~~ ici');
+    expect(run('strike', 'une ~~[soirée]~~ ici')).toBe('une [soirée] ici');
+    expect(run('strike', '[]')).toBe('~~[texte barré]~~');
+  });
+});
+
+describe('lists inside lists', () => {
+  it('put an item inside the one above it, where its text starts: two columns for a bullet, three for a number', () => {
+    expect(run('indent', '- a\n[- b]')).toBe('- a\n[  - b]');
+    expect(run('indent', '1. a\n[2. b]')).toBe('1. a\n[   1. b]');
+    expect(run('indent', '10. a\n[- b]')).toBe('10. a\n[    - b]');
+  });
+
+  it('move the lines selected together, under the same item', () => {
+    expect(run('indent', '- a\n[- b\n- c]\n- d')).toBe('- a\n[  - b\n  - c]\n- d');
+    // the first of a list has nothing to go under: the ones that follow go under it
+    expect(run('indent', '[- a\n- b\n- c]')).toBe('[- a\n  - b\n  - c]');
+    expect(run('indent', '- a\n[- b\n  - c]')).toBe('- a\n[  - b\n    - c]');
+  });
+
+  it('do nothing when there is nothing to go under, or out of', () => {
+    expect(run('indent', '[- a]')).toBeNull();
+    expect(run('indent', '- a\n[  - b]')).toBeNull();
+    expect(run('indent', '- a\n[    - b]')).toBeNull();
+    expect(run('indent', '- a\n\nun texte\n[- b]')).toBeNull();
+    expect(run('outdent', '[- a]')).toBeNull();
+    expect(run('outdent', '[un texte]')).toBeNull();
+  });
+
+  it('take an item out of the one it is in, and count its number again', () => {
+    expect(run('outdent', '- a\n[  - b]')).toBe('- a\n[- b]');
+    expect(run('outdent', '1. a\n   1. b\n   [2. c]')).toBe('1. a\n   1. b\n[2. c]');
+    expect(run('outdent', '- a\n  - b\n[    - c]')).toBe('- a\n  - b\n[  - c]');
+  });
+
+  it('start with a bullet for a line that is in no list yet', () => {
+    expect(run('indent', '[a]')).toBe('[- a]');
+  });
+
+  it('keep the levels when the kind of list changes, and number each level on its own', () => {
+    expect(run('numbers', '[- a\n  - b\n  - c\n- d]')).toBe('[1. a\n   1. b\n   2. c\n2. d]');
+    expect(run('bullets', '[1. a\n   1. b\n2. c]')).toBe('[- a\n  - b\n- c]');
+  });
+
+  it('are what the reader of the page draws', () => {
+    const edit = applyFormat('indent', '1. a\n2. b', 5, 9, WORDS)!;
+    expect(parseMarkdown(edit.text)).toMatchObject([
+      { items: [{ lists: [{ items: [{ lists: [] }] }] }] },
+    ]);
+  });
+});
+
+describe('quotes', () => {
+  it('put the mark on every line, the empty ones too, and take it off', () => {
+    expect(run('quote', '[a\n\nb]')).toBe('[> a\n>\n> b]');
+    expect(run('quote', '[> a\n>\n> b]')).toBe('[a\n\nb]');
+    expect(run('quote', '[> a\nb]')).toBe('[> > a\n> b]');
+    expect(run('quote', '[]')).toBe('> [citation]');
+  });
+});
+
+describe('code', () => {
+  it('is a mark around words of a line', () => {
+    expect(run('code', 'tape [ls] ici')).toBe('tape `[ls]` ici');
+    expect(run('code', 'tape `[ls]` ici')).toBe('tape [ls] ici');
+    expect(run('code', 'tape [a`b] ici')).toBe('tape ``[a`b]`` ici');
+  });
+
+  it('is a block for several lines, or on an empty line, and goes when pressed again', () => {
+    expect(run('code', 'x\n[a\nb]\ny')).toBe('x\n```\n[a\nb]\n```\ny');
+    expect(run('code', 'x\n```\n[a\nb]\n```\ny')).toBe('x\n[a\nb]\ny');
+    expect(run('code', '[```\na\nb\n```]')).toBe('[a\nb]');
+    expect(run('code', '[]')).toBe('```\n[code]\n```');
+  });
+
+  it('that holds a block is closed by more marks than it holds', () => {
+    const edit = applyFormat('code', '```\na\n```\nb', 0, 11, WORDS)!;
+    expect(parseMarkdown(edit.text)).toEqual([{ type: 'code', text: '```\na\n```\nb' }]);
   });
 });
 
@@ -134,6 +229,8 @@ describe('what comes out is Markdown the reader draws as expected', () => {
   it.each([
     ['bold', '**', 'strong'],
     ['italic', '*', 'em'],
+    ['strike', '~~', 'strike'],
+    ['code', '`', 'code'],
   ] as const)('%s', (format, _mark, node) => {
     const edit = applyFormat(format, 'un mot', 3, 6, WORDS)!;
     expect(JSON.stringify(parseMarkdown(edit.text))).toContain(`"type":"${node}"`);
@@ -148,7 +245,7 @@ describe('what comes out is Markdown the reader draws as expected', () => {
       type: 'list',
       ordered: true,
     });
-    expect(parseMarkdown(applyFormat('heading', 'a', 0, 1, WORDS)!.text)[0]).toMatchObject({
+    expect(parseMarkdown(applyFormat('heading2', 'a', 0, 1, WORDS)!.text)[0]).toMatchObject({
       type: 'heading',
     });
   });
@@ -181,8 +278,27 @@ describe('the keyboard shortcuts', () => {
     expect(key('b', { ctrlKey: false, metaKey: true })).toBe('bold');
   });
 
+  it('go by the place of a digit on the keyboard, whatever Shift types there', () => {
+    const shift = { shiftKey: true };
+    expect(key('*', { ...shift, code: 'Digit8' })).toBe('bullets');
+    expect(key('8', { ...shift, code: 'Digit8' })).toBe('bullets');
+    expect(key('&', { ...shift, code: 'Digit7' })).toBe('numbers');
+    expect(key('9', { ...shift, code: 'Digit9' })).toBe('quote');
+    expect(key('X', shift)).toBe('strike');
+    expect(key('e')).toBe('code');
+    expect(key('k')).toBe('link');
+  });
+
+  it('are said by the button that does the same', () => {
+    expect(shortcutOf('bold')).toEqual({ key: 'B', shift: false });
+    expect(shortcutOf('strike')).toEqual({ key: 'X', shift: true });
+    expect(shortcutOf('indent')).toBeNull();
+  });
+
   it('leave every other key, and the same keys with Shift or Alt, to the browser', () => {
-    expect(key('k')).toBeNull();
+    expect(key('u')).toBeNull();
+    expect(key('x')).toBeNull();
+    expect(key('8', { code: 'Digit8' })).toBeNull();
     expect(key('b', { shiftKey: true })).toBeNull();
     expect(key('b', { altKey: true })).toBeNull();
     expect(key('b', { ctrlKey: false })).toBeNull();

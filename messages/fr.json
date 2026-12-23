@@ -705,16 +705,24 @@
         "write": "Écrire",
         "preview": "Aperçu",
         "empty": "L'aperçu s'affichera ici.",
-        "help": "Mise en forme possible : gras, italique, listes, liens.",
+        "help": "Mise en forme possible : gras, italique, barré, titres, listes, citations, code, liens.",
         "mode": "Écrire ou prévisualiser",
         "toolbar": {
           "label": "Mise en forme",
           "bold": "Gras",
           "italic": "Italique",
-          "heading": "Titre",
+          "strike": "Barré",
+          "heading1": "Grand titre",
+          "heading2": "Titre moyen",
+          "heading3": "Petit titre",
           "bullets": "Liste à puces",
           "numbers": "Liste numérotée",
+          "indent": "Mettre dans une sous-liste",
+          "outdent": "Sortir de la sous-liste",
+          "quote": "Citation",
+          "code": "Code",
           "link": "Lien",
+          "shift": "Maj",
           "shortcut": "Ctrl ou ⌘ + {key}"
         },
         "placeholder": {
@@ -722,7 +730,10 @@
           "italic": "texte en italique",
           "item": "élément",
           "heading": "Titre",
-          "link": "texte du lien"
+          "link": "texte du lien",
+          "strike": "texte barré",
+          "code": "code",
+          "quote": "citation"
         }
       },
       "intra": {

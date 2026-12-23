@@ -370,7 +370,7 @@ describe('EventForm — the description in Markdown', () => {
   it('previews what is typed as the pages will show it, and keeps the text as typed', () => {
     renderForm({ ...complete, description: '## Titre\n\nUn **mot**' });
     const preview = screen.getByRole('region', { name: 'preview' });
-    expect(preview.querySelector('h3')?.textContent).toBe('Titre');
+    expect(preview.querySelector('h4')?.textContent).toBe('Titre');
     expect(preview.querySelector('strong')?.textContent).toBe('mot');
     expect(document.getElementById('description')).toHaveValue('## Titre\n\nUn **mot**');
 

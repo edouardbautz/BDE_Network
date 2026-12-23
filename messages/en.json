@@ -705,16 +705,24 @@
         "write": "Write",
         "preview": "Preview",
         "empty": "The preview shows here.",
-        "help": "Formatting is possible: bold, italic, lists, links.",
+        "help": "Formatting is possible: bold, italic, strikethrough, headings, lists, quotes, code, links.",
         "mode": "Write or preview",
         "toolbar": {
           "label": "Formatting",
           "bold": "Bold",
           "italic": "Italic",
-          "heading": "Heading",
+          "strike": "Strikethrough",
+          "heading1": "Large heading",
+          "heading2": "Medium heading",
+          "heading3": "Small heading",
           "bullets": "Bulleted list",
           "numbers": "Numbered list",
+          "indent": "Move into a sub-list",
+          "outdent": "Move out of the sub-list",
+          "quote": "Quote",
+          "code": "Code",
           "link": "Link",
+          "shift": "Shift",
           "shortcut": "Ctrl or ⌘ + {key}"
         },
         "placeholder": {
@@ -722,7 +730,10 @@
           "italic": "italic text",
           "item": "item",
           "heading": "Heading",
-          "link": "link text"
+          "link": "link text",
+          "strike": "struck text",
+          "code": "code",
+          "quote": "quote"
         }
       },
       "intra": {
