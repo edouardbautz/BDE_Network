@@ -898,9 +898,15 @@ recurrenceUntil IS NULL`**, a CHECK of the migration (`Event_repeat_has_an_end`)
   Not a library on purpose: the preview must not be turnable against the platform and the script of the form page has a tight budget (`qa/perf/budgets.json`).
   What is supported is written at the top of the file; the stored description is the typed text, untouched (it is copied as it is). The input is cut at 20 000 characters
   and nesting at 4, and the hostile cases (`markdown.test.ts`, `markdown.test.tsx`) include a quadratic one.
-  - **Nobody has to know Markdown** (`components/events/description-field.tsx`, `lib/markdown-edit.ts`). A bar of six buttons (bold, italic, heading, bulleted list, numbered list, link)
-    above the field and Ctrl/Cmd + B and I put the marks in; the text stays Markdown, typed as it is (it is copied as it is). The help is generic and names no school nor format
-    ("Formatting is possible: bold, italic, lists, links"): the form of one school is never the form of every BDE's. What a button does is a pure function of the text and the selection
+  - **Standard Markdown, and nothing of our own**: the description is copied to the intra 42 by the staff, so a mark means what CommonMark says, plus the strikethrough and the bare
+    addresses of GitHub's Markdown. The documentation of the intra's API is behind a sign-in and says nothing public of what its event page draws (looked for on 2026-12-23): what is
+    typed there stays readable as text even where a mark is not drawn. **No underlining**: Markdown has none, `__` is bold there and underlined on Discord alone, and `<u>` would be HTML. A list goes
+    inside another one only when it starts under the text of the item above (two columns after `- `, three after `1. `), as CommonMark wants it: the preview never promises more than what another reader draws.
+    One liberty, older than this: a line break is kept. Mutations: `qa/mutations/markdown.json`.
+  - **Nobody has to know Markdown** (`components/events/description-field.tsx`, `lib/markdown-edit.ts`). A bar of thirteen buttons (bold, italic, struck, three headings, two kinds of
+    lists, into and out of a sub-list, quote, code, link) above the field and the shortcuts of `SHORTCUTS` put the marks in (a digit is known by its place on the keyboard: Shift types something else on each layout;
+    **Tab is never taken**, it would trap the keyboard); the text stays Markdown, typed as it is (it is copied as it is). The help is generic and names no school nor format
+    ("Formatting is possible: bold, italic, strikethrough, headings, lists, quotes, code, links"): the form of one school is never the form of every BDE's. What a button does is a pure function of the text and the selection
     (`applyFormat`: marks around the selection or a word to type, taken off by a second press, a bullet or number on every line selected and never two kinds on one line, a link with its
     address selected to be typed over; `null` when the result would pass the limit), tested by itself; **the component types the result into the field with `insertText`** (only the part
     that differs, `difference`) so that the browser keeps it in the undo history, and sets the text through the state only where the command is missing or refuses. The bar is a

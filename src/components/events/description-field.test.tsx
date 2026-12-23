@@ -36,7 +36,9 @@ describe('the help under the description', () => {
   it('is short and names no school, no form and no format a member would not know', () => {
     renderField();
     const help = screen.getByText(/Mise en forme possible/);
-    expect(help).toHaveTextContent('Mise en forme possible : gras, italique, listes, liens.');
+    expect(help).toHaveTextContent(
+      'Mise en forme possible : gras, italique, barré, titres, listes, citations, code, liens.',
+    );
     for (const word of [/intra/i, /Markdown/i, /Nice/, /formulaire/i, /#/, /\*\*/]) {
       expect(help.textContent).not.toMatch(word);
     }
@@ -45,11 +47,11 @@ describe('the help under the description', () => {
   it('is read with the field, in both languages', () => {
     const area = renderField();
     expect(area).toHaveAccessibleDescription(
-      'Mise en forme possible : gras, italique, listes, liens.',
+      'Mise en forme possible : gras, italique, barré, titres, listes, citations, code, liens.',
     );
     cleanup();
     expect(renderField('', { locale: 'en' })).toHaveAccessibleDescription(
-      'Formatting is possible: bold, italic, lists, links.',
+      'Formatting is possible: bold, italic, strikethrough, headings, lists, quotes, code, links.',
     );
   });
 });
@@ -64,9 +66,16 @@ describe('the bar of buttons', () => {
     expect(names).toEqual([
       'Gras',
       'Italique',
-      'Titre',
+      'Barré',
+      'Grand titre',
+      'Titre moyen',
+      'Petit titre',
       'Liste à puces',
       'Liste numérotée',
+      'Mettre dans une sous-liste',
+      'Sortir de la sous-liste',
+      'Citation',
+      'Code',
       'Lien',
     ]);
     expect(bar).toHaveAttribute('aria-controls', 'description');
@@ -75,18 +84,18 @@ describe('the bar of buttons', () => {
   it('is one stop of the keyboard, moved by the arrows, Home and End', () => {
     renderField();
     const buttons = screen.getAllByRole('button').filter((b) => b.closest('[role="toolbar"]'));
-    expect(buttons.map((b) => b.tabIndex)).toEqual([0, -1, -1, -1, -1, -1]);
+    expect(buttons.map((b) => b.tabIndex)).toEqual([0, ...Array(12).fill(-1)]);
     buttons[0]!.focus();
     fireEvent.keyDown(buttons[0]!, { key: 'ArrowRight' });
     expect(document.activeElement).toBe(buttons[1]);
-    expect(buttons.map((b) => b.tabIndex)).toEqual([-1, 0, -1, -1, -1, -1]);
+    expect(buttons.map((b) => b.tabIndex)).toEqual([-1, 0, ...Array(11).fill(-1)]);
     fireEvent.keyDown(buttons[1]!, { key: 'End' });
-    expect(document.activeElement).toBe(buttons[5]);
-    fireEvent.keyDown(buttons[5]!, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(buttons[12]);
+    fireEvent.keyDown(buttons[12]!, { key: 'ArrowRight' });
     expect(document.activeElement).toBe(buttons[0]);
     fireEvent.keyDown(buttons[0]!, { key: 'ArrowLeft' });
-    expect(document.activeElement).toBe(buttons[5]);
-    fireEvent.keyDown(buttons[5]!, { key: 'Home' });
+    expect(document.activeElement).toBe(buttons[12]);
+    fireEvent.keyDown(buttons[12]!, { key: 'Home' });
     expect(document.activeElement).toBe(buttons[0]);
   });
 
@@ -124,7 +133,7 @@ describe('the bar of buttons', () => {
     expect(area.value).toBe('- a\n- b');
     press('Liste numérotée');
     expect(area.value).toBe('1. a\n2. b');
-    press('Titre');
+    press('Titre moyen');
     expect(area.value).toBe('## a\n## b');
     cleanup();
     const other = renderField('voir le site');
@@ -132,6 +141,33 @@ describe('the bar of buttons', () => {
     press('Lien');
     expect(other.value).toBe('voir [le site](https://)');
     expect(other.value.slice(other.selectionStart, other.selectionEnd)).toBe('https://');
+  });
+
+  it('makes a sub-list, a quote and a block of code, drawn beside the field', () => {
+    const area = renderField('- a\n- b');
+    const preview = screen.getByRole('region', { name: 'Aperçu' });
+    select(area, 4, 7);
+    press('Mettre dans une sous-liste');
+    expect(area.value).toBe('- a\n  - b');
+    expect(preview.querySelector('ul > li > ul > li')).toHaveTextContent('b');
+    press('Sortir de la sous-liste');
+    expect(area.value).toBe('- a\n- b');
+    press('Citation');
+    expect(area.value).toBe('- a\n> - b');
+    expect(preview.querySelector('blockquote')).toHaveTextContent('b');
+    select(area, 0, area.value.length);
+    press('Code');
+    expect(preview.querySelector('pre')).toHaveTextContent('- a > - b');
+  });
+
+  it('says the shortcut of a button, to the eye and to a screen reader', () => {
+    renderField();
+    const strike = screen.getByRole('button', { name: 'Barré' });
+    expect(strike).toHaveAttribute('title', 'Barré (Ctrl ou ⌘ + Maj + X)');
+    expect(strike).toHaveAttribute('aria-keyshortcuts', 'Control+Shift+X Meta+Shift+X');
+    const indent = screen.getByRole('button', { name: 'Mettre dans une sous-liste' });
+    expect(indent).toHaveAttribute('title', 'Mettre dans une sous-liste');
+    expect(indent).not.toHaveAttribute('aria-keyshortcuts');
   });
 
   it('the text that is sent is the Markdown typed, and the preview draws it', () => {
@@ -166,7 +202,9 @@ describe('the keyboard shortcuts of the field', () => {
   it('leave the other keys alone', () => {
     const area = renderField('un mot');
     select(area, 3, 6);
-    expect(fireEvent.keyDown(area, { key: 'k', ctrlKey: true })).toBe(true);
+    expect(fireEvent.keyDown(area, { key: 'u', ctrlKey: true })).toBe(true);
+    // Tab leaves the field: it never indents a list
+    expect(fireEvent.keyDown(area, { key: 'Tab' })).toBe(true);
     expect(fireEvent.keyDown(area, { key: 'b', ctrlKey: true, shiftKey: true })).toBe(true);
     expect(fireEvent.keyDown(area, { key: 'b' })).toBe(true);
     expect(area.value).toBe('un mot');

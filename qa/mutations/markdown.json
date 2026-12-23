@@ -1,0 +1,135 @@
+[
+  [
+    "markdown: the marks of a bold word close an italic text",
+    "src/lib/markdown.ts",
+    " && !(delimiter.length === 1 && run === 2)",
+    "",
+    ["src/lib/markdown.test.ts"]
+  ],
+  [
+    "markdown: of three marks the first ones close",
+    "src/lib/markdown.ts",
+    "      return end - delimiter.length;",
+    "      return index;",
+    ["src/lib/markdown.test.ts"]
+  ],
+  [
+    "markdown: a bare address keeps the full stop of the sentence",
+    "src/lib/markdown.ts",
+    "const ENDS_A_SENTENCE = '.,;",
+    "const ENDS_A_SENTENCE = ',;",
+    ["src/lib/markdown.test.ts"]
+  ],
+  [
+    "markdown: a bare address in brackets keeps the closing one",
+    "src/lib/markdown.ts",
+    "typed.includes('(') ? ENDS_A_SENTENCE",
+    "true ? ENDS_A_SENTENCE",
+    ["src/lib/markdown.test.ts"]
+  ],
+  [
+    "markdown: an address between <> is not checked",
+    "src/lib/markdown.ts",
+    "const href = /\\s/.test(address) ? null : safeHref(address);",
+    "const href = /\\s/.test(address) ? null : address;",
+    ["src/lib/markdown.test.ts"]
+  ],
+  [
+    "markdown: a link is made inside a link",
+    "src/lib/markdown.ts",
+    "parseInline(label, depth + 1, true)",
+    "parseInline(label, depth + 1)",
+    ["src/lib/markdown.test.ts"]
+  ],
+  [
+    "markdown: an address stops at its first bracket",
+    "src/lib/markdown.ts",
+    "if (text[index] === '(') open += 1;",
+    "",
+    ["src/lib/markdown.test.ts"]
+  ],
+  [
+    "markdown: a sub-list is a flat one",
+    "src/lib/markdown.ts",
+    "if (last && item.indent >= content && depth < MAX_DEPTH) {",
+    "if (false && last) {",
+    ["src/lib/markdown.test.ts"]
+  ],
+  [
+    "markdown: lists nest without a limit",
+    "src/lib/markdown.ts",
+    "item.indent >= content && depth < MAX_DEPTH",
+    "item.indent >= content",
+    ["src/lib/markdown.test.ts"]
+  ],
+  [
+    "markdown: an empty line ends a list",
+    "src/lib/markdown.ts",
+    "if (!itemOf(lines[after])) break;",
+    "break;",
+    ["src/lib/markdown.test.ts"]
+  ],
+  [
+    "markdown: a numbered list always starts at 1",
+    "src/lib/markdown.ts",
+    "    start: first.number,",
+    "    start: 1,",
+    ["src/lib/markdown.test.ts"]
+  ],
+  [
+    "markdown: any fence closes a block of code",
+    "src/lib/markdown.ts",
+    "return marks.length >= fence.length && marks === fence[0]!.repeat(marks.length);",
+    "return /^[`~]{3,}/.test(marks);",
+    ["src/lib/markdown.test.ts"]
+  ],
+  [
+    "markdown: struck text is not drawn",
+    "src/components/markdown.tsx",
+    "<s key={index}>{inline(node.children)}</s>",
+    "<span key={index}>{inline(node.children)}</span>",
+    ["src/components/markdown.test.tsx"]
+  ],
+  [
+    "markdown: every heading has the same level",
+    "src/components/markdown.tsx",
+    "  if (level === 2) {",
+    "  if (level >= 2) {",
+    ["src/components/markdown.test.tsx"]
+  ],
+  [
+    "toolbar: an item goes under nothing",
+    "src/lib/markdown-edit.ts",
+    "if (!over || over.content <= line.indent) continue;",
+    "if (!over) continue;",
+    ["src/lib/markdown-edit.test.ts"]
+  ],
+  [
+    "toolbar: a number keeps its count in its new list",
+    "src/lib/markdown-edit.ts",
+    "String((sibling ?? 0) + 1)",
+    "String(line.number)",
+    ["src/lib/markdown-edit.test.ts"]
+  ],
+  [
+    "toolbar: a change of kind flattens the levels",
+    "src/lib/markdown-edit.ts",
+    "' '.repeat(level.is)",
+    "''",
+    ["src/lib/markdown-edit.test.ts"]
+  ],
+  [
+    "toolbar: the empty lines of a quote are left out",
+    "src/lib/markdown-edit.ts",
+    "(off ? line.replace(QUOTE_MARK, '') : `> ${line}`.trimEnd())",
+    "(off ? line.replace(QUOTE_MARK, '') : line === '' ? line : `> ${line}`)",
+    ["src/lib/markdown-edit.test.ts"]
+  ],
+  [
+    "toolbar: a block of code is closed by the marks it holds",
+    "src/lib/markdown-edit.ts",
+    "longest < FENCE.length ? FENCE : '`'.repeat(longest + 1)",
+    "FENCE",
+    ["src/lib/markdown-edit.test.ts"]
+  ]
+]

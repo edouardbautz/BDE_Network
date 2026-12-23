@@ -92,8 +92,25 @@ draft and canceling a date remain possible.
 
 ### Formatting the description
 
-The description can be formatted: a bar of buttons above the field gives **bold**, _italic_, a heading, a bulleted list, a numbered list and a link; select some text and press the button, or press **Ctrl** (**Cmd** on a Mac) + **B** or **I**. The button works on what is selected, and a second press takes the marks off; undo (**Ctrl+Z**) takes a button back. Beside the field (under it on a phone, behind the **Preview** tab) the form draws what the description will look like. Behind the buttons the text is Markdown (`# title`, `**bold**`, `*italic*`, `- list`, `1. numbered list`, `> quote`, `[link](https://…)` and `code`), which you can also type by hand, and it is kept **exactly as typed**, so it can be copied as it is. A
-tag typed by hand, a picture or a link that is not `http`, `https` or `mailto` is shown as text and $1
+The description can be formatted. A bar of buttons above the field does it: select some text and press a button (or use its
+shortcut). A second press takes the formatting off, and undo (**Ctrl+Z**) takes a button back. Beside the field (behind the
+**Preview** tab on a phone) the form draws what the description will look like.
+
+| To get                        | Type by hand                             | Shortcut (**Cmd** on a Mac)        |
+| ----------------------------- | ---------------------------------------- | ---------------------------------- |
+| **Bold**, _italic_            | `**bold**`, `*italic*`                   | Ctrl + B, Ctrl + I                 |
+| Strikethrough                 | `~~struck~~`                             | Ctrl + Shift + X                   |
+| Three sizes of headings       | `# large`, `## medium`, `### small`      |                                    |
+| Bulleted list, numbered list  | `- item`, `1. item`                      | Ctrl + Shift + 8, Ctrl + Shift + 7 |
+| A list inside a list          | the item starts under the text above it  |                                    |
+| Quote                         | `> quote`                                | Ctrl + Shift + 9                   |
+| Code, in a line or as a block | `` `code` ``, or lines between ` ``` `   | Ctrl + E                           |
+| Link                          | `[text](https://…)`, or just the address | Ctrl + K                           |
+
+Behind the buttons the text is standard Markdown. It is kept **exactly as typed**, so it can be copied as it is to a tool that
+reads Markdown. Underlining does not exist in Markdown: two underscores (`__word__`) are bold, where Discord underlines. A tag typed
+by hand, a picture or a link that is not `http`, `https` or `mailto` is shown as text and never runs.
+
 ![The description of an event: the formatting buttons above the field, and the preview beside it](../images/en/event-form.webp)
 
 ### The fields of the intra
