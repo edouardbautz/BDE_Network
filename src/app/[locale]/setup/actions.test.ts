@@ -56,6 +56,9 @@ vi.mock('@/lib/setup/notify-test', async (importOriginal) => ({
 vi.mock('@/lib/settings/store', () => ({ installPlatform: mocks.installPlatform }));
 vi.mock('@/lib/events/scheduler', () => ({ startEventReminderScheduler: mocks.startScheduler }));
 
+// The end of the installation loads it on demand, and the permissions with it: loaded here, so that the mutation testing (which leaves out
+// what is worked out when a module is loaded) does not take the lists of the permissions for something one test covers.
+await import('@/lib/backups/scheduler');
 const actions = await import('./actions');
 const guard = await import('@/lib/setup/guard');
 const { draftFor } = await import('@/lib/setup/draft');
