@@ -86,7 +86,8 @@ export async function saveNotification(
     })
     .parse(input);
   const actor = { login: editor.user.login, id: editor.user.id };
-  const versions: Versions = {};
+  const versions = new Map<TemplateScope, number>();
+  const saved = (): Versions => Object.fromEntries(versions);
   for (const change of parsed.changes) {
     const about = { type: parsed.type, scope: change.scope };
     const reset = isNothing(change.content);
@@ -95,11 +96,11 @@ export async function saveNotification(
       : await service.saveTemplate({ ...about, ...change }, actor);
     if (!result.ok) {
       const { code, issues } = result;
-      return { ok: false, code, ...(issues && { issues }), versions };
+      return { ok: false, code, ...(issues && { issues }), versions: saved() };
     }
-    versions[change.scope] = 'version' in result ? Number(result.version) : 0;
+    versions.set(change.scope, 'version' in result ? Number(result.version) : 0);
   }
-  return { ok: true, versions };
+  return { ok: true, versions: saved() };
 }
 
 /**

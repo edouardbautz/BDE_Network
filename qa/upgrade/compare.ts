@@ -203,7 +203,11 @@ export function tickedBoxes(html: string): string[] {
       const name = decode(group.slice(0, group.indexOf('"')));
       return [
         ...group.matchAll(/<button\b[^>]*\saria-pressed="true"[^>]*>([\s\S]*?)<\/button>/g),
-      ].map(([, inside = '']) => `${name} — ${decode(inside.replace(/<[^>]*>/g, '')).trim()}`);
+      ].map(([, inside = '']) => {
+        // its icon, then its name
+        const label = inside.slice(inside.lastIndexOf('>') + 1);
+        return `${name} — ${decode(label).trim()}`;
+      });
     })
     .sort();
 }

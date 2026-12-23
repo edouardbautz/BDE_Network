@@ -200,7 +200,7 @@ test.describe('one notification', () => {
       const page = await as('owner');
       await open(page);
       await page.getByRole('button', { name: 'Test', exact: true }).first().click();
-      await expect(page.getByText(/^Discord : |Test sent on Discord/)).toBeVisible({
+      await expect(page.getByText(/^(Discord : |Test sent on Discord)/)).toBeVisible({
         timeout: 30_000,
       });
       expect(await page.content()).not.toContain('qa-browsers-secret');
