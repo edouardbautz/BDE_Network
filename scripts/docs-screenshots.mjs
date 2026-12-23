@@ -285,6 +285,10 @@ async function shootLanguage(browser, lang) {
     sql(
       `UPDATE "PlatformSettings" SET environment = jsonb_set(environment, '{APP_URL}', '"http://localhost:3000"')`,
     );
+    // The platform posts on Discord: everybody has given their id, otherwise every page would ask for it first.
+    sql(
+      `UPDATE "User" u SET "discordUserId" = (123456789012345000 + n.rank)::text FROM (SELECT id, row_number() OVER (ORDER BY login) AS rank FROM "User") n WHERE n.id = u.id`,
+    );
     // The server keeps the settings in memory: restart it so that the pictures show what was just written.
     compose(project, override, 'restart', 'app');
     await waitFor(
