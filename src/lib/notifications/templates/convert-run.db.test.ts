@@ -153,6 +153,24 @@ describe.skipIf(!ADMIN_URL)('the conversion of the templates', () => {
     expect(await query('SELECT count(*)::int AS n FROM "AuditLog"')).toEqual([{ n: 1 }]);
   });
 
+  it('leaves alone the style somebody chose after a conversion that failed', async () => {
+    await template('eventReminder', 'all', look);
+    await template('eventProposed', 'all', look);
+    await template('memberPending', 'all', look);
+    await ask();
+    await query(`UPDATE "NotificationStyle" SET content = '{"tone":"fun"}'`);
+    await run.convertTemplatesOnce();
+    expect(await query('SELECT content, version FROM "NotificationStyle"')).toEqual([
+      { content: { tone: 'fun' }, version: 1 },
+    ]);
+    expect(await query('SELECT count(*)::int AS n FROM "NotificationTemplate"')).toEqual([
+      { n: 3 },
+    ]);
+    expect(await query(`SELECT conversion->>'status' AS status FROM "NotificationStyle"`)).toEqual([
+      { status: 'done' },
+    ]);
+  });
+
   it('writes nothing and is asked for again when it fails', async () => {
     await template('eventReminder', 'all', look);
     await template('eventProposed', 'all', look);

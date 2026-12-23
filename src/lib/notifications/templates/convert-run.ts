@@ -142,6 +142,17 @@ async function convertIn(tx: Prisma.TransactionClient): Promise<ConversionReport
   });
   // a notification this version does not know is not touched
   const rows = stored.filter((one) => (TYPES as string[]).includes(one.type));
+  // A conversion that failed is asked for again at the next start: what somebody chose in the meantime is theirs, and nothing is converted.
+  if (Object.keys((row!.content ?? {}) as object).length > 0) {
+    const kept = [...new Set(rows.map((one) => one.type as TemplateType))];
+    const report: ConversionReport = { style: {}, styleTypes: 0, merged: [], own: [], kept };
+    const conversion: Conversion = { status: 'done', at: new Date().toISOString(), ...report };
+    await tx.notificationStyle.update({
+      where: { id: STYLE_ID },
+      data: { conversion: json(conversion) },
+    });
+    return report;
+  }
   const directory = directoryOf(
     (await tx.notificationMention.findMany()) as unknown as Parameters<typeof directoryOf>[0],
   );
