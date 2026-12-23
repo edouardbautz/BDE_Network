@@ -58,14 +58,14 @@ describe('register', () => {
     'checks the settings and starts what runs in the background (%j)',
     async (result) => {
       mocks.initializePlatform.mockResolvedValue(result);
-      // the templates are converted before anything can be sent
-      expect(mocks.convert.mock.invocationCallOrder[0]!).toBeLessThan(
-        mocks.startScheduler.mock.invocationCallOrder[0]!,
-      );
       await register();
       expect(mocks.runStartupChecks).toHaveBeenCalledTimes(1);
       expect(mocks.warnFortyTwo).toHaveBeenCalledTimes(1);
       expect(mocks.startScheduler).toHaveBeenCalledTimes(1);
+      // the templates are converted before anything can be sent
+      expect(mocks.convert.mock.invocationCallOrder[0]!).toBeLessThan(
+        mocks.startScheduler.mock.invocationCallOrder[0]!,
+      );
       expect(mocks.startBackups).toHaveBeenCalledTimes(1);
       expect(mocks.enterSetupMode).not.toHaveBeenCalled();
       // the accounts follow the list of owners, before anything else needs them
