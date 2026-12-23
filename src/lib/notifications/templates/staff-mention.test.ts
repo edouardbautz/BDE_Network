@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { STAFF_TYPES } from './kinds';
-import { mentionsIn, renderAbove, type StaffMentionIds } from './mentions';
+import { mentionsIn, renderAbove, type MentionIds } from './mentions';
 import { validateTemplate, type TemplateScope } from './schema';
 import type { TemplateType } from './types';
 
@@ -10,14 +10,14 @@ import type { TemplateType } from './types';
  */
 
 const ZWSP = '​';
-const STAFF: StaffMentionIds = {
+const STAFF: MentionIds = {
   discord: ['348291047563210241', '348291047563210242'],
   slack: ['U04ABCD1234'],
 };
 
 describe('rendering {@staff}', () => {
   it('writes each person as the platform’s own mention, and allows exactly those people to be pinged (Discord)', () => {
-    const above = renderAbove('Allô {@staff} !', {}, 'discord', {}, STAFF)!;
+    const above = renderAbove('Allô {@staff} !', {}, 'discord', {}, { staff: STAFF })!;
     expect(above.text).toBe('Allô <@348291047563210241> <@348291047563210242> !');
     expect(above.mentions).toEqual({
       everyone: false,
@@ -27,13 +27,14 @@ describe('rendering {@staff}', () => {
   });
 
   it('writes the Slack members the same way', () => {
-    const above = renderAbove('{@staff}', {}, 'slack', {}, STAFF)!;
+    const above = renderAbove('{@staff}', {}, 'slack', {}, { staff: STAFF })!;
     expect(above.text).toBe('<@U04ABCD1234>');
   });
 
   it('mentions nobody when nobody gave their id: the sentence stays, with nothing to ping', () => {
     expect(
-      renderAbove('Allô {@staff} !', {}, 'discord', {}, { discord: [], slack: [] })!.text,
+      renderAbove('Allô {@staff} !', {}, 'discord', {}, { staff: { discord: [], slack: [] } })!
+        .text,
     ).toBe('Allô  !');
     expect(renderAbove('Allô {@staff} !', {}, 'discord')!.mentions.users).toEqual([]);
     expect(renderAbove('{@staff}', {}, 'discord')).toBeUndefined();
@@ -41,7 +42,13 @@ describe('rendering {@staff}', () => {
 
   it('is the people of the platform asked for, never the other platform’s', () => {
     expect(
-      renderAbove('{@staff}', {}, 'discord', {}, { discord: [], slack: ['U04ABCD1234'] }),
+      renderAbove(
+        '{@staff}',
+        {},
+        'discord',
+        {},
+        { staff: { discord: [], slack: ['U04ABCD1234'] } },
+      ),
     ).toBeUndefined();
   });
 
@@ -51,7 +58,7 @@ describe('rendering {@staff}', () => {
       { title: '{@staff} @everyone' },
       'discord',
       {},
-      STAFF,
+      { staff: STAFF },
     )!;
     expect(above.text).not.toContain('<@');
     expect(above.text).toContain(`@${ZWSP}everyone`);
@@ -67,7 +74,7 @@ describe('rendering {@staff}', () => {
 
   it('does not ping a person whose mention was cut off by the limit of a message', () => {
     const long = 'x'.repeat(1990);
-    const above = renderAbove(`${long} {@staff}`, {}, 'discord', {}, STAFF)!;
+    const above = renderAbove(`${long} {@staff}`, {}, 'discord', {}, { staff: STAFF })!;
     expect(above.text).not.toContain('<@');
     expect(above.mentions.users).toEqual([]);
   });

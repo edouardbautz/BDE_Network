@@ -146,7 +146,10 @@ export async function runReminderTick(now: Date = new Date()): Promise<ReminderT
       // Normally tomorrow's; today's when the server was down at the usual time and this goes out late.
       const day = isSameLocalDay(occurrence.start, now, timeZone) ? 'today' : 'tomorrow';
       const data = toNotificationData(event, occurrence, locale, repeat);
-      const templates = await templatesFor('eventReminder');
+      const templates = await templatesFor('eventReminder', {
+        author: event.authorLogin,
+        assignees: occurrence.assignees.map((assignee) => assignee.login),
+      });
       const message = await withRichMessage(
         'eventReminder',
         buildReminderMessage(data, translate, locale, timeZone, day),

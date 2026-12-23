@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { AtSign, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { addMention, removeMention } from '@/app/[locale]/(app)/notifications/actions';
@@ -14,33 +14,28 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { MentionView } from '@/lib/notifications/templates/editor-data';
 import { mentionKeyFor } from '@/lib/notifications/templates/mention-keys';
-import type { TemplateChannel } from '@/lib/notifications/templates/types';
+import { isMentioned, withMention } from '@/lib/notifications/templates/mention-choice';
+import { GROUPS_OF } from '@/lib/notifications/templates/mention-groups';
+import { spell, type MentionToken } from '@/lib/notifications/templates/mentions';
+import type { TemplateChannel, TemplateType } from '@/lib/notifications/templates/types';
 
 type MentionPlatform = 'discord' | 'slack';
 
-interface MentionToolsProps {
-  /** The tab: a template for all channels can only mention everybody (the people belong to one platform). */
+interface MentionChoicesProps {
+  type: TemplateType;
+  /** The tab: a template for all channels, or for one of them. */
   scope: 'all' | TemplateChannel;
-  /** The message speaks to the school's staff: `{@staff}` can be written (the people who gave their id on their profile). */
-  staff?: boolean;
-  /** The message announces an event: `{@author}` can be written (the author of a proposal, by the id they gave on their profile). */
-  author?: boolean;
+  /** The message above the card: the boxes are what it spells. */
+  value: string;
+  onChange: (value: string) => void;
+  /** The chat platforms this template is sent on. */
+  platforms: readonly MentionPlatform[];
   mentions: MentionView[];
   onMentionsChange: (mentions: MentionView[]) => void;
-  /** Inserts the text of a mention where the cursor is. */
-  onInsert: (token: string) => void;
-  disabled?: boolean;
 }
 
 const KINDS: Record<MentionPlatform, Array<MentionView['kind']>> = {
@@ -48,80 +43,101 @@ const KINDS: Record<MentionPlatform, Array<MentionView['kind']>> = {
   slack: ['group', 'user'],
 };
 
+interface Choice {
+  token: MentionToken;
+  label: string;
+  hint?: string;
+}
+
 /**
- * What a message above a card can ping: everybody, and the people, roles and groups the BDE put in its directory. The directory
- * holds a name and an identifier of the chat platform (Discord shows that identifier in developer mode, Slack in a profile or a
- * group), and the templates only ever spell the name.
+ * Whom a message pings, as boxes: the groups of accounts this notification concerns (each person by the id they gave on their profile),
+ * everybody, and the roles, groups and people the BDE put in its directory. The directory holds a name and an identifier of the chat
+ * platform, and the templates only ever spell the name.
  */
-export function MentionTools({
+export function MentionChoices({
+  type,
   scope,
-  staff = false,
-  author = false,
+  value,
+  onChange,
+  platforms,
   mentions,
   onMentionsChange,
-  onInsert,
-  disabled,
-}: MentionToolsProps) {
+}: MentionChoicesProps) {
   const t = useTranslations('templates.mentions');
-  const [open, setOpen] = useState(false);
-  const platform: MentionPlatform | null = scope === 'discord' || scope === 'slack' ? scope : null;
-  const known = platform ? mentions.filter((mention) => mention.platform === platform) : [];
+  const [open, setOpen] = useState<MentionPlatform | null>(null);
+
+  const directory = new Map<string, Choice>();
+  for (const { platform, kind, key, label } of mentions) {
+    const token: MentionToken = { kind, key };
+    // somebody known on both platforms by one name is one box
+    if (platforms.includes(platform) && !directory.has(spell(token))) {
+      directory.set(spell(token), {
+        token,
+        label,
+        hint: `${t(`kinds.${kind}`)} · ${t(`platforms.${platform}`)}`,
+      });
+    }
+  }
+  const choices: Choice[] = [
+    ...GROUPS_OF[type].map((group) => ({
+      token: { kind: group },
+      label: t(`groups.${group}`),
+      hint: t(`groupHints.${type === 'eventConfirmed' && group === 'author' ? 'proposer' : group}`),
+    })),
+    { token: { kind: 'everyone' }, label: '@everyone', hint: t('everyone') },
+    { token: { kind: 'here' }, label: '@here', hint: t('here') },
+    ...(scope === 'slack'
+      ? [{ token: { kind: 'channel' } as const, label: '@channel', hint: t('channel') }]
+      : []),
+    ...directory.values(),
+  ];
 
   return (
-    <>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          disabled={disabled}
-          render={<Button type="button" variant="ghost" size="sm" />}
-        >
-          <AtSign aria-hidden="true" />
-          {t('insert')}
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="max-h-80 w-72">
-          <DropdownMenuItem onClick={() => onInsert('{@everyone}')}>
-            {t('everyone')}
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => onInsert('{@here}')}>{t('here')}</DropdownMenuItem>
-          {staff && (
-            <DropdownMenuItem onClick={() => onInsert('{@staff}')}>{t('staff')}</DropdownMenuItem>
-          )}
-          {author && (
-            <DropdownMenuItem onClick={() => onInsert('{@author}')}>{t('author')}</DropdownMenuItem>
-          )}
-          {scope === 'slack' && (
-            <DropdownMenuItem onClick={() => onInsert('{@channel}')}>
-              {t('channel')}
-            </DropdownMenuItem>
-          )}
-          {known.map((mention) => (
-            <DropdownMenuItem
-              key={mention.id}
-              onClick={() => onInsert(`{@${mention.kind}:${mention.key}}`)}
-            >
-              {mention.label}
-              <span className="text-muted-foreground text-small ms-auto">
-                {t(`kinds.${mention.kind}`)}
-              </span>
-            </DropdownMenuItem>
-          ))}
-          {platform && (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => setOpen(true)}>{t('manage')}</DropdownMenuItem>
-            </>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
-      {platform && (
+    <fieldset className="flex min-w-0 flex-col gap-2">
+      <legend className="text-body-strong mb-1">{t('who')}</legend>
+      <p className="text-muted-foreground text-body">{t('whoHint')}</p>
+      <div className="grid gap-x-6 sm:grid-cols-2">
+        {choices.map(({ token, label, hint }) => (
+          <label
+            key={spell(token)}
+            className="text-body flex min-h-11 cursor-pointer items-start gap-3 py-2"
+          >
+            <input
+              type="checkbox"
+              checked={isMentioned(value, token)}
+              onChange={(event) => onChange(withMention(value, token, event.target.checked))}
+            />
+            <span className="min-w-0">
+              {label}
+              {hint && <span className="text-muted-foreground text-small block">{hint}</span>}
+            </span>
+          </label>
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {platforms.map((platform) => (
+          <Button
+            key={platform}
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setOpen(platform)}
+          >
+            {t(`manage.${platform}`)}
+          </Button>
+        ))}
+      </div>
+      {platforms.map((platform) => (
         <DirectoryDialog
-          open={open}
-          onOpenChange={setOpen}
+          key={platform}
+          open={open === platform}
+          onOpenChange={(next) => setOpen(next ? platform : null)}
           platform={platform}
           mentions={mentions}
           onMentionsChange={onMentionsChange}
         />
-      )}
-    </>
+      ))}
+    </fieldset>
   );
 }
 

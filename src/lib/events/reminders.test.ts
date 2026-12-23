@@ -9,6 +9,12 @@ vi.mock('@/lib/notifications/recipients', () => ({ emailsOfHolders: vi.fn() }));
 vi.mock('@/lib/notifications/discord-card', () => ({
   withDiscordCard: vi.fn(async (_event: string, message: unknown) => message),
 }));
+vi.mock('@/lib/notifications/templates/resolve', () => ({
+  templatesFor: vi.fn(async () => ({
+    context: () => ({}),
+    build: (_: string, make: (c: object) => unknown) => make({}),
+  })),
+}));
 vi.mock('./discord-embed', () => ({ buildEventEmbed: vi.fn() }));
 vi.mock('@/lib/notifications/email-card', () => ({
   withEmailContent: vi.fn(
@@ -45,6 +51,7 @@ const { buildReminderMessage } = await import('./messages');
 const { buildEventEmail } = await import('./email');
 const { buildEventSlack } = await import('./slack-blocks');
 const { emailsOfHolders } = await import('@/lib/notifications/recipients');
+const { templatesFor } = await import('@/lib/notifications/templates/resolve');
 const { reminderDueAt, runReminderTick } = await import('./reminders');
 
 const PARIS = 'Europe/Paris';
@@ -531,5 +538,42 @@ describe('runReminderTick — a series with dates of their own', () => {
 
     await runReminderTick(new Date('2026-10-09T17:45:00Z'));
     expect(deliver).not.toHaveBeenCalled();
+  });
+});
+
+describe('whom a reminder can mention', () => {
+  it('is whoever is in charge of that date, not of the series, and the author of the event', async () => {
+    const own = { login: 'sam', user: { fullName: 'Sam', email: 'sam@x.fr' } };
+    const start = new Date('2026-10-10T18:00:00Z');
+    vi.mocked(prisma.event.findMany).mockResolvedValue([
+      {
+        ...event({
+          repeat: { freq: 'WEEKLY', interval: 1 },
+          recurrenceUntil: new Date('2026-10-31T22:00:00Z'),
+          occurrences: [
+            {
+              occurrenceStart: start,
+              title: null,
+              description: null,
+              location: null,
+              categoryKey: null,
+              status: null,
+              startsAt: null,
+              endsAt: null,
+              assigneesOverridden: true,
+              confirmationNotifiedAt: null,
+              updatedAt: start,
+              assignees: [own],
+            },
+          ],
+        }),
+        authorLogin: 'max',
+      },
+    ] as never);
+    await runReminderTick(new Date('2026-10-09T17:00:00Z'));
+    expect(templatesFor).toHaveBeenCalledWith('eventReminder', {
+      author: 'max',
+      assignees: ['sam'],
+    });
   });
 });

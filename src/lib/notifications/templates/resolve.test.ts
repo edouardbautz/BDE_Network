@@ -10,6 +10,7 @@ vi.mock('@/lib/prisma', () => ({
   prisma: {
     notificationTemplate: { findMany: vi.fn(), update: vi.fn() },
     notificationMention: { findMany: vi.fn() },
+    user: { findMany: vi.fn() },
   },
 }));
 
@@ -49,6 +50,7 @@ describe('templatesFor', () => {
         bdeName: 'BDE Nice',
         locale: 'en',
         mentions: {},
+        people: {},
       });
     }
   });
@@ -164,6 +166,7 @@ describe('templatesFor', () => {
       bdeName: 'BDE Nice',
       locale: 'en',
       mentions: {},
+      people: {},
     });
     expect(console.error).toHaveBeenCalled();
   });
@@ -219,7 +222,7 @@ describe('{@staff} in the messages for the school’s staff', () => {
     given([staffRow('all', { above: 'Allô {@staff}' })]);
     const templates = await templatesFor('intraRequested');
     for (const channel of ['discord', 'slack', 'email'] as const) {
-      expect(templates.context(channel).staff).toEqual({
+      expect(templates.context(channel).people?.staff).toEqual({
         discord: ['348291047563210241'],
         slack: ['U04ABCD1234'],
       });
@@ -227,8 +230,10 @@ describe('{@staff} in the messages for the school’s staff', () => {
     expect(templates.context('discord').template).toEqual({ above: 'Allô {@staff}' });
   });
 
-  it('does not even look the staff up for any other message', async () => {
+  it('does not even look the staff up when no template mentions it, nor for any other message', async () => {
     given([]);
+    await templatesFor('intraRequested');
+    given([row('all', { above: '{@staff}' })]);
     for (const type of [
       'eventConfirmed',
       'intraPublished',
@@ -236,23 +241,23 @@ describe('{@staff} in the messages for the school’s staff', () => {
       'memberPending',
     ] as const) {
       const templates = await templatesFor(type);
-      expect(templates.context('discord').staff).toBeUndefined();
+      expect(templates.context('discord').people?.staff).toBeUndefined();
     }
     expect(mocks.audience).not.toHaveBeenCalled();
   });
 
   it('sends the platform’s own message, and mentions nobody, when the staff cannot be read', async () => {
     mocks.audience.mockRejectedValue(new Error('database down'));
-    given([]);
+    given([staffRow('all', { above: '{@staff}' })]);
     const templates = await templatesFor('intraRequested');
-    expect(templates.context('discord').staff).toBeUndefined();
+    expect(templates.context('discord').people?.staff).toBeUndefined();
     expect(templates.context('discord').bdeName).toBe('BDE Nice');
   });
 
   it('keeps the staff when a template could not be used and the platform’s own is sent', async () => {
-    given([staffRow('discord', { title: '{nothing}' })]);
+    given([staffRow('discord', { title: '{nothing}', above: '{@staff}' })]);
     const templates = await templatesFor('intraRequested');
     expect(templates.context('discord').template).toBeUndefined();
-    expect(templates.context('discord').staff?.discord).toEqual(['348291047563210241']);
+    expect(templates.context('discord').people?.staff?.discord).toEqual(['348291047563210241']);
   });
 });

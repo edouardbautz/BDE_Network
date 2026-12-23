@@ -1,8 +1,8 @@
 import '@/lib/zod-config';
 import { z } from 'zod';
 import { ITEMS, VARIABLES } from './catalog';
-import { AUTHOR_TYPES, STAFF_TYPES } from './kinds';
 import { TEMPLATE_LIMITS } from './limits';
+import { GROUPS_OF, MENTION_GROUPS } from './mention-groups';
 import { directoryKey, mentionsIn, type MentionDirectory, type MentionKind } from './mentions';
 import { variablesIn } from './text';
 import type { TemplateChannel, TemplateContent, TemplateType } from './types';
@@ -123,17 +123,22 @@ const SHAPE_CODES: ReadonlySet<string> = new Set([
 
 const BAD_MENTION = /\{@[^{}]*\}/g;
 
-/** The mentions each scope may spell. The ones that need an identifier belong to one platform, so to a template of that channel. */
+/**
+ * The mentions each scope may spell. The ones that need an identifier belong to one platform: a template for all channels may spell
+ * them, and the other platform's message leaves them out.
+ */
 const MENTIONS_OF: Record<TemplateScope, ReadonlySet<string>> = {
-  all: new Set(['everyone', 'here', 'staff', 'author']),
-  discord: new Set(['everyone', 'here', 'staff', 'author', 'role', 'user']),
-  slack: new Set(['everyone', 'here', 'channel', 'staff', 'author', 'group', 'user']),
+  all: new Set(['everyone', 'here', ...MENTION_GROUPS, 'role', 'user', 'group']),
+  discord: new Set(['everyone', 'here', ...MENTION_GROUPS, 'role', 'user']),
+  slack: new Set(['everyone', 'here', 'channel', ...MENTION_GROUPS, 'group', 'user']),
   email: new Set(),
 };
 
-const PLATFORM_OF: Partial<Record<TemplateScope, 'discord' | 'slack'>> = {
-  discord: 'discord',
-  slack: 'slack',
+const PLATFORMS_OF: Record<TemplateScope, ReadonlyArray<'discord' | 'slack'>> = {
+  all: ['discord', 'slack'],
+  discord: ['discord'],
+  slack: ['slack'],
+  email: [],
 };
 
 /** The texts of a template, with the place each is named by and whether it may hold formatting. */
@@ -211,31 +216,25 @@ export function validateTemplate(
     const spelled = new Set(mentionsIn(content.above).map((token) => JSON.stringify(token)));
     const written = content.above.match(BAD_MENTION) ?? [];
     if (written.some((piece) => mentionsIn(piece).length === 0)) issue('above', 'badMention');
+    const groups = new Set<string>(MENTION_GROUPS);
+    const offered = new Set<string>(GROUPS_OF[type]);
     for (const raw of spelled) {
       const token = JSON.parse(raw) as { kind: string; key?: string };
       if (scope === 'email') {
         // already said: there is no message above an e-mail
-      } else if (token.kind === 'staff' && !STAFF_TYPES.includes(type)) {
-        // the staff is only written to about the publication on the intra: elsewhere the mention would ping people for nothing
-        issue('above', 'mentionNotForType', { mention: 'staff' });
-      } else if (token.kind === 'author' && !AUTHOR_TYPES.includes(type)) {
-        // the author is only written to in the announcement of an event: elsewhere the mention would ping a person for nothing
-        issue('above', 'mentionAuthorNotForType', { mention: 'author' });
+      } else if (groups.has(token.kind) && !offered.has(token.kind)) {
+        // the notification has nothing to say to these people: the mention would ping them for nothing
+        issue('above', 'mentionNotForType', { mention: token.kind });
       } else if (!MENTIONS_OF[scope].has(token.kind)) {
-        // what needs an identifier belongs to a channel: for all of them it can only be asked to customise one
-        issue(
-          'above',
-          token.key && scope === 'all' ? 'mentionNeedsChannel' : 'mentionNotForChannel',
-          {
-            mention: token.key ? `${token.kind}:${token.key}` : token.kind,
-          },
-        );
+        issue('above', 'mentionNotForChannel', {
+          mention: token.key ? `${token.kind}:${token.key}` : token.kind,
+        });
       } else if (token.key) {
-        const platform = PLATFORM_OF[scope];
-        const entry = platform ? directory[directoryKey(platform, token.key)] : undefined;
-        if (!entry || entry.kind !== (token.kind as MentionKind)) {
-          issue('above', 'unknownMention', { mention: `${token.kind}:${token.key}` });
-        }
+        const known = PLATFORMS_OF[scope].some(
+          (platform) =>
+            directory[directoryKey(platform, token.key!)]?.kind === (token.kind as MentionKind),
+        );
+        if (!known) issue('above', 'unknownMention', { mention: `${token.kind}:${token.key}` });
       }
     }
   }

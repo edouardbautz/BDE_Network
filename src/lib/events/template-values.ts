@@ -102,7 +102,6 @@ export function eventAbove(
     eventValues(kind, data, t, locale, timeZone, context.bdeName),
     platform,
     context.mentions,
-    context.staff,
-    context.author,
+    context.people,
   );
 }

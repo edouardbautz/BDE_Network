@@ -9,7 +9,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/config', () => ({ getConfig: vi.fn() }));
 vi.mock('@/lib/notifications', () => ({ notify: vi.fn(), notifyMany: vi.fn() }));
-vi.mock('@/lib/notifications/recipients', () => ({ emailsOfHolders: vi.fn() }));
+vi.mock('@/lib/notifications/recipients', () => ({
+  emailsOfHolders: vi.fn(),
+  holdersOf: (right: string) => ({ right }),
+}));
 vi.mock('@/lib/public-address', () => ({ registeredAddress: () => 'https://bde.example' }));
 vi.mock('@/lib/notifications/sender', () => ({
   discordSender: vi.fn(async () => ({ username: 'BDE Test' })),
@@ -154,6 +157,31 @@ describe('a proposal, with the templates of the BDE', () => {
     expect(slackAbove?.startsWith('<!channel> ')).toBe(true);
     expect(slackAbove?.match(/<!channel>/g)).toHaveLength(1);
     expect(slackAbove).not.toContain('<@999>');
+  });
+
+  it('pings the people who can validate and the members in charge of the date, by the ids they gave', async () => {
+    useChannels(['discord', 'slack']);
+    vi.mocked(prisma.user.findMany).mockImplementation((async ({
+      where,
+    }: {
+      where: { right?: string; login?: { in: string[] } };
+    }) =>
+      where.right === 'events.validate'
+        ? [{ discordUserId: '111111111111111111', slackUserId: 'U0VALIDATE' }]
+        : where.login?.in.join() === 'alice'
+          ? [{ discordUserId: '222222222222222222', slackUserId: 'U0ASSIGNEE' }]
+          : []) as never);
+    given([row('eventProposed', 'all', { above: '{@validators} {@assignees}' })]);
+    await notifyEventProposed('evt1');
+    expect(posted('discord').discord?.above).toEqual({
+      text: '<@111111111111111111> <@222222222222222222>',
+      mentions: {
+        everyone: false,
+        roles: [],
+        users: ['111111111111111111', '222222222222222222'],
+      },
+    });
+    expect(posted('slack').slack?.above).toBe('<@U0VALIDATE> <@U0ASSIGNEE>');
   });
 
   it('sends the platform’s own, and still tells everybody, when the template cannot be used', async () => {

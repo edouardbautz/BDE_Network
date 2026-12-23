@@ -1049,8 +1049,7 @@ const SCENARIOS = [
       putTemplate('discord', '{}');
       try {
         await goto('/notifications?type=memberPending&scope=discord');
-        await click('Mentionner', 'section[aria-labelledby="template-heading"]');
-        await click('Gérer les personnes et rôles');
+        await click('Rôles et personnes Discord', 'section[aria-labelledby="template-heading"]');
         await page.waitForSelector(dialog);
         await page.type('#mention-label', name);
         await page.type('#mention-id', '123456789012345678');

@@ -6,6 +6,10 @@ All notable changes to this project are written here, in English. Format based o
 
 ## [Unreleased]
 
+### Added
+
+- **Whom to mention, as boxes.** In the customisation of a notification, "Whom to mention?" offers the groups of people it concerns: the members in charge, the author, the people who validate events, the people who manage members, the intra staff and the owners. Each person is notified by the Discord or Slack id of their profile and nobody else is: a reminder can now call the members in charge of that date, and a proposal those who can validate it, with no identifier to copy. `@everyone`, `@here` and the roles the BDE listed are boxes too, and a Discord role can be mentioned from the template for all channels. Templates saved before keep their mentions.
+
 ## [1.6.1] - 2026-12-23
 
 ### Security

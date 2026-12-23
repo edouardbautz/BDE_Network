@@ -152,7 +152,7 @@ export async function previewTemplate(input: unknown): Promise<Answer<{ preview:
 export async function sendTemplateTestMessage(input: unknown): Promise<TestOutcome> {
   const editor = await requireTemplateEditor();
   const parsed = z.object({ type, channel, drafts, withMentions: z.boolean() }).parse(input);
-  return sendTemplateTest({ ...parsed, to: editor.user.email ?? null });
+  return sendTemplateTest({ ...parsed, to: editor.user.email ?? null, login: editor.user.login });
 }
 
 export interface HistoryEntry {

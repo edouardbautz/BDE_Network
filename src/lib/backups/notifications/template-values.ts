@@ -40,5 +40,6 @@ export function backupAbove(
     backupValues(facts, context.bdeName, link),
     platform,
     context.mentions,
+    context.people,
   );
 }

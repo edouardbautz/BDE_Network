@@ -1,11 +1,10 @@
 import { getConfig } from '@/config';
-import { staffAudience } from '@/lib/events/intra-audience';
 import { prisma } from '@/lib/prisma';
 import { cascade } from './apply';
 import { sharedChannels } from './catalog';
-import { STAFF_TYPES } from './kinds';
-import { authorMentionIds } from '@/lib/events/author-mention';
-import type { MentionDirectory, StaffMentionIds } from './mentions';
+import { GROUPS_OF } from './mention-groups';
+import { peopleOf, type TemplateSubject } from './mention-people';
+import { mentionsIn, type MentionDirectory } from './mentions';
 import { validateTemplate, type TemplateScope } from './schema';
 import { loadMentions, loadTemplates, type StoredTemplate } from './store';
 import {
@@ -57,10 +56,15 @@ async function recordFallback(
   }
 }
 
-/** What is known of the event a notification is about, besides its type. */
-export interface TemplateSubject {
-  /** The login of the author of an event that came from a proposal: `{@author}` stands for them (the announcement only). */
-  proposalAuthor?: string;
+/** The groups the templates of the BDE spell, valid or not: the people are looked up for nothing else. */
+function groupsSpelled(type: TemplateType, rows: readonly StoredTemplate[]) {
+  const spelled = new Set<string>(
+    rows.flatMap((row) => {
+      const above = (row.content as TemplateContent | null)?.above;
+      return typeof above === 'string' ? mentionsIn(above).map((token) => token.kind) : [];
+    }),
+  );
+  return GROUPS_OF[type].filter((group) => spelled.has(group));
 }
 
 export async function templatesFor(
@@ -82,36 +86,16 @@ export async function templatesFor(
     );
   }
 
-  // `{@staff}` stands for the staff members who gave their id: looked up only for the messages that speak to the staff.
-  let staff: StaffMentionIds | undefined;
-  if (STAFF_TYPES.includes(type)) {
-    try {
-      const audience = await staffAudience();
-      staff = { discord: audience.discordIds, slack: audience.slackIds };
-    } catch (error) {
-      console.error(
-        `[notifications] ${type}: the staff could not be read, {@staff} mentions nobody`,
-        error,
-      );
-    }
-  }
-  // `{@author}` stands for the author of a proposal, by the id they gave on their profile (none when they gave none).
-  let author: StaffMentionIds | undefined;
-  if (subject.proposalAuthor) {
-    try {
-      author = await authorMentionIds(subject.proposalAuthor);
-    } catch (error) {
-      console.error(
-        `[notifications] ${type}: the author could not be read, {@author} mentions nobody`,
-        error,
-      );
-    }
-  }
+  // The announcement of a proposal tells its author, whatever the BDE wrote (see `tellsAuthor` below).
+  const announcesProposal = type === 'eventConfirmed' && subject.author !== undefined;
+  const people = await peopleOf(
+    [...groupsSpelled(type, rows), ...(announcesProposal ? (['author'] as const) : [])],
+    subject,
+  );
   const shared = {
     ...base,
     mentions: directory,
-    ...(staff && { staff }),
-    ...(author && { author }),
+    people,
   };
 
   const contexts = new Map<TemplateChannel, TemplateContext>();
@@ -146,7 +130,9 @@ export async function templatesFor(
     const tellsAuthor =
       !template &&
       rows.every((row) => !scopes.includes(row.scope)) &&
-      author?.[channel as 'discord' | 'slack']?.length;
+      announcesProposal &&
+      channel !== 'email' &&
+      people.author?.[channel].length;
     contexts.set(channel, {
       ...shared,
       ...(template && { template }),

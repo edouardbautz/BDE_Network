@@ -68,10 +68,10 @@
     ["src/lib/notifications/templates/schema.test.ts"]
   ],
   [
-    "schema: the template for all channels may mention a role",
+    "schema: the template for all channels may mention @channel, which only Slack has",
     "src/lib/notifications/templates/schema.ts",
-    "all: new Set(['everyone', 'here', 'staff', 'author']),",
-    "all: new Set(['everyone', 'here', 'staff', 'author', 'role', 'user', 'group']),",
+    "all: new Set(['everyone', 'here', ...MENTION_GROUPS, 'role', 'user', 'group']),",
+    "all: new Set(['everyone', 'here', 'channel', ...MENTION_GROUPS, 'role', 'user', 'group']),",
     ["src/lib/notifications/templates/schema.test.ts"]
   ],
   [

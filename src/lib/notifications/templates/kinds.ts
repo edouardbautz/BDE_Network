@@ -18,15 +18,12 @@ export const EVENT_KIND_OF: Partial<Record<TemplateType, EventCardKind>> = {
   intraRefused: 'intraRefused',
 };
 
-/** The ones that speak to the school's staff (the others speak to the author and the BDE's room): `{@staff}` is theirs alone. */
+/** The ones that speak to the school's staff (the others speak to the author and the BDE's room), and go to the staff's own room when it has one. */
 export const STAFF_TYPES: readonly TemplateType[] = [
   'intraRequested',
   'intraChanged',
   'intraCancelled',
 ];
-
-/** The ones where `{@author}` is read: the announcement of an event, which tells the author of a proposal that it was validated. */
-export const AUTHOR_TYPES: readonly TemplateType[] = ['eventConfirmed'];
 
 /** The notifications about the backups: they exist whatever the modules, and speak to the owners. */
 export const BACKUP_TYPES: readonly TemplateType[] = ['backupFailed', 'backupStale'];

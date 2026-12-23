@@ -179,7 +179,8 @@ async function announce(
   // `{@author}` tells the author on the chat channels, unless they validated their own proposal (nobody to tell).
   const tellsAuthor = fromProposal && validation.reviewerLogin !== event.authorLogin;
   const templates = await templatesFor('eventConfirmed', {
-    ...(tellsAuthor && { proposalAuthor: event.authorLogin }),
+    ...(tellsAuthor && { author: event.authorLogin }),
+    assignees: (next.assignees ?? event.assignees).map((assignee) => assignee.login),
   });
   const message = await withRichMessage(
     'eventConfirmed',
@@ -373,7 +374,10 @@ async function announceReview(
       },
     };
     const translate = await getTranslate(locale);
-    const templates = await templatesFor(key);
+    const templates = await templatesFor(key, {
+      author: event.authorLogin,
+      assignees: (next.assignees ?? event.assignees).map((assignee) => assignee.login),
+    });
     const message = await withRichMessage(
       key,
       buildReviewMessage(kind, data, translate, locale, timeZone),

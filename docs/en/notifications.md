@@ -35,8 +35,8 @@ written to twice either: the announcement email skips an author who receives the
 **Discord id or Slack id** they gave on their profile (nobody else; Discord is told exactly that person). A BDE that has
 not customised the announcement for a channel gets this **by default**: "@author, your proposal was validated." above the
 card, only when the author gave an id for that platform and did not validate their own proposal. A BDE that already
-customised the announcement keeps its template as it is; to get the mention, add `{@author}` to the message above the card
-(menu **Mention**). It is read only there, like every mention, and only in this message.
+customised the announcement keeps its template as it is; to get the mention, tick **Author of
+the event** under **Whom to mention?**.
 
 Messages are sent **after** the action. **Each channel is sent on its own**: a Discord channel that is down never
 holds back the emails or the Slack message, and cancels nothing that already went. A send that fails never prevents
@@ -90,10 +90,10 @@ customisation page, under **Publication on the intra**. They are off until you t
 - **The staff's room.** The staff is not necessarily on the BDE's Discord or Slack: in Settings, Events, **Staff room**, the
   owners can give it a webhook of its own (Discord and/or Slack, each with a test message). The three messages for the
   staff go there; without a webhook, they go to the BDE's room. The messages for the author always go to the BDE's room.
-- **Mentioning the staff.** In the customisation of the three messages for the staff, the **Mention** menu offers
-  **`{@staff}`**: it pings the staff members who gave their **Discord id and/or Slack id** on their profile, and nobody
-  else (Discord is told exactly those people). It is read only in the message above the card, like every mention, and
-  only in these three messages. A test message shows `{@staff}` as plain text unless you ask for the mentions to be live.
+- **Mentioning the staff.** In the customisation of the three messages for the staff, tick **Intra staff** under
+  **Whom to mention?**: it pings the staff members who gave their **Discord id and/or Slack id** on their profile, and nobody
+  else (Discord is told exactly those people). A test message writes it as plain text unless you ask for
+  the mentions to be live.
 - Like every notification, these are sent **after** the action, never block it, and can be customised (words, facts shown,
   order, colour, button) in **Notifications**. The **date** shown is the next one still to come; a series says how many
   dates it has and the staff's page lists them.
@@ -196,19 +196,31 @@ A notification only offers the variables it has (a reminder has `{day}`, a membe
 
 ### Mentions
 
-A mention is written in **the message above the card**, and only there: Discord does not notify for a mention inside
-a card. **Mention** inserts one:
+Tick under **Whom to mention?** the people the message must notify. Each notification only offers the groups it concerns:
 
-- `@everyone` and `@here` (Discord and Slack) and `@channel` (Slack only);
-- the **people, roles and groups** you put in the list of the channel, with **Manage people and roles…**: a readable
-  name ("The board") and the identifier the platform gives it. On Discord, turn on developer mode (Settings,
-  Advanced), then right-click a role or a person and choose _Copy ID_. On Slack, a member's identifier is in their
-  profile (_Copy member ID_), and a group's starts with `S`. Templates only ever write the name.
+| Group                          | Who is notified                                                             | Where                                                    |
+| ------------------------------ | --------------------------------------------------------------------------- | -------------------------------------------------------- |
+| **Members in charge**          | Those of the date the message is about                                      | Announcement, reminder, proposal                         |
+| **Author of the event**        | Whoever created it (in the announcement: only when it came from a proposal) | Announcement, reminder, answers of the staff             |
+| **People who validate events** | Everybody who holds the right, owners included                              | Announcement, reminder, proposal                         |
+| **People who manage members**  | Everybody who holds the right, owners included                              | Access request, member approved, member removed          |
+| **Intra staff**                | The members whose role lists that right (the owners when there are none)    | The three messages for the staff                         |
+| **Owners**                     | All the owners of the platform                                              | Backups, access request, member approved, member removed |
+
+- Each person is notified by **the Discord or Slack id of their profile**. Whoever gave none is not mentioned, and nobody
+  else is in their place.
+- `@everyone` and `@here` (Discord and Slack) and `@channel` (Slack only) notify the whole room.
+- For a **Discord role** or a **Slack group**, open **Discord roles and people…** (or **Slack groups and people…**) and
+  give a readable name ("The board") and the identifier of the platform. On Discord, turn on developer mode (Settings,
+  Advanced), then right-click the role and choose _Copy ID_. On Slack, a group's identifier starts with `S`. It becomes a
+  box like the others. In the template for all channels, a Discord role is only mentioned on Discord.
+
+A ticked box writes the mention in **the message above the card** (`{@assignees}`, `{@role:bureau}`…), the only place that
+notifies anybody: you can move it inside your sentence.
 
 What a **variable** stands for (a title, a place, a name typed by a member) **never mentions anybody**, whatever it
 contains: only what you wrote yourself in the template can. A name still used in a template cannot be removed from
-the list. A template for all channels can only mention `@everyone` and `@here`: people belong to one platform, so
-customise the channel first.
+the list.
 
 ### Trying it
 

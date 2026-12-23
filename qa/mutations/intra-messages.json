@@ -143,34 +143,6 @@
     ]
   ],
   [
-    "mentions: {@staff} stands for the other platform's people",
-    "src/lib/notifications/templates/mentions.ts",
-    "        const ids = [...((match[1] === 'staff' ? staff : author)?.[platform] ?? [])];",
-    "        const ids = [...((match[1] === 'staff' ? staff : author)?.discord ?? [])];",
-    ["src/lib/notifications/templates/staff-mention.test.ts"]
-  ],
-  [
-    "schema: {@staff} may be written in any message",
-    "src/lib/notifications/templates/schema.ts",
-    "      } else if (token.kind === 'staff' && !STAFF_TYPES.includes(type)) {",
-    "      } else if (false) {",
-    ["src/lib/notifications/templates/staff-mention.test.ts"]
-  ],
-  [
-    "resolve: the staff is looked up for every message",
-    "src/lib/notifications/templates/resolve.ts",
-    "  if (STAFF_TYPES.includes(type)) {",
-    "  if (true) {",
-    ["src/lib/notifications/templates/resolve.test.ts"]
-  ],
-  [
-    "test message: the mentions of the staff are live without being asked",
-    "src/lib/notifications/templates/test-send.ts",
-    "    if (input.withMentions && STAFF_TYPES.includes(type)) {",
-    "    if (STAFF_TYPES.includes(type)) {",
-    ["src/lib/notifications/templates/test-send.test.ts"]
-  ],
-  [
     "test message: a message for the staff is tested in the BDE room",
     "src/lib/notifications/templates/test-send.ts",
     "    const webhookUrl = STAFF_TYPES.includes(type) ? webhookOf(channel, 'staff') : undefined;",

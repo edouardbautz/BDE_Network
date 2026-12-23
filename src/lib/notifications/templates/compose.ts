@@ -1,6 +1,7 @@
 import { cascade } from './apply';
 import { sharedChannels } from './catalog';
-import type { MentionDirectory } from './mentions';
+import { mentionRanges, type MentionDirectory } from './mentions';
+import type { MentionGroup } from './mention-groups';
 import { validateTemplate, type TemplateIssue } from './schema';
 import type { TemplateChannel, TemplateContent, TemplateType } from './types';
 
@@ -43,20 +44,26 @@ export function composeDrafts(
 }
 
 /**
- * The source of a message above a card with its mentions made inert: each one becomes the plain name the BDE gave it, so a test
- * shows where the mention goes without notifying anybody.
+ * The source of a message above a card with its mentions made inert: each one becomes the plain name it goes by (the group's, or the
+ * one the BDE gave), so a test shows where the mention goes without notifying anybody. One the platform does not know is left out, as it
+ * is when the message is really sent.
  */
 export function inertMentions(
   source: string,
   directory: MentionDirectory,
   platform: 'discord' | 'slack',
+  groupName: (group: MentionGroup) => string,
 ): string {
-  return source.replace(
-    /\{@(everyone|here|channel|staff)\}|\{@(role|user|group):([a-z0-9]+(?:-[a-z0-9]+)*)\}/g,
-    (_match, word: string | undefined, _kind: string | undefined, key: string | undefined) => {
-      if (word) return `@${word}`;
-      const entry = key ? directory[`${platform}:${key}`] : undefined;
-      return `@${entry?.label ?? key ?? ''}`;
-    },
-  );
+  let out = '';
+  let last = 0;
+  for (const { token, start, end } of mentionRanges(source)) {
+    let name: string | undefined;
+    if ('key' in token) name = directory[`${platform}:${token.key}`]?.label;
+    else if (token.kind === 'everyone' || token.kind === 'here' || token.kind === 'channel')
+      name = token.kind;
+    else name = groupName(token.kind);
+    out += source.slice(last, start) + (name ? `@${name}` : '');
+    last = end;
+  }
+  return out + source.slice(last);
 }

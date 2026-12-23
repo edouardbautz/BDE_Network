@@ -46,11 +46,11 @@ import { TEMPLATE_LIMITS } from '@/lib/notifications/templates/limits';
 import type { Notice } from '@/lib/notifications/templates/notice';
 import type { Preview } from '@/lib/notifications/templates/preview';
 import type { TemplateIssue, TemplateScope } from '@/lib/notifications/templates/schema';
-import { AUTHOR_TYPES, STAFF_TYPES } from '@/lib/notifications/templates/kinds';
+import { EXAMPLE_PEOPLE, MENTION_GROUPS } from '@/lib/notifications/templates/mention-groups';
 import type { ItemId, TemplateChannel, TemplateContent } from '@/lib/notifications/templates/types';
 import { HistoryDialog } from './history-dialog';
 import { ItemsEditor } from './items-editor';
-import { MentionTools } from './mention-tools';
+import { MentionChoices } from './mention-tools';
 import { PreviewPane } from './preview-pane';
 import { VariableField, type VariableChoice } from './variable-field';
 
@@ -93,6 +93,7 @@ export function TemplateEditor({ data, initialScope, notice, testable }: Templat
   const t = useTranslations('templates');
   const tVariables = useTranslations('templates.variables');
   const tCodes = useTranslations('templates.codes');
+  const tMentions = useTranslations('templates.mentions');
   const format = useFormatter();
 
   const { type } = data;
@@ -325,18 +326,19 @@ export function TemplateEditor({ data, initialScope, notice, testable }: Templat
 
   const colour = draft.color;
 
-  const insertField = (id: string, token: string) => {
-    const element = document.getElementById(id) as HTMLTextAreaElement | null;
-    if (!element) return;
-    const start = element.selectionStart ?? element.value.length;
-    const end = element.selectionEnd ?? element.value.length;
-    const next = element.value.slice(0, start) + token + element.value.slice(end);
-    edit((content) => withText(content, 'above', next, defaults));
-    requestAnimationFrame(() => {
-      element.focus();
-      element.setSelectionRange(start + token.length, start + token.length);
-    });
-  };
+  // What the picture calls whoever is mentioned: the example person of a group goes by the group's name.
+  const mentionLabels = Object.fromEntries([
+    ...mentions.map((mention) => [mention.externalId, mention.label]),
+    ...MENTION_GROUPS.flatMap((group) => [
+      [EXAMPLE_PEOPLE[group].discord, tMentions(`groups.${group}`)],
+      [EXAMPLE_PEOPLE[group].slack, tMentions(`groups.${group}`)],
+    ]),
+  ]);
+
+  // The chat platforms this tab is sent on: a template for all channels mentions on each of them.
+  const mentionPlatforms = (['discord', 'slack'] as const).filter((platform) =>
+    isChannel ? scope === platform : data.shared.includes(platform),
+  );
 
   const hasLabel = (id: ItemRow['id']) => {
     const fact = defaults.items[id as ItemId];
@@ -601,6 +603,17 @@ export function TemplateEditor({ data, initialScope, notice, testable }: Templat
                   <h3 id={`${prefix}-h-above`} className="text-title-3">
                     {t('sections.above')}
                   </h3>
+                  <MentionChoices
+                    type={type}
+                    scope={scope}
+                    value={textOf(draft, 'above', defaults)}
+                    onChange={(value) =>
+                      edit((content) => withText(content, 'above', value, defaults))
+                    }
+                    platforms={mentionPlatforms}
+                    mentions={mentions}
+                    onMentionsChange={setMentions}
+                  />
                   <VariableField
                     id={`${prefix}-above`}
                     label={t('fields.above')}
@@ -613,16 +626,6 @@ export function TemplateEditor({ data, initialScope, notice, testable }: Templat
                     multiline
                     hint={t('fields.aboveHint')}
                     error={aboveProblems[0] ?? null}
-                    extra={
-                      <MentionTools
-                        scope={scope}
-                        staff={STAFF_TYPES.includes(type)}
-                        author={AUTHOR_TYPES.includes(type)}
-                        mentions={mentions}
-                        onMentionsChange={setMentions}
-                        onInsert={(token) => insertField(`${prefix}-above`, token)}
-                      />
-                    }
                   />
                   {aboveProblems.slice(1).map((problem) => (
                     <p key={problem} role="alert" className="text-destructive text-body">
@@ -814,7 +817,7 @@ export function TemplateEditor({ data, initialScope, notice, testable }: Templat
                 preview={state.preview}
                 locale={data.locale}
                 bdeName={data.bde.name}
-                labels={Object.fromEntries(mentions.map((m) => [m.externalId, m.label]))}
+                labels={mentionLabels}
               />
             </div>
           ) : (
