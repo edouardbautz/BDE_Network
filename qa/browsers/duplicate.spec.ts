@@ -24,20 +24,22 @@ test('somebody who proposes duplicates an event, chooses its date, and nobody el
   await expect(proposer.getByRole('status').filter({ hasText: original })).toBeVisible();
   const title = proposer.getByRole('textbox', { name: 'Title' });
   await expect(title).toHaveValue(original);
-  await expect(proposer.getByRole('combobox', { name: 'Status' })).toHaveValue('PROPOSED');
+  await expect(proposer.getByRole('combobox', { name: 'What to do with this event?' })).toHaveValue(
+    'PROPOSED',
+  );
 
   // No date is guessed: the form refuses to go, on the field to fill.
   const start = proposer.getByRole('textbox', { name: 'Start' });
   const end = proposer.getByRole('textbox', { name: 'End' });
   await expect(start).toHaveValue('');
-  await proposer.getByRole('button', { name: 'Create event' }).click();
+  await proposer.getByRole('button', { name: 'Send the proposal' }).click();
   await expect(start).toHaveAttribute('aria-invalid', 'true');
 
   await start.fill(`${aDayAhead(50)}T19:00`);
   await expect(end).not.toHaveValue('');
   const copy = `PW ${testInfo.project.name} copy ${Date.now()}`;
   await title.fill(copy);
-  await proposer.getByRole('button', { name: 'Create event' }).click();
+  await proposer.getByRole('button', { name: 'Send the proposal' }).click();
   await expect(proposer.getByRole('heading', { name: copy, level: 1 })).toBeVisible();
   await expect(proposer.getByText('Awaiting validation').first()).toBeVisible();
   const path = new URL(proposer.url()).pathname;
@@ -70,7 +72,9 @@ test('a date of a series is duplicated as a single event', async ({ as }) => {
     validator.getByRole('status').filter({ hasText: 'The repetition is not copied' }),
   ).toBeVisible();
   await expect(validator.getByRole('combobox', { name: 'Repeat' })).toHaveValue('NONE');
-  await expect(validator.getByRole('combobox', { name: 'Status' })).toHaveValue('DRAFT');
+  await expect(
+    validator.getByRole('combobox', { name: 'What to do with this event?' }),
+  ).toHaveValue('DRAFT');
   // Cancel goes back to the date it was opened from.
   await validator.getByRole('button', { name: 'Cancel' }).click();
   await expect(validator).toHaveURL(new RegExp(`/events/${FIXTURES.events.series}\\?occ=\\d+`));

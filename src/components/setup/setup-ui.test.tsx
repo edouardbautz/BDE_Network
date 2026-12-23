@@ -492,7 +492,7 @@ describe('the wizard', () => {
         detail: 'HTTP 404',
       });
       renderWizard(view({ step: 6 }));
-      type('Adresse du webhook Discord', 'https://discord.com/api/webhooks/1/x');
+      type('Lien du salon Discord', 'https://discord.com/api/webhooks/1/x');
 
       click('Envoyer un test sur Discord');
       expect(await screen.findByText(/Test envoyé sur Discord/)).toBeInTheDocument();
@@ -548,7 +548,7 @@ describe('the wizard', () => {
       );
       // what to do now: the background mode, and the backup of the keys
       expect(screen.getByText(/docker compose up -d/)).toBeInTheDocument();
-      expect(screen.getByText(/volume « secrets »/)).toBeInTheDocument();
+      expect(screen.getByText(/Faites une première sauvegarde/)).toBeInTheDocument();
       // no progress bar, and no language switch (it would lead to the installer, which is gone)
       expect(screen.queryByRole('progressbar')).toBeNull();
       expect(screen.queryByText('English')).toBeNull();

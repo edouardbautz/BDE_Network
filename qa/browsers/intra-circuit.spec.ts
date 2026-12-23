@@ -57,8 +57,10 @@ async function confirmedEvent(page: Page, title: string, day: string): Promise<s
   const keywords = page.getByRole('textbox', { name: /^Keywords/ });
   await keywords.fill('jeux');
   await keywords.press('Enter');
-  await page.getByRole('combobox', { name: 'Status' }).selectOption('CONFIRMED');
-  await page.getByRole('button', { name: 'Create event' }).click();
+  await page
+    .getByRole('combobox', { name: 'What to do with this event?' })
+    .selectOption('CONFIRMED');
+  await page.getByRole('button', { name: 'Create and confirm' }).click();
   await expect(page).toHaveURL(EVENT_PAGE);
   await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
   return new URL(page.url()).pathname;
@@ -131,12 +133,14 @@ test.describe('the publication on the intra', () => {
       await staff.goto('/en/events/intra');
       await staff.getByRole('link', { name: new RegExp(title) }).click();
       await atRest(staff);
-      await staff.getByRole('button', { name: 'Published on the intra', exact: true }).click();
+      await staff
+        .getByRole('button', { name: 'I published the event on the intra', exact: true })
+        .click();
       const publishing = staff.getByRole('dialog');
       await publishing
         .getByRole('textbox', { name: /^Address on the intra/ })
         .fill('https://profile.intra.42.fr/events/4242');
-      await publishing.getByRole('button', { name: 'Yes, published' }).click();
+      await publishing.getByRole('button', { name: 'Yes, it is there' }).click();
       await expect(staff).toHaveURL(/\/en\/events\/intra$/);
       await staff.getByRole('link', { name: new RegExp(title) }).click();
       await expect(staff.getByText(/Published on the intra by qa-staff/)).toBeVisible();
@@ -169,7 +173,7 @@ test.describe('the publication on the intra', () => {
         staff.getByText('What changed since it was published', { exact: true }),
       ).toBeVisible();
       await expect(staff.getByText('On the intra').first()).toBeVisible();
-      await staff.getByRole('button', { name: 'Intra updated', exact: true }).click();
+      await staff.getByRole('button', { name: 'I updated the intra', exact: true }).click();
       await staff
         .getByRole('dialog')
         .getByRole('button', { name: 'Yes, the intra is up to date' })
@@ -209,7 +213,7 @@ test.describe('the publication on the intra', () => {
       await expect(staff.getByRole('heading', { name: 'Members', level: 1 })).toHaveCount(0);
       await staff.goto('/en/audit-log', { waitUntil: 'commit' });
       await atRest(staff);
-      await expect(staff.getByRole('heading', { name: 'Audit log', level: 1 })).toHaveCount(0);
+      await expect(staff.getByRole('heading', { name: 'History', level: 1 })).toHaveCount(0);
 
       const member = await as('member');
       await member.goto('/en/events/intra', { waitUntil: 'commit' });

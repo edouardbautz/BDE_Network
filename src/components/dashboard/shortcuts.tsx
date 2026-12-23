@@ -26,13 +26,13 @@ export function Shortcuts({
 }) {
   return (
     <section aria-label={title} className={className}>
-      <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-2">
+      <ul className="grid grid-cols-2 gap-3 min-[380px]:grid-cols-3 sm:grid-cols-4 lg:grid-cols-2">
         {items.map((item) => (
           <li key={item.href}>
             <Link
               href={item.href}
               className={cn(
-                'bg-surface elev-1 flex h-full min-h-22 flex-col items-start gap-2 rounded-xl px-3.5 py-3 sm:rounded-lg',
+                'bg-surface elev-1 flex h-full min-h-22 flex-col items-start gap-2 rounded-xl px-2.5 py-3 sm:px-3.5 sm:rounded-lg',
                 'transition-[box-shadow,transform] duration-(--dur-fast) ease-(--ease-standard)',
                 'hover:elev-2 motion-safe:active:scale-[.99] focus-visible:outline-offset-3',
               )}

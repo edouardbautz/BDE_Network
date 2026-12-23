@@ -60,7 +60,6 @@ describe('a copy of another event', () => {
         categories={categories}
         members={members}
         timeZone="Europe/Paris"
-        submitLabel="create"
         cancelHref="/events/evt1"
         statusChoices={['DRAFT', 'CONFIRMED']}
         isEditing={false}
@@ -71,7 +70,7 @@ describe('a copy of another event', () => {
   it('cannot be sent before a date is chosen', () => {
     action.mockClear();
     renderCopy();
-    fireEvent.click(screen.getByRole('button', { name: 'create' }));
+    fireEvent.click(screen.getByRole('button', { name: 'form.submit.DRAFT' }));
     expect(start()).toHaveAttribute('aria-invalid', 'true');
     expect(action).not.toHaveBeenCalled();
   });
@@ -110,7 +109,6 @@ function renderForm(
       categories={categories}
       members={members}
       timeZone="Europe/Paris"
-      submitLabel="Créer"
       cancelHref="/events"
       statusChoices={statusChoices}
       isEditing={false}
@@ -355,7 +353,6 @@ describe('EventForm — the intra fields', () => {
         categories={categories}
         members={members}
         timeZone="Europe/Paris"
-        submitLabel="Enregistrer"
         cancelHref="/events"
         statusChoices={['DRAFT']}
         isEditing
@@ -363,6 +360,52 @@ describe('EventForm — the intra fields', () => {
       />,
     );
     expect(screen.getByText('legacy')).toBeInTheDocument();
+  });
+});
+
+describe('EventForm — the button says what the choice does', () => {
+  const button = (name: string) => screen.getByRole('button', { name });
+  const choose = (status: string) =>
+    fireEvent.change(document.querySelector('#status')!, { target: { value: status } });
+
+  it('for somebody who can confirm: keeps the draft, or creates and confirms', () => {
+    renderForm({ ...complete, status: 'DRAFT' });
+    expect(button('form.submit.DRAFT')).toHaveAttribute('type', 'submit');
+    choose('CONFIRMED');
+    expect(button('form.submit.CONFIRMED')).toHaveAttribute('type', 'submit');
+    expect(screen.queryByRole('button', { name: 'form.submit.DRAFT' })).toBeNull();
+  });
+
+  it('for somebody who proposes: sends the proposal, or keeps the draft', () => {
+    renderForm({ ...complete, status: 'PROPOSED' }, ['DRAFT', 'PROPOSED']);
+    expect(button('form.submit.PROPOSED')).toHaveAttribute('type', 'submit');
+    choose('DRAFT');
+    expect(button('form.submit.DRAFT')).toHaveAttribute('type', 'submit');
+  });
+
+  it('explains each choice in the list itself', () => {
+    renderForm({ ...complete, status: 'PROPOSED' }, ['DRAFT', 'PROPOSED']);
+    const options = [...document.querySelectorAll('#status option')].map((o) => o.textContent);
+    expect(options).toEqual(['form.statusOptions.DRAFT', 'form.statusOptions.PROPOSED']);
+  });
+
+  it('is "Save" for an event that exists, whatever its status', () => {
+    render(
+      <EventForm
+        action={action}
+        initial={{ ...complete, status: 'CONFIRMED' }}
+        categories={categories}
+        members={members}
+        timeZone="Europe/Paris"
+        cancelHref="/events"
+        statusChoices={['DRAFT', 'CONFIRMED']}
+        isEditing
+        intra={false}
+      />,
+    );
+    expect(button('form.save')).toHaveAttribute('type', 'submit');
+    choose('DRAFT');
+    expect(button('form.save')).toHaveAttribute('type', 'submit');
   });
 });
 

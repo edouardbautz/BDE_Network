@@ -58,7 +58,7 @@ test.describe('a visitor', () => {
     expect(response?.status()).toBe(404);
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
     await expect(page.getByText('Page introuvable')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Retour au tableau de bord' })).toBeVisible();
+    await expect(page.getByRole('button', { name: "Retour à l'accueil" })).toBeVisible();
   });
 
   test('gets the data of nobody from the API routes', async ({ as }) => {

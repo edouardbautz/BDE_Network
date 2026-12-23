@@ -42,9 +42,9 @@ Non. La connexion se fait uniquement avec les comptes 42, de façon à ne gérer
 Non. Chaque BDE a **sa propre plateforme** : sa base de données, ses réglages, son application 42. Rien n'est
 partagé entre deux BDE.
 
-### Où sont les autres modules (finances, réunions) ?
+### Où sont les autres fonctionnalités (finances, réunions) ?
 
-Ils sont prévus mais n'existent pas encore. Seul le module **Événements** est disponible.
+Elles sont prévues mais n'existent pas encore. Seuls les **événements** sont disponibles.
 
 ## Les membres et les rôles
 
@@ -60,8 +60,8 @@ les droits », ne rend jamais propriétaire. Voir [Rôles et droits](roles.md).
 
 ### Quelle différence entre propriétaire et Admin ?
 
-Le **propriétaire** a tous les droits, y compris le journal d'audit et les Paramètres, et ne dépend d'aucun rôle.
-**Admin** est un rôle comme un autre, avec « Tous les droits » : il ne voit ni les Paramètres ni le journal d'audit.
+Le **propriétaire** a tous les droits, y compris l'historique et les Paramètres, et ne dépend d'aucun rôle.
+**Admin** est un rôle comme un autre, avec « Tous les droits » : il ne voit ni les Paramètres ni l'historique.
 
 ### Un membre peut-il avoir plusieurs rôles ?
 
@@ -93,7 +93,7 @@ Chaque personne choisit la langue de l'interface dans le menu de son compte (sa 
 
 ### Les événements sont-ils publics ?
 
-Non. Le module est le calendrier **interne** du bureau. Les inscriptions des étudiants restent sur l'intra 42.
+Non. C'est le calendrier **interne** du bureau. Les inscriptions des étudiants restent sur l'intra 42.
 
 ### La plateforme publie-t-elle mes événements sur l'intra toute seule ?
 
@@ -104,13 +104,13 @@ Non, et elle ne peut pas : l'intra ne lui offre aucune porte d'entrée. Quand un
 
 Un **brouillon** n'est visible que de son auteur et de ceux qui peuvent valider les événements. Une **proposition**
 est un brouillon envoyé aux validateurs, qui la valident ou la refusent. Un événement **confirmé** est visible de
-tous les membres, et le confirmer les prévient. Voir [Module Événements](events.md).
+tous les membres, et le confirmer les prévient. Voir [Événements](events.md).
 
 ### Pourquoi ne puis-je plus modifier mon événement ?
 
 Une fois un événement **publié**, seul un validateur peut le modifier, même si vous l'avez créé : un événement publié
 ne disparaît jamais du calendrier sans l'action d'un validateur. Demandez à l'un d'eux, il modifie librement. Voir
-[Module Événements](events.md#proposer-et-valider-des-événements).
+[Événements](events.md#proposer-et-valider-des-événements).
 
 ### Pourquoi Google Agenda met-il des heures à afficher un événement ?
 
@@ -175,10 +175,10 @@ données. Voir le [guide utilisateur](user-guide.md#vos-données-personnelles).
 
 ### Comment supprimer les données d'une personne ?
 
-**Retirer du BDE** supprime son compte pour de bon. Le journal d'audit garde seulement son login, en texte, sans lien
+**Retirer du BDE** supprime son compte pour de bon. L'historique garde seulement son login, en texte, sans lien
 vers un compte.
 
-### Qui voit le journal d'audit ?
+### Qui voit l'historique ?
 
 Les propriétaires seulement, en lecture seule. Il ne peut être ni modifié ni supprimé depuis l'interface.
 

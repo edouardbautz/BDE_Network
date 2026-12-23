@@ -9,7 +9,7 @@ themselves at start, after a copy that the platform makes. Allow ten minutes, a 
 This guide was tried for real, going from a platform on **version 1.0.0** (settings in `.env` and `bde.config.yml`)
 to the next version, with members, roles and events, then rolling back.
 
-Owners are told when a new version is published, by a banner on the dashboard and on the Settings page, with the two
+Owners are told when a new version is published, by a banner on the home page and on the Settings page, with the two
 commands (see [New versions](configuration.md#new-versions)).
 
 ## Before you start
@@ -171,7 +171,7 @@ validating includes everything managing did.
 | A role with the right to **manage events**        | the same role, with **Validate events** (which includes **Propose events** and "View") |
 | A role with only **View**, or with **All rights** | unchanged                                                                              |
 
-The roles converted are listed in an audit log entry (`role.migrate`), with their rights as they were. The update
+The roles converted are listed in an entry of the history (`role.migrate`), with their rights as they were. The update
 makes its safety copy first, like any update that changes the database.
 
 ## History: from fixed roles to custom roles (0.x → 1.0)
@@ -186,4 +186,4 @@ version 1.0 converts them by itself.
 | Member                                     | the **Membre** role (view events)                                                                       |
 | Member with a module right (manage events) | a "Membre + Événements" role created for the occasion. Members who had the same rights share this role. |
 
-Nothing is lost: each account's old role and its rights are kept in an audit log entry.
+Nothing is lost: each account's old role and its rights are kept in an entry of the history.

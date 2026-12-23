@@ -30,14 +30,14 @@ between instances.
 - **Notifications** by email, Discord or Slack: an event confirmed, a reminder the day before, an access request, an
   approval, a removal. On Discord and Slack, readable cards. **Every message can be customised** (words, colours, information
   shown, button, mentions) from an editor with a live preview.
-- **Audit log** of sensitive actions, **GDPR** export of one's own data, a privacy page.
+- **History** of sensitive actions, **GDPR** export of one's own data, a privacy page.
 - **French and English**, light and dark themes, your color and logo, usable on a phone.
 - **Easy to run.** Docker only, migrations applied at start, backup and restore scripts, a health check, and a guide
   to upgrade.
 
 |                                                 |                                                    |
 | ----------------------------------------------- | -------------------------------------------------- |
-| ![The dashboard](docs/images/en/dashboard.webp) | ![The installer](docs/images/en/installer.webp)    |
+| ![The home page](docs/images/en/dashboard.webp) | ![The installer](docs/images/en/installer.webp)    |
 | ![Role management](docs/images/en/roles.webp)   | ![The Settings page](docs/images/en/settings.webp) |
 
 <img src="docs/images/en/mobile.webp" alt="On a phone" width="260">

@@ -14,7 +14,7 @@ Cette documentation est écrite en français et en anglais. Les deux versions di
 
 1. [Guide utilisateur](user-guide.md) : se connecter, se repérer, gérer les membres.
 2. [Rôles et droits](roles.md) : qui peut faire quoi, et pourquoi personne ne peut s'accorder plus de droits.
-3. [Module Événements](events.md) : le calendrier du bureau, les séries, la synchronisation avec Google Agenda.
+3. [Événements](events.md) : le calendrier du bureau, les séries, la synchronisation avec Google Agenda.
 4. [Notifications](notifications.md) : prévenir le bureau par Discord, Slack ou e-mail.
 5. [Foire aux questions](faq.md) et [glossaire](glossary.md) pour tout le reste.
 

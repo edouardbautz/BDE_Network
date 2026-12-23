@@ -1,38 +1,37 @@
 🇫🇷 Français · [🇬🇧 English](../en/events.md)
 
-# Module Événements
+# Événements
 
 Le calendrier **interne** du bureau : on y planifie et on y organise les événements du BDE. L'intra 42 reste l'outil
-public où les étudiants s'inscrivent : ce module n'a donc ni inscriptions, ni liste d'attente, ni pointage.
+public où les étudiants s'inscrivent : la plateforme n'a donc ni inscriptions, ni liste d'attente, ni pointage.
 
 ![Le calendrier des événements](../images/fr/calendar.webp)
 
-## Activer le module
+## Activer les événements
 
-Le module est activé par défaut à l'installation. Pour l'activer ou le désactiver ensuite : **Paramètres**, section
-**Modules**. Pour régler ses catégories et l'heure du rappel : section **Événements**
+Les événements sont activés par défaut à l'installation. Pour les activer ou les désactiver ensuite : **Paramètres**, section
+**Fonctionnalités**. Pour régler les catégories et l'heure du rappel : section **Événements**
 ([détails](configuration.md#les-événements)).
 
-Tant que le module est désactivé, il n'existe pas : aucune page, aucun lien dans le menu, aucun bloc sur le tableau
-de bord, aucun rappel.
+Tant qu'ils sont désactivés, ils n'existent pas : aucune page, aucun lien dans le menu, aucun bloc à l'accueil, aucun rappel.
 
 ## Qui peut faire quoi
 
-Les droits viennent du **rôle** du membre (voir [Rôles et droits](roles.md)). Quatre droits concernent ce module.
+Les droits viennent du **rôle** du membre (voir [Rôles et droits](roles.md)). Quatre droits concernent les événements.
 
-| Action                                               | Consulter |                  Proposer                  |           Valider            | Gérer l'agenda partagé | Propriétaire |
-| ---------------------------------------------------- | :-------: | :----------------------------------------: | :--------------------------: | :--------------------: | :----------: |
-| Voir les événements **confirmés**                    |    oui    |                    oui                     |             oui              |          oui           |     oui      |
-| Voir les **brouillons** et les **propositions**      |    non    |          **les siens** seulement           |             tous             |          non           |     oui      |
-| Créer un événement                                   |    non    |         oui, comme **proposition**         | oui, brouillon ou **publié** |          non           |     oui      |
-| Modifier ou supprimer un événement                   |    non    | **les siens**, tant qu'il n'est pas publié |             tous             |          non           |     oui      |
-| Valider ou refuser une proposition                   |    non    |                    non                     |             oui              |          non           |     oui      |
-| Confirmer, repasser en brouillon, annuler une date   |    non    |                    non                     |             oui              |          non           |     oui      |
-| Ajouter un événement à son agenda, s'abonner au flux |    oui    |                    oui                     |             oui              |          oui           |     oui      |
-| Gérer le lien d'agenda du **BDE**                    |    non    |                    non                     |             non              |          oui           |     oui      |
+| Action                                               | Consulter |                   Proposer                   |            Valider             | Gérer l'agenda partagé | Propriétaire |
+| ---------------------------------------------------- | :-------: | :------------------------------------------: | :----------------------------: | :--------------------: | :----------: |
+| Voir les événements **confirmés**                    |    oui    |                     oui                      |              oui               |          oui           |     oui      |
+| Voir les **brouillons** et les **propositions**      |    non    |           **les siens** seulement            |              tous              |          non           |     oui      |
+| Créer un événement                                   |    non    |          oui, comme **proposition**          | oui, brouillon ou **confirmé** |          non           |     oui      |
+| Modifier ou supprimer un événement                   |    non    | **les siens**, tant qu'il n'est pas confirmé |              tous              |          non           |     oui      |
+| Valider ou refuser une proposition                   |    non    |                     non                      |              oui               |          non           |     oui      |
+| Confirmer, repasser en brouillon, annuler une date   |    non    |                     non                      |              oui               |          non           |     oui      |
+| Ajouter un événement à son agenda, s'abonner au flux |    oui    |                     oui                      |              oui               |          oui           |     oui      |
+| Gérer le lien d'agenda du **BDE**                    |    non    |                     non                      |              non               |          oui           |     oui      |
 
 « Proposer » inclut « Consulter » ; « Valider » inclut « Proposer » et « Consulter ». Le propriétaire a toujours accès
-à tout. Chaque création, modification ou attribution de rôle est inscrite au journal d'audit.
+à tout. Chaque création, modification ou attribution de rôle est inscrite à l'historique.
 
 Ces règles sont vérifiées **côté serveur**, sur chaque page et chaque action : masquer un bouton n'est jamais la
 seule protection. Un brouillon ou une proposition auxquels vous n'avez pas droit ne sont pas « interdits » : ils sont
@@ -61,7 +60,7 @@ refusé s'ils en tapent l'adresse.
 - **Membres en charge** : un ou plusieurs membres, **facultatif**. Ce sont eux qui reçoivent le rappel de la veille
   par e-mail. Sans personne en charge, le rappel part aux **propriétaires et aux membres dont le rôle permet de
   valider les événements** : il n'est jamais envoyé à personne.
-- **Statut** : un **brouillon** n'est visible que de son auteur et de ceux qui peuvent valider les événements.
+- **Que faire de cet événement ?** : un **brouillon** n'est visible que de son auteur et de ceux qui peuvent valider les événements.
   **Confirmer** l'événement le rend visible de tous les membres et déclenche la notification de confirmation. Ceux qui
   peuvent seulement proposer choisissent entre un brouillon et **en attente de validation**, voir
   [plus bas](#proposer-et-valider-des-événements).
@@ -122,7 +121,7 @@ s'exécute jamais.
 ### Les champs de l'intra
 
 Quand la plateforme **publie les événements sur l'intra** (un propriétaire l'active dans Paramètres, section Événements, voir
-[Configuration](configuration.md#les-événements)), le formulaire a un second bloc, **Publication sur l'intra 42** : ce que le staff de l'école
+[Configuration](configuration.md#les-événements)), le formulaire a un second bloc, **Informations pour l'intra 42** : ce que le staff de l'école
 copie dans le formulaire d'événement de l'intra, sous les mêmes noms. Les sept champs sont obligatoires :
 
 - **Login de l'organisateur** : prérempli avec le login de l'auteur, modifiable.
@@ -161,13 +160,13 @@ Un événement passe par trois statuts :
 
 - Dans le formulaire de quelqu'un qui peut seulement proposer, le statut est **En attente de validation** (présélectionné)
   ou **Brouillon**. Il n'y a aucun moyen de confirmer : le serveur le refuse même si la requête est falsifiée.
-- Sur la page d'un brouillon, **Proposer à la validation**. Sur la page d'une proposition, **Retirer la proposition**
+- Sur la page d'un brouillon, **Envoyer la proposition**. Sur la page d'une proposition, **Retirer la proposition**
   (elle repasse en brouillon).
-- Un proposeur modifie et supprime **ses propres événements tant qu'ils ne sont pas publiés** : un brouillon, une
+- Un proposeur modifie et supprime **ses propres événements tant qu'ils ne sont pas confirmés** : un brouillon, une
   proposition, un événement refusé. Pour une série, toujours la série entière : il n'y a pas de choix de dates.
-- **Une fois l'événement publié, son proposeur ne peut plus le modifier**, pas même le sien : à la place du bouton
-  **Modifier**, la page l'explique. Un événement publié ne disparaît donc jamais du calendrier sans l'action d'un
-  validateur. Pour corriger quelque chose, demandez à un validateur : il modifie librement, et l'événement reste publié.
+- **Une fois l'événement confirmé, son proposeur ne peut plus le modifier**, pas même le sien : à la place du bouton
+  **Modifier**, la page l'explique. Un événement confirmé ne disparaît donc jamais du calendrier sans l'action d'un
+  validateur. Pour corriger quelque chose, demandez à un validateur : il modifie librement, et l'événement reste confirmé.
 
 ### Valider
 
@@ -230,7 +229,7 @@ série liste ses dates l'une après l'autre, chacune avec ses quatre valeurs à 
 
 Puis le staff répond :
 
-- **Publié sur l'intra**, avec l'adresse de l'événement sur l'intra s'il veut la garder (une adresse `https` de `intra.42.fr` :
+- **J'ai publié l'événement sur l'intra**, avec l'adresse de l'événement sur l'intra s'il veut la garder (une adresse `https` de `intra.42.fr` :
   toute autre est refusée) ;
 - **Refuser**, avec une raison (obligatoire, 1000 caractères au plus) : l'auteur la lit sur la page de l'événement, et la demande
   peut être **renvoyée** par ceux qui ont le droit d'en demander, une fois l'événement corrigé.
@@ -249,14 +248,14 @@ et d'un événement retiré ; l'auteur et le salon du BDE sont prévenus que l'�
 
 Un événement qui est sur l'intra puis change (titre, description, lieu, dates, ou n'importe quel champ de l'intra) passe à
 **À mettre à jour**. La page de la demande montre alors **ce que l'intra contient et ce que l'événement est devenu**, champ par
-champ, avec les dates à retirer et à ajouter. Une fois l'intra à jour, **Intra mis à jour** remet la demande à _Publié_. Un
+champ, avec les dates à retirer et à ajouter. Une fois l'intra à jour, **J'ai mis l'intra à jour** remet la demande à _Publié_. Un
 changement qu'on annule ne demande rien : la demande revient à _Publié_ toute seule. Ce qui n'est pas sur l'intra (la
 catégorie, les membres en charge) ne change rien.
 
 Une série coupée en deux (« celle-ci et les suivantes ») poursuit la demande sur la nouvelle ligne : les deux sont _À mettre à jour_
 si ce que contient l'intra n'est plus ce qu'elles disent.
 
-Tout est dans le [journal d'audit](#journal-daudit) : qui a demandé, qui a répondu, et, pour un événement qui a changé, que sa
+Tout est dans l'[historique](#historique) : qui a demandé, qui a répondu, et, pour un événement qui a changé, que sa
 demande est _À mettre à jour_.
 
 ## Les événements qui se répètent
@@ -291,7 +290,7 @@ _Personnalisée…_ ouvre un panneau : **Répéter tous les** un nombre (de 1 à
 Sous _Fin de la répétition_, choisissez l'une des deux façons :
 
 - **Le** une date : ce jour est inclus, une date qui commence ce jour-là compte encore.
-- **Après** un nombre d'occurrences (de 1 à 400) : _toutes les 2 semaines le lundi et le mercredi, 10 fois_.
+- **Après** un nombre de fois (de 1 à 400) : _toutes les 2 semaines le lundi et le mercredi, 10 fois_.
 
 ### L'aperçu
 
@@ -407,7 +406,7 @@ la série.
 - **Un événement** : le bouton **Ajouter à mon agenda** de sa page télécharge un fichier `.ics`, lisible par tous les
   calendriers. Pour une série : la date affichée, ou toute la série. Une date modifiée ou déplacée reste la même
   entrée, mise à jour ; une date annulée, ou repassée en brouillon pour le lien du BDE, disparaît.
-- **La synchronisation automatique** : menu de votre nom → **Mon profil** → **Synchroniser avec mon agenda**. Copiez
+- **La synchronisation automatique** : menu de votre nom → **Mon profil** → **Voir les événements dans mon agenda**. Copiez
   le lien personnel et ajoutez-le à Google Agenda, Outlook ou Apple Calendar (voir
   [pas à pas](#ajouter-un-lien-à-son-agenda-pas-à-pas)). Les changements apparaissent ensuite tout seuls, au rythme
   de rafraîchissement de votre application d'agenda.
@@ -418,7 +417,7 @@ Le lien contient un **jeton secret propre à chaque membre** :
 - il n'expose que ce que vous avez le droit de voir (jamais un brouillon sans le droit), vérifié à chaque requête :
   un droit retiré s'applique tout de suite ;
 - il cesse de fonctionner **immédiatement** si vous êtes retiré du BDE ;
-- vous pouvez le **régénérer** depuis votre profil (l'ancien lien ne marche plus) ;
+- vous pouvez le **remplacer** depuis votre profil (l'ancien lien ne marche plus) ;
 - ne le partagez pas : quiconque l'a peut lire votre agenda.
 
 ## Le lien du BDE (agenda partagé)
@@ -431,17 +430,17 @@ fois** dans l'agenda partagé du bureau. Il se met ensuite à jour tout seul. Le
   partagé » et des propriétaires, même sans le droit de valider les événements.
 - **Ce qu'il contient** : uniquement les dates **confirmées** et **non annulées**. Jamais de brouillon : une date
   repassée en brouillon en disparaît.
-- **Ce que vous pouvez faire** : afficher le lien, le copier, le **régénérer** (l'ancien lien cesse de fonctionner
-  immédiatement), le **désactiver**. Chaque action est inscrite au journal d'audit. Le lien lui-même n'y figure
+- **Ce que vous pouvez faire** : afficher le lien, le copier, le **remplacer** (l'ancien lien cesse de fonctionner
+  immédiatement), le **désactiver**. Chaque action est inscrite à l'historique. Le lien lui-même n'y figure
   jamais, ni dans les journaux du serveur.
-- **Si le lien est régénéré ou désactivé**, l'agenda abonné ne se met plus à jour : collez le nouveau lien et
+- **Si le lien est remplacé ou désactivé**, l'agenda abonné ne se met plus à jour : collez le nouveau lien et
   supprimez l'ancien abonnement.
 
 ### Quand un membre quitte le BDE
 
 Le lien est un secret partagé : quiconque l'a copié peut lire l'agenda. Quand vous retirez un membre alors qu'un lien
-du BDE est actif, la page **Membres** vous propose aussitôt de **générer un nouveau lien**, avec une phrase qui
-explique pourquoi. Ce n'est **pas automatique** : régénérer oblige à recoller le lien dans l'agenda partagé, et
+du BDE est actif, la page **Membres** vous propose aussitôt de **remplacer le lien**, avec une phrase qui
+explique pourquoi. Ce n'est **pas automatique** : le remplacer oblige à recoller le lien dans l'agenda partagé, et
 c'est à vous de choisir le bon moment.
 
 > **Une limite à connaître.** Le lien sert à _alimenter_ un agenda ; il ne décide pas de **qui peut consulter cet
@@ -505,7 +504,7 @@ renseignez l'adresse de la plateforme (section **Adresse de la plateforme**) : s
 | Notification                        | Quand                                                                                                                                                         | Qui la reçoit                                                                                 |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | **Confirmation** (`eventConfirmed`) | un événement passe de brouillon à **confirmé**, une seule fois ; pour une série, une fois pour la partie confirmée, ou une fois pour une date confirmée seule | tous les membres approuvés (e-mail : un message par personne), ou le salon Discord ou Slack   |
-| **Rappel** (`eventReminder`)        | la veille de chaque occurrence confirmée, à l'**heure du rappel** (18 h par défaut, heure du BDE)                                                             | les **membres en charge** (e-mail), sinon ceux qui valident les événements ; ou le salon      |
+| **Rappel** (`eventReminder`)        | la veille de chaque date confirmée, à l'**heure du rappel** (18 h par défaut, heure du BDE)                                                                   | les **membres en charge** (e-mail), sinon ceux qui valident les événements ; ou le salon      |
 | **Proposition** (`eventProposed`)   | un événement est proposé (ou proposé de nouveau après un refus)                                                                                               | les propriétaires et ceux qui valident les événements (e-mail), ou le salon                   |
 | **Validation** (`eventApproved`)    | un validateur valide une proposition                                                                                                                          | son auteur, **par e-mail uniquement** (le salon a l'annonce, qui dit qui a proposé et validé) |
 | **Refus** (`eventRefused`)          | un validateur refuse une proposition                                                                                                                          | son auteur, avec le commentaire, **par e-mail uniquement**                                    |
@@ -522,12 +521,12 @@ Il n'y a rien à installer : ni cron, ni tâche planifiée, ni service externe. 
 petite boucle interne qui vérifie **toutes les 5 minutes** si un rappel est dû. Cela fonctionne de la même façon
 sous Windows, Linux, macOS et Docker.
 
-Un rappel est **dû** à partir de l'heure du rappel, la veille de l'occurrence, et reste envoyable tant que
+Un rappel est **dû** à partir de l'heure du rappel, la veille de la date, et reste envoyable tant que
 l'événement n'a pas commencé. Le message dit « demain ». Quand il part le jour même (rattrapage après une panne), il
 dit « aujourd'hui ».
 
 **Il n'est jamais envoyé deux fois**, même après un redémarrage ou avec deux instances : avant d'envoyer, le serveur
-inscrit en base que ce rappel est « réclamé » pour cette occurrence précise. Seul celui dont l'inscription réussit
+inscrit en base que ce rappel est « réclamé » pour cette date précise. Seul celui dont l'inscription réussit
 envoie. Conséquences :
 
 - si le serveur était éteint à l'heure du rappel, le rappel part dès qu'il redémarre, tant que l'événement n'a pas
@@ -543,7 +542,7 @@ Les événements qui se répètent sont rappelés date par date, **une seule foi
 série : une date déplacée après l'envoi de son rappel n'est pas rappelée une seconde fois, et une série coupée en deux
 garde les rappels déjà envoyés. Le rappel montre l'heure, le lieu et les membres en charge de cette date.
 
-## Journal d'audit
+## Historique
 
 Les propriétaires y voient la création (et, pour une copie, l'événement dupliqué), la modification (avec la liste des champs changés), la suppression, le
 changement de statut, la **proposition** (`event.propose`), son **retrait**, sa **validation** et son **refus**

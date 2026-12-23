@@ -405,6 +405,11 @@ keep the old identifier (`eventApproved`, `event.approve`), the words do not. In
 reads the catalogs and the documentation and fails when one of the two words is used for the other thing. A form that is submitted is "submitted" or "sent", not validated
 either (the one place that says "valider avec Submit" is the instruction for the 42 intra's own button).
 
+**Plain words, and one name per page.** The people who use the platform are not technical and nobody explains it to them. A page has the same name in the menu, under its icon and at its head; the words of those
+who build the platform (audit log, module, occurrence, webhook, administrator, permission) are not on the pages: history, feature, date, channel link, the people who run the BDE, right. A button says what
+pressing it does ("Send the proposal", "I published the event on the intra"), never the name of a state. `src/i18n/plain-words.test.ts` holds it on both catalogs; a place where the technical word is the right one
+(the name of a menu of Discord, the text for the person who runs the server) is in its list with the reason.
+
 ## Where it lives, and what differs from the original specification
 
 | What                               | Where                                                                                                                                                               |

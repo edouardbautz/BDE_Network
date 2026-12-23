@@ -52,7 +52,7 @@ const token = await encode({ token: { login: OWNER }, secret, salt: COOKIE });
 
 const WORDS = {
   fr: {
-    create: "Créer l'événement",
+    create: 'Enregistrer le brouillon',
     save: 'Enregistrer',
     edit: 'Modifier',
     following: 'Celui-ci et les suivants',
@@ -68,7 +68,7 @@ const WORDS = {
     countRadio: 'Après',
   },
   en: {
-    create: 'Create event',
+    create: 'Save the draft',
     save: 'Save',
     edit: 'Edit',
     following: 'This one and the following',

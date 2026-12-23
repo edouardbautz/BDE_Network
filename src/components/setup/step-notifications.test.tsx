@@ -120,7 +120,7 @@ describe('a table with a row per notification and a column per channel', () => {
 describe('a channel has to be set up before it can be ticked', () => {
   it('typing a Discord address makes its column tickable, and only its', () => {
     renderStep(draft());
-    type('Adresse du webhook Discord', WEBHOOK);
+    type('Lien du salon Discord', WEBHOOK);
     expect(box("Demande d'accès en attente", 'Discord')).toBeEnabled();
     expect(box("Demande d'accès en attente", 'Slack')).toBeDisabled();
     expect(box("Demande d'accès en attente", 'E-mail')).toBeDisabled();
@@ -134,12 +134,12 @@ describe('a channel has to be set up before it can be ticked', () => {
     const panel = screen.getByRole('region', { name: 'Slack' });
     // the badge of the panel, and the address itself, which is not shown
     expect(within(panel).getAllByText('Configuré')).toHaveLength(2);
-    expect(within(panel).queryByRole('textbox', { name: 'Adresse du webhook Slack' })).toBeNull();
+    expect(within(panel).queryByRole('textbox', { name: 'Lien du canal Slack' })).toBeNull();
   });
 
   it('the mail server needs its host and its sender', () => {
     renderStep(draft());
-    type('Serveur SMTP', 'smtp.exemple.fr');
+    type("Serveur d'envoi (SMTP)", 'smtp.exemple.fr');
     expect(box("Demande d'accès en attente", 'E-mail')).toBeDisabled();
     type("Adresse d'expéditeur", 'bde@exemple.fr');
     expect(box("Demande d'accès en attente", 'E-mail')).toBeEnabled();
@@ -179,7 +179,7 @@ describe('the shortcuts of a column', () => {
 describe('saving', () => {
   it('sends the table, the addresses typed and nothing for a channel that is not set up', async () => {
     renderStep(draft());
-    type('Adresse du webhook Discord', WEBHOOK);
+    type('Lien du salon Discord', WEBHOOK);
     fireEvent.click(box("Demande d'accès en attente", 'Discord'));
     fireEvent.click(box('Événement confirmé', 'Discord'));
     save();
@@ -284,7 +284,7 @@ describe('the test of a channel', () => {
     expect(screen.getByRole('button', { name: 'Envoyer un test sur Slack' })).toBeDisabled();
     expect(screen.queryByLabelText('Envoyer le test à')).not.toBeInTheDocument();
 
-    type('Serveur SMTP', 'smtp.exemple.fr');
+    type("Serveur d'envoi (SMTP)", 'smtp.exemple.fr');
     type("Adresse d'expéditeur", 'bde@exemple.fr');
     type('Envoyer le test à', 'me@exemple.fr');
     press('Envoyer un test sur E-mail');

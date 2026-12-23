@@ -14,7 +14,7 @@ This documentation is written in English and in French. Both versions say the sa
 
 1. [User guide](user-guide.md): sign in, find your way around, manage members.
 2. [Roles and rights](roles.md): who can do what, and why nobody can give themselves more rights.
-3. [Events module](events.md): the board's calendar, series of events, syncing with Google Calendar.
+3. [Events](events.md): the board's calendar, series of events, syncing with Google Calendar.
 4. [Notifications](notifications.md): tell the board through Discord, Slack or email.
 5. [FAQ](faq.md) and [glossary](glossary.md) for everything else.
 

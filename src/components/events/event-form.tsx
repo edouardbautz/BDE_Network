@@ -64,7 +64,6 @@ interface EventFormProps {
   categories: FormCategory[];
   members: FormMember[];
   timeZone: string;
-  submitLabel: string;
   cancelHref: ComponentProps<typeof Link>['href'];
   /** The statuses this person may give the event (see lib/events/review.ts): the select offers no other. */
   statusChoices: readonly EventStatus[];
@@ -139,7 +138,6 @@ export function EventForm({
   categories,
   members,
   timeZone,
-  submitLabel,
   cancelHref,
   statusChoices,
   isEditing,
@@ -155,6 +153,9 @@ export function EventForm({
   const [startsAt, setStartsAt] = useState(values.startsAt);
   const [endsAt, setEndsAt] = useState(values.endsAt);
   const [endFollows, setEndFollows] = useState(duplicate !== undefined);
+  // A new event: the button says what the choice above does (keep a draft, send a proposal, confirm).
+  const [status, setStatus] = useState(values.status as EventStatus);
+  const submitLabel = isEditing ? t('form.save') : t(`form.submit.${status}`);
   // Errors found in the browser before sending; null until a first failed attempt.
   const [clientErrors, setClientErrors] = useState<EventFormErrors | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -295,12 +296,13 @@ export function EventForm({
             <NativeSelect
               id="status"
               name="status"
-              defaultValue={values.status}
+              value={status}
+              onChange={(event) => setStatus(event.target.value as EventStatus)}
               {...field('status')}
             >
-              {statusChoices.map((status) => (
-                <option key={status} value={status}>
-                  {t(`status.${status}`)}
+              {statusChoices.map((choice) => (
+                <option key={choice} value={choice}>
+                  {t(`form.statusOptions.${choice}`)}
                 </option>
               ))}
             </NativeSelect>

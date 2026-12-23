@@ -107,14 +107,18 @@ describe('the backups section', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Sauvegardes' })).toBeInTheDocument();
     // 02:00:04 UTC is 03:00 in Paris after the clocks went back
     expect(screen.getByText(/26 octobre 2026 à 03:00 · 108 ko/)).toBeInTheDocument();
-    expect(screen.getByText(/remise dans une base de contrôle/)).toBeInTheDocument();
+    expect(screen.getByText(/la copie s'ouvre et peut être remise en place/)).toBeInTheDocument();
   });
 
   it('says plainly that only a downloaded backup carries the keys, and what a restore without it asks again', async () => {
     await renderSection();
-    expect(screen.getByText('Pour tout restaurer sans ressaisir vos secrets')).toBeInTheDocument();
-    expect(screen.getByText(/Téléchargez régulièrement une sauvegarde/)).toBeInTheDocument();
-    expect(screen.getByText(/la seule à porter les clés/)).toBeInTheDocument();
+    expect(
+      screen.getByText('Gardez une sauvegarde ailleurs que sur ce serveur'),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Téléchargez-en une de temps en temps/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/la seule qui remet tout en place sur un autre serveur/),
+    ).toBeInTheDocument();
     expect(screen.getByText(/ressaisir la clé de l’application 42/)).toBeInTheDocument();
     expect(screen.queryByText(/et les clés pour la relire/)).not.toBeInTheDocument();
   });

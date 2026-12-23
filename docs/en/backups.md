@@ -76,7 +76,7 @@ Owners only. The **Backups** section of the Settings page shows:
 
 - **the last backup**: its date, its size, and how far it was checked;
 - a warning when **no backup has succeeded for two days**, and the reason the last attempt failed;
-- **Back up now**: the same backup as the night's (a few seconds), written in the audit log with who asked;
+- **Back up now**: the same backup as the night's (a few seconds), written in the history with who asked;
 - **the backups kept**, each with a **Download** button.
 
 ### Downloading a backup
@@ -90,7 +90,7 @@ A file that leaves the server is encrypted, and **it carries the keys of the pla
   backups kept on the server are not affected.
 - The file holds the database **and the keys** (added when you download, under the passphrase only; the copy on the server is not
   changed): whoever has it and the passphrase has everything. Each download is written in the
-  audit log (who, which backup), never the passphrase.
+  history (who, which backup), never the passphrase.
 
 ## How a backup is checked
 

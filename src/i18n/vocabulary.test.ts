@@ -65,9 +65,9 @@ describe('the word of an access request is approve, never validate', () => {
 
   it('is also true of the titles of the waiting page and of the section of the requests, which say it', () => {
     expect(fr.pending.title).toBe("Votre compte est en attente d'approbation");
-    expect(fr.members.pendingSection).toBe("En attente d'approbation");
+    expect(fr.members.pendingSection).toBe("Demandes d'accès à approuver");
     expect(en.pending.title).toBe('Your account is awaiting approval');
-    expect(en.members.pendingSection).toBe('Awaiting approval');
+    expect(en.members.pendingSection).toBe('Access requests to approve');
   });
 });
 

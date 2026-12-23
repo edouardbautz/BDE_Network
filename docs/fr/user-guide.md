@@ -25,9 +25,9 @@ c'est normal.
 
 ## Une fois votre compte approuvé
 
-Vous arrivez sur le **tableau de bord** : le prochain événement, ceux qui suivent, des raccourcis et votre compte.
+Vous arrivez à l'**accueil** : le prochain événement, ceux qui suivent, des raccourcis et votre compte.
 
-![Le tableau de bord](../images/fr/dashboard.webp)
+![L'accueil](../images/fr/dashboard.webp)
 
 ### Se repérer
 
@@ -36,15 +36,15 @@ téléphone, c'est une **barre en bas de l'écran** : Accueil, Agenda, un bouton
 reste de la plateforme, votre profil, le thème, la langue et la déconnexion). Il n'affiche que ce que **votre rôle**
 permet :
 
-| Entrée                | Qui la voit                                                         |
-| --------------------- | ------------------------------------------------------------------- |
-| **Accueil**           | Tout le monde.                                                      |
-| **Agenda**            | Ceux qui peuvent consulter les événements, si le module est activé. |
-| **À valider**         | Ceux qui peuvent valider les événements (elle les compte).          |
-| **Membres**           | Ceux qui ont le droit « Gérer les membres ».                        |
-| **Rôles**             | Ceux qui ont le droit « Gérer les rôles ».                          |
-| **Journal** (d'audit) | Les propriétaires.                                                  |
-| **Réglages**          | Les propriétaires.                                                  |
+| Entrée         | Qui la voit                                                       |
+| -------------- | ----------------------------------------------------------------- |
+| **Accueil**    | Tout le monde.                                                    |
+| **Événements** | Ceux qui peuvent consulter les événements, si le BDE les utilise. |
+| **À valider**  | Ceux qui peuvent valider les événements (elle les compte).        |
+| **Membres**    | Ceux qui ont le droit « Gérer les membres ».                      |
+| **Rôles**      | Ceux qui ont le droit « Gérer les rôles ».                        |
+| **Historique** | Les propriétaires.                                                |
+| **Paramètres** | Les propriétaires.                                                |
 
 En bas de la colonne, votre **photo ronde ou vos initiales** ouvrent le menu de votre compte : votre nom et votre rôle,
 **Mon profil**, le thème, la langue et **Se déconnecter**. Sur téléphone, la même photo est en haut à droite de la page,
@@ -71,7 +71,7 @@ mais le bouton n'est pas rouge : c'est réversible.
 ## Mon profil
 
 Dans le menu de votre nom, **Mon profil** montre vos informations de compte et votre **lien d'agenda
-personnel**, à ajouter à Google Agenda, Outlook ou Apple Calendar. Voir [Module Événements](events.md#ajouter-à-son-agenda).
+personnel**, à ajouter à Google Agenda, Outlook ou Apple Calendar. Voir [Événements](events.md#ajouter-à-son-agenda).
 
 Le BDE vous demande votre **identifiant Discord** et/ou **Slack** (pour chaque plateforme sur laquelle il publie) à votre première
 connexion, et le profil permet de les modifier : ils servent uniquement à vous mentionner dans les messages qui vous concernent (l'annonce d'un événement que vous avez
@@ -86,7 +86,7 @@ Il faut le droit **Gérer les membres**. La page **Membres** montre deux listes.
 
 ![La page Membres](../images/fr/members.webp)
 
-- **En attente d'approbation** : les nouveaux comptes. À côté de chaque demande, un menu propose le **rôle à
+- **Demandes d'accès à approuver** : les nouveaux comptes. À côté de chaque demande, un menu propose le **rôle à
   donner** (le rôle par défaut est choisi d'avance), puis **Approuver** ou **Refuser**.
 - **Membres actifs** : tous les membres. Le menu de la colonne **Rôle** change le rôle d'un membre, après une
   confirmation qui rappelle l'ancien et le nouveau rôle.
@@ -109,7 +109,7 @@ Il faut le droit **Gérer les rôles**. La page **Rôles** liste les rôles du B
 
 **Créer un rôle** : donnez-lui un nom (Trésorier, Secrétaire…) et cochez ce que ses membres pourront faire. Chaque
 case a une phrase d'explication. Deux rôles existent dès l'installation, et on peut les modifier : **Admin**
-(tous les droits, sauf le journal d'audit et les Paramètres, qui sont réservés aux propriétaires) et **Membre**
+(tous les droits, sauf l'historique et les Paramètres, qui sont réservés aux propriétaires) et **Membre**
 (consulter les événements).
 
 Un rôle encore donné à des membres ne peut pas être supprimé : donnez d'abord un autre rôle à ces membres.
@@ -121,9 +121,9 @@ alors un e-mail) et quand un membre est retiré (un message dans le salon Discor
 règle sur la page **Notifications** : un propriétaire relie le salon ou l'e-mail, puis lui et les membres dont le rôle le permet choisissent
 le style des messages, où part chacun et ce qu'il dit. Voir [Notifications](notifications.md#en-cinq-minutes).
 
-### Le journal d'audit (propriétaires)
+### L'historique (propriétaires)
 
-**Journal d'audit** liste, en lecture seule, les actions sensibles : qui a approuvé qui, qui a été retiré, quel rôle
+**Historique** liste, en lecture seule, les actions sensibles : qui a approuvé qui, qui a été retiré, quel rôle
 a changé, quel réglage a été modifié… Chaque ligne a la date, l'auteur, l'action et la cible. Il ne peut être ni
 modifié ni supprimé depuis l'interface.
 
@@ -135,10 +135,10 @@ rappel. Une barre dit ce qui n'est pas encore enregistré ; une fois enregistré
 
 ## Les événements
 
-Si le module est activé, **Événements** montre le calendrier du bureau, en vue calendrier ou en liste, avec des
+Si le BDE utilise les événements, **Événements** montre le calendrier du bureau, en vue calendrier ou en liste, avec des
 filtres. Vous pouvez ajouter un événement à votre agenda ou vous abonner à un flux qui se met à jour tout seul. Si
 votre rôle permet de proposer ou de valider des événements, vous les créez et les modifiez ici (une proposition attend
-un validateur). Voir [Module Événements](events.md).
+un validateur). Voir [Événements](events.md).
 
 ![Le calendrier des événements](../images/fr/calendar.webp)
 
@@ -147,7 +147,7 @@ un validateur). Voir [Module Événements](events.md).
 La plateforme s'utilise sur téléphone. Le menu s'ouvre avec le bouton « ☰ ». Les événements s'ouvrent en liste ;
 la vue Calendrier montre des pastilles de couleur par jour.
 
-<img src="../images/fr/mobile.webp" alt="Le tableau de bord sur un téléphone" width="260">
+<img src="../images/fr/mobile.webp" alt="L'accueil sur un téléphone" width="260">
 
 ## Vos données personnelles
 
@@ -161,8 +161,7 @@ Ouvrez le menu de votre compte, puis cliquez sur **Se déconnecter**.
 
 ## Si quelque chose ne marche pas
 
-- **« Page introuvable »** : l'adresse n'existe pas, ou l'élément a été supprimé. Le bouton _Retour au tableau de
-  bord_ vous ramène à l'accueil.
+- **« Page introuvable »** : l'adresse n'existe pas, ou l'élément a été supprimé. Le bouton _Retour à l'accueil_ vous ramène à l'accueil.
 - **« Quelque chose s'est mal passé »** : une erreur est survenue côté serveur. Vos données ne sont pas perdues.
   Essayez _Réessayer_. Si cela continue, donnez à la personne qui gère le serveur la **référence de l'erreur**
   affichée sous le message : elle permet de retrouver la cause dans les journaux.

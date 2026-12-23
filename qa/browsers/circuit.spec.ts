@@ -35,14 +35,14 @@ async function propose(
       (await repeat.locator('option', { hasText: /^Every week on/ }).textContent())?.trim() ?? '';
     await repeat.selectOption({ label: weekly });
     await page.getByRole('radio', { name: 'After' }).check();
-    await page.getByRole('spinbutton', { name: 'Number of occurrences' }).fill(String(repeatAfter));
+    await page.getByRole('spinbutton', { name: 'Number of times' }).fill(String(repeatAfter));
     // The preview is computed by the same code as the server's, and says the rule in one sentence.
     const preview = page.getByRole('status', { name: 'Preview' });
     await expect(preview).toContainText('Every week on');
     await expect(preview).toContainText(String(repeatAfter));
   }
 
-  await page.getByRole('button', { name: 'Create event' }).click();
+  await page.getByRole('button', { name: 'Send the proposal' }).click();
   await expect(page).toHaveURL(/\/en\/events\/[^/?]+/);
   await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
   return new URL(page.url()).pathname;
@@ -92,7 +92,7 @@ test.describe('the proposal circuit', () => {
 
     await validator.goto(path);
     await expect(validator.getByText('Confirmed').first()).toBeVisible();
-    await expect(validator.getByText('Upcoming occurrences')).toBeVisible();
+    await expect(validator.getByText('Next dates')).toBeVisible();
     // The three dates of the series, each a link to its own page.
     await expect(validator.getByRole('link', { name: /07:00 PM – 09:30 PM/ })).toHaveCount(3);
 

@@ -699,9 +699,9 @@ const SCENARIOS = [
       await goto('/profile');
       const link = () => page.$eval('input[value*="/api/calendar/"]', (el) => el.value);
       const before = await link();
-      await click('Générer un nouveau lien');
+      await click('Remplacer le lien');
       await page.waitForSelector(dialog);
-      await clickAndLoad('Générer un nouveau lien', dialog);
+      await clickAndLoad('Remplacer le lien', dialog);
       return await expectPage(
         (old) => {
           const field = document.querySelector('input[value*="/api/calendar/"]');
@@ -743,9 +743,9 @@ const SCENARIOS = [
       const enabled = await expectPage(active, undefined, 'bde-enable');
       if (enabled !== 'ok') return enabled;
       const before = await page.$eval('input[value*="/api/calendar/bde/"]', (el) => el.value);
-      await click('Générer un nouveau lien');
+      await click('Remplacer le lien');
       await page.waitForSelector(dialog);
-      await clickAndLoad('Générer un nouveau lien', dialog);
+      await clickAndLoad('Remplacer le lien', dialog);
       const regenerated = await expectPage(
         (old) =>
           document.querySelector('input[value*="/api/calendar/bde/"]')?.value !== old &&
@@ -805,9 +805,9 @@ const SCENARIOS = [
         await setIntraPublication(true);
         createIntraEvent(eventId, title, true);
         await goto(`/events/intra/${eventId}`);
-        await click("Publié sur l'intra");
+        await click("J'ai publié l'événement sur l'intra");
         await page.waitForSelector(dialog);
-        await clickAndLoad('Oui, publié', dialog);
+        await clickAndLoad('Oui, il y est', dialog);
         const shown = await expectPage(
           (name) =>
             location.pathname === '/fr/events/intra' && document.body.innerText.includes(name),
@@ -858,15 +858,15 @@ const SCENARIOS = [
         createIntraEvent(eventId, `Maj ${id}`, true);
         // published through the page, as the staff does: the copy of what the intra holds is then the event as it is
         await goto(`/events/intra/${eventId}`);
-        await click("Publié sur l'intra");
+        await click("J'ai publié l'événement sur l'intra");
         await page.waitForSelector(dialog);
-        await clickAndLoad('Oui, publié', dialog);
+        await clickAndLoad('Oui, il y est', dialog);
         // the event changes afterwards, which is what puts a request back to "to update"
         sql(
           `UPDATE "Event" SET title = title || ' modifié', "updatedAt" = now() WHERE id = '${eventId}'; UPDATE "IntraRequest" SET status = 'OUTDATED' WHERE "eventId" = '${eventId}'`,
         );
         await goto(`/events/intra/${eventId}`);
-        await click('Intra mis à jour');
+        await click("J'ai mis l'intra à jour");
         await page.waitForSelector(dialog);
         await clickAndLoad("Oui, l'intra est à jour", dialog);
         const shown = await expectPage(

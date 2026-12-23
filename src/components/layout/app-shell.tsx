@@ -162,7 +162,7 @@ function Rail({
             href={item.href}
             aria-current={isActive ? 'page' : undefined}
             className={cn(
-              'group relative flex w-18.5 flex-col items-center gap-1 rounded-lg px-2 py-2.5 text-center focus-visible:outline-offset-1',
+              'group relative flex w-22 flex-col items-center gap-1 rounded-lg px-0.5 py-2.5 text-center focus-visible:outline-offset-1',
               'transition-colors duration-(--dur-fast) ease-(--ease-standard)',
               isActive ? 'bg-accent-soft hover:bg-accent-soft-hover' : 'hover:bg-hover-on-bg',
             )}

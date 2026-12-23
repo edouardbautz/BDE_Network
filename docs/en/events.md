@@ -1,37 +1,37 @@
 🇬🇧 English · [🇫🇷 Français](../fr/events.md)
 
-# Events module
+# Events
 
 The board's **internal** calendar: this is where the BDE's events are planned and organized. The 42 intra remains
-the public tool where students sign up, so this module has no registrations, no waiting list and no attendance
+the public tool where students sign up, so the platform has no registrations, no waiting list and no attendance
 check.
 
 ![The events calendar](../images/en/calendar.webp)
 
-## Turning the module on
+## Turning events on
 
-The module is on by default at installation. To turn it on or off afterwards: **Settings**, **Modules** section. To
+Events are on by default at installation. To turn them on or off afterwards: **Settings**, **Features** section. To
 set its categories and the reminder hour: **Events** section ([details](configuration.md#events)).
 
-While the module is off, it does not exist: no page, no link in the menu, no block on the dashboard, no reminder.
+While they are off, they do not exist: no page, no link in the menu, no block on the home page, no reminder.
 
 ## Who can do what
 
-Rights come from the member's **role** (see [Roles and rights](roles.md)). Four rights concern this module.
+Rights come from the member's **role** (see [Roles and rights](roles.md)). Four rights concern events.
 
 | Action                                               | View |               Propose                |          Validate           | Manage the shared calendar | Owner |
 | ---------------------------------------------------- | :--: | :----------------------------------: | :-------------------------: | :------------------------: | :---: |
 | See **confirmed** events                             | yes  |                 yes                  |             yes             |            yes             |  yes  |
 | See **drafts** and **proposals**                     |  no  |          **their own** only          |         all of them         |             no             |  yes  |
-| Create an event                                      |  no  |        yes, as a **proposal**        | yes, draft or **published** |             no             |  yes  |
-| Edit or delete an event                              |  no  | **their own**, until it is published |             any             |             no             |  yes  |
+| Create an event                                      |  no  |        yes, as a **proposal**        | yes, draft or **confirmed** |             no             |  yes  |
+| Edit or delete an event                              |  no  | **their own**, until it is confirmed |             any             |             no             |  yes  |
 | Validate or refuse a proposal                        |  no  |                  no                  |             yes             |             no             |  yes  |
 | Confirm, put back to draft, cancel a date            |  no  |                  no                  |             yes             |             no             |  yes  |
 | Add an event to your calendar, subscribe to the feed | yes  |                 yes                  |             yes             |            yes             |  yes  |
 | Manage the **BDE** calendar link                     |  no  |                  no                  |             no              |            yes             |  yes  |
 
 "Propose" includes "View"; "Validate" includes "Propose" and "View". The owner always has access to everything.
-Every creation, edit or assignment of a role is written to the audit log.
+Every creation, edit or assignment of a role is written to the history.
 
 These rules are checked **on the server**, on every page and every action: hiding a button is never the only
 protection. A draft or a proposal you have no right to is not "forbidden": it is not found.
@@ -58,7 +58,7 @@ address.
 - **Members in charge**: one or more members, **optional**. They are the ones who receive the day-before reminder by
   email. With nobody in charge, the reminder goes to the **owners and the members whose role allows validating
   events**: it is never sent to nobody.
-- **Status**: a **draft** is only visible to its author and to those who can validate events. **Confirming** the event
+- **What to do with this event?**: a **draft** is only visible to its author and to those who can validate events. **Confirming** the event
   makes it visible to every member and triggers the confirmation notification. Those who can only propose choose
   between a draft and **awaiting validation**, see [below](#proposing-and-validating-events).
 
@@ -116,7 +116,7 @@ by hand, a picture or a link that is not `http`, `https` or `mailto` is shown as
 ### The fields of the intra
 
 When the platform **publishes the events on the intra** (an owner turns it on in Settings, section Events, see
-[Configuration](configuration.md#events)), the form has a second block, **Publication on the 42 intra**: what the school's staff needs to publish the event on the intra. All seven are required:
+[Configuration](configuration.md#events)), the form has a second block, **Information for the 42 intra**: what the school's staff needs to publish the event on the intra. All seven are required:
 
 - **Organizer's login**: filled in with the author's login, editable.
 - **Available for**: students, pisciners or both.
@@ -154,13 +154,13 @@ An event goes through three statuses:
 
 - In the form of somebody who can only propose, the status is **Awaiting validation** (preselected) or **Draft**. There
   is no way to confirm: the server refuses it even if the request is forged.
-- On the page of a draft, **Propose for validation**. On the page of a proposal, **Withdraw the proposal** (it goes
+- On the page of a draft, **Send the proposal**. On the page of a proposal, **Withdraw the proposal** (it goes
   back to draft).
-- A proposer edits and deletes **their own events as long as they are not published**: a draft, a proposal, a refused
+- A proposer edits and deletes **their own events as long as they are not confirmed**: a draft, a proposal, a refused
   event. For a series, always the series as a whole: there is no choice of dates.
-- **Once an event is published, its proposer can no longer change it**, not even their own: instead of the **Edit**
-  button, the page says so. A published event therefore never leaves the calendar without a validator doing it. To
-  correct something, ask a validator: they edit freely, and the event stays published.
+- **Once an event is confirmed, its proposer can no longer change it**, not even their own: instead of the **Edit**
+  button, the page says so. A confirmed event therefore never leaves the calendar without a validator doing it. To
+  correct something, ask a validator: they edit freely, and the event stays confirmed.
 
 ### Validating
 
@@ -220,7 +220,7 @@ values to copy.
 
 Then the staff answers:
 
-- **Published on the intra**, with the address of the event on the intra if they want to keep it (an `https` address of
+- **I published the event on the intra**, with the address of the event on the intra if they want to keep it (an `https` address of
   `intra.42.fr`: any other is refused);
 - **Refuse**, with a reason (required, 1000 characters at most): the author reads it on the page of the event, and the request
   can be **sent again** by whoever holds the right to ask once the event is corrected.
@@ -239,14 +239,14 @@ and of an event taken back; the author and the BDE's room are told that it was p
 
 An event that is on the intra and then changes (title, description, place, dates, or any intra field) becomes **To update**. The
 page of the request then shows **what the intra holds and what the event is now**, field by field, with the dates to remove
-and to add. Once the intra is up to date, **Intra updated** brings the request back to _Published_. A change that is undone
+and to add. Once the intra is up to date, **I updated the intra** brings the request back to _Published_. A change that is undone
 needs nothing: the request goes back to _Published_ by itself. Changes that are not on the intra (the category, the members in
 charge) change nothing.
 
 A series cut in two ("this date and the following") continues the request on the new row: both are _To update_ if what
 the intra holds is no longer what they say.
 
-Everything is in the [audit log](#audit-log): who asked, who answered, and, for an event that changed, that its request is
+Everything is in the [history](#history): who asked, who answered, and, for an event that changed, that its request is
 _To update_.
 
 ## Events that repeat
@@ -281,7 +281,7 @@ _Custom…_ opens a panel: **Repeat every** a number (1 to 99) of days, weeks, m
 Under _End of the repetition_, choose one of two ways:
 
 - **On** a date: that day is included, a date starting that day still counts.
-- **After** a number of occurrences (1 to 400): _every 2 weeks on Monday and Wednesday, 10 times_.
+- **After** a number of times (1 to 400): _every 2 weeks on Monday and Wednesday, 10 times_.
 
 ### The preview
 
@@ -393,7 +393,7 @@ The **Delete** button on a page that is not a series deletes the event, for good
 - **One event**: the **Add to my calendar** button on its page downloads an `.ics` file, which every calendar can
   read. For a series: the displayed date, or the whole series. A date edited or moved shows up as the
   same entry, updated; a canceled date, or one put back to draft for the BDE link, disappears.
-- **Automatic sync**: the menu of your name → **My profile** → **Sync with my calendar**. Copy the personal link and
+- **Automatic sync**: the menu of your name → **My profile** → **See the events in my own calendar**. Copy the personal link and
   add it to Google Calendar, Outlook or Apple Calendar (see [step by step](#adding-a-link-to-your-calendar-step-by-step)).
   Changes then show up by themselves, at the refresh rhythm of your calendar app.
 - **One link for the whole BDE**: see [below](#the-bde-link-shared-calendar).
@@ -403,7 +403,7 @@ The link contains a **secret token specific to each member**:
 - it only exposes what you are allowed to see (never a draft without the right), checked at every request: a right
   taken away applies at once;
 - it stops working **immediately** if you are removed from the BDE;
-- you can **regenerate** it from your profile (the old link stops working);
+- you can **replace** it from your profile (the old link stops working);
 - do not share it: anyone who has it can read your calendar.
 
 ## The BDE link (shared calendar)
@@ -416,16 +416,16 @@ shared calendar. It then updates by itself. Personal links do not change.
   calendar" right and to owners, even without the right to validate events.
 - **What it contains**: only **confirmed** and **non-cancelled** dates. Never a draft: a date put back to draft
   disappears from it.
-- **What you can do**: show the link, copy it, **regenerate** it (the old link stops working at once), **turn it
-  off**. Each action is written to the audit log. The link itself is never in it, nor in the server's logs.
-- **If the link is regenerated or turned off**, the subscribed calendar stops updating: paste the new link and delete
+- **What you can do**: show the link, copy it, **replace** it (the old link stops working at once), **turn it
+  off**. Each action is written to the history. The link itself is never in it, nor in the server's logs.
+- **If the link is replaced or turned off**, the subscribed calendar stops updating: paste the new link and delete
   the old subscription.
 
 ### When a member leaves the BDE
 
 The link is a shared secret: anyone who copied it can read the calendar. When you remove a member while a BDE link is
-active, the **Members** page immediately offers to **generate a new link**, with a sentence that explains why. It is
-**not automatic**: regenerating forces you to paste the link again into the shared calendar, and it is up to you to
+active, the **Members** page immediately offers to **replace the link**, with a sentence that explains why. It is
+**not automatic**: replacing it forces you to paste the link again into the shared calendar, and it is up to you to
 pick the right moment.
 
 > **A limit to know.** The link _feeds_ a calendar; it does not decide **who can see that calendar**. If you paste it
@@ -487,7 +487,7 @@ platform** section): without it, messages go out without a link.
 | Notification                        | When                                                                                                                           | Who receives it                                                                                         |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
 | **Confirmation** (`eventConfirmed`) | an event goes from draft to **confirmed**, once; for a series, once for the confirmed part, or once for a date confirmed alone | every approved member (email: one message per person), or the Discord or Slack channel                  |
-| **Reminder** (`eventReminder`)      | the day before each confirmed occurrence, at the **reminder hour** (6 pm by default, BDE time)                                 | the **members in charge** (email), otherwise those who validate events; or the channel                  |
+| **Reminder** (`eventReminder`)      | the day before each confirmed date, at the **reminder hour** (6 pm by default, BDE time)                                       | the **members in charge** (email), otherwise those who validate events; or the channel                  |
 | **Proposal** (`eventProposed`)      | an event is proposed (or proposed again after a refusal)                                                                       | the owners and those who validate events (email), or the channel                                        |
 | **Validation** (`eventApproved`)    | a validator validates a proposal                                                                                               | its author, **by email only** (the channel has the announcement, which says who proposed and validated) |
 | **Refusal** (`eventRefused`)        | a validator refuses a proposal                                                                                                 | its author, with the comment, **by email only**                                                         |
@@ -504,12 +504,12 @@ There is nothing to install: no cron, no scheduled task, no external service. At
 internal loop that checks **every 5 minutes** whether a reminder is due. It works the same on Windows, Linux, macOS
 and Docker.
 
-A reminder is **due** from the reminder hour, the day before the occurrence, and stays sendable as long as the event
+A reminder is **due** from the reminder hour, the day before the date, and stays sendable as long as the event
 has not started. The message says "tomorrow". When it goes out on the same day (catching up after an outage), it says
 "today".
 
 **It is never sent twice**, even after a restart or with two instances: before sending, the server records in the
-database that this reminder is "claimed" for this precise occurrence. Only the one whose record succeeds sends.
+database that this reminder is "claimed" for this precise date. Only the one whose record succeeds sends.
 Consequences:
 
 - if the server was off at the reminder hour, the reminder goes out as soon as it restarts, as long as the event has
@@ -525,7 +525,7 @@ Events that repeat are reminded date by date, **once per date**, whatever happen
 after its reminder was sent is not reminded again, and a series cut in two keeps the reminders already sent. The
 reminder shows the time, place and members in charge of that date.
 
-## Audit log
+## History
 
 Owners see there the creation (and, for a copy, the event it was duplicated from), the edit (with the list of fields changed), the deletion, the status change, the
 **proposal** (`event.propose`), its **withdrawal**, its **validation** and its **refusal** (with the comment), the

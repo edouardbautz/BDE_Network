@@ -10,7 +10,7 @@ Comptez dix minutes, dont quelques-unes d'attente pendant le téléchargement.
 Ce guide a été essayé pour de vrai, en passant d'une plateforme de la **version 1.0.0** (réglages dans `.env` et
 `bde.config.yml`) à la version suivante, avec des membres, des rôles et des événements, puis en revenant en arrière.
 
-Les propriétaires sont prévenus quand une nouvelle version est publiée, par un bandeau sur le tableau de bord et sur la
+Les propriétaires sont prévenus quand une nouvelle version est publiée, par un bandeau à l'accueil et sur la
 page Paramètres, avec les deux commandes (voir [Nouvelles versions](configuration.md#nouvelles-versions)).
 
 ## Avant de commencer
@@ -177,7 +177,7 @@ ne perd rien : valider inclut tout ce que gérer permettait.
 | Un rôle avec le droit de **gérer les événements**            | le même rôle, avec **Valider les événements** (qui inclut **Proposer des événements** et « Consulter ») |
 | Un rôle avec seulement **Consulter**, ou **Tous les droits** | inchangé                                                                                                |
 
-Les rôles convertis sont listés dans une entrée du journal d'audit (`role.migrate`), avec leurs droits d'avant. La mise
+Les rôles convertis sont listés dans une entrée de l'historique (`role.migrate`), avec leurs droits d'avant. La mise
 à jour fait d'abord sa copie de sécurité, comme toute mise à jour qui modifie la base.
 
 ## Historique : des rôles fixes aux rôles personnalisés (0.x → 1.0)
@@ -192,4 +192,4 @@ migration vers la version 1.0 les convertit toute seule.
 | Membre                                                | le rôle **Membre** (consulter les événements)                                                                     |
 | Membre avec un droit de module (gérer les événements) | un rôle « Membre + Événements » créé pour l'occasion. Les membres qui avaient les mêmes droits partagent ce rôle. |
 
-Rien n'est perdu : l'ancien rôle de chaque compte et ses droits sont conservés dans une entrée du journal d'audit.
+Rien n'est perdu : l'ancien rôle de chaque compte et ses droits sont conservés dans une entrée de l'historique.

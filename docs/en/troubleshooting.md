@@ -165,7 +165,7 @@ page and its log names the case and the path it checked. If a **folder** named `
 | What you see                                                  | Likely cause                                                                                                                                                                                |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A message does not arrive                                     | Look at `docker compose logs app`: the `[events]` and `[members]` lines say why. A failing send never blocks the action (creating an event, approving a member).                            |
-| Every message fails                                           | The webhook address is missing, badly copied, or the webhook was deleted in the channel. An owner enters it again on the **Notifications** page.                                            |
+| Every message fails                                           | The channel link (webhook) is missing, badly copied, or the webhook was deleted in the channel. An owner enters it again on the **Notifications** page.                                     |
 | The card's title is not clickable, or the email has no button | The address of the platform is not set.                                                                                                                                                     |
 | No avatar on Discord, but the BDE's name                      | The address of the platform is missing or local (`localhost`, a private network), or the logo is not an image Discord can read. See [The sender's logo](notifications.md#the-senders-logo). |
 | Email without a logo                                          | The address of the platform is missing, or the logo is not served as an image. The BDE's name is shown instead.                                                                             |
@@ -178,7 +178,7 @@ page and its log names the case and the path it checked. If a **folder** named `
   hour on, and that the members in charge exist (for email). Look for `[events]` in the logs.
 - **The calendar link does not update.** That is the refresh rhythm of your calendar app: Google can take several
   hours.
-- **The BDE link answers "Not found".** It was regenerated or turned off, or the module is turned off. Get the
+- **The BDE link answers "Not found".** It was replaced or turned off, or events are turned off. Get the
   current link under _Events_ → _Shared calendar_.
 
 ## Network and Docker

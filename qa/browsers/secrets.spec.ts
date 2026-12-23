@@ -15,8 +15,8 @@ import { atRest } from './rest';
  * a manager reads: the type of the fields, their attributes, and that no field holds a saved secret.
  */
 
-const channel = (page: Page) => page.getByRole('group', { name: 'Discord webhook address' });
-const field = (page: Page) => page.getByRole('textbox', { name: 'Discord webhook address' });
+const channel = (page: Page) => page.getByRole('group', { name: 'Discord channel link' });
+const field = (page: Page) => page.getByRole('textbox', { name: 'Discord channel link' });
 
 /** The dialog of a channel, where its secrets are given. */
 async function openChannel(page: Page, name: 'Discord' | 'Slack' | 'E-mail') {
@@ -147,12 +147,12 @@ test.describe('the secrets of the settings page', () => {
     expect(source).not.toContain('webhooks/123456789');
     expect(await page.locator('input[type="password"]').count()).toBe(0);
 
-    await page.getByRole('button', { name: 'Replace: Discord webhook address' }).click();
+    await page.getByRole('button', { name: 'Replace: Discord channel link' }).click();
     await expect(field(page)).toHaveValue('');
     await expect(field(page)).toHaveAttribute('data-1p-ignore', 'true');
     await expect(page.getByText('Leave it empty to keep the one that is saved.')).toBeVisible();
     await page
-      .getByRole('button', { name: 'Cancel the replacement: Discord webhook address' })
+      .getByRole('button', { name: 'Cancel the replacement: Discord channel link' })
       .click();
     await expect(field(page)).toHaveCount(0);
     await expect(channel(page)).toContainText('Configured');
@@ -169,14 +169,14 @@ test.describe('the secrets of the settings page', () => {
     // it fails, the address being made up, but it is never refused as "not a Discord address": what a password put in the field by a browser said
     await submit.click();
     await expect(dialog.getByRole('alert').first()).toBeVisible({ timeout: 30_000 });
-    await expect(dialog.getByText(/not a Discord webhook address/i)).toHaveCount(0);
+    await expect(dialog.getByText(/not a Discord channel link/i)).toHaveCount(0);
 
     for (const wrong of [
       'hunter2 is my password',
       'https://discord.com/api/webhooks/123456789/qa-browsers-newone',
     ]) {
       await openChannel(page, 'Discord');
-      await page.getByRole('button', { name: 'Replace: Discord webhook address' }).click();
+      await page.getByRole('button', { name: 'Replace: Discord channel link' }).click();
       await field(page).fill(wrong);
       await submit.click();
       await expect(dialog.getByRole('alert').first()).toBeVisible({ timeout: 30_000 });
@@ -191,7 +191,7 @@ test.describe('the secrets of the settings page', () => {
     await linkChannels(['discord']);
     const page = await as('owner', { viewport: { width: 390, height: 800 } });
     await openChannel(page, 'Discord');
-    for (const name of ['Replace: Discord webhook address', 'Remove this channel']) {
+    for (const name of ['Replace: Discord channel link', 'Remove this channel']) {
       const box = await page.getByRole('button', { name }).boundingBox();
       expect(box?.height, name).toBeGreaterThanOrEqual(44);
     }

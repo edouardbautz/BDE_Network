@@ -208,7 +208,7 @@ Si le module Événements est activé, le conteneur `app` doit **tourner en cont
 qui envoie les rappels de la veille (une boucle interne, aucun cron à configurer). S'il est
 arrêté à l'heure du rappel, celui-ci part au redémarrage tant que l'événement n'a pas commencé.
 Renseignez l'adresse de la plateforme (installateur ou **Paramètres**) pour que les notifications contiennent un
-lien. Détails : [Module Événements](events.md#comment-fonctionne-le-rappel-de-la-veille).
+lien. Détails : [Événements](events.md#comment-fonctionne-le-rappel-de-la-veille).
 
 ## Mettre à jour
 
