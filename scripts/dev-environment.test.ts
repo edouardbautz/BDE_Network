@@ -16,7 +16,10 @@ describe('.env.example', () => {
 
 describe('docker-compose.dev.yml', () => {
   const compose = load(read('docker-compose.dev.yml')) as {
-    services: Record<string, { ports?: string[]; environment?: Record<string, string> }>;
+    services: Record<
+      string,
+      { image?: string; ports?: string[]; environment?: Record<string, string> }
+    >;
   };
 
   it('publishes nothing on every interface: the development server and its database are for this computer only', () => {
@@ -24,6 +27,12 @@ describe('docker-compose.dev.yml', () => {
       for (const port of service.ports ?? []) {
         expect(port, `${name}: ${port}`).toMatch(/^127\.0\.0\.1:/);
       }
+    }
+  });
+
+  it('names the version of every image: a tag that floats changes what a developer runs without a commit', () => {
+    for (const [name, service] of Object.entries(compose.services)) {
+      expect(service.image, name).toMatch(/:v?\d/);
     }
   });
 
