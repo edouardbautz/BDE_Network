@@ -143,7 +143,7 @@ async function shootLanguage(browser, lang) {
         let node = heading;
         while (node && node.parentElement && node.getBoundingClientRect().height < 160)
           node = node.parentElement;
-        return node?.closest('[data-slot="card"], section, form') ?? node;
+        return heading?.closest('[data-slot="card"]') ?? node?.closest('section, form') ?? node;
       }, title);
       const element = handle.asElement();
       if (!element) throw new Error(`no section "${title}"`);
