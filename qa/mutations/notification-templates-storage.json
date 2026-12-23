@@ -96,13 +96,6 @@
     ["src/lib/notifications/templates/service.test.ts"]
   ],
   [
-    "service: a channel customised from the shared template keeps the message above an e-mail",
-    "src/lib/notifications/templates/service.ts",
-    "if (channel === 'email') delete copy.above;",
-    "",
-    ["src/lib/notifications/templates/service.test.ts"]
-  ],
-  [
     "service: a version number is reused after a reset",
     "src/lib/notifications/templates/service.ts",
     "return (last._max.version ?? 0) + 1;",

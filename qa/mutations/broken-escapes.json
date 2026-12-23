@@ -2,8 +2,8 @@
   [
     "broken escapes: the apostrophe is damaged again in a message",
     "messages/fr.json",
-    "Ce canal partira d'une copie du modèle commun et ne suivra",
-    "Ce canal partira d2019une copie du modèle commun et ne suivra",
+    "Tout le salon, même hors ligne",
+    "Tout le salon, me00eame hors ligne",
     ["src/i18n/broken-escapes.test.ts"]
   ],
   [

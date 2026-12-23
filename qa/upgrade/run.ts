@@ -555,7 +555,7 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
       'the owner opens the page where the notifications are customised',
       customise.status === 200 &&
         !isNotFound(customise.body) &&
-        customise.body.includes('Notifications to customise'),
+        customise.body.includes('3. Each notification'),
       `${customise.status} ${customise.location ?? ''}`,
     );
     const noCustomise = await page(
@@ -601,9 +601,9 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
     );
     // What every version before 1.5.0 wrote, one channel per notification, is read as boxes of the table: the same notifications go
     // to the same channels, no other box is ticked, and the owner sees it. (Nothing of it is rewritten by the update.)
-    const boxes = diffBoxes(NOTIFICATION_BOXES, tickedBoxes(owner.body));
+    const boxes = diffBoxes(NOTIFICATION_BOXES, tickedBoxes(customise.body));
     check(
-      'each notification keeps its channel: the settings page ticks the boxes that the old configuration named, and no other',
+      'each notification keeps its channel: the page of the notifications has on the channels that the old configuration named, and no other',
       boxes.length === 0,
       boxes.join('; ') || `${NOTIFICATION_BOXES.length} boxes`,
     );

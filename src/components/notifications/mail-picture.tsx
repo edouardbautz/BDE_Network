@@ -45,7 +45,7 @@ export function MailPicture({ model, subject }: { model: EmailModel; subject?: s
             {model.fields.map((field, index) => (
               <div key={index} className="contents">
                 <dt className="text-muted-foreground text-body">{field.label}</dt>
-                <dd className="text-body-strong break-words whitespace-pre-wrap">{field.value}</dd>
+                <dd className="text-body-strong whitespace-pre-wrap">{field.value}</dd>
               </div>
             ))}
           </dl>

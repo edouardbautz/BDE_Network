@@ -365,12 +365,12 @@ export const PAGES: readonly RouteSpec[] = [
       },
       {
         label: 'a notification of the members, on its Slack tab',
-        path: at('/notifications?type=memberRemoved&scope=slack'),
+        path: at('/notifications?type=memberRemoved'),
         expect: (who) => inApp(who, () => (can(who, 'notifications.templates') ? ok : denied)),
       },
       {
         label: 'a notification about the backups, which exists whatever the modules',
-        path: at('/notifications?type=backupFailed&scope=email'),
+        path: at('/notifications?type=backupFailed'),
         expect: (who) => inApp(who, () => (can(who, 'notifications.templates') ? ok : denied)),
       },
       {

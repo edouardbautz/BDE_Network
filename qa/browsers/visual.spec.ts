@@ -66,8 +66,9 @@ const SHOTS: Shot[] = [
   { name: 'role-form', who: 'owner', path: '/en/roles/new', full: true },
   { name: 'audit-log', who: 'owner', path: '/en/audit-log' },
   { name: 'settings', who: 'owner', path: '/en/settings' },
+  { name: 'notifications', who: 'owner', path: '/en/notifications', full: true, french: true },
   {
-    name: 'notifications',
+    name: 'notification',
     who: 'owner',
     path: '/en/notifications?type=eventConfirmed',
     full: true,

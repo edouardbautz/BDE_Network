@@ -61,12 +61,5 @@
     "if (spell(range.token) !== spell(token)) continue;",
     "",
     ["src/lib/notifications/templates/mention-choice.test.ts"]
-  ],
-  [
-    "copy: a channel keeps the mentions of the other platform",
-    "src/lib/notifications/templates/service.ts",
-    "directory[directoryKey(channel, token.key)]?.kind !== token.kind",
-    "false",
-    ["src/lib/notifications/templates/service.test.ts"]
   ]
 ]

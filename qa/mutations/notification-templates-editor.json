@@ -42,10 +42,7 @@
     "src/lib/notifications/templates/variable-names.ts",
     "return id === undefined ? match : `{${id}}`;",
     "return match;",
-    [
-      "src/lib/notifications/templates/variable-names.test.ts",
-      "src/components/notifications/template-editor.test.tsx"
-    ]
+    ["src/lib/notifications/templates/variable-names.test.ts"]
   ],
   [
     "mentions: the name of a mention may be longer than the directory accepts",
@@ -55,45 +52,10 @@
     ["src/lib/notifications/templates/mention-keys.test.ts"]
   ],
   [
-    "editor: the platform’s own words are stored as the BDE’s",
-    "src/lib/notifications/templates/draft.ts",
-    "if (value.trim() === '' || value === platform) delete next[field];",
-    "if (value.trim() === '') delete next[field];",
-    ["src/lib/notifications/templates/draft.test.ts"]
-  ],
-  [
-    "editor: the platform’s own emoji is stored as the BDE’s",
-    "src/lib/notifications/templates/draft.ts",
-    "if (value === defaults.emoji) delete next.emoji;",
-    "if (false) delete next.emoji;",
-    ["src/lib/notifications/templates/draft.test.ts"]
-  ],
-  [
-    "editor: every emoji of a fact is stored",
-    "src/lib/notifications/templates/draft.ts",
-    "if (row.emoji !== (fact?.emoji ?? '')) item.emoji = row.emoji;",
-    "item.emoji = row.emoji;",
-    ["src/lib/notifications/templates/draft.test.ts"]
-  ],
-  [
-    "editor: the last fact can be moved down off the list",
-    "src/lib/notifications/templates/draft.ts",
-    "if (target < 0 || target >= rows.length) return [...rows];",
-    "if (target < 0) return [...rows];",
-    ["src/lib/notifications/templates/draft.test.ts"]
-  ],
-  [
     "actions: the preview is drawn for anybody",
     "src/app/[locale]/(app)/notifications/actions.ts",
     "export async function previewTemplate(input: unknown): Promise<Answer<{ preview: Preview }>> {\n  await requireTemplateEditor();",
     "export async function previewTemplate(input: unknown): Promise<Answer<{ preview: Preview }>> {",
-    ["src/app/[locale]/(app)/notifications/actions.test.ts"]
-  ],
-  [
-    "actions: customising a channel says it was reset",
-    "src/app/[locale]/(app)/notifications/actions.ts",
-    "reload(parsed.type, parsed.channel, 'customised')",
-    "reload(parsed.type, parsed.channel, 'reset')",
     ["src/app/[locale]/(app)/notifications/actions.test.ts"]
   ],
   [
@@ -122,5 +84,103 @@
     "if (!editor) {",
     "if (false) {",
     ["src/app/[locale]/(app)/notifications/pages.test.tsx"]
+  ],
+  [
+    "edit: a text that says what the style says is stored",
+    "src/lib/notifications/templates/edit.ts",
+    "if (text === before || (text === '' && field !== 'intro')) delete next[field];",
+    "if (text === '' && field !== 'intro') delete next[field];",
+    ["src/lib/notifications/templates/edit.test.ts"]
+  ],
+  [
+    "edit: the subject of the e-mail does not follow the title",
+    "src/lib/notifications/templates/edit.ts",
+    "    else next.subject = subject;",
+    "",
+    ["src/lib/notifications/templates/edit.test.ts"]
+  ],
+  [
+    "edit: a fact shown again stays a choice of the BDE",
+    "src/lib/notifications/templates/edit.ts",
+    "if (!reordered && !says && signature(list) === signature(start)) delete next.items;",
+    "if (false) delete next.items;",
+    ["src/lib/notifications/templates/edit.test.ts"]
+  ],
+  [
+    "edit: nobody ticked is read as the style's own choice",
+    "src/lib/notifications/templates/edit.ts",
+    "  return { ...rest, above: text };\n",
+    "  return text === '' ? rest : { ...rest, above: text };\n",
+    ["src/lib/notifications/templates/edit.test.ts"]
+  ],
+  [
+    "edit: the first change of an announcement stops telling the author of the proposal",
+    "src/lib/notifications/templates/edit.ts",
+    "return type === 'eventConfirmed' ? { ...content, above: above.shown } : content;",
+    "return content;",
+    ["src/lib/notifications/templates/edit.test.ts"]
+  ],
+  [
+    "actions: a crafted save with nothing in it goes through",
+    "src/app/[locale]/(app)/notifications/actions.ts",
+    ".refine((given) => given.style !== undefined || given.matrix !== undefined)",
+    "",
+    ["src/app/[locale]/(app)/notifications/actions.test.ts"]
+  ],
+  [
+    "actions: the version of a style that was saved is forgotten when the boxes are refused",
+    "src/app/[locale]/(app)/notifications/actions.ts",
+    "if (!result.ok) return { ok: false, code: result.code, styleVersion };",
+    "if (!result.ok) return { ok: false, code: result.code };",
+    ["src/app/[locale]/(app)/notifications/actions.test.ts"]
+  ],
+  [
+    "page: the channels' details are given to anybody who may open it",
+    "src/app/[locale]/(app)/notifications/page.tsx",
+    "const owner = manager && isSettingsEditable()",
+    "const owner = isSettingsEditable()",
+    ["src/app/[locale]/(app)/notifications/pages.test.tsx"]
+  ],
+  [
+    "editor: what is saved before a refusal is sent again",
+    "src/components/notifications/notification-editor.tsx",
+    "const done = changed.filter((scope) => result.versions[scope] !== undefined);",
+    "const done = result.ok ? changed : [];",
+    ["src/components/notifications/notification-editor.test.tsx"]
+  ],
+  [
+    "editor: a test mentions people without being asked",
+    "src/components/notifications/notification-editor.tsx",
+    "withMentions: live,",
+    "withMentions: true,",
+    ["src/components/notifications/notification-editor.test.tsx"]
+  ],
+  [
+    "home: a test mentions people",
+    "src/components/notifications/notifications-home.tsx",
+    "withMentions: false",
+    "withMentions: true",
+    ["src/components/notifications/notifications-home.test.tsx"]
+  ],
+  [
+    "home: a channel is linked though its test failed",
+    "src/components/notifications/channel-tiles.tsx",
+    "if (!sent.ok) return setFailure(sent);",
+    "",
+    ["src/components/notifications/notifications-home.test.tsx"]
+  ],
+  [
+    "home: a removed channel keeps its notifications",
+    "src/components/notifications/channel-tiles.tsx",
+    "matrix: effectiveMatrix(matrix, { ...configured, [channel]: false }),",
+    "matrix,",
+    ["src/components/notifications/notifications-home.test.tsx"]
+  ],
+  [
+    "save bar: a link leaves the page without a question",
+    "src/components/save-bar.tsx",
+    "      event.preventDefault();\n      event.stopPropagation();",
+    "      return;",
+    ["src/components/notifications/notifications-home.test.tsx"]
   ]
 ]

@@ -2,18 +2,11 @@ import { describe, expect, it } from 'vitest';
 import en from '../../../../messages/en.json';
 import fr from '../../../../messages/fr.json';
 import { VARIABLES } from './catalog';
-import { fromDisplay, namesAreUnambiguous, toDisplay } from './variable-names';
+import { fromDisplay, namesAreUnambiguous } from './variable-names';
 
 const NAMES = { title: 'titre', category: 'catégorie', place: 'lieu', bde: 'bde' };
 
 describe('the names of the variables', () => {
-  it('shows the identifiers by their names, and keeps a doubled brace and what it does not know', () => {
-    expect(toDisplay('{title} à {place} {{x}} {unknown} {bde}', NAMES)).toBe(
-      '{titre} à {lieu} {{x}} {unknown} {bde}',
-    );
-    expect(toDisplay('{category}', NAMES)).toBe('{catégorie}');
-  });
-
   it('writes what was typed back as identifiers, and leaves an identifier typed as it is', () => {
     expect(fromDisplay('{titre} à {lieu} et {title}', NAMES)).toBe('{title} à {place} et {title}');
     expect(fromDisplay('{catégorie} {{lieu}} {inconnu}', NAMES)).toBe(
@@ -25,11 +18,6 @@ describe('the names of the variables', () => {
     expect(fromDisplay('{@everyone} {@role:staff}', { everyone: 'x' })).toBe(
       '{@everyone} {@role:staff}',
     );
-  });
-
-  it('round-trips', () => {
-    const stored = 'Bonjour {title}, {category} — {place}';
-    expect(fromDisplay(toDisplay(stored, NAMES), NAMES)).toBe(stored);
   });
 
   it('knows names that cannot be told apart', () => {

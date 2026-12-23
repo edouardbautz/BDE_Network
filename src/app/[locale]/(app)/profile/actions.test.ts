@@ -72,6 +72,24 @@ describe('saveMentionIds', () => {
   };
   const written = () => vi.mocked(prisma.user.update).mock.calls[0]?.[0];
 
+  it('takes the id of a platform that is about to be linked from an owner, and from nobody else', async () => {
+    const data = form('348291047563210241', null);
+    data.append('linking', 'discord');
+    signedInAs('MEMBER', { required: [] });
+    await saveMentionIds({}, data);
+    expect(written()?.data).toEqual({});
+
+    vi.mocked(prisma.user.update).mockClear();
+    signedInAs('OWNER', { required: [] });
+    await expect(saveMentionIds({}, data)).resolves.toMatchObject({ saved: true });
+    expect(written()?.data).toEqual({ discordUserId: '348291047563210241' });
+
+    data.set('discordUserId', ' ');
+    await expect(saveMentionIds({}, data)).resolves.toMatchObject({
+      errors: { discordUserId: 'required' },
+    });
+  });
+
   it('is refused to nobody signed in, and to a session without an account id (a query keyed on undefined would match everybody)', async () => {
     vi.mocked(getEffectiveSession).mockResolvedValue(null);
     await expect(saveMentionIds({}, form('348291047563210241', null))).rejects.toThrow('Forbidden');

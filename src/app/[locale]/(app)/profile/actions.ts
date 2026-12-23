@@ -65,9 +65,10 @@ export async function saveMentionIds(
     slack: 'slackUserId',
   };
   // An owner who links a channel gives their id with it, before the platform starts asking everybody for one.
+  const owner = session.ownerEscape || session.user.status === 'OWNER';
+  const linking = owner ? formData.getAll('linking') : [];
   const about = (['discord', 'slack'] as const).filter(
-    (platform) =>
-      session.requiredIds.includes(platform) || formData.getAll('linking').includes(platform),
+    (platform) => session.requiredIds.includes(platform) || linking.includes(platform),
   );
   // A platform that is asked must come with an id: a blank answer, or a field the request left out, is not an answer.
   for (const platform of about) {

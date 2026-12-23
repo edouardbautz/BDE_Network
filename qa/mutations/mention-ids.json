@@ -72,8 +72,8 @@
   [
     "ids: a platform that is not asked is written",
     "src/app/[locale]/(app)/profile/actions.ts",
-    "for (const platform of session.requiredIds) {\n    data[asked[platform]]",
-    "for (const platform of ['discord', 'slack'] as const) {\n    data[asked[platform]]",
+    "(platform) => session.requiredIds.includes(platform) || linking.includes(platform),",
+    "() => true,",
     ["src/app/[locale]/(app)/profile/actions.test.ts"]
   ],
   [
@@ -151,7 +151,7 @@
   [
     "owner escape: the frame draws the page on every address",
     "src/components/mention-ids/owner-escape-frame.tsx",
-    "if (pathname !== '/settings') return gate;",
+    "if (!OPEN.has(pathname)) return gate;",
     "if (pathname === null) return gate;",
     [
       "src/lib/auth/session-incomplete.test.ts",
@@ -162,12 +162,19 @@
   [
     "owner escape: the frame draws the page under the settings sub-paths",
     "src/components/mention-ids/owner-escape-frame.tsx",
-    "pathname !== '/settings'",
+    "!OPEN.has(pathname)",
     "!pathname.startsWith('/settings')",
     [
       "src/lib/auth/session-incomplete.test.ts",
       "src/lib/settings/access.test.ts",
       "src/components/mention-ids/owner-escape-frame.test.tsx"
     ]
+  ],
+  [
+    "ids: anybody says a platform is about to be linked",
+    "src/app/[locale]/(app)/profile/actions.ts",
+    "const linking = owner ? formData.getAll('linking') : [];",
+    "const linking = formData.getAll('linking');",
+    ["src/app/[locale]/(app)/profile/actions.test.ts"]
   ]
 ]

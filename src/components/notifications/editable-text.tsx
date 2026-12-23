@@ -27,6 +27,10 @@ function pill(information: Information): HTMLSpanElement {
   return element;
 }
 
+/** A character that takes no room: Firefox writes nothing where the cursor has no text to stand in, next to a pill. Never stored. */
+const FOOTHOLD = String.fromCharCode(0x200b);
+const foothold = () => document.createTextNode(FOOTHOLD);
+
 /** The stored text as what is edited: words, and a pill for each piece of information. */
 function nodesOf(text: string, informations: readonly Information[]): Node[] {
   const nodes: Node[] = [];
@@ -35,11 +39,13 @@ function nodesOf(text: string, informations: readonly Information[]): Node[] {
     const information = informations.find((one) => one.id === match[1]);
     // a doubled brace is a brace; what is not one of the pieces of information stays as it was typed
     if (!information || text[match.index - 1] === '{') continue;
-    if (match.index > last) nodes.push(document.createTextNode(text.slice(last, match.index)));
-    nodes.push(pill(information));
+    nodes.push(
+      match.index > last ? document.createTextNode(text.slice(last, match.index)) : foothold(),
+      pill(information),
+    );
     last = match.index + match[0].length;
   }
-  if (last < text.length) nodes.push(document.createTextNode(text.slice(last)));
+  nodes.push(last < text.length ? document.createTextNode(text.slice(last)) : foothold());
   return nodes;
 }
 
@@ -53,7 +59,7 @@ export function textOfNode(node: Node, names: VariableNames): string {
     else text += fromDisplay(child.textContent ?? '', names);
   }
   // a browser writes a space at the end of a line as a space that does not break
-  return text.replaceAll(String.fromCharCode(160), ' ');
+  return text.replaceAll(String.fromCharCode(160), ' ').replaceAll(FOOTHOLD, '');
 }
 
 /**
@@ -98,7 +104,7 @@ export function EditableText({
       element.replaceChildren(...nodesOf(value, informations));
       element.focus();
       const end = document.createRange();
-      end.selectNodeContents(element);
+      end.selectNodeContents(element.lastChild ?? element);
       end.collapse(false);
       const selection = window.getSelection();
       selection?.removeAllRanges();
@@ -134,8 +140,10 @@ export function EditableText({
       range.collapse(false);
     }
     range.deleteContents();
+    const after = foothold();
+    range.insertNode(after);
     range.insertNode(node);
-    range.setStartAfter(node);
+    range.setStart(after, after.length);
     range.collapse(true);
     element.focus();
     const selection = window.getSelection();
@@ -161,7 +169,7 @@ export function EditableText({
           ref={button}
           type="button"
           onClick={() => setEditing(true)}
-          className="hover:bg-surface-2 border-muted-foreground min-h-8 max-w-full cursor-text rounded-md border border-dashed px-1.5 text-start break-words"
+          className="hover:bg-surface-2 border-muted-foreground min-h-8 max-w-full cursor-text rounded-md border border-dashed px-1.5 text-start"
         >
           <span className="sr-only">{t('change', { name })} </span>
           {value.trim() === '' ? (
@@ -209,7 +217,7 @@ export function EditableText({
         contentEditable
         suppressContentEditableWarning
         spellCheck
-        className="ring-accent-ink bg-surface text-ink min-h-8 rounded-md px-1.5 py-0.5 break-words whitespace-pre-wrap ring-2 outline-none"
+        className="bg-surface text-ink min-h-8 rounded-md px-1.5 py-0.5 whitespace-pre-wrap"
         onInput={() => {
           remember();
           written();
