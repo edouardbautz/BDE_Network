@@ -6,6 +6,7 @@ import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { ActionFailure } from '@/app/[locale]/setup/actions';
 import { useFrameMode } from './api';
+import { UnsavedBadge, useUnsavedSection } from '@/components/unsaved-sections';
 import { useFailureText } from './fields';
 
 export interface StepProps {
@@ -16,11 +17,16 @@ export interface StepProps {
   onBack?: () => void;
 }
 
-/** The title, the content and the buttons shared by every step. The form validates with Enter. */
+/**
+ * The title, the content and the buttons shared by every step. The form validates with Enter. On the settings page (`section`) it has no
+ * button of its own: it tells the bar of the page what changed and how to save it.
+ */
 export function StepFrame({
   title,
   description,
   onSubmit,
+  save,
+  changes = 0,
   onBack,
   pending,
   nextLabel,
@@ -31,6 +37,9 @@ export function StepFrame({
   title: string;
   description: string;
   onSubmit: () => void;
+  /** What the settings page needs of a form it shows: how to save it, and how many of its values are not saved. */
+  save?: () => Promise<boolean>;
+  changes?: number;
   onBack?: () => void;
   pending: boolean;
   nextLabel?: string;
@@ -42,16 +51,21 @@ export function StepFrame({
   const t = useTranslations('setup.nav');
   const mode = useFrameMode();
   const failureText = useFailureText();
+  const page = useUnsavedSection(title, changes, save);
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (!pending) onSubmit();
+    if (page) page.saveAll();
+    else if (!pending) onSubmit();
   }
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-6" noValidate>
       <div className="flex flex-col gap-1">
-        <h2 className="text-title-3">{title}</h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-title-3">{title}</h2>
+          <UnsavedBadge changes={changes} />
+        </div>
         <p className="text-muted-foreground text-body">{description}</p>
       </div>
 
@@ -63,19 +77,21 @@ export function StepFrame({
         </p>
       )}
 
-      <div className="flex items-center justify-between gap-2">
-        {onBack && mode === 'wizard' ? (
-          <Button type="button" variant="ghost" onClick={onBack} disabled={pending}>
-            <ArrowLeft data-icon="inline-start" />
-            {t('back')}
+      {mode === 'wizard' && (
+        <div className="flex items-center justify-between gap-2">
+          {onBack ? (
+            <Button type="button" variant="ghost" onClick={onBack} disabled={pending}>
+              <ArrowLeft data-icon="inline-start" />
+              {t('back')}
+            </Button>
+          ) : (
+            <span />
+          )}
+          <Button type="submit" disabled={pending || nextDisabled}>
+            {pending ? t('saving') : (nextLabel ?? t('next'))}
           </Button>
-        ) : (
-          <span />
-        )}
-        <Button type="submit" disabled={pending || nextDisabled}>
-          {pending ? t('saving') : (nextLabel ?? (mode === 'section' ? t('save') : t('next')))}
-        </Button>
-      </div>
+        </div>
+      )}
     </form>
   );
 }

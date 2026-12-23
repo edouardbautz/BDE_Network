@@ -19,8 +19,10 @@ Les **propriétaires** (et eux seuls) ont une entrée **Paramètres** dans le me
 
 ![La page Paramètres](../images/fr/settings.webp)
 
-Chaque section s'enregistre **à part**. Elle est vérifiée avant d'être écrite, elle **s'applique tout de suite**
-(sans redémarrer ni reconstruire) et elle est inscrite au **journal d'audit**. Pour un secret, le journal dit
+Dès qu'un réglage change, une barre en bas dit **combien de modifications ne sont pas enregistrées** et dans quelles sections :
+**Enregistrer** les écrit, **Annuler** remet ce qui était enregistré, et quitter la page demande d'abord confirmation. Seules les sections
+modifiées sont écrites, chacune vérifiée à part : une section refusée ne bloque pas les autres et reste dans la barre, avec son erreur. Ce
+qui est enregistré **s'applique tout de suite** (sans redémarrer ni reconstruire) et est inscrit au **journal d'audit**. Pour un secret, le journal dit
 seulement qu'il a changé, jamais sa valeur. La page ne renvoie jamais un secret au navigateur : laissez le champ
 vide pour garder celui qui est enregistré.
 

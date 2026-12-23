@@ -1208,8 +1208,7 @@
       "verified": "42 a accepté ces identifiants.",
       "unreachableTitle": "42 ne répond pas depuis cet ordinateur",
       "unreachableBody": "Vous pouvez continuer sans la vérification : les campus seront à saisir à la main, et les identifiants ne seront testés qu'à la première connexion.",
-      "skip": "Continuer sans vérifier",
-      "verifySave": "Vérifier et enregistrer"
+      "skip": "Continuer sans vérifier"
     },
     "campuses": {
       "title": "Campus",
@@ -1469,7 +1468,7 @@
   },
   "settings": {
     "title": "Paramètres",
-    "subtitle": "Les réglages de la plateforme, réservés aux propriétaires. Chaque changement s'applique tout de suite, sans redémarrage, et est inscrit au journal d'audit.",
+    "subtitle": "Les réglages de la plateforme, réservés aux propriétaires. Un changement enregistré s'applique tout de suite, sans redémarrage, et est inscrit au journal d'audit.",
     "saved": "Enregistré",
     "since": "Réglages enregistrés dans la base de données, installés le {date}.",
     "readOnly": {
@@ -1616,8 +1615,6 @@
       "requirements": "PNG, JPEG, GIF ou WebP · 2 Mo au plus · de 64 à 4096 pixels de côté. Un carré d'au moins 512 pixels est idéal.",
       "fileLabel": "Choisir une image",
       "fileHint": "Le SVG n'est pas accepté : Discord, Slack et les messageries ne l'affichent pas.",
-      "send": "Enregistrer le logo",
-      "sending": "Envoi…",
       "reset": "Revenir au logo par défaut",
       "resetTitle": "Revenir au logo par défaut ?",
       "resetBody": "Le logo envoyé sera supprimé du serveur. Vous pourrez en envoyer un autre à tout moment.",
@@ -2354,6 +2351,9 @@
     "saving": "Enregistrement…",
     "leaveTitle": "Quitter sans enregistrer ?",
     "leaveDescription": "{count, plural, one {# modification sera perdue.} other {# modifications seront perdues.}}",
-    "leave": "Quitter la page"
+    "leave": "Quitter la page",
+    "badge": "Non enregistré",
+    "saved": "Enregistré",
+    "failed": "Rien n'a pu être enregistré : la plateforme ne répond pas. Ce que vous avez saisi est toujours là, réessayez."
   }
 }

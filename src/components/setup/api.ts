@@ -21,8 +21,8 @@ export interface StepApi {
 }
 
 /**
- * `wizard`: one step of a walk (a Back button, "Continue"). `section`: a form on the settings page, with its own
- * Save button, that does not take the focus when the page opens.
+ * `wizard`: one step of a walk (a Back button, "Continue"). `section`: a form on the settings page, saved by the
+ * bar of the page, that does not take the focus when the page opens.
  */
 export type FrameMode = 'wizard' | 'section';
 

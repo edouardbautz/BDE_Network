@@ -286,11 +286,7 @@ async function setIntraPublication(on) {
     (r) => r.request().method() === 'POST' && r.url().includes('/settings'),
   );
   await page.click(selector);
-  const save = await page.evaluateHandle(
-    (where) => document.querySelector(where).closest('form').querySelector('button[type="submit"]'),
-    selector,
-  );
-  await save.asElement().click();
+  await click('Enregistrer', '[data-save-bar]');
   await during('the answer of the settings page to its save', answered);
   await during('the network at rest after the save', network.rests({ idleTime: 500 }));
 }
@@ -547,13 +543,7 @@ const SCENARIOS = [
       try {
         await page.$eval('#setup-name', (el) => (el.value = ''));
         await page.type('#setup-name', name);
-        const save = await page.evaluateHandle(() =>
-          document
-            .querySelector('#setup-name')
-            .closest('form')
-            .querySelector('button[type="submit"]'),
-        );
-        await save.asElement().click();
+        await click('Enregistrer', '[data-save-bar]');
         return await expectPage(
           // the name of the BDE is the hidden text of the logo link at the head of the rail (the rail itself prints initials)
           (wanted) =>
@@ -567,13 +557,7 @@ const SCENARIOS = [
         await goto('/settings');
         await page.$eval('#setup-name', (el) => (el.value = ''));
         await page.type('#setup-name', original);
-        const save = await page.evaluateHandle(() =>
-          document
-            .querySelector('#setup-name')
-            .closest('form')
-            .querySelector('button[type="submit"]'),
-        );
-        await save.asElement().click();
+        await click('Enregistrer', '[data-save-bar]');
         await sleep(1500);
       }
     },
@@ -621,7 +605,7 @@ const SCENARIOS = [
       await goto('/settings');
       const input = await page.waitForSelector('#settings-logo-file');
       await input.uploadFile(logoFile);
-      await click('Enregistrer le logo', 'section[aria-labelledby="settings-logo"]');
+      await click('Enregistrer', '[data-save-bar]');
       const uploaded = await expectPage(
         () =>
           [...document.querySelectorAll('aside img')].some((img) => img.src.includes('/api/logo')),
@@ -655,13 +639,7 @@ const SCENARIOS = [
           document.querySelector('[role="switch"][aria-labelledby="setup-events-title"]'),
         );
         await handle.asElement().click();
-        const save = await page.evaluateHandle(() =>
-          document
-            .querySelector('[role="switch"][aria-labelledby="setup-events-title"]')
-            .closest('form')
-            .querySelector('button[type="submit"]'),
-        );
-        await save.asElement().click();
+        await click('Enregistrer', '[data-save-bar]');
       };
       // (the predicates run in the page: each carries what it needs)
       const withEntry = () =>
@@ -695,13 +673,7 @@ const SCENARIOS = [
           document.querySelector('[role="switch"][aria-labelledby="settings-updates-title"]'),
         );
         await handle.asElement().click();
-        const save = await page.evaluateHandle(() =>
-          document
-            .querySelector('[role="switch"][aria-labelledby="settings-updates-title"]')
-            .closest('form')
-            .querySelector('button[type="submit"]'),
-        );
-        await save.asElement().click();
+        await click('Enregistrer', '[data-save-bar]');
       };
       try {
         await toggleAndSave();

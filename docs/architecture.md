@@ -95,7 +95,7 @@ src/
     roles/                 role form (permission checkboxes), list actions, permission groups for the form
     members/               role menu, approve/refuse and remove controls of the members panel
     notifications/         the page of the notifications: channels, style, one notification (its picture, whose texts are changed in place)
-    save-bar.tsx           what is not saved yet, on a page saved as a whole
+    save-bar.tsx           what is not saved yet, on a page saved as a whole (unsaved-sections.tsx: a page made of sections)
     settings/              the settings page: panels (the installer's forms in "section" mode), owners, 42 refusal alert
     theme-provider.tsx, theme-toggle.tsx, locale-switcher.tsx (FR/EN, in the menu and on the public pages)
   config/                  bde.config.yml loader + Zod schema (src/config/index.ts, schema.ts)
@@ -340,11 +340,17 @@ nobody opens a configuration file, and that a setting changes with no rebuild an
 
 OWNER-only (`canManageSettings`; a role simulated in development counts for what it simulates), and read only
 while the settings are still in the files (`isSettingsEditable`: no runtime cache, nothing to write to). It reuses the
-installer: the same step components (`components/setup/*`) in **"section" mode** (`FrameModeContext`: their own Save
-button, nothing takes the focus), the same validators (`lib/setup/validate.ts`, `notifications.ts`, `fortytwo.ts`,
+installer: the same step components (`components/setup/*`) in **"section" mode** (`FrameModeContext`: no
+button of their own, nothing takes the focus), the same validators (`lib/setup/validate.ts`, `notifications.ts`, `fortytwo.ts`,
 `notify-test.ts`), one copy of each. The forms call an `api` object (`StepApi`) that is the installer's actions on
 `/setup` and the settings actions here; both answer `ActionResult` with the same codes (`setup.errors.<code>`).
 
+- **One bar saves the page, section by section** (`components/unsaved-sections.tsx`; mutations `qa/mutations/settings-save-bar.json`). Each section tells the page how many
+  of its values differ from what is saved and how to save them (`useUnsavedSection`: the title, the count, the save that answers whether it went through); the bar
+  (`SaveBar`, the one of the notifications) shows the total and the sections, and Save calls **only the sections that changed**, one after the other, each through its
+  own action: nothing is written over a section somebody else changed. A refusal holds back none of the others, stays in the bar and takes the focus; a server that
+  does not answer keeps what is typed. Cancel draws the sections again from what is saved. A new section calls the hook and has no Save button; the owners and
+  "back to the default logo" are not changes waiting to be saved: they happen when their dialog is confirmed.
 - **One section, one save, one transaction.** `updateSettings(change, actor)` takes a `SettingsChange` (identity,
   address, oauth, campuses, owner-add, owner-remove, modules, notifications), reads the row **again inside the
   transaction**, applies the change, re-validates the whole result with the Zod schema and `validateEnvironment` (what

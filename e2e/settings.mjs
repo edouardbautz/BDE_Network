@@ -104,6 +104,9 @@ if (process.env.LATENCY_MS) {
   });
 }
 
+// Leaving the page with something that is not saved: the browser asks, and this script means it.
+page.on('dialog', (question) => question.accept().catch(() => {}));
+
 let count = 0;
 const shot = async (name) => {
   if (shots)
@@ -124,6 +127,8 @@ const signInAs = async (login) => {
   await page.setCookie({ name: COOKIE, value: await sessionFor(login), url: base, httpOnly: true });
 };
 const clickButton = async (label, within) => {
+  // the bar of what is not saved is drawn once something changed
+  if (within) await page.waitForSelector(within);
   const handle = await page.evaluateHandle(
     (wanted, scope) => {
       const scoped = scope ? document.querySelector(scope) : null;
@@ -147,12 +152,12 @@ const clickButton = async (label, within) => {
   if (!element) fail(`no enabled button "${label}"${within ? ` near ${within}` : ''}`);
   await element.click();
 };
-/** Clicks a save button and waits until the server has answered (a toast of an earlier save may still be there). */
-const save = async (label, within) => {
+/** Clicks Save in the bar of what is not saved and waits until the server has answered (a toast of an earlier save may still be there). */
+const save = async () => {
   const answered = page.waitForResponse(
     (r) => r.request().method() === 'POST' && r.url().includes('/settings'),
   );
-  await clickButton(label, within);
+  await clickButton('Enregistrer', '[data-save-bar]');
   await answered;
   await networkRests(page, { idleTime: 500 });
 };
@@ -193,7 +198,7 @@ try {
   // 1. identity
   await clear('#setup-name');
   await page.type('#setup-name', 'BDE Renommé');
-  await save('Enregistrer', '#setup-name');
+  await save();
   await page.reload({ waitUntil: 'networkidle0' });
   const title = await page.title();
   if (!(await text()).includes('BDE Renommé')) fail('the new name is not shown after a reload');
@@ -226,7 +231,7 @@ try {
 
   // 3. modules
   await page.click('[role="switch"]');
-  await save('Enregistrer', '[role="switch"]');
+  await save();
   await page.reload({ waitUntil: 'networkidle0' });
   const eventsOff = await page.$eval('[role="switch"]', (el) => el.getAttribute('aria-checked'));
   if (eventsOff !== 'false') fail('the events module is still on');
@@ -234,12 +239,12 @@ try {
     fail('the menu still offers events');
   step('the events module is turned off and the menu follows');
   await page.click('[role="switch"]');
-  await save('Enregistrer', '[role="switch"]');
+  await save();
   await page.waitForSelector('#settings-events-hour');
 
   // 3b. the contact address, shown on the privacy page
   await page.type('#setup-contact', 'bureau@exemple.fr');
-  await save('Enregistrer', '#setup-name');
+  await save();
   await page.goto(`${base}/fr/privacy`, { waitUntil: 'networkidle0' });
   if (!(await text()).includes('bureau@exemple.fr'))
     fail('the contact address is not on the privacy page');
@@ -251,14 +256,14 @@ try {
   const bad = join(dir, 'not-a-logo.png');
   writeFileSync(bad, '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"></svg>');
   await (await page.$('#settings-logo-file')).uploadFile(bad);
-  await clickButton('Enregistrer le logo');
+  await clickButton('Enregistrer', '[data-save-bar]');
   await waitText('Format non accepté');
   step('a file that is not an image (an SVG named .png) is refused by its content');
 
   const good = join(dir, 'logo-e2e.png');
   writeFileSync(good, makePng(128));
   await (await page.$('#settings-logo-file')).uploadFile(good);
-  await clickButton('Enregistrer le logo');
+  await clickButton('Enregistrer', '[data-save-bar]');
   await page.waitForFunction(
     () =>
       document
@@ -308,7 +313,7 @@ try {
   await clickButton('Ajouter une catégorie');
   await page.type('[aria-label="Nom de la catégorie 5"]', 'Tournoi');
   await page.select('#settings-events-hour', '9');
-  await save('Enregistrer', '#settings-events-hour');
+  await save();
   await page.reload({ waitUntil: 'networkidle0' });
   const fifth = await page.$eval('[aria-label="Nom de la catégorie 5"]', (el) => el.value);
   const hour = await page.$eval('#settings-events-hour', (el) => el.value);
@@ -320,7 +325,7 @@ try {
   await page.click('button[aria-label="Retirer Tournoi"]');
   await waitText("Seront retirées à l'enregistrement");
   // no request yet: the confirmation comes first
-  await clickButton('Enregistrer', '#settings-events-hour');
+  await clickButton('Enregistrer', '[data-save-bar]');
   await page.waitForSelector('[role="dialog"]');
   // The dialog closes the moment it is confirmed; the category is not removed until the server has answered. Reloading
   // before that cancels the request (the category "is still there"): wait for the answer, as `save` does.
@@ -390,7 +395,7 @@ try {
   await clickButton('Remplacer : SECRET');
   await page.waitForSelector('#setup-secret');
   await page.type('#setup-secret', 's-s4t2ud-not-the-right-secret');
-  await clickButton('Vérifier et enregistrer');
+  await clickButton('Enregistrer', '[data-save-bar]');
   await waitText('42 refuse ces identifiants');
   await shot('oauth-refused');
   step('a wrong 42 secret is refused before it is saved (it would lock everybody out)');

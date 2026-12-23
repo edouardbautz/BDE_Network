@@ -1208,8 +1208,7 @@
       "verified": "42 accepted these credentials.",
       "unreachableTitle": "42 does not answer from this computer",
       "unreachableBody": "You can go on without the check: campuses will have to be typed by hand, and the credentials will only be tested at the first sign-in.",
-      "skip": "Continue without checking",
-      "verifySave": "Check and save"
+      "skip": "Continue without checking"
     },
     "campuses": {
       "title": "Campuses",
@@ -1469,7 +1468,7 @@
   },
   "settings": {
     "title": "Settings",
-    "subtitle": "The platform's settings, for owners only. Every change applies at once, with no restart, and is written to the audit log.",
+    "subtitle": "The platform's settings, for owners only. A saved change applies at once, with no restart, and is written to the audit log.",
     "saved": "Saved",
     "since": "Settings stored in the database, installed on {date}.",
     "readOnly": {
@@ -1616,8 +1615,6 @@
       "requirements": "PNG, JPEG, GIF or WebP · 2 MB at most · 64 to 4096 pixels on a side. A square of at least 512 pixels is ideal.",
       "fileLabel": "Choose an image",
       "fileHint": "SVG is not accepted: Discord, Slack and mail apps do not display it.",
-      "send": "Save the logo",
-      "sending": "Sending…",
       "reset": "Back to the default logo",
       "resetTitle": "Go back to the default logo?",
       "resetBody": "The uploaded logo will be deleted from the server. You can upload another one at any time.",
@@ -2354,6 +2351,9 @@
     "saving": "Saving…",
     "leaveTitle": "Leave without saving?",
     "leaveDescription": "{count, plural, one {# change will be lost.} other {# changes will be lost.}}",
-    "leave": "Leave the page"
+    "leave": "Leave the page",
+    "badge": "Not saved",
+    "saved": "Saved",
+    "failed": "Nothing could be saved: the platform is not answering. What you typed is still here, try again."
   }
 }

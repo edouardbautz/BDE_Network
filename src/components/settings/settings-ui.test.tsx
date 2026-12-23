@@ -13,6 +13,7 @@ configure({ asyncUtilTimeout: 5000 });
 const mocks = vi.hoisted(() => ({
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
+  scrollIntoView: vi.fn(),
   saveIdentity: vi.fn(),
   saveAddress: vi.fn(),
   verifyFortyTwo: vi.fn(),
@@ -106,6 +107,7 @@ const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('butto
 
 beforeEach(() => {
   vi.clearAllMocks();
+  Element.prototype.scrollIntoView = mocks.scrollIntoView;
   for (const name of [
     'saveIdentity',
     'saveAddress',
@@ -127,7 +129,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('the sections', () => {
-  it('are the installer’s forms, with their current values, each with its own Save button', async () => {
+  it('are the installer’s forms, with their current values, with no Save button while nothing changed', async () => {
     renderPanels();
     await screen.findByLabelText('Rechercher un campus');
 
@@ -149,11 +151,11 @@ describe('the sections', () => {
     expect(screen.getByLabelText('UID (identifiant)')).toHaveValue('u-s4t2ud-uid-abcdef');
     expect(screen.getByLabelText('Campus de votre BDE')).toHaveValue('Nice');
 
-    // a walk has Back and Continue; a page of settings has Save
+    // a walk has Back and Continue; a page of settings has one bar, and only when there is something to save
     expect(screen.queryByRole('button', { name: 'Retour' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Continuer' })).toBeNull();
-    expect(screen.getAllByRole('button', { name: 'Enregistrer' }).length).toBeGreaterThanOrEqual(4);
-    expect(screen.getByRole('button', { name: 'Vérifier et enregistrer' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Enregistrer' })).toBeNull();
+    expect(screen.queryByText('Non enregistré')).toBeNull();
   });
 
   it('do not take the focus when the page opens', async () => {
@@ -175,7 +177,7 @@ describe('the sections', () => {
   it('save one section, and say so', async () => {
     renderPanels();
     fireEvent.change(screen.getByLabelText('Nom du BDE'), { target: { value: 'Le BDE' } });
-    fireEvent.click(screen.getAllByRole('button', { name: 'Enregistrer' })[0] as HTMLElement);
+    click('Enregistrer');
 
     await waitFor(() =>
       expect(mocks.saveIdentity).toHaveBeenCalledWith({
@@ -192,7 +194,8 @@ describe('the sections', () => {
   it('show the refusal under the field, and do not say "saved"', async () => {
     mocks.saveIdentity.mockResolvedValue({ ok: false, code: 'name', field: 'name' });
     renderPanels();
-    fireEvent.click(screen.getAllByRole('button', { name: 'Enregistrer' })[0] as HTMLElement);
+    fireEvent.change(screen.getByLabelText('Nom du BDE'), { target: { value: '' } });
+    click('Enregistrer');
     expect(await screen.findByText(/entre 1 et 60 caractères/)).toBeInTheDocument();
     expect(mocks.toastSuccess).not.toHaveBeenCalled();
   });
@@ -213,7 +216,7 @@ describe('the sections', () => {
     fireEvent.change(screen.getByLabelText('SECRET (clé secrète)'), {
       target: { value: 's-s4t2ud-wrong-secret' },
     });
-    click('Vérifier et enregistrer');
+    click('Enregistrer');
     expect(await screen.findByText(/42 refuse ces identifiants/)).toBeInTheDocument();
     expect(mocks.toastSuccess).not.toHaveBeenCalled();
   });
@@ -222,8 +225,89 @@ describe('the sections', () => {
     renderPanels();
     const events = screen.getByRole('switch', { name: 'Événements' });
     fireEvent.click(events);
-    fireEvent.click(events.closest('form')?.querySelector('button[type="submit"]') as HTMLElement);
+    click('Enregistrer');
     await waitFor(() => expect(mocks.saveModules).toHaveBeenCalledWith({ events: false }));
+  });
+});
+
+describe('the bar of what is not saved', () => {
+  const bar = () => screen.getByRole('region', { name: 'Modifications non enregistrées' });
+  const type = (label: string, value: string) =>
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+  it('counts what changed, says where, and is gone when it is put back', async () => {
+    renderPanels();
+    type('Nom du BDE', 'Le BDE');
+    type('Adresse de contact (facultatif)', 'bde@exemple.fr');
+    fireEvent.click(screen.getByRole('switch', { name: 'Me prévenir des nouvelles versions' }));
+    expect(bar()).toHaveTextContent('3 modifications non enregistrées');
+    expect(bar()).toHaveTextContent('Votre BDE, ');
+    expect(screen.getAllByText('Non enregistré')).toHaveLength(2);
+
+    type('Nom du BDE', 'BDE Test ');
+    type('Adresse de contact (facultatif)', '');
+    fireEvent.click(screen.getByRole('switch', { name: 'Me prévenir des nouvelles versions' }));
+    expect(screen.queryByRole('region', { name: 'Modifications non enregistrées' })).toBeNull();
+  });
+
+  it('gives back what is saved, in every section, with Cancel', async () => {
+    renderPanels();
+    type('Nom du BDE', 'Le BDE');
+    type('Adresse publique', 'https://autre.exemple.fr');
+    fireEvent.click(screen.getByRole('switch', { name: 'Événements' }));
+    click('Annuler');
+    expect(screen.getByLabelText('Nom du BDE')).toHaveValue('BDE Test');
+    expect(screen.getByLabelText('Adresse publique')).toHaveValue('https://bde.exemple.fr');
+    expect(screen.getByRole('switch', { name: 'Événements' })).toBeChecked();
+    expect(screen.queryByRole('button', { name: 'Enregistrer' })).toBeNull();
+    expect(mocks.saveIdentity).not.toHaveBeenCalled();
+  });
+
+  it('saves the other sections when one is refused, and takes the person to what is wrong', async () => {
+    mocks.saveIdentity.mockResolvedValue({ ok: false, code: 'name', field: 'name' });
+    renderPanels();
+    type('Nom du BDE', '');
+    fireEvent.click(screen.getByRole('switch', { name: 'Me prévenir des nouvelles versions' }));
+    click('Enregistrer');
+    await waitFor(() => expect(screen.getByLabelText('Nom du BDE')).toHaveFocus());
+    expect(mocks.saveUpdates).toHaveBeenCalledWith({ check: false });
+    expect(mocks.toastSuccess).not.toHaveBeenCalled();
+    expect(bar()).toHaveTextContent('Votre BDE');
+  });
+
+  it('keeps what was typed when the server cannot be reached', async () => {
+    mocks.saveIdentity.mockRejectedValue(new Error('network'));
+    renderPanels();
+    type('Nom du BDE', 'Le BDE');
+    click('Enregistrer');
+    await waitFor(() =>
+      expect(mocks.toastError).toHaveBeenCalledWith(
+        expect.stringContaining('la plateforme ne répond pas'),
+      ),
+    );
+    expect(screen.getByLabelText('Nom du BDE')).toHaveValue('Le BDE');
+    expect(screen.getByRole('button', { name: 'Enregistrer' })).toBeEnabled();
+  });
+
+  it('writes the address as the server did, and closes a secret once it is saved', async () => {
+    mocks.saveAddress.mockResolvedValue({ ok: true, url: 'https://bde.exemple.fr' });
+    mocks.verifyFortyTwo.mockResolvedValue({ ok: true });
+    renderPanels();
+    type('Adresse publique', 'https://bde.exemple.fr/');
+    click('Remplacer : SECRET (clé secrète)');
+    type('SECRET (clé secrète)', 's-s4t2ud-new-secret');
+    click('Enregistrer');
+    await waitFor(() =>
+      expect(mocks.verifyFortyTwo).toHaveBeenCalledWith({
+        clientId: 'u-s4t2ud-uid-abcdef',
+        clientSecret: 's-s4t2ud-new-secret',
+      }),
+    );
+    // nothing is left to save
+    await waitFor(() =>
+      expect(screen.queryByRole('region', { name: 'Modifications non enregistrées' })).toBeNull(),
+    );
+    expect(screen.getByLabelText('Adresse publique')).toHaveValue('https://bde.exemple.fr');
   });
 });
 
@@ -233,7 +317,7 @@ describe('the notice of new versions', () => {
     const toggle = screen.getByRole('switch', { name: 'Me prévenir des nouvelles versions' });
     expect(toggle).toBeChecked();
     fireEvent.click(toggle);
-    fireEvent.click(toggle.closest('form')?.querySelector('button[type="submit"]') as HTMLElement);
+    click('Enregistrer');
     await waitFor(() => expect(mocks.saveUpdates).toHaveBeenCalledWith({ check: false }));
     await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalled());
   });
@@ -243,8 +327,10 @@ describe('the notice of new versions', () => {
     renderPanels({}, { updates: { check: false } });
     const toggle = screen.getByRole('switch', { name: 'Me prévenir des nouvelles versions' });
     expect(toggle).not.toBeChecked();
-    fireEvent.click(toggle.closest('form')?.querySelector('button[type="submit"]') as HTMLElement);
+    fireEvent.click(toggle);
+    click('Enregistrer');
     expect(await screen.findByRole('alert')).toBeInTheDocument();
+    await waitFor(() => expect(mocks.scrollIntoView).toHaveBeenCalled());
   });
 });
 

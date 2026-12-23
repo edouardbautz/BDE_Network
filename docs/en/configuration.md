@@ -18,8 +18,10 @@ This page has three parts:
 
 ![The Settings page](../images/en/settings.webp)
 
-Each section saves **on its own**. It is checked before it is written, it **applies at once** (no restart, no
-rebuild) and it is written to the **audit log**. For a secret, the log only says that it changed, never its value.
+As soon as something changes, a bar at the bottom says **how many changes are not saved** and in which sections: **Save** writes them,
+**Cancel** gives back what was saved, and leaving the page asks first. Only the sections that changed are written, each one checked on its
+own: one that is refused holds back none of the others and stays in the bar, with its error. What is saved **applies at once** (no
+restart, no rebuild) and is written to the **audit log**. For a secret, the log only says that it changed, never its value.
 The page never sends a secret back to the browser: leave the field empty to keep the saved one.
 
 | Section                     | What you set there                                                                                                                                |

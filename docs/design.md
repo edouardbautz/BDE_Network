@@ -384,7 +384,8 @@ action ("Undo") as a card link. Bottom right at 24 on a computer, centred above 
 ### Unsaved changes
 
 `components/save-bar.tsx`. A page saved as a whole has one bar at the bottom, only while something is not saved: `surface`, `elev-3`, radius `xl`, a dot of `warning`, the number of changes and
-what they touch, then "Discard" (ghost) and "Save" (the main button). It sticks 12 px from the bottom of a computer, above the tab bar of a phone. Leaving the page with something unsaved asks first.
+what they touch, then "Cancel" (ghost) and "Save" (the main button). It sticks 12 px from the bottom of a computer, above the tab bar of a phone. Leaving the page with something unsaved asks first.
+On a page made of sections (Settings, `components/unsaved-sections.tsx`) the bar names them, a section that holds something unsaved carries a "Not saved" badge (`warning`) next to its title, and no section has a Save button of its own.
 
 ## Copywriting
 

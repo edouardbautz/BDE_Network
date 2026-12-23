@@ -34,19 +34,22 @@ export function StepFortyTwo({
 
   const credentials = { clientId, clientSecret };
 
-  function verify() {
-    start(async () => {
-      const result = await run(api.verifyFortyTwo(credentials));
-      if (!result.ok) return setFailure(result);
-      setFailure(null);
-      onSaved({
-        clientId: clientId.trim(),
-        hasClientSecret: true,
-        credentialsVerified: true,
-        credentialsSkipped: false,
-      });
-      onNext();
+  async function save(): Promise<boolean> {
+    const result = await run(api.verifyFortyTwo(credentials));
+    if (!result.ok) {
+      setFailure(result);
+      return false;
+    }
+    setFailure(null);
+    onSaved({
+      clientId: clientId.trim(),
+      hasClientSecret: true,
+      credentialsVerified: true,
+      credentialsSkipped: false,
     });
+    if (mode === 'section') setClientSecret(''); // it is saved: the field closes
+    onNext();
+    return true;
   }
 
   function skip() {
@@ -60,9 +63,12 @@ export function StepFortyTwo({
         credentialsVerified: false,
         credentialsSkipped: true,
       });
+      if (mode === 'section') setClientSecret(''); // it is saved: the field closes
       onNext();
     });
   }
+
+  const changes = [clientId.trim() !== view.clientId, clientSecret !== ''].filter(Boolean).length;
 
   const instructions = (
     <>
@@ -92,10 +98,16 @@ export function StepFortyTwo({
     <StepFrame
       title={t('title')}
       description={t('description')}
-      onSubmit={verify}
+      onSubmit={() =>
+        start(async () => {
+          await save();
+        })
+      }
+      save={save}
+      changes={changes}
       onBack={onBack}
       pending={pending}
-      nextLabel={pending ? t('verifying') : mode === 'section' ? t('verifySave') : t('verify')}
+      nextLabel={pending ? t('verifying') : t('verify')}
       failure={failure && !unreachable ? failure : null}
     >
       {mode === 'section' ? (

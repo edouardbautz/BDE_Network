@@ -236,7 +236,7 @@ for (const size of SIZES) {
       if (!wasOn) {
         await toggle.click();
         await owner
-          .locator('form', { has: owner.getByLabel('Reminder hour') })
+          .getByRole('region', { name: 'Unsaved changes' })
           .getByRole('button', { name: 'Save' })
           .click();
         await expect(owner.getByText('Saved', { exact: true })).toBeVisible();
@@ -253,7 +253,7 @@ for (const size of SIZES) {
           await atRest(owner);
           await back.click();
           await owner
-            .locator('form', { has: owner.getByLabel('Reminder hour') })
+            .getByRole('region', { name: 'Unsaved changes' })
             .getByRole('button', { name: 'Save' })
             .click();
           await expect(owner.getByText('Saved', { exact: true })).toBeVisible();

@@ -1,10 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState, useTransition } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ImageUp } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { UnsavedBadge, useUnsavedSection } from '@/components/unsaved-sections';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Field, fieldError, useFailureText } from '@/components/setup/fields';
 import { removeLogo, saveLogo } from '@/app/[locale]/(app)/settings/actions';
@@ -28,7 +27,6 @@ export function LogoSection({ logoPath, custom }: { logoPath: string; custom: bo
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [failure, setFailure] = useState<ActionFailure | null>(null);
-  const [pending, start] = useTransition();
 
   // The preview is a temporary address for the chosen file: made when a file is chosen, released when it changes.
   const previewUrl = useRef<string | null>(null);
@@ -56,23 +54,26 @@ export function LogoSection({ logoPath, custom }: { logoPath: string; custom: bo
     }
   }
 
-  function send() {
-    if (!file || failure) return;
-    start(async () => {
-      // The sizes of the icons (the tab, the home screen of a phone, the preview of a link) are drawn here and sent with the logo.
-      const body = new FormData();
-      body.set('logo', file);
-      for (const [size, icon] of Object.entries(await drawIcons(file))) {
-        body.set(`icon-${size}`, icon, `icon-${size}.png`);
-      }
-      const result = await saveLogo(body);
-      if (!result.ok) return setFailure(result);
-      setFailure(null);
-      show(null);
-      if (input.current) input.current.value = '';
-      toast.success(tSaved('saved'));
-    });
+  async function save(): Promise<boolean> {
+    if (!file || file.size > LOGO_MAX_BYTES) return false;
+    // The sizes of the icons (the tab, the home screen of a phone, the preview of a link) are drawn here and sent with the logo.
+    const body = new FormData();
+    body.set('logo', file);
+    for (const [size, icon] of Object.entries(await drawIcons(file))) {
+      body.set(`icon-${size}`, icon, `icon-${size}.png`);
+    }
+    const result = await saveLogo(body);
+    if (!result.ok) {
+      setFailure(result);
+      return false;
+    }
+    setFailure(null);
+    show(null);
+    if (input.current) input.current.value = '';
+    return true;
   }
+  const changes = file ? 1 : 0;
+  const page = useUnsavedSection(t('title'), changes, save);
 
   async function reset() {
     const result = await removeLogo();
@@ -83,9 +84,12 @@ export function LogoSection({ logoPath, custom }: { logoPath: string; custom: bo
   return (
     <section aria-labelledby="settings-logo" className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 id="settings-logo" className="text-title-3">
-          {t('title')}
-        </h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="settings-logo" className="text-title-3">
+            {t('title')}
+          </h2>
+          <UnsavedBadge changes={changes} />
+        </div>
         <p className="text-muted-foreground text-body">{t('description')}</p>
       </div>
 
@@ -111,7 +115,7 @@ export function LogoSection({ logoPath, custom }: { logoPath: string; custom: bo
         className="flex flex-col gap-3"
         onSubmit={(event) => {
           event.preventDefault();
-          send();
+          page?.saveAll();
         }}
         noValidate
       >
@@ -137,8 +141,8 @@ export function LogoSection({ logoPath, custom }: { logoPath: string; custom: bo
             {text(failure)}
           </p>
         )}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          {custom ? (
+        {custom && (
+          <div>
             <ConfirmDialog
               title={t('resetTitle')}
               description={t('resetBody')}
@@ -148,14 +152,8 @@ export function LogoSection({ logoPath, custom }: { logoPath: string; custom: bo
             >
               {t('reset')}
             </ConfirmDialog>
-          ) : (
-            <span />
-          )}
-          <Button type="submit" disabled={pending || !file || Boolean(failure)}>
-            <ImageUp data-icon="inline-start" aria-hidden="true" />
-            {pending ? t('sending') : t('send')}
-          </Button>
-        </div>
+          </div>
+        )}
       </form>
     </section>
   );

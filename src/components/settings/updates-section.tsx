@@ -1,11 +1,10 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { BellRing } from 'lucide-react';
-import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
+import { UnsavedBadge, useUnsavedSection } from '@/components/unsaved-sections';
 import { useFailureText } from '@/components/setup/fields';
 import { saveUpdates } from '@/app/[locale]/(app)/settings/actions';
 import type { ActionFailure } from '@/app/[locale]/setup/actions';
@@ -16,28 +15,27 @@ import type { ActionFailure } from '@/app/[locale]/setup/actions';
  */
 export function UpdatesSection({ check }: { check: boolean }) {
   const t = useTranslations('settings.updates');
-  const tSaved = useTranslations('settings');
-  const tNav = useTranslations('setup.nav');
   const text = useFailureText();
   const [enabled, setEnabled] = useState(check);
   const [failure, setFailure] = useState<ActionFailure | null>(null);
-  const [pending, start] = useTransition();
 
-  function save() {
-    start(async () => {
-      const result = await saveUpdates({ check: enabled });
-      if (!result.ok) return setFailure(result);
-      setFailure(null);
-      toast.success(tSaved('saved'));
-    });
+  async function save(): Promise<boolean> {
+    const result = await saveUpdates({ check: enabled });
+    setFailure(result.ok ? null : result);
+    return result.ok;
   }
+  const changes = enabled !== check ? 1 : 0;
+  const page = useUnsavedSection(t('title'), changes, save);
 
   return (
     <section aria-labelledby="settings-updates" className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 id="settings-updates" className="text-title-3">
-          {t('title')}
-        </h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="settings-updates" className="text-title-3">
+            {t('title')}
+          </h2>
+          <UnsavedBadge changes={changes} />
+        </div>
         <p className="text-muted-foreground text-body">{t('description')}</p>
       </div>
 
@@ -45,7 +43,7 @@ export function UpdatesSection({ check }: { check: boolean }) {
         className="flex flex-col gap-6"
         onSubmit={(event) => {
           event.preventDefault();
-          if (!pending) save();
+          page?.saveAll();
         }}
         noValidate
       >
@@ -71,12 +69,6 @@ export function UpdatesSection({ check }: { check: boolean }) {
             {text(failure)}
           </p>
         )}
-
-        <div className="flex justify-end">
-          <Button type="submit" disabled={pending}>
-            {pending ? tNav('saving') : tNav('save')}
-          </Button>
-        </div>
       </form>
     </section>
   );

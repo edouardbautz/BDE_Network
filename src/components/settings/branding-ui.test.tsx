@@ -1,4 +1,12 @@
-import { cleanup, configure, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  cleanup,
+  configure,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import fr from '../../../messages/fr.json';
@@ -25,11 +33,12 @@ vi.mock('@/app/[locale]/(app)/settings/actions', () => ({
 
 const { LogoSection } = await import('./logo-section');
 const { EventsSection } = await import('./events-section');
+const { UnsavedSections } = await import('@/components/unsaved-sections');
 
 const wrap = (node: React.ReactNode) =>
   render(
     <NextIntlClientProvider locale="fr" messages={fr}>
-      {node}
+      <UnsavedSections>{node}</UnsavedSections>
     </NextIntlClientProvider>,
   );
 
@@ -38,6 +47,7 @@ const png = (name = 'logo.png', size = 1024) =>
 
 beforeEach(() => {
   vi.clearAllMocks();
+  Element.prototype.scrollIntoView = vi.fn(); // jsdom has none
   URL.createObjectURL = vi.fn(() => 'blob:preview');
   URL.revokeObjectURL = vi.fn();
   mocks.saveLogo.mockResolvedValue({ ok: true });
@@ -57,7 +67,7 @@ describe('the logo section', () => {
     expect(screen.getByText(/PNG, JPEG, GIF ou WebP · 2 Mo au plus/)).toBeInTheDocument();
     // nothing to go back to
     expect(screen.queryByRole('button', { name: 'Revenir au logo par défaut' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Enregistrer le logo' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Enregistrer' })).toBeNull();
   });
 
   it('offers only the formats the server accepts (no SVG)', () => {
@@ -79,7 +89,7 @@ describe('the logo section', () => {
     expect(screen.getByRole('img', { name: 'Logo actuel' })).toHaveAttribute('src', 'blob:preview');
     expect(screen.getByText('Aperçu du nouveau logo')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer le logo' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
     await waitFor(() => expect(mocks.saveLogo).toHaveBeenCalledTimes(1));
     const body = mocks.saveLogo.mock.calls[0]?.[0] as FormData;
     expect(body.get('logo')).toBeInstanceOf(File);
@@ -92,7 +102,7 @@ describe('the logo section', () => {
     choose(png('big.png', 2 * 1024 * 1024 + 1));
 
     expect(screen.getByText(/trop lourd : 2 Mo au plus/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Enregistrer le logo' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
     expect(mocks.saveLogo).not.toHaveBeenCalled();
   });
 
@@ -100,7 +110,7 @@ describe('the logo section', () => {
     mocks.saveLogo.mockResolvedValue({ ok: false, code: 'logoFormat', field: 'logo' });
     wrap(<LogoSection logoPath="/logo.svg" custom={false} />);
     choose(png());
-    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer le logo' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
 
     expect(await screen.findByText(/Format non accepté/)).toBeInTheDocument();
     expect(mocks.toastSuccess).not.toHaveBeenCalled();
@@ -287,8 +297,20 @@ describe('the events section', () => {
       field: 'categories',
     });
     wrap(<EventsSection settings={settings()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter une catégorie' }));
     save();
     expect(await screen.findByText('Deux catégories portent le même nom.')).toBeInTheDocument();
     expect(mocks.toastSuccess).not.toHaveBeenCalled();
+  });
+
+  it('keeps the category, and what was changed, when the confirmation is cancelled', async () => {
+    wrap(<EventsSection settings={settings()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Retirer Sport' }));
+    save();
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Annuler' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Enregistrer' })).toBeEnabled());
+    expect(mocks.saveEvents).not.toHaveBeenCalled();
+    expect(screen.getAllByText('1 modification non enregistrée')).not.toHaveLength(0);
   });
 });
