@@ -278,7 +278,7 @@ async function shootLanguage(browser, lang) {
         `UPDATE "Role" SET name = 'Member', description = 'Read-only. The role offered to new members.' WHERE id = 'role-member'`,
       );
       sql(
-        `UPDATE "Role" SET description = 'Every right, including those of future modules, except the audit log (owners only).' WHERE id = 'role-admin'`,
+        `UPDATE "Role" SET description = 'Every right, including those added later, except the history (owners only).' WHERE id = 'role-admin'`,
       );
     }
     // The platform was installed on a spare port (yours may be taken): the pictures show the usual address.
