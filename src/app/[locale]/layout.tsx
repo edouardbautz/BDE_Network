@@ -8,6 +8,7 @@ import { getConfig } from '@/config';
 import { brandMetadata } from '@/lib/branding/icon-links';
 import { logoVersionOf } from '@/lib/branding/storage';
 import { registeredAddress } from '@/lib/public-address';
+import { browserMessages } from '@/i18n/browser-messages';
 import { routing } from '@/i18n/routing';
 import { ThemeProvider } from '@/components/theme-provider';
 import { LazyToaster } from '@/components/layout/lazy-toaster';
@@ -60,7 +61,8 @@ export default async function LocaleLayout({
   }
 
   setRequestLocale(locale);
-  const messages = await getMessages();
+  // The history is drawn by the server alone: its words (a sentence for each action) do not travel with every page.
+  const messages = browserMessages(await getMessages());
   const config = getConfig();
   const accentStyle = buildAccentStyle(config.bde.accentColor) as CSSProperties;
 

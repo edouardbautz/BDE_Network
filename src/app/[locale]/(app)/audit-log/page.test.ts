@@ -27,7 +27,10 @@ vi.mock('@/lib/prisma', () => ({
   prisma: { auditLog: { findMany: vi.fn().mockResolvedValue([]) } },
 }));
 vi.mock('next-intl/server', () => ({
-  getTranslations: vi.fn(async () => (key: string) => key),
+  getTranslations: vi.fn(async () =>
+    // what the catalog holds for the codes of these tests: the first one, not the second
+    Object.assign((key: string) => key, { has: (key: string) => !key.includes('future') }),
+  ),
 }));
 
 const { auth } = await import('@/lib/auth');
@@ -90,6 +93,24 @@ describe('AuditLogPage — direct URL access control', () => {
     expect(region?.getAttribute('aria-label')).toBe('title');
     expect(region?.getAttribute('tabindex')).toBe('0');
     expect(region?.querySelector('table')).not.toBeNull();
+  });
+
+  it('says the action in words, and keeps the code of one it does not know', async () => {
+    mockAuth.mockResolvedValue(sessionFor('OWNER'));
+    const line = { createdAt: new Date('2026-10-01T10:00:00Z'), actorLogin: 'alice' };
+    vi.mocked(prisma.auditLog.findMany).mockResolvedValue([
+      { ...line, id: '1', action: 'role.create', targetType: 'Role', targetLabel: 'Secretary' },
+      { ...line, id: '2', action: 'future.thing', targetType: 'Settings', targetLabel: null },
+    ] as never);
+
+    const page = document.createElement('div');
+    page.innerHTML = await renderToHtml(await callPage());
+    const [known, unknown] = [...page.querySelectorAll('tbody tr')];
+
+    expect(known?.textContent).toContain('actions.role.create');
+    expect(known?.querySelector('code')).toBeNull();
+    expect(unknown?.querySelector('code')?.textContent).toBe('future.thing');
+    expect(unknown?.textContent).toMatch(/—$/);
   });
 
   it('lets an OWNER through and loads the audit log', async () => {

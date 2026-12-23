@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { EmptyState } from '@/components/galets/empty-state';
 import { PageHeader } from '@/components/layout/page-header';
 import { ScrollableTable } from '@/components/scrollable-table';
+import { describeAuditEntry } from '@/lib/audit-view';
 import { getEffectiveSession } from '@/lib/auth/session';
 import { prisma } from '@/lib/prisma';
 import { canViewAuditLog } from '@/lib/permissions';
@@ -29,10 +30,21 @@ export default async function AuditLogPage({ params }: { params: Promise<{ local
     redirect({ href: '/dashboard', locale });
   }
 
-  const [t, entries] = await Promise.all([
+  const [t, templates, entries] = await Promise.all([
     getTranslations('auditLog'),
+    getTranslations('templates'),
     prisma.auditLog.findMany({ orderBy: { createdAt: 'desc' }, take: 100 }),
   ]);
+
+  const words = {
+    platform: t('system'),
+    action: (code: string) => (t.has(`actions.${code}`) ? t(`actions.${code}`) : undefined),
+    notification: (type: string) =>
+      templates.has(`types.${type}.name`) ? templates(`types.${type}.name`) : undefined,
+    channel: (channel: string) =>
+      templates.has(`channels.${channel}`) ? templates(`channels.${channel}`) : undefined,
+  };
+  const lines = entries.map((entry) => ({ entry, said: describeAuditEntry(entry, words) }));
 
   const dateFormatter = new Intl.DateTimeFormat(locale, {
     dateStyle: 'medium',
@@ -62,7 +74,7 @@ export default async function AuditLogPage({ params }: { params: Promise<{ local
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {entries.map((entry) => (
+                  {lines.map(({ entry, said }) => (
                     <TableRow key={entry.id}>
                       <TableCell
                         className="text-muted-foreground whitespace-nowrap"
@@ -71,15 +83,17 @@ export default async function AuditLogPage({ params }: { params: Promise<{ local
                         {dateFormatter.format(entry.createdAt)}
                       </TableCell>
                       <TableCell className="font-bold" data-label={t('columns.actor')}>
-                        {entry.actorLogin}
+                        {said.actor}
                       </TableCell>
                       <TableCell data-label={t('columns.action')}>
-                        <code className="rounded-xs bg-surface-2 px-2 py-0.5 text-small">
-                          {entry.action}
-                        </code>
+                        {said.action ?? (
+                          <code className="rounded-xs bg-surface-2 px-2 py-0.5 text-small">
+                            {entry.action}
+                          </code>
+                        )}
                       </TableCell>
                       <TableCell className="text-muted-foreground" data-label={t('columns.target')}>
-                        {entry.targetLabel ?? entry.targetType}
+                        {said.target ?? '—'}
                       </TableCell>
                     </TableRow>
                   ))}
