@@ -29,7 +29,7 @@ test.describe('the first minute', () => {
     await atRest(page);
     await page.getByRole('link', { name: 'your own calendar' }).click();
     await expect(
-      page.getByRole('heading', { name: 'See the events in my own calendar' }),
+      page.getByText('See the events in my own calendar', { exact: true }),
     ).toBeVisible();
   });
 
