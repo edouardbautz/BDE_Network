@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   session: vi.fn(),
   redirect: vi.fn(),
   contactEmail: undefined as string | undefined,
+  memberApproved: [] as string[],
 }));
 
 vi.mock('@/lib/auth', () => ({ signOut: vi.fn() }));
@@ -24,6 +25,7 @@ vi.mock('@/components/layout/unavailable-retry', () => ({
 vi.mock('@/config', () => ({
   getConfig: () => ({
     bde: { name: 'BDE Test', logoPath: '/logo.svg', contactEmail: mocks.contactEmail },
+    notifications: { memberApproved: mocks.memberApproved },
   }),
 }));
 vi.mock('@/i18n/navigation', () => ({
@@ -50,6 +52,7 @@ afterEach(cleanup);
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.contactEmail = undefined;
+  mocks.memberApproved = [];
 });
 
 const pendingSession = {
@@ -73,6 +76,54 @@ describe('the waiting page', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /déconnecter|logout|Se /i })).toBeInTheDocument();
     expect(mocks.redirect).not.toHaveBeenCalled();
+  });
+
+  it('says who decides, what comes after, and offers to look again', async () => {
+    mocks.session.mockResolvedValue(pendingSession);
+    await open();
+    expect(screen.getByText(/un responsable du BDE doit l'accepter/)).toBeInTheDocument();
+    expect(screen.getByText(tPending('next'))).toBeInTheDocument();
+    // the page itself, loaded again: an approved account lands on its home page
+    expect(screen.getByRole('link', { name: tPending('check') })).toHaveAttribute(
+      'href',
+      '/pending',
+    );
+  });
+
+  it('promises an e-mail only where the BDE sends one, and to an address it has', async () => {
+    const withEmail = { ...pendingSession, user: { ...pendingSession.user, email: 'm@42.fr' } };
+    mocks.session.mockResolvedValue(withEmail);
+    await open();
+    expect(screen.queryByText(/Vous recevrez un e-mail/)).toBeNull();
+    expect(screen.getByText(tPending('comeBack'))).toBeInTheDocument();
+    cleanup();
+
+    mocks.memberApproved = ['discord'];
+    await open();
+    expect(screen.queryByText(/Vous recevrez un e-mail/)).toBeNull();
+    cleanup();
+
+    mocks.memberApproved = ['email'];
+    await open();
+    expect(screen.getByText(tPending('byEmail', { email: 'm@42.fr' }))).toBeInTheDocument();
+    cleanup();
+
+    mocks.session.mockResolvedValue(pendingSession);
+    await open();
+    expect(screen.queryByText(/Vous recevrez un e-mail/)).toBeNull();
+  });
+
+  it('gives the address of the BDE when it has one', async () => {
+    mocks.session.mockResolvedValue(pendingSession);
+    await open();
+    expect(screen.queryByText(new RegExp(tPending('contact')))).toBeNull();
+    cleanup();
+    mocks.contactEmail = 'bureau@bde.example.fr';
+    await open();
+    expect(screen.getByRole('link', { name: 'bureau@bde.example.fr' })).toHaveAttribute(
+      'href',
+      'mailto:bureau@bde.example.fr',
+    );
   });
 
   it('falls back on the login when the account has no name', async () => {

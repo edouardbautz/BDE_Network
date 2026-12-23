@@ -15,11 +15,17 @@ const mocks = vi.hoisted(() => ({
   upcoming: vi.fn(),
   waiting: 0,
   validator: false,
+  intra: null as null | { canPublish: boolean; canRequest: boolean },
+  toDo: 0,
 }));
 
 vi.mock('next-intl/server', () => ({
-  getTranslations: async () => (key: string, values?: Record<string, unknown>) =>
-    values ? `${key} ${JSON.stringify(values)}` : key,
+  getTranslations: async () =>
+    Object.assign(
+      (key: string, values?: Record<string, unknown>) =>
+        values ? `${key} ${JSON.stringify(values)}` : key,
+      { rich: (key: string) => key },
+    ),
   getLocale: async () => 'fr',
 }));
 vi.mock('@/i18n/navigation', () => ({
@@ -50,13 +56,17 @@ vi.mock('@/components/settings/oauth-rejected-alert', () => ({
 }));
 vi.mock('@/lib/events/access', () => ({
   getEventsAccess: () => mocks.eventsAccess(),
-  getIntraAccess: async () => null,
+  getIntraAccess: async () => mocks.intra,
   canValidateEvents: () => mocks.validator,
 }));
 vi.mock('@/lib/events/categories', () => ({ getCategories: () => [] }));
 vi.mock('@/lib/events/queries', () => ({
   listUpcomingOccurrences: (...args: unknown[]) => mocks.upcoming(...args),
   countProposals: async () => mocks.waiting,
+}));
+vi.mock('@/lib/events/intra-queries', () => ({ countIntraToDo: async () => mocks.toDo }));
+vi.mock('@/components/dashboard/intra-to-do-card', () => ({
+  IntraToDoCard: ({ count }: { count: number }) => <section>on the intra: {count}</section>,
 }));
 // Async Server Components cannot be rendered inside another by Testing Library: each has its own test (or is a stand-in here).
 vi.mock('@/components/dashboard/next-event-card', () => ({
@@ -117,6 +127,8 @@ beforeEach(() => {
   mocks.upcoming.mockResolvedValue([]);
   mocks.waiting = 0;
   mocks.validator = false;
+  mocks.intra = null;
+  mocks.toDo = 0;
 });
 afterEach(cleanup);
 
@@ -236,5 +248,55 @@ describe('DashboardPage, its content', () => {
     mocks.session.mockResolvedValue(user('MEMBER'));
     render(await DashboardPage());
     expect(screen.getByText('account: Alice / label')).toBeInTheDocument();
+  });
+});
+
+describe('DashboardPage, the sentence that says what one can do here', () => {
+  const member = (permissions: string[]) => ({ user: { ...user('MEMBER').user, permissions } });
+
+  it('follows the rights of the person', async () => {
+    const seen = async () => {
+      render(await DashboardPage());
+      const text = screen.getByText(/^intro\./).textContent;
+      cleanup();
+      return text;
+    };
+    mocks.session.mockResolvedValue(user('OWNER'));
+    expect(await seen()).toBe('intro.owner');
+
+    mocks.session.mockResolvedValue(member([]));
+    expect(await seen()).toBe('intro.nothing');
+    mocks.eventsAccess.mockResolvedValue({ canCreate: false, canValidate: false });
+    expect(await seen()).toBe('intro.reader');
+    mocks.eventsAccess.mockResolvedValue({ canCreate: true, canValidate: false });
+    expect(await seen()).toBe('intro.proposer');
+    mocks.eventsAccess.mockResolvedValue({ canCreate: true, canValidate: true });
+    expect(await seen()).toBe('intro.validator');
+
+    mocks.eventsAccess.mockResolvedValue(null);
+    mocks.session.mockResolvedValue(member(['members.manage']));
+    expect(await seen()).toBe('intro.members');
+    // a right that opens a page of the menu: never "your role opens no page"
+    mocks.session.mockResolvedValue(member(['roles.manage']));
+    expect(await seen()).toBe('intro.menu');
+    mocks.session.mockResolvedValue(member(['notifications.templates']));
+    expect(await seen()).toBe('intro.menu');
+  });
+
+  it('gives the staff of the school what it came for, in the middle of the page', async () => {
+    mocks.session.mockResolvedValue(member(['events.intra_publish']));
+    mocks.intra = { canPublish: true, canRequest: false };
+    mocks.toDo = 3;
+    render(await DashboardPage());
+    expect(screen.getByText('intro.staff')).toBeInTheDocument();
+    expect(screen.getByText('on the intra: 3')).toBeInTheDocument();
+  });
+
+  it('keeps that card for the staff: a validator has the calendar there', async () => {
+    mocks.session.mockResolvedValue(user('OWNER'));
+    mocks.eventsAccess.mockResolvedValue({ canCreate: true, canValidate: true });
+    mocks.intra = { canPublish: true, canRequest: true };
+    render(await DashboardPage());
+    expect(screen.queryByText(/on the intra/)).toBeNull();
   });
 });

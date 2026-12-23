@@ -410,6 +410,9 @@ who build the platform (audit log, module, occurrence, webhook, administrator, p
 pressing it does ("Send the proposal", "I published the event on the intra"), never the name of a state. `src/i18n/plain-words.test.ts` holds it on both catalogs; a place where the technical word is the right one
 (the name of a menu of Discord, the text for the person who runs the server) is in its list with the reason.
 
+**The first screen explains itself.** The home page has one sentence under its title that says what the person can do here, chosen by their rights (`lib/home-intro.ts`: the most they can do says it), and an empty screen
+says when something will show and, to whoever can, offers the next step. One sentence, not a manual; and it never promises what the settings do not do (an e-mail is announced only where the BDE sends one).
+
 ## Where it lives, and what differs from the original specification
 
 | What                               | Where                                                                                                                                                               |

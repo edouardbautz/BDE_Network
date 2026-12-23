@@ -216,7 +216,8 @@
       "reader": "This is what the BDE has coming up. To have it on your phone too, add the events to <a>your own calendar</a>.",
       "staff": "The BDE counts on you to announce its events on the 42 intra.",
       "members": "You can approve new members and choose their role.",
-      "nothing": "Your role opens no page for now. Ask one of the people who run the BDE to give you another."
+      "nothing": "Your role opens no page for now. Ask one of the people who run the BDE to give you another.",
+      "menu": "Open a page of the menu: it only shows what you can do."
     },
     "staff": {
       "toDo": "{count, plural, one {# event to announce on the intra} other {# events to announce on the intra}}",

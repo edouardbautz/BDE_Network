@@ -216,7 +216,8 @@
       "reader": "Vous voyez ici ce que le BDE prépare. Pour l'avoir aussi dans votre téléphone, ajoutez les événements à <a>votre propre agenda</a>.",
       "staff": "Le BDE vous confie l'annonce de ses événements sur l'intra 42.",
       "members": "Vous pouvez approuver les nouveaux membres et choisir leur rôle.",
-      "nothing": "Votre rôle n'ouvre aucune page pour l'instant. Demandez à un responsable du BDE de vous en donner un autre."
+      "nothing": "Votre rôle n'ouvre aucune page pour l'instant. Demandez à un responsable du BDE de vous en donner un autre.",
+      "menu": "Ouvrez une page du menu : il ne montre que ce que vous pouvez faire."
     },
     "staff": {
       "toDo": "{count, plural, one {# événement à annoncer sur l'intra} other {# événements à annoncer sur l'intra}}",

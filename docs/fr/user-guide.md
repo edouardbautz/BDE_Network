@@ -20,12 +20,12 @@ Il n'y a pas de mot de passe à retenir : la connexion passe uniquement par votr
 « Gérer les membres » (un propriétaire, ou un rôle comme Président ou Secrétaire) doit approuver votre accès et
 vous donner un rôle.
 
-Revenez un peu plus tard, ou contactez un responsable de votre BDE. En attendant, vous ne pouvez rien faire d'autre :
-c'est normal.
+Vous n'avez rien d'autre à faire. La page dit si vous serez prévenu par e-mail (quand le BDE l'a choisi), donne l'adresse du BDE s'il en
+a indiqué une, et son bouton **Voir si c'est approuvé** vous fait entrer dès que votre demande est acceptée.
 
 ## Une fois votre compte approuvé
 
-Vous arrivez à l'**accueil** : le prochain événement, ceux qui suivent, des raccourcis et votre compte.
+Vous arrivez à l'**accueil** : une phrase dit ce que votre rôle vous permet de faire, puis viennent le prochain événement, ceux qui suivent, des raccourcis et votre compte.
 
 ![L'accueil](../images/fr/dashboard.webp)
 

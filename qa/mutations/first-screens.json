@@ -1,0 +1,44 @@
+[
+  [
+    "home: everybody reads what a validator can do",
+    "src/lib/home-intro.ts",
+    "if (facts.canValidate) return 'validator';",
+    "if (facts.canView) return 'validator';",
+    ["src/app/[locale]/(app)/dashboard/page.test.tsx"]
+  ],
+  [
+    "home: somebody with a page of the menu is told their role opens none",
+    "src/lib/home-intro.ts",
+    "return facts.hasOtherPages ? 'menu' : 'nothing';",
+    "return 'nothing';",
+    ["src/app/[locale]/(app)/dashboard/page.test.tsx"]
+  ],
+  [
+    "home: the staff of the school finds an empty page",
+    "src/app/[locale]/(app)/dashboard/page.tsx",
+    "!eventsAccess && intraAccess?.canPublish && <IntraToDoCard",
+    "false && <IntraToDoCard",
+    ["src/app/[locale]/(app)/dashboard/page.test.tsx"]
+  ],
+  [
+    "home: a proposal that waits looks like a confirmed event in the list",
+    "src/components/dashboard/upcoming-list.tsx",
+    "occurrence.status === 'CONFIRMED'",
+    "occurrence.status !== 'DRAFT'",
+    ["src/components/dashboard/dashboard-cards.test.tsx"]
+  ],
+  [
+    "home: a proposal that waits looks like a confirmed event on the card",
+    "src/components/dashboard/next-event-card.tsx",
+    "occurrence.status !== 'CONFIRMED'",
+    "occurrence.status === 'DRAFT'",
+    ["src/components/dashboard/dashboard-cards.test.tsx"]
+  ],
+  [
+    "waiting page: an e-mail is promised where the BDE sends none",
+    "src/app/[locale]/pending/page.tsx",
+    "channelsFor(config, 'memberApproved').includes('email') &&",
+    "",
+    ["src/app/[locale]/secondary-pages.test.tsx"]
+  ]
+]

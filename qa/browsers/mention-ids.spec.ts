@@ -49,7 +49,7 @@ for (const size of SIZES) {
           await page.goto(path);
           await expect(page).toHaveURL(/\/en\/identifiers$/);
         }
-        await expect(page.getByRole('heading', { level: 1 })).toContainText('One last detail');
+        await expect(page.getByRole('heading', { level: 1 })).toContainText('Welcome');
         await expect(page.getByText(/mention you in its notifications/)).toBeVisible();
         const discord = page.getByLabel('Your Discord id', { exact: true });
         const slack = page.getByLabel('Your Slack id', { exact: true });

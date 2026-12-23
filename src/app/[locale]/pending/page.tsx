@@ -9,7 +9,9 @@ import { Link, redirect } from '@/i18n/navigation';
 import { LocaleSwitcher } from '@/components/locale-switcher';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { pillButton } from '@/components/galets/styles';
 import { pageTitle } from '@/lib/page-title';
+import { cn } from '@/lib/utils';
 
 export const dynamic = 'force-dynamic';
 export const generateMetadata = pageTitle('pending', 'title');
@@ -56,9 +58,9 @@ export default async function PendingPage({ params }: { params: Promise<{ locale
             <p>{t('next')}</p>
           </div>
           {/* A link to the page itself: it is loaded again, and an account that was approved meanwhile lands on its home page. */}
-          <Button className="w-full" render={<Link href="/pending" />}>
+          <Link href="/pending" className={cn(pillButton({ size: 'lg' }), 'w-full')}>
             {t('check')}
-          </Button>
+          </Link>
           {config.bde.contactEmail && (
             <p className="text-muted-foreground text-small">
               {t('contact')}{' '}

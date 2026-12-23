@@ -3,7 +3,7 @@
  * reads about a right they do not have. It decides nothing: the rights are those of the session (`lib/permissions`).
  */
 export type HomeIntro =
-  'owner' | 'validator' | 'proposer' | 'reader' | 'staff' | 'members' | 'nothing';
+  'owner' | 'validator' | 'proposer' | 'reader' | 'staff' | 'members' | 'menu' | 'nothing';
 
 export interface HomeFacts {
   isOwner: boolean;
@@ -12,7 +12,8 @@ export interface HomeFacts {
   canView: boolean;
   /** Answers the requests to publish on the intra (the school's staff). */
   canPublishOnIntra: boolean;
-  /** Has at least one other page: the members. */
+  canManageMembers: boolean;
+  /** Holds a right that opens another page (the roles, the notifications). */
   hasOtherPages: boolean;
 }
 
@@ -22,5 +23,6 @@ export function introFor(facts: HomeFacts): HomeIntro {
   if (facts.canPropose) return 'proposer';
   if (facts.canView) return 'reader';
   if (facts.canPublishOnIntra) return 'staff';
-  return facts.hasOtherPages ? 'members' : 'nothing';
+  if (facts.canManageMembers) return 'members';
+  return facts.hasOtherPages ? 'menu' : 'nothing';
 }

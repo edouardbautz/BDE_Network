@@ -28,7 +28,13 @@ import { formatShortDate } from '@/lib/events/format';
 import { countIntraToDo } from '@/lib/events/intra-queries';
 import { countProposals, listUpcomingOccurrences } from '@/lib/events/queries';
 import { draftVisibility } from '@/lib/events/review';
-import { can, canManageSettings, MEMBERS_MANAGE } from '@/lib/permissions';
+import {
+  can,
+  canManageSettings,
+  MEMBERS_MANAGE,
+  NOTIFICATIONS_TEMPLATES,
+  ROLES_MANAGE,
+} from '@/lib/permissions';
 import { Link } from '@/i18n/navigation';
 import { pageTitle } from '@/lib/page-title';
 import { initialsOf } from '@/lib/initials';
@@ -108,7 +114,11 @@ export default async function DashboardPage() {
     canPropose: eventsAccess?.canCreate ?? false,
     canView: eventsAccess !== null,
     canPublishOnIntra: intraAccess?.canPublish ?? false,
-    hasOtherPages: shortcuts.length > 0,
+    canManageMembers: can(session.user, MEMBERS_MANAGE),
+    hasOtherPages:
+      intraAccess !== null ||
+      can(session.user, ROLES_MANAGE) ||
+      can(session.user, NOTIFICATIONS_TEMPLATES),
   });
 
   return (
