@@ -37,15 +37,15 @@
   [
     "groups: an account that waits for approval is mentioned",
     "src/lib/notifications/templates/mention-people.ts",
-    "  status: { in: [...APPROVED_STATUSES] },\n",
+    "        status: { in: [...APPROVED_STATUSES] },\n",
     "",
     ["src/lib/notifications/templates/mention-people.test.ts"]
   ],
   [
     "groups: whoever manages the members is told of a proposal",
     "src/lib/notifications/templates/mention-people.ts",
-    "group === 'validators' ? EVENTS_VALIDATE : MEMBERS_MANAGE",
-    "MEMBERS_MANAGE",
+    "validators: () => holdersOf(EVENTS_VALIDATE)",
+    "validators: () => holdersOf(MEMBERS_MANAGE)",
     ["src/lib/notifications/templates/mention-people.test.ts"]
   ],
   [
