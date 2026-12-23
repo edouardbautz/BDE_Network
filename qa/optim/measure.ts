@@ -128,11 +128,13 @@ async function measurePages(base: string, secret: string, runs: number): Promise
     for (let warm = 0; warm < 2; warm += 1) await get(base, page.path, cookie);
     const firstByte: number[] = [];
     const total: number[] = [];
+    const weight: number[] = [];
     let last = await get(base, page.path, cookie);
     for (let n = 0; n < runs; n += 1) {
       last = await get(base, page.path, cookie);
       firstByte.push(last.firstByteMs);
       total.push(last.totalMs);
+      weight.push(last.wireBytes);
     }
     if (last.status !== 200) console.error(`! ${page.name} answered ${last.status}, not 200`);
     const assets = assetsOf(last.body.toString('utf8'));
@@ -143,7 +145,8 @@ async function measurePages(base: string, secret: string, runs: number): Promise
       status: last.status,
       firstByteMs: spread(firstByte),
       totalMs: spread(total),
-      htmlBytes: last.wireBytes,
+      // the same page is compressed in more or fewer pieces, as the server streams it: a long one moves by 2 to 5 %
+      htmlBytes: Math.round(median(weight)),
       scripts: await weigh(assets.scripts),
       referencedScripts: await weigh(assets.referenced),
       stylesheets: await weigh(assets.stylesheets),
