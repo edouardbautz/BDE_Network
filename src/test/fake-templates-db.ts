@@ -1,7 +1,7 @@
 import type { Prisma } from '@/generated/prisma/client';
 
 /**
- * An in-memory database for the tests of the notification templates: the three tables and the audit log, with the guarantees the service
+ * An in-memory database for the tests of the notification templates: the tables of the templates and of the style, and the audit log, with the guarantees the service
  * relies on, so that a bug of the application shows up as a failing test.
  *
  * - **Transactions roll back**: if the callback throws, every write of the transaction is undone.
@@ -19,6 +19,8 @@ interface State {
   templates: Row[];
   versions: Row[];
   mentions: Row[];
+  styles: Row[];
+  styleVersions: Row[];
   audit: Row[];
 }
 
@@ -26,7 +28,14 @@ const databaseError = (code: string, message: string) =>
   Object.assign(new Error(message), { code });
 
 export function createFakeTemplatesDb() {
-  let state: State = { templates: [], versions: [], mentions: [], audit: [] };
+  let state: State = {
+    templates: [],
+    versions: [],
+    mentions: [],
+    styles: [],
+    styleVersions: [],
+    audit: [],
+  };
   let nextId = 1;
   let serializationFailures = 0;
   let uniqueViolations = 0;
@@ -140,6 +149,48 @@ export function createFakeTemplatesDb() {
     },
   };
 
+  const styles = {
+    findUnique: async ({ where }: { where: Row }) => {
+      const row = state.styles.find((one) => matches(one, where));
+      return row ? copy(row) : null;
+    },
+    upsert: async ({ where, create, update }: { where: Row; create: Row; update: Row }) => {
+      const existing = state.styles.find((row) => matches(row, where));
+      if (existing) return Object.assign(existing, update, { updatedAt: now() });
+      const row = { conversion: null, ...create, updatedAt: now() };
+      state.styles.push(row);
+      return row;
+    },
+    update: async ({ where, data }: { where: Row; data: Row }) => {
+      const existing = state.styles.find((row) => matches(row, where));
+      if (!existing) throw databaseError('P2025', 'record not found');
+      return Object.assign(existing, data, { updatedAt: now() });
+    },
+  };
+
+  const styleVersions = {
+    create: async ({ data }: { data: Row }) => {
+      if (state.styleVersions.some((row) => row.version === data.version)) {
+        throw databaseError('P2002', 'unique violation on (version)');
+      }
+      const row = { id: id('s'), ...data, createdAt: now() };
+      state.styleVersions.push(row);
+      return row;
+    },
+    deleteMany: async ({ where }: { where: Row }) => {
+      const before = state.styleVersions.length;
+      state.styleVersions = state.styleVersions.filter((row) => !matches(row, where));
+      return { count: before - state.styleVersions.length };
+    },
+    aggregate: async () => ({
+      _max: {
+        version: state.styleVersions.length
+          ? Math.max(...state.styleVersions.map((row) => row.version as number))
+          : null,
+      },
+    }),
+  };
+
   const auditLog = {
     create: async ({ data }: { data: Row }) => {
       state.audit.push(copy(data));
@@ -151,6 +202,8 @@ export function createFakeTemplatesDb() {
     notificationTemplate: templates,
     notificationTemplateVersion: versions,
     notificationMention: mentions,
+    notificationStyle: styles,
+    notificationStyleVersion: styleVersions,
     auditLog,
   };
 
@@ -193,6 +246,12 @@ export function createFakeTemplatesDb() {
     },
     get mentions() {
       return state.mentions;
+    },
+    get styles() {
+      return state.styles;
+    },
+    get styleVersions() {
+      return state.styleVersions;
     },
     get audit() {
       return state.audit;
