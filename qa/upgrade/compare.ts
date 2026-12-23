@@ -1,3 +1,5 @@
+import { MANIFEST_FILE, parseManifest, SECRETS_FILE } from '../../src/lib/backups/manifest';
+
 /**
  * What an update must leave as it was, and how that is told: pure functions (tested on their own, `compare.test.ts`), so that a
  * comparison that cannot fail is found out. The old version and the new one are asked the same questions about the same data
@@ -127,6 +129,53 @@ export function diffCounts(
     else if (now > count && !mayGrow.includes(table))
       problems.push(`${table}: ${count} rows before, ${now} after (rows appeared)`);
   }
+  return problems;
+}
+
+/** An automatic backup, opened: what it holds, and what its manifest says it holds. */
+export interface ArchiveFacts {
+  name: string;
+  /** Rights, owner and date of the file, as `stat` says them. */
+  file: string;
+  members: Record<string, { bytes: number; sha256: string }>;
+  /** The text of `manifest.json`. */
+  manifest: string;
+}
+
+/** What is wrong with an archive that must hold no key: against its own manifest, file by file, in both directions. */
+export function archiveProblems(archive: ArchiveFacts): string[] {
+  const problems: string[] = [];
+  let manifest;
+  try {
+    manifest = parseManifest(archive.manifest);
+  } catch (error) {
+    return [error instanceof Error ? error.message : String(error)];
+  }
+  if (SECRETS_FILE in archive.members) problems.push('it holds the keys');
+  if (manifest.secrets || SECRETS_FILE in manifest.files)
+    problems.push('its manifest lists the keys');
+  for (const name of Object.keys(archive.members))
+    if (name !== MANIFEST_FILE && !(name in manifest.files))
+      problems.push(`${name} is not in the manifest`);
+  for (const [name, entry] of Object.entries(manifest.files)) {
+    const member = archive.members[name];
+    if (!member) problems.push(`${name} is missing`);
+    else if (member.bytes !== entry.bytes || member.sha256 !== entry.sha256)
+      problems.push(`${name} does not match the manifest`);
+  }
+  return problems;
+}
+
+/** What the rewrite of an archive changed beyond the keys and the manifest: nothing may (its data, its rights, its date). */
+export function rewriteProblems(before: ArchiveFacts, after: ArchiveFacts): string[] {
+  const problems: string[] = [];
+  if (before.file !== after.file) problems.push(`file: ${before.file} → ${after.file}`);
+  for (const [name, entry] of Object.entries(before.members)) {
+    if (name === SECRETS_FILE || name === MANIFEST_FILE) continue;
+    if (after.members[name]?.sha256 !== entry.sha256) problems.push(`${name} changed`);
+  }
+  for (const name of Object.keys(after.members))
+    if (!(name in before.members)) problems.push(`${name} appeared`);
   return problems;
 }
 

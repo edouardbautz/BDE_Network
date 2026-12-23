@@ -12,14 +12,35 @@ import {
   diffFeeds,
   diffRoles,
   parseFeed,
+  rewriteProblems,
   sameCounts,
   tickedBoxes,
+  type ArchiveFacts,
   type FeedEvent,
   type RoleFacts,
 } from './compare';
 import { COUNTED_TABLES, fixtureSql, OCCURRENCE_TABLES, OLD } from './fixture';
 import { CURRENT, fixtureSqlCurrent } from './fixture-proposals';
-import { AUTH_SECRET, NOTIFICATION_BOXES, run, Stack } from './stack';
+import {
+  appAt,
+  archiveHolds,
+  archivesOf,
+  CLOCK,
+  eventually,
+  keysOf,
+  leftovers,
+  liveNight,
+  logoPath,
+  logoServed,
+  logsAreClean,
+  MOCK_CLIENT,
+  problemsOf,
+  readArchive,
+  sendLogo,
+  signInWithFortyTwo,
+  startFortyTwo,
+} from './server';
+import { NOTIFICATION_BOXES, run, SECRETS_ALERT, Stack } from './stack';
 import { addWorktree, removeWorktree } from '../worktree.mjs';
 
 /**
@@ -28,7 +49,7 @@ import { addWorktree, removeWorktree } from '../worktree.mjs';
  * the old version with the copy the platform made by itself. What the old version says about its own data (its calendar feeds,
  * its roles, the rows of its tables) is the reference the new one is held to: no date moved, no right lost, nothing missing.
  *
- *   tsx qa/upgrade/run.ts --from 1.0.0|1.1.0|1.2.0|1.3.0|1.4.0 [--report report.json]
+ *   tsx qa/upgrade/run.ts --from 1.0.0|1.1.0|1.2.0|1.3.0|1.4.0|1.5.0|1.6.0 [--report report.json]
  *
  * The image of the version under test is built before (`docker build -t bde-network:local .`, the name of
  * `docker-compose.build.yml`); the old ones come from their tag (1.0.0 was never published: it is built from its folder, as its
@@ -40,15 +61,22 @@ const flag = (name: string): string | undefined => {
   return index === -1 ? undefined : process.argv[index + 1];
 };
 
-const VERSIONS = ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.5.0'] as const;
+const VERSIONS = ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.5.0', '1.6.0'] as const;
 
 /**
  * From 1.3.0 on the schema has the proposal circuit and the repeat rules: the old version holds the data of `fixture-proposals.ts`
  * and there is no conversion of the roles to check; only the notification templates' tables are new. Before, the data is that of
- * `fixture.ts`. Every version is updated with at least one migration to apply, so the platform makes its copy of the database first.
+ * `fixture.ts`. A version is updated with migrations to apply, and the platform then makes its copy of the database first, or with none (1.6.0
+ * to 1.6.1), and it makes no copy: the way back is then the operator's own backup.
  */
 const holdsProposals = (from: (typeof VERSIONS)[number]) =>
-  from === '1.3.0' || from === '1.4.0' || from === '1.5.0';
+  from === '1.3.0' || from === '1.4.0' || from === '1.5.0' || from === '1.6.0';
+
+/**
+ * From 1.6.0 on the platform backs itself up every night: the old version is a server that has lived (`server.ts`): its own keys, a logo,
+ * nights that went by, everybody's Discord and Slack ids (1.6.0 already asks them).
+ */
+const hasNights = (from: (typeof VERSIONS)[number]) => from === '1.6.0';
 
 interface Facts {
   counts: Record<string, number>;
@@ -141,7 +169,9 @@ const isDenied = (answer: { status: number; location: string | null; body: strin
 
 /** A page as a signed-in person (a cookie signed with the platform's own secret, kept through the update) asks for it. */
 async function page(stack: Stack, path: string, login?: string) {
-  const cookie = login ? `${SESSION_COOKIE}=${await forgeSessionCookie(login, AUTH_SECRET)}` : null;
+  const cookie = login
+    ? `${SESSION_COOKIE}=${await forgeSessionCookie(login, stack.authSecret)}`
+    : null;
   const response = await fetch(`${stack.base}${path}`, {
     redirect: 'manual',
     headers: cookie ? { cookie } : {},
@@ -153,6 +183,13 @@ async function page(stack: Stack, path: string, login?: string) {
     body: await response.text(),
   };
 }
+
+/** Everybody gave their Discord and Slack ids, as the members do one by one. */
+const giveIds = (db: Client) =>
+  db.query(`UPDATE "User" SET "discordUserId" = $1, "slackUserId" = $2`, [
+    '348291047563210241',
+    'U04ABCD1234',
+  ]);
 
 export async function playUpgrade(from: (typeof VERSIONS)[number], report: Report): Promise<void> {
   const area = `upgrade from ${from}`;
@@ -170,12 +207,27 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
     return;
   }
   const stack = new Stack(dir, `qaupg${index}`, 3200 + index, 55440 + index);
+  const nights = hasNights(from);
+  const fortyTwo = nights ? startFortyTwo(project) : null;
+  /** The folder at the old version or at the one under test, the platform's clock at a moment (a server that has lived only). */
+  const prepareOld = (now: string = CLOCK.noon) =>
+    stack.prepare({
+      mountsConfig: from !== '1.0.0',
+      build: false,
+      ...(nights ? { app: appAt(project, now) } : {}),
+    });
+  const prepareNew = (now: string = CLOCK.noon) =>
+    stack.prepare({
+      mountsConfig: true,
+      build: true,
+      ...(nights ? { app: appAt(project, now) } : {}),
+    });
 
   try {
     // ---- 1. the old platform, with its data ------------------------------------------------------------------------------
-    stack.writeEnvironment();
+    stack.writeEnvironment(nights ? { AUTH_SECRET: '', ...MOCK_CLIENT } : {});
     const builds = from === '1.0.0'; // never published: its compose file builds the image from the folder
-    stack.prepare({ mountsConfig: from !== '1.0.0', build: false });
+    prepareOld(CLOCK.early);
     const started = stack.up({ build: builds });
     check(`version ${from} starts`, started.ok, started.ok ? '' : started.out.slice(-400));
     const oldReady = await stack.healthy(builds ? 600 : 300);
@@ -193,6 +245,40 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
     await stack.database((db) =>
       db.query(proposals ? fixtureSqlCurrent() : fixtureSql({ occurrences: hasOccurrences })),
     );
+
+    // ---- 1 bis. a server that has lived: its own keys, a logo, two nights ------------------------------------------------------------
+    const oldArchives: ArchiveFacts[] = [];
+    let keys = { auth: '', settings: '' };
+    let oldLogo = '';
+    if (nights) {
+      keys = keysOf(stack);
+      check(
+        'the platform made its own keys, in its volume (nothing in .env)',
+        keys.auth.length >= 32 && keys.settings.length >= 32,
+        `${keys.auth.length} and ${keys.settings.length} characters`,
+      );
+      stack.authSecret = keys.auth;
+      report.watch('auth secret', keys.auth);
+      report.watch('settings key', keys.settings);
+      await stack.database(giveIds);
+      const sent = await sendLogo(stack, 128);
+      check('the owner had sent a logo on the old version', sent.ok, sent.detail);
+      oldLogo = sent.path;
+      for (const night of [CLOCK.firstNight, CLOCK.secondNight]) {
+        const name = await liveNight(stack, prepareOld, night, check);
+        if (!name) return;
+        oldArchives.push(readArchive(stack, name));
+      }
+      check(
+        'the archives of the old version carry the keys of the platform in clear (what the update must take out)',
+        oldArchives.every((archive) => 'secrets.tar' in archive.members) &&
+          oldArchives.every((archive) => 'logo.tar' in archive.members),
+        oldArchives
+          .map((archive) => `${archive.name}: ${Object.keys(archive.members).join(' ')}`)
+          .join('; '),
+      );
+    }
+
     const before = await stack.database(readFacts);
     const feedsBefore = await readFeeds(stack, paths);
     const sizes = Object.entries(feedsBefore)
@@ -257,7 +343,7 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
     // ---- 3. the update: the new code, then docker compose up -d --------------------------------------------------------
     const switched = run('git', ['checkout', '--detach', '-f', sha], { cwd: dir });
     check('the folder is moved to the version under test', switched.ok, switched.out.slice(-300));
-    stack.prepare({ mountsConfig: true, build: true });
+    prepareNew();
     const updated = stack.up({ build: false });
     check(
       'docker compose up -d goes through',
@@ -331,10 +417,16 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
       violations.length === 0,
       violations.length === 0 ? 'none broken' : describeViolations(violations),
     );
+    const migrates = expectedMigrations > before.migrations;
     const copies = stack.compose('exec', '-T', 'app', 'ls', '/auto-backups/pre-update');
+    const copied = copies.out
+      .split(/\r?\n/)
+      .some((name) => /^pre-update_/.test(name) && name !== LEGACY_COPY);
     check(
-      'the platform made a copy of the database by itself before applying the migrations',
-      copies.out.split(/\r?\n/).some((name) => /^pre-update_/.test(name) && name !== LEGACY_COPY),
+      migrates
+        ? 'the platform made a copy of the database by itself before applying the migrations'
+        : 'there is no migration to apply, so the platform makes no copy of the database',
+      copied === migrates,
       copies.out.slice(0, 200) || '(no copy)',
     );
     if (legacyVolume) {
@@ -348,12 +440,72 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
         copies.out.slice(0, 300),
       );
     }
-    const onHost = existsSync(join(dir, 'backups', 'auto', 'pre-update'));
-    check(
-      'the copies are on the host, in backups/auto/pre-update (they survive docker compose down -v)',
-      onHost,
-      onHost ? '' : 'not there',
-    );
+    if (migrates) {
+      const onHost = existsSync(join(dir, 'backups', 'auto', 'pre-update'));
+      check(
+        'the copies are on the host, in backups/auto/pre-update (they survive docker compose down -v)',
+        onHost,
+        onHost ? '' : 'not there',
+      );
+    }
+
+    // ---- 3 bis. the archives of the nights before are rewritten without the keys, by the platform itself ------------------------------
+    if (nights) {
+      const names = oldArchives.map((archive) => archive.name);
+      // The loop looks a minute after the start and says it when it is done; nobody did anything.
+      const said = await eventually(() =>
+        /2 sauvegarde\(s\) gardée\(s\) réécrite\(s\) sans les clés/.test(stack.logs(200))
+          ? true
+          : undefined,
+      );
+      check(
+        'the platform says it rewrote the two archives without its keys, by itself',
+        said === true,
+        said ? '' : stack.logs(30).slice(-500),
+      );
+      check(
+        'no archive is lost and none appears',
+        archivesOf(stack).join() === names.join(),
+        archivesOf(stack).join(', '),
+      );
+      const rewritten = names.map((name) => readArchive(stack, name));
+      const wrong = problemsOf(rewritten);
+      check(
+        'each archive matches its manifest (size and SHA-256 of every file), and neither lists the keys',
+        wrong.length === 0,
+        wrong.join('; ') || rewritten.map((a) => Object.keys(a.members).join(' ')).join('; '),
+      );
+      const changed = rewritten.flatMap((archive, at) =>
+        rewriteProblems(oldArchives[at]!, archive).map((problem) => `${archive.name}: ${problem}`),
+      );
+      check(
+        'nothing else of them changed: the same database and logo to the byte, the same rights, owner and date',
+        changed.length === 0,
+        changed.join('; ') || rewritten.map((archive) => archive.file).join('; '),
+      );
+      check(
+        'neither key is anywhere in them any more',
+        !names.some((name) => archiveHolds(stack, name, [keys.auth, keys.settings])),
+      );
+      check(
+        'nothing half made is left in the folder',
+        leftovers(stack).length === 0,
+        leftovers(stack).join(', '),
+      );
+      const now = keysOf(stack);
+      check(
+        'the platform kept its keys, and its logs say none',
+        now.auth === keys.auth &&
+          now.settings === keys.settings &&
+          logsAreClean(stack, [keys.auth, keys.settings]),
+      );
+      const path = await logoPath(stack);
+      check(
+        'the logo sent on the old version is still the one shown',
+        path === oldLogo && (await logoServed(stack, path, 128)),
+        path,
+      );
+    }
 
     // The notification templates came with this update: their tables are there and hold nothing (every notification is still the
     // platform's own, byte for byte: the golden files hold that), the page where they are customised opens for the owner and for
@@ -380,17 +532,23 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
       ),
     );
     const asked = await page(stack, '/en/dashboard', OLD.owner);
-    check(
-      'the owner of a platform that posts on Discord and Slack is asked for their ids, and is not shut out: the platform answers with the step to give them',
-      asked.status === 200 && asked.body.includes('data-mention-ids-gate'),
-      `${asked.status} ${asked.location ?? ''}`,
-    );
-    await stack.database((db) =>
-      db.query(`UPDATE "User" SET "discordUserId" = $1, "slackUserId" = $2`, [
-        '348291047563210241',
-        'U04ABCD1234',
-      ]),
-    );
+    if (nights) {
+      check(
+        'the owner gave their ids on the old version: they are not asked again',
+        asked.status === 200 &&
+          !asked.location &&
+          !asked.body.includes('data-mention-ids-gate') &&
+          Number(idsBefore.rows[0]?.ids) === after.users.length,
+        `${asked.status} ${asked.location ?? ''} ${idsBefore.rows[0]?.ids} accounts with ids`,
+      );
+    } else {
+      check(
+        'the owner of a platform that posts on Discord and Slack is asked for their ids, and is not shut out: the platform answers with the step to give them',
+        asked.status === 200 && asked.body.includes('data-mention-ids-gate'),
+        `${asked.status} ${asked.location ?? ''}`,
+      );
+      await stack.database(giveIds);
+    }
 
     const customise = await page(stack, '/en/notifications', OLD.owner);
     check(
@@ -420,10 +578,12 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
       ),
     );
     check(
-      'the publication on the intra came with this update and changes nothing: no request, no event with its fields, nobody gave an id',
+      nights
+        ? 'the publication on the intra is still off, and nothing turned it on: no request, no event with its fields'
+        : 'the publication on the intra came with this update and changes nothing: no request, no event with its fields, nobody gave an id',
       Number(intra.rows[0]?.requests) === 0 &&
         Number(intra.rows[0]?.events) === 0 &&
-        Number(idsBefore.rows[0]?.ids) === 0,
+        (nights || Number(idsBefore.rows[0]?.ids) === 0),
       JSON.stringify({ ...intra.rows[0], ids: idsBefore.rows[0]?.ids }),
     );
     const intraList = await page(stack, '/en/events/intra', OLD.owner);
@@ -535,7 +695,7 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
       .filter((name) => name.startsWith('bde-backup-'))
       .sort()
       .pop();
-    const keys = archives
+    const keysFile = archives
       .filter((name) => name.startsWith('bde-secrets-'))
       .sort()
       .pop();
@@ -544,12 +704,12 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
         `INSERT INTO "AuditLog" ("id","actorLogin","action","targetType","targetLabel") VALUES ('upg-after-backup','qa','test.after_backup','Test','written after the backup')`,
       ),
     );
-    if (dump && keys) {
+    if (dump && keysFile) {
       const restored = stack.script(
         'restore.sh',
         join('backups', dump),
         '--secrets',
-        join('backups', keys),
+        join('backups', keysFile),
         '--yes',
       );
       check(
@@ -601,9 +761,88 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
       await db.query(`DELETE FROM "NotificationMention" WHERE "id" = 'upg-mention'`);
     });
 
+    // ---- 4 bis. the server goes on living: a sign-in, a new logo, the next night, an old archive put back -------------------------------
+    if (nights) {
+      const signedIn = await signInWithFortyTwo(stack);
+      const account = await stack.database((db) =>
+        db.query(`SELECT "status"::text AS status, "campus" FROM "User" WHERE "login" = 'alice'`),
+      );
+      check(
+        'somebody signs in with 42 after the update, and their account is made (waiting for approval)',
+        signedIn.ok && account.rows[0]?.status === 'PENDING',
+        `${signedIn.detail} ${JSON.stringify(account.rows[0])}`,
+      );
+      const sent = await sendLogo(stack, 96);
+      check(
+        'the owner sends a new logo, and it is the one shown',
+        sent.ok && sent.path !== oldLogo,
+        sent.detail,
+      );
+
+      const night = await liveNight(stack, prepareNew, CLOCK.nextNight, check);
+      if (night) {
+        const made = readArchive(stack, night);
+        const wrong = problemsOf([made]);
+        check(
+          'the backup of the next night holds the database and the new logo, no key, and matches its manifest',
+          wrong.length === 0 &&
+            'logo.tar' in made.members &&
+            !archiveHolds(stack, night, [keys.auth, keys.settings]) &&
+            made.members['logo.tar']?.sha256 !== oldArchives[0]?.members['logo.tar']?.sha256,
+          wrong.join('; ') || Object.keys(made.members).join(' '),
+        );
+        const status = JSON.parse(
+          stack.compose('exec', '-T', 'app', 'cat', '/auto-backups/.status.json').out,
+        ) as { attempts: { ok: boolean; kind: string; level?: string }[] };
+        const last = status.attempts.at(-1);
+        check(
+          'it was read again in a database of its own, and the history of the old version is still there',
+          last?.ok === true &&
+            last.kind === 'scheduled' &&
+            last.level === 'restored' &&
+            status.attempts.length === 3,
+          JSON.stringify(status.attempts),
+        );
+        check(
+          'the archives of the nights before are still kept',
+          oldArchives.every((archive) => archivesOf(stack).includes(archive.name)),
+          archivesOf(stack).join(', '),
+        );
+      }
+
+      const archive = oldArchives[0]!.name;
+      const restored = stack.script('restore.sh', '--auto', archive, '--yes');
+      const back = restored.ok ? await stack.healthy(180) : null;
+      check(
+        'an archive of the old version, rewritten, is restored by restore.sh --auto',
+        back !== null,
+        restored.ok ? '' : restored.out.slice(-500),
+      );
+      if (back !== null) {
+        const facts = await stack.database(readFacts);
+        const differences = sameCounts(before.counts, facts.counts);
+        const alice = await stack.database((db) =>
+          db.query(`SELECT 1 FROM "User" WHERE "login" = 'alice'`),
+        );
+        check(
+          'the database is the one of that night',
+          differences.length === 0 && alice.rows.length === 0,
+          differences.join('; ') || JSON.stringify(facts.counts),
+        );
+        const path = await logoPath(stack);
+        check('and so is the logo', path === oldLogo && (await logoServed(stack, path, 128)), path);
+        const settings = await page(stack, '/fr/settings', OLD.owner);
+        check(
+          'on its own server nothing is lost: the owner is still signed in and the saved secrets can still be read',
+          settings.status === 200 && !isDenied(settings) && !SECRETS_ALERT.test(settings.body),
+          `${settings.status} ${settings.location ?? ''}`,
+        );
+      }
+    }
+
     // ---- 5. the way back: the copy the platform made, then the old version ------------------------------------------------
-    // The platform keeps a copy of its own when it migrates, which every version does now; 1.1.0's cannot be put back by `--pre-update`.
-    const fromArchive = from === '1.1.0';
+    // The platform keeps a copy of its own when it migrates; 1.1.0's cannot be put back by `--pre-update`, and without a migration there is none.
+    const fromArchive = from === '1.1.0' || !migrates;
     const rolledBack = fromArchive
       ? stack.script('restore.sh', join('backups', backupFile ?? 'missing'), '--no-start', '--yes')
       : stack.script('restore.sh', '--pre-update', '--yes');
@@ -629,7 +868,7 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
     );
 
     run('git', ['checkout', '--detach', '-f', `v${from}`], { cwd: dir });
-    stack.prepare({ mountsConfig: from !== '1.0.0', build: false });
+    prepareOld();
     const again = stack.up({ build: false });
     check(
       `version ${from} starts again on the restored database`,
@@ -653,7 +892,26 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
         );
       }
     }
+
+    // ---- 6. the old version again, on a server that has lived: its archives, without the keys, are still good for it --------------------
+    if (nights && againReady !== null) {
+      const settings = await page(stack, '/fr/settings', OLD.owner);
+      check(
+        `version ${from} still signs the owner in and reads the saved secrets`,
+        settings.status === 200 && !isDenied(settings) && !SECRETS_ALERT.test(settings.body),
+        `${settings.status} ${settings.location ?? ''}`,
+      );
+      const restored = stack.script('restore.sh', '--auto', oldArchives[1]!.name, '--yes');
+      const back = restored.ok ? await stack.healthy(180) : null;
+      const facts = back === null ? null : await stack.database(readFacts);
+      check(
+        `the restore.sh of version ${from} still restores an archive the new version rewrote`,
+        facts !== null && sameCounts(before.counts, facts.counts).length === 0,
+        restored.ok ? JSON.stringify(facts?.counts) : restored.out.slice(-500),
+      );
+    }
   } finally {
+    fortyTwo?.kill();
     stack.down();
     removeWorktree(project, dir);
   }

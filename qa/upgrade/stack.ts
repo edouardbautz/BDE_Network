@@ -27,6 +27,7 @@ auth:
     - 'qa-owner'
   allowedCampuses:
     - 'Paris'
+    - 'Nice'
 modules:
   enabled: [events]
 events:
@@ -57,6 +58,10 @@ export const NOTIFICATION_BOXES = [
   'Event reminder — E-mail',
 ] as const;
 
+/** What the Settings page says when the key that opens the saved secrets was not found (the `.env` of this platform has the 42 secret: it is then taken again from it). */
+export const SECRETS_ALERT =
+  />Les secrets (enregistrés ne peuvent plus être lus|ont été repris depuis \.env)</;
+
 export interface Run {
   ok: boolean;
   out: string;
@@ -78,9 +83,21 @@ export function run(
 
 export const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+export interface PrepareOptions {
+  mountsConfig: boolean;
+  build: boolean;
+  /** More for the application (the backup suite sets the clock of the platform). */
+  app?: { volumes?: string[]; environment?: Record<string, string>; extraHosts?: string[] };
+  /** The image of the `secrets` service (the backup suite plays a file system that refuses the change of owner). */
+  secretsImage?: string;
+}
+
 export class Stack {
   /** The compose files in use, which change with the version the folder is at. */
   private files: string[] = ['docker-compose.yml'];
+
+  /** What the session cookies are signed with: the operator's own, or the one the platform made (read from its volume). */
+  authSecret = AUTH_SECRET;
 
   constructor(
     readonly dir: string,
@@ -106,8 +123,11 @@ export class Stack {
     };
   }
 
-  /** What an operator writes once, and keeps through every update. */
-  writeEnvironment(): void {
+  /**
+   * What an operator writes once, and keeps through every update. `changes` replaces values; an empty one is not written at all (a
+   * platform installed since 1.1.0 has no AUTH_SECRET of its own: the platform makes its keys).
+   */
+  writeEnvironment(changes: Record<string, string> = {}): void {
     writeFileSync(
       join(this.dir, '.env'),
       [
@@ -129,7 +149,13 @@ export class Stack {
         `APP_PORT=${this.port}`,
         'ENABLE_DEV_IMPERSONATION=false',
         '',
-      ].join('\n'),
+      ]
+        .flatMap((line) => {
+          const name = line.split('=')[0] ?? '';
+          if (!(name in changes)) return [line];
+          return changes[name] ? [`${name}=${changes[name]}`] : [];
+        })
+        .join('\n'),
     );
   }
 
@@ -138,14 +164,7 @@ export class Stack {
    * if the file were not theirs), and a file of the QA adds what the guide does not have: the database's port to look at it, and,
    * for the compose files that do not mount the configuration themselves, its mount.
    */
-  prepare(options: {
-    mountsConfig: boolean;
-    build: boolean;
-    /** More for the application (the backup suite sets the clock of the platform). */
-    app?: { volumes?: string[]; environment?: Record<string, string> };
-    /** The image of the `secrets` service (the backup suite plays a file system that refuses the change of owner). */
-    secretsImage?: string;
-  }): void {
+  prepare(options: PrepareOptions): void {
     writeFileSync(join(this.dir, 'bde.config.yml'), CONFIG);
     const lines = [
       'services:',
@@ -158,10 +177,16 @@ export class Stack {
     ];
     if (options.secretsImage) lines.push('  secrets:', `    image: ${options.secretsImage}`);
     const environment = Object.entries(options.app?.environment ?? {});
-    if (volumes.length > 0 || environment.length > 0) {
+    const extraHosts = options.app?.extraHosts ?? [];
+    if (volumes.length > 0 || environment.length > 0 || extraHosts.length > 0) {
       lines.push('  app:');
       if (volumes.length > 0)
         lines.push('    volumes:', ...volumes.map((v) => `      - ${JSON.stringify(v)}`));
+      if (extraHosts.length > 0)
+        lines.push(
+          '    extra_hosts:',
+          ...extraHosts.map((host) => `      - ${JSON.stringify(host)}`),
+        );
       if (environment.length > 0) {
         lines.push(
           '    environment:',

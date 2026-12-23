@@ -16,7 +16,7 @@ import { checkInvariants, describeViolations } from '../invariants';
 import { tableCell } from '../markdown';
 import { forgeSessionCookie, SESSION_COOKIE } from '../personas';
 import { Report } from '../security/core';
-import { PASSWORD, run, sleep, Stack } from '../upgrade/stack';
+import { PASSWORD, run, SECRETS_ALERT, sleep, Stack } from '../upgrade/stack';
 
 /**
  * The nightly backups, played the way an operator lives them: a platform started with `docker compose up -d` (the real compose file,
@@ -190,10 +190,6 @@ async function pageAs(stack: Stack, path: string, secret: string) {
     body: await response.text(),
   };
 }
-
-/** What the Settings page says when the key that opens the saved secrets was not found (the `.env` of this platform has the 42 secret: it is then taken again from it). */
-const SECRETS_ALERT =
-  />Les secrets (enregistrés ne peuvent plus être lus|ont été repris depuis \.env)</;
 
 const shown = (answer: { status: number; location: string | null; body: string }) =>
   answer.status === 200 &&
