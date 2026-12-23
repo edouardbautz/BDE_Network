@@ -153,6 +153,13 @@ backup is lost**: the restore puts the database back in the state of the backup.
 Do them **in this order**. To take the project's latest version again afterwards, go back to your branch
 (`git switch main`).
 
+## Your notifications already customised
+
+The **Notifications** page has changed: a BDE now chooses a **style**, shared by all its messages. If you had changed some messages, the update
+tidies them up by itself at the first start, **without changing what is sent**, and the page says once what was carried over (see
+[If you had already customised your messages](notifications.md#if-you-had-already-customised-your-messages)). There is nothing to do. Going back to
+the previous version gives you your messages as you had written them.
+
 ## History: the events right is split in two
 
 The "Manage events" right became two rights: **Propose events** and **Validate events** (see
