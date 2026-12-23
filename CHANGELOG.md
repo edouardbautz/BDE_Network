@@ -19,6 +19,10 @@ All notable changes to this project are written here, in English. Format based o
 - **The guides follow the new Notifications page**, in French and in English: the setup in five minutes, the style, who can do what, and what becomes of messages customised before. The screenshots are taken again.
 - **The update from 1.6.1 is played by the update suite**, by a BDE that had customised its messages, with the way back.
 
+### Fixed
+
+- **A passing message no longer covers the Save button** of the bar of unsaved changes: it slid in front of it when it came, and stayed on it at the end of the page.
+
 ## [1.6.1] - 2026-12-23
 
 ### Security
