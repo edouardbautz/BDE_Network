@@ -61,7 +61,7 @@ test.describe('an owner', () => {
         'src',
         /^blob:/,
       );
-      await region.getByRole('button', { name: 'Save the logo' }).click();
+      await page.getByRole('button', { name: 'Save', exact: true }).click();
       await expect(region.getByText("Your BDE's logo")).toBeVisible();
 
       // The address of the image is the platform's own, and the browser really draws it (128 pixels wide).
@@ -114,7 +114,7 @@ test.describe('an owner', () => {
       buffer: Buffer.from('<html><script>alert(1)</script></html>'),
     });
     // The platform reads the bytes, not the name: a page called logo.png is not a PNG.
-    await region.getByRole('button', { name: 'Save the logo' }).click();
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(region.getByText(/Format not accepted/)).toBeVisible();
     // And nothing was stored: the default logo is still the one in use.
     await page.reload();

@@ -1,10 +1,9 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
 import { Card, CardContent } from '@/components/ui/card';
 import * as settingsActions from '@/app/[locale]/(app)/settings/actions';
+import { UnsavedSections } from '@/components/unsaved-sections';
 import { FrameModeContext, type StepApi } from '@/components/setup/api';
 import { StepAddress } from '@/components/setup/step-address';
 import { StepCampuses } from '@/components/setup/step-campuses';
@@ -21,7 +20,7 @@ import { UpdatesSection } from './updates-section';
 
 const api: StepApi = settingsActions;
 
-/** The forms are the installer's, in "section" mode: their own Save button, nothing takes the focus. */
+/** The forms are the installer's, in "section" mode: no button of their own, nothing takes the focus. */
 const noop = () => undefined;
 const run = <T,>(promise: Promise<T>): Promise<T> => promise;
 
@@ -34,8 +33,8 @@ function Panel({ children }: { children: ReactNode }) {
 }
 
 /**
- * Every section of the settings page. Each saves on its own and says so (the page reloads its data behind): there
- * is no big "save" at the bottom that could overwrite a section somebody else has just changed.
+ * Every section of the settings page, with one bar that says what is not saved and saves it. Each section still goes through its own action,
+ * and only if it changed here: nothing overwrites a section somebody else has just changed.
  */
 export function SettingsPanels({
   view,
@@ -46,13 +45,11 @@ export function SettingsPanels({
   extras: SettingsExtras;
   actorLogin: string;
 }) {
-  const t = useTranslations('settings');
-  const saved = () => void toast.success(t('saved'));
-  const common = { api, view, run, onNext: saved, onSaved: noop };
+  const common = { api, view, run, onNext: noop, onSaved: noop };
 
   return (
     <FrameModeContext.Provider value="section">
-      <div className="flex flex-col gap-6">
+      <UnsavedSections>
         <Panel>
           <StepIdentity {...common} />
         </Panel>
@@ -86,7 +83,7 @@ export function SettingsPanels({
         <Panel>
           <UpdatesSection check={extras.updates.check} />
         </Panel>
-      </div>
+      </UnsavedSections>
     </FrameModeContext.Provider>
   );
 }

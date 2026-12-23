@@ -22,21 +22,31 @@ export function StepModules({
   const [failure, setFailure] = useState<ActionFailure | null>(null);
   const [pending, start] = useTransition();
 
-  function submit() {
-    start(async () => {
-      const result = await run(api.saveModules({ events }));
-      if (!result.ok) return setFailure(result);
-      setFailure(null);
-      onSaved({ events });
-      onNext();
-    });
+  async function save(): Promise<boolean> {
+    const result = await run(api.saveModules({ events }));
+    if (!result.ok) {
+      setFailure(result);
+      return false;
+    }
+    setFailure(null);
+    onSaved({ events });
+    onNext();
+    return true;
   }
+
+  const changes = events !== view.events ? 1 : 0;
 
   return (
     <StepFrame
       title={t('title')}
       description={t('description')}
-      onSubmit={submit}
+      onSubmit={() =>
+        start(async () => {
+          await save();
+        })
+      }
+      save={save}
+      changes={changes}
       onBack={onBack}
       pending={pending}
       failure={failure}

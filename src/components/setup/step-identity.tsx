@@ -33,27 +33,36 @@ export function StepIdentity({
   const [failure, setFailure] = useState<ActionFailure | null>(null);
   const [pending, start] = useTransition();
 
-  function submit() {
-    start(async () => {
-      const result = await run(
-        api.saveIdentity({
-          name,
-          accentColor: color,
-          messageLocale: locale,
-          contactEmail: contact,
-        }),
-      );
-      if (!result.ok) return setFailure(result);
-      setFailure(null);
-      onSaved({
-        name: name.trim(),
+  async function save(): Promise<boolean> {
+    const result = await run(
+      api.saveIdentity({
+        name,
         accentColor: color,
         messageLocale: locale,
-        contactEmail: contact.trim(),
-      });
-      onNext();
+        contactEmail: contact,
+      }),
+    );
+    if (!result.ok) {
+      setFailure(result);
+      return false;
+    }
+    setFailure(null);
+    onSaved({
+      name: name.trim(),
+      accentColor: color,
+      messageLocale: locale,
+      contactEmail: contact.trim(),
     });
+    onNext();
+    return true;
   }
+
+  const changes = [
+    name.trim() !== view.name,
+    color.toLowerCase() !== view.accentColor.toLowerCase(),
+    locale !== view.messageLocale,
+    contact.trim() !== view.contactEmail,
+  ].filter(Boolean).length;
 
   const colorValid = /^#[0-9a-f]{6}$/i.test(color);
 
@@ -61,7 +70,13 @@ export function StepIdentity({
     <StepFrame
       title={t('title')}
       description={t('description')}
-      onSubmit={submit}
+      onSubmit={() =>
+        start(async () => {
+          await save();
+        })
+      }
+      save={save}
+      changes={changes}
       pending={pending}
       failure={failure}
     >

@@ -15,8 +15,8 @@ const aDayAhead = (days: number) =>
 /** The page of an event that was just created (`new` would match a looser pattern: the form's own address). */
 const EVENT_PAGE = /\/en\/events\/(?!new)[^/?]+$/;
 
-/** The form of the events section of the settings page (the one with the hour of the reminder). */
-const eventsForm = (page: Page) => page.locator('form', { has: page.getByLabel('Reminder hour') });
+/** The bar of what is not saved, on the settings page. */
+const saveBar = (page: Page) => page.getByRole('region', { name: 'Unsaved changes' });
 
 async function setPublication(page: Page, on: boolean) {
   await page.goto('/en/settings');
@@ -25,7 +25,7 @@ async function setPublication(page: Page, on: boolean) {
   await atRest(page);
   if ((await toggle.getAttribute('aria-checked')) === String(on)) return;
   await toggle.click();
-  await eventsForm(page).getByRole('button', { name: 'Save' }).click();
+  await saveBar(page).getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Saved', { exact: true })).toBeVisible();
   await atRest(page);
 }

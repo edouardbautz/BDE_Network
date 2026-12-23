@@ -41,21 +41,32 @@ export function StepAddress({
   const notice =
     checked.ok && browserOrigin ? addressNotice(checked.value.url, browserOrigin) : null;
 
-  function submit() {
-    start(async () => {
-      const result = await run(api.saveAddress({ address, acceptInsecure: accepted }));
-      if (!result.ok) return setFailure(result);
-      setFailure(null);
-      onSaved({ addressUrl: result.url });
-      onNext();
-    });
+  async function save(): Promise<boolean> {
+    const result = await run(api.saveAddress({ address, acceptInsecure: accepted }));
+    if (!result.ok) {
+      setFailure(result);
+      return false;
+    }
+    setFailure(null);
+    setAddress(result.url); // as it is written: a final slash is gone
+    onSaved({ addressUrl: result.url });
+    onNext();
+    return true;
   }
+
+  const changes = address.trim() !== view.addressUrl ? 1 : 0;
 
   return (
     <StepFrame
       title={t('title')}
       description={t('description')}
-      onSubmit={submit}
+      onSubmit={() =>
+        start(async () => {
+          await save();
+        })
+      }
+      save={save}
+      changes={changes}
       onBack={onBack}
       pending={pending}
       failure={failure}

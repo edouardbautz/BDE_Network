@@ -131,7 +131,7 @@ modifié ni supprimé depuis l'interface.
 ### Les réglages de la plateforme (propriétaires)
 
 **Paramètres** regroupe tout ce que l'installateur a demandé, plus le logo, les catégories d'événements et l'heure du
-rappel. Chaque section a son bouton **Enregistrer** et s'applique tout de suite. Voir
+rappel. Une barre dit ce qui n'est pas encore enregistré ; une fois enregistré, un changement s'applique tout de suite. Voir
 [Configuration](configuration.md#la-page-paramètres).
 
 ## Les événements

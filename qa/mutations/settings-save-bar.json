@@ -1,0 +1,79 @@
+[
+  [
+    "bar: a section that is refused stops the others",
+    "src/components/unsaved-sections.tsx",
+    "        else failed += 1;",
+    "        else {\n          failed += 1;\n          break;\n        }",
+    ["src/components/settings/settings-ui.test.tsx"]
+  ],
+  [
+    "bar: a refusal is announced as saved",
+    "src/components/unsaved-sections.tsx",
+    "if (failed > 0) setRefused((count) => count + 1);\n      else if (saved > 0)",
+    "if (failed > 0) setRefused((count) => count + 1);\n      if (saved > 0)",
+    ["src/components/settings/settings-ui.test.tsx"]
+  ],
+  [
+    "bar: the refused field is not given the focus",
+    "src/components/unsaved-sections.tsx",
+    "if (field) field.focus();",
+    "if (field) return;",
+    ["src/components/settings/settings-ui.test.tsx"]
+  ],
+  [
+    "bar: Cancel keeps what was typed",
+    "src/components/unsaved-sections.tsx",
+    "setGeneration((value) => value + 1)",
+    "undefined",
+    ["src/components/settings/settings-ui.test.tsx"]
+  ],
+  [
+    "bar: a server that does not answer is said to nobody",
+    "src/components/unsaved-sections.tsx",
+    "      toast.error(t('failed'));\n",
+    "",
+    ["src/components/settings/settings-ui.test.tsx"]
+  ],
+  [
+    "bar: every section is saved, changed or not",
+    "src/components/unsaved-sections.tsx",
+    "for (const title of titles)",
+    "for (const title of saves.current.keys())",
+    ["src/components/settings/settings-ui.test.tsx"]
+  ],
+  [
+    "identity: a space at the end is a change",
+    "src/components/setup/step-identity.tsx",
+    "name.trim() !== view.name",
+    "name !== view.name",
+    ["src/components/settings/settings-ui.test.tsx"]
+  ],
+  [
+    "42: the secret stays typed once it is saved",
+    "src/components/setup/step-fortytwo.tsx",
+    "if (mode === 'section') setClientSecret('');",
+    "",
+    ["src/components/settings/settings-ui.test.tsx"]
+  ],
+  [
+    "address: what was typed stays different from what is saved",
+    "src/components/setup/step-address.tsx",
+    "setAddress(result.url);",
+    "",
+    ["src/components/settings/settings-ui.test.tsx"]
+  ],
+  [
+    "events: categories go without a confirmation",
+    "src/components/settings/events-section.tsx",
+    "if (removed.length === 0) return send();",
+    "if (removed.length >= 0) return send();",
+    ["src/components/settings/branding-ui.test.tsx"]
+  ],
+  [
+    "events: a cancelled confirmation leaves the bar busy",
+    "src/components/settings/events-section.tsx",
+    "onCancel={() => waiting.current?.answer(false)}",
+    "onCancel={() => undefined}",
+    ["src/components/settings/branding-ui.test.tsx"]
+  ]
+]

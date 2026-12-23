@@ -126,8 +126,8 @@ deleted from the interface.
 
 ### The platform's settings (owners)
 
-**Settings** gathers everything the installer asked, plus the logo, the event categories and the reminder hour. Each
-section has its own **Save** button and applies at once. See [Configuration](configuration.md#the-settings-page).
+**Settings** gathers everything the installer asked, plus the logo, the event categories and the reminder hour. A
+bar says what is not saved yet; once saved, a change applies at once. See [Configuration](configuration.md#the-settings-page).
 
 ## Events
 

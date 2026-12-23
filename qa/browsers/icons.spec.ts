@@ -162,7 +162,7 @@ test.describe('the icon and the preview of a link', () => {
         mimeType: 'image/png',
         buffer: solidPng(300, [15, 118, 110]),
       });
-      await region.getByRole('button', { name: 'Save the logo' }).click();
+      await page.getByRole('button', { name: 'Save', exact: true }).click();
       await expect(region.getByText("Your BDE's logo")).toBeVisible();
 
       // the very next page says it: icons of the BDE's own logo, their address carrying its version (so no cache keeps the old one)

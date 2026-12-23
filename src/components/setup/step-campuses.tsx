@@ -81,25 +81,39 @@ export function StepCampuses({
     if (main === name) setMain(rest[0] ?? '');
   }
 
-  function submit() {
-    start(async () => {
-      const campuses = allowAll ? [] : selected;
-      const result = await run(api.saveCampuses({ campuses, mainCampus: main, timezone }));
-      if (!result.ok) return setFailure(result);
-      setFailure(null);
-      onSaved({ campuses, mainCampus: main, timezone });
-      onNext();
-    });
+  async function save(): Promise<boolean> {
+    const campuses = allowAll ? [] : selected;
+    const result = await run(api.saveCampuses({ campuses, mainCampus: main, timezone }));
+    if (!result.ok) {
+      setFailure(result);
+      return false;
+    }
+    setFailure(null);
+    onSaved({ campuses, mainCampus: main, timezone });
+    onNext();
+    return true;
   }
 
   const mainChoices = allowAll ? (options?.map((campus) => campus.name) ?? []) : selected;
   const loading = options === undefined;
+  const chosen = allowAll ? [] : selected;
+  const changes = [
+    JSON.stringify([...chosen].sort()) !== JSON.stringify([...view.campuses].sort()),
+    main !== view.mainCampus,
+    timezone !== (view.timezone || DEFAULT_TIMEZONE),
+  ].filter(Boolean).length;
 
   return (
     <StepFrame
       title={t('title')}
       description={t('description')}
-      onSubmit={submit}
+      onSubmit={() =>
+        start(async () => {
+          await save();
+        })
+      }
+      save={save}
+      changes={changes}
       onBack={onBack}
       pending={pending}
       failure={failure}

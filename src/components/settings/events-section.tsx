@@ -1,13 +1,13 @@
 'use client';
 
 import { DEFAULT_ACCENT } from '@/config/schema';
-import { useRef, useState, useTransition } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Plus, Send, Undo2, X } from 'lucide-react';
-import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
+import { UnsavedBadge, useUnsavedSection } from '@/components/unsaved-sections';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { NativeSelect } from '@/components/events/field-styles';
 import { Field, fieldError, useFailureText } from '@/components/setup/fields';
@@ -37,8 +37,6 @@ interface Row {
  */
 export function EventsSection({ settings }: { settings: EventsSettingsView }) {
   const t = useTranslations('settings.events');
-  const tSaved = useTranslations('settings');
-  const tNav = useTranslations('setup.nav');
   const text = useFailureText();
   const nextId = useRef(settings.categories.length);
   const [rows, setRows] = useState<Row[]>(() =>
@@ -48,7 +46,10 @@ export function EventsSection({ settings }: { settings: EventsSettingsView }) {
   const [intra, setIntra] = useState(settings.intraPublication);
   const [failure, setFailure] = useState<ActionFailure | null>(null);
   const [confirming, setConfirming] = useState(false);
-  const [pending, start] = useTransition();
+  // what the save of the page waits for while the dialog asks about the categories that go
+  const waiting = useRef<{ answer: (saved: boolean) => void; fail: (error: unknown) => void }>(
+    null,
+  );
 
   const active = rows.filter((row) => !row.removed);
   const removed = rows.filter((row) => row.removed && row.key !== undefined);
@@ -69,38 +70,51 @@ export function EventsSection({ settings }: { settings: EventsSettingsView }) {
     else update(row.id, { removed: true, target: keptKeys.find((r) => r.id !== row.id)?.key });
   }
 
-  function save() {
-    start(async () => {
-      const reassign: Record<string, string> = {};
-      for (const row of removed) {
-        const target = row.target ?? keptKeys[0]?.key;
-        if (row.key && used(row) > 0 && target) reassign[row.key] = target;
-      }
-      const result = await saveEvents({
-        categories: active.map(({ key, label, color }) => ({ key, label, color })),
-        reminderHour: Number(hour),
-        intraPublication: intra,
-        reassign,
-      });
-      if (!result.ok) return setFailure(result);
-      setFailure(null);
-      toast.success(tSaved('saved'));
+  async function send(): Promise<boolean> {
+    const reassign: Record<string, string> = {};
+    for (const row of removed) {
+      const target = row.target ?? keptKeys[0]?.key;
+      if (row.key && used(row) > 0 && target) reassign[row.key] = target;
+    }
+    const result = await saveEvents({
+      categories: active.map(({ key, label, color }) => ({ key, label, color })),
+      reminderHour: Number(hour),
+      intraPublication: intra,
+      reassign,
+    });
+    setFailure(result.ok ? null : result);
+    return result.ok;
+  }
+
+  function save(): Promise<boolean> {
+    if (removed.length === 0) return send();
+    setConfirming(true);
+    return new Promise((answer, fail) => {
+      waiting.current = { answer, fail };
     });
   }
 
-  function submit() {
-    if (removed.length > 0) setConfirming(true);
-    else save();
-  }
+  const changes =
+    removed.length +
+    active.filter((row) => {
+      const before = settings.categories.find((one) => one.key === row.key);
+      return !before || before.label !== row.label.trim() || before.color !== row.color;
+    }).length +
+    (Number(hour) !== settings.reminderHour ? 1 : 0) +
+    (intra !== settings.intraPublication ? 1 : 0);
+  const page = useUnsavedSection(t('title'), changes, save);
 
   const movedEvents = removed.reduce((sum, row) => sum + used(row), 0);
 
   return (
     <section aria-labelledby="settings-events" className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 id="settings-events" className="text-title-3">
-          {t('title')}
-        </h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="settings-events" className="text-title-3">
+            {t('title')}
+          </h2>
+          <UnsavedBadge changes={changes} />
+        </div>
         <p className="text-muted-foreground text-body">{t('description')}</p>
       </div>
 
@@ -108,7 +122,7 @@ export function EventsSection({ settings }: { settings: EventsSettingsView }) {
         className="flex flex-col gap-6"
         onSubmit={(event) => {
           event.preventDefault();
-          if (!pending) submit();
+          page?.saveAll();
         }}
         noValidate
       >
@@ -256,12 +270,6 @@ export function EventsSection({ settings }: { settings: EventsSettingsView }) {
             {text(failure)}
           </p>
         )}
-
-        <div className="flex justify-end">
-          <Button type="submit" disabled={pending}>
-            {pending ? tNav('saving') : tNav('save')}
-          </Button>
-        </div>
       </form>
 
       <ConfirmDialog
@@ -274,7 +282,8 @@ export function EventsSection({ settings }: { settings: EventsSettingsView }) {
             : t('removeBodyUnused', { count: removed.length })
         }
         confirmLabel={t('removeConfirm')}
-        onConfirm={save}
+        onCancel={() => waiting.current?.answer(false)}
+        onConfirm={() => send().then(waiting.current?.answer, waiting.current?.fail)}
       />
     </section>
   );
