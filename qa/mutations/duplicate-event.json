@@ -1,0 +1,86 @@
+[
+  [
+    "duplicate: a date that is not published can be copied by anybody",
+    "src/lib/events/duplicate.ts",
+    "return seesUnpublished ? dates : dates.filter((date) => date.status === 'CONFIRMED');",
+    "return dates;",
+    ["src/lib/events/duplicate.test.ts"]
+  ],
+  [
+    "duplicate: the author no longer sees their own draft dates",
+    "src/lib/events/duplicate.ts",
+    "(visibility.ownLogin !== undefined && visibility.ownLogin === event.authorLogin)",
+    "false",
+    ["src/lib/events/duplicate.test.ts"]
+  ],
+  [
+    "duplicate: a member who left is copied",
+    "src/lib/events/duplicate.ts",
+    ".filter((login) => offered.memberLogins.includes(login))",
+    "",
+    ["src/lib/events/duplicate.test.ts"]
+  ],
+  [
+    "duplicate: a category that no longer exists is copied",
+    "src/lib/events/duplicate.ts",
+    "offered.categoryKeys.includes(date.categoryKey)",
+    "true",
+    ["src/lib/events/duplicate.test.ts"]
+  ],
+  [
+    "duplicate: anything is an id",
+    "src/lib/events/duplicate.ts",
+    "typeof id === 'string' && ID.test(id)",
+    "typeof id === 'string'",
+    ["src/lib/events/duplicate.test.ts"]
+  ],
+  [
+    "duplicate: the date is guessed",
+    "src/lib/events/duplicate.ts",
+    "    startsAt: '',",
+    "    startsAt: '2026-01-01T18:00',",
+    ["src/lib/events/duplicate.test.ts"]
+  ],
+  [
+    "duplicate: an event nobody may see opens an empty form",
+    "src/app/[locale]/(app)/events/new/page.tsx",
+    "  if (from !== '' && !copied) {",
+    "  if (false) {",
+    ["src/app/[locale]/(app)/events/pages.test.tsx"]
+  ],
+  [
+    "duplicate: every event is read as if by a validator",
+    "src/app/[locale]/(app)/events/new/page.tsx",
+    "await getVisibleEvent(from, visibility)",
+    "await getVisibleEvent(from, { includeDrafts: true })",
+    ["src/app/[locale]/(app)/events/pages.test.tsx"]
+  ],
+  [
+    "duplicate: the button is shown to a member who only reads",
+    "src/app/[locale]/(app)/events/[id]/page.tsx",
+    "            {access.canCreate && (\n              // A courtesy",
+    "            {true && (\n              // A courtesy",
+    ["src/app/[locale]/(app)/events/pages.test.tsx"]
+  ],
+  [
+    "duplicate: the audit log names a source the person may not see",
+    "src/app/[locale]/(app)/events/actions.ts",
+    "await getVisibleEvent(id, draftVisibility(access))",
+    "await getVisibleEvent(id, { includeDrafts: true })",
+    ["src/app/[locale]/(app)/events/actions.test.ts"]
+  ],
+  [
+    "duplicate: the audit log does not say the source",
+    "src/app/[locale]/(app)/events/actions.ts",
+    "        ...origin,\n",
+    "",
+    ["src/app/[locale]/(app)/events/actions.test.ts"]
+  ],
+  [
+    "duplicate: the end typed by hand is overwritten",
+    "src/components/events/event-form.tsx",
+    "setEndFollows(false);",
+    "",
+    ["src/components/events/event-form.test.tsx"]
+  ]
+]

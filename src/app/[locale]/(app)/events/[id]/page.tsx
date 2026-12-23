@@ -3,6 +3,7 @@ import {
   CircleCheck,
   CircleX,
   Clock,
+  Copy,
   FileText,
   MapPin,
   Pencil,
@@ -31,6 +32,7 @@ import { Link } from '@/i18n/navigation';
 import { getEventsAccess, getIntraAccess } from '@/lib/events/access';
 import { chatNames, confirmationNotice } from '@/lib/events/confirmation-notice';
 import { resolveCategory } from '@/lib/events/categories';
+import { readableDates } from '@/lib/events/duplicate';
 import { formatDateTimeRange, formatLongDate, formatTimeRange } from '@/lib/events/format';
 import { intraOf } from '@/lib/events/intra';
 import { intraPublicationEnabled } from '@/lib/events/intra-config';
@@ -123,10 +125,7 @@ export default async function EventDetailPage({
   const allDates = resolveOccurrences(event, timeZone);
   // A reader who cannot see what is not published (a draft, a proposal) sees the dates that are confirmed, and
   // none of the others; a validator sees all, and an author their own event.
-  const seesUnpublished =
-    visibility.includeDrafts ||
-    (visibility.ownLogin !== undefined && visibility.ownLogin === event.authorLogin);
-  const occurrences = seesUnpublished ? allDates : allDates.filter((o) => o.status === 'CONFIRMED');
+  const occurrences = readableDates(event, visibility, timeZone);
 
   // What this person may do to the event, decided by the rules of the circuit (lib/events/review.ts).
   const actor = reviewActorOf(access);
@@ -242,6 +241,24 @@ export default async function EventDetailPage({
               >
                 <Pencil data-icon="inline-start" />
                 {t('detail.edit')}
+              </Button>
+            )}
+            {access.canCreate && (
+              // A courtesy, like the "+" of the calendar: the form and the action check the right again.
+              <Button
+                variant="secondary"
+                size="sm"
+                render={
+                  <Link
+                    href={{
+                      pathname: '/events/new',
+                      query: { from: event.id, ...(isSeries ? { occ: occurrence } : {}) },
+                    }}
+                  />
+                }
+              >
+                <Copy data-icon="inline-start" />
+                {t('detail.duplicate')}
               </Button>
             )}
             {isProposerOnly && mayEdit && shown.status === 'DRAFT' && (

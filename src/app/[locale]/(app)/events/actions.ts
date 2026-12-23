@@ -22,6 +22,7 @@ import {
   type EventFormErrors,
   type RawEventInput,
 } from '@/lib/events/input';
+import { sourceIdOf } from '@/lib/events/duplicate';
 import { eventInclude } from '@/lib/events/include';
 import { intraColumns, intraOf } from '@/lib/events/intra';
 import { intraPublicationEnabled } from '@/lib/events/intra-config';
@@ -41,6 +42,7 @@ import {
   notifyEventRefused,
   notifyOccurrenceConfirmed,
 } from '@/lib/events/notifications';
+import { getVisibleEvent } from '@/lib/events/queries';
 import { isOccurrenceStart } from '@/lib/events/recurrence';
 import { isRepeating, readRepeatRule } from '@/lib/events/repeat';
 import { repeatColumn } from '@/lib/events/repeat-column';
@@ -50,6 +52,7 @@ import {
   canCreateWithStatus,
   canDeleteEvent,
   canEditEvent,
+  draftVisibility,
   parseRefusalComment,
   reviewActorOf,
   statusMove,
@@ -288,6 +291,18 @@ async function assertMayEdit(
   }
 }
 
+/** The event a new one was duplicated from, for the audit log: only one the person may see (the form says which, and what a form says
+ * is not trusted). One that was deleted meanwhile, or that they cannot see, is simply not written: it changes nothing to the copy. */
+async function duplicatedFrom(
+  access: EventsAccess,
+  formData: FormData,
+): Promise<Record<string, Prisma.InputJsonValue>> {
+  const id = sourceIdOf(formData.get('duplicatedFrom'));
+  if (!id) return {};
+  const source = await getVisibleEvent(id, draftVisibility(access));
+  return source ? { duplicatedFrom: { id: source.id, title: source.title } } : {};
+}
+
 /** Resolves the requested logins to approved accounts, or null if any is unknown. */
 async function resolveAssignees(logins: string[]) {
   if (logins.length === 0) return [];
@@ -322,6 +337,7 @@ export async function createEvent(
 
   const data = toEventRow(parsed.data);
   const { user } = access.session;
+  const origin = await duplicatedFrom(access, formData);
 
   const { created: event, intra: intraOutcomes } = await prisma.$transaction(async (tx) => {
     const created = await tx.event.create({
@@ -347,6 +363,7 @@ export async function createEvent(
       {
         status: created.status,
         recurrence: readRepeatRule(created.repeat)?.freq ?? 'NONE',
+        ...origin,
         ...intraAuditFields(intra),
       },
       tx,

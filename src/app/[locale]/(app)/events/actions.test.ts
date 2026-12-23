@@ -393,6 +393,53 @@ describe('createEvent', () => {
   });
 });
 
+describe('createEvent from another event', () => {
+  const auditOf = () => vi.mocked(logAuditEvent).mock.calls[0]?.[0].metadata;
+
+  beforeEach(() => {
+    vi.mocked(prisma.event.create).mockResolvedValue({ ...storedEvent, id: 'copy' } as never);
+  });
+
+  it('writes in the audit log which event it was copied from, and tells nobody', async () => {
+    setup({ who: EVENT_VALIDATOR });
+    await expect(createEvent({}, form({ duplicatedFrom: 'evt1' }))).rejects.toThrow(
+      new RedirectSignal('/events/copy'),
+    );
+    expect(auditOf()).toMatchObject({
+      status: 'DRAFT',
+      duplicatedFrom: { id: 'evt1', title: 'Soirée de rentrée' },
+    });
+    await runAfterCallbacks();
+    expect(notifyEventConfirmed).not.toHaveBeenCalled();
+    expect(notifyEventProposed).not.toHaveBeenCalled();
+  });
+
+  it('does not write an event the person may not see', async () => {
+    // Somebody else's draft: a proposer cannot tell it exists, and the entry must not either.
+    setup({ who: EVENT_PROPOSER });
+    await expect(createEvent({}, form({ duplicatedFrom: 'evt1' }))).rejects.toThrow(RedirectSignal);
+    expect(auditOf()).not.toHaveProperty('duplicatedFrom');
+  });
+
+  it.each([
+    ['deleted meanwhile', 'gone'],
+    ['not an id', "x' OR 1=1 --"],
+  ])('creates the event all the same when the source is %s', async (_label, duplicatedFrom) => {
+    setup({ who: EVENT_VALIDATOR });
+    vi.mocked(prisma.event.findUnique).mockResolvedValue(null);
+    await expect(createEvent({}, form({ duplicatedFrom }))).rejects.toThrow(RedirectSignal);
+    expect(auditOf()).not.toHaveProperty('duplicatedFrom');
+  });
+
+  it('gives no more rights than creating: a proposer cannot publish a copy', async () => {
+    setup({ who: EVENT_PROPOSER });
+    await expect(
+      createEvent({}, form({ duplicatedFrom: 'evt1', status: 'CONFIRMED' })),
+    ).rejects.toThrow('Forbidden');
+    expectNothingHappened();
+  });
+});
+
 describe('deleteEvent and setEventStatus', () => {
   beforeEach(() => setup({ who: EVENT_VALIDATOR }));
 

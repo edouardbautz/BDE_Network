@@ -400,6 +400,13 @@ export const CASES: readonly ActionCase[] = [
   },
   {
     action: 'events.createEvent',
+    label: 'duplicate a published event',
+    effect: ['Event', 'AuditLog'],
+    allowed: mayPropose,
+    args: () => [{}, eventForm({ duplicatedFrom: events.confirmed })],
+  },
+  {
+    action: 'events.createEvent',
     label: 'create a published event',
     effect: ['Event', 'AuditLog'],
     // Publishing is for those who validate: a proposer asking for it by crafting the request is refused.

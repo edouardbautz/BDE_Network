@@ -62,6 +62,21 @@ address.
   makes it visible to every member and triggers the confirmation notification. Those who can only propose choose
   between a draft and **awaiting validation**, see [below](#proposing-and-validating-events).
 
+### Duplicating an event
+
+To hold the same event again, open it and press **Duplicate**. The form of a new event opens, filled in with its title,
+description, location, category, members in charge and, when the platform publishes on the intra, the fields of the intra.
+
+- **The date is yours to choose**: it is left empty on purpose. The end follows the start you choose, with the duration of the
+  original, until you change it.
+- **It is a new event like any other**: a draft for those who validate events, a proposal for those who only propose. The members
+  are told nothing before it is confirmed, and the original does not change.
+- **From a series**, the date you are looking at is copied, with what it has of its own, as a **single event**. The repetition is
+  not copied; choose one in the form if you want one.
+- A member in charge who has left, or a category that no longer exists, is not copied.
+
+The button is there for those who can create events.
+
 ### Required fields
 
 Six fields are required, marked with a `*`: **title, start, end, location, description and category**. For a series,
@@ -495,7 +510,7 @@ reminder shows the time, place and members in charge of that date.
 
 ## Audit log
 
-Owners see there the creation, the edit (with the list of fields changed), the deletion, the status change, the
+Owners see there the creation (and, for a copy, the event it was duplicated from), the edit (with the list of fields changed), the deletion, the status change, the
 **proposal** (`event.propose`), its **withdrawal**, its **validation** and its **refusal** (with the comment), the
 cancelation and restoration of a date, and the actions on the BDE link (never the link itself). For a series, every
 entry says whether the action was for **one date** or for **this date and the following**, and which date (for

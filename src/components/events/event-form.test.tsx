@@ -48,6 +48,56 @@ const complete: RawEventInput = {
 
 const action = vi.fn(async (): Promise<EventFormState> => ({}));
 
+describe('a copy of another event', () => {
+  const start = () => document.querySelector<HTMLInputElement>('#startsAt')!;
+  const end = () => document.querySelector<HTMLInputElement>('#endsAt')!;
+  const renderCopy = () =>
+    render(
+      <EventForm
+        action={action}
+        initial={{ ...complete, startsAt: '', endsAt: '' }}
+        duplicate={{ id: 'evt1', durationMs: 3 * 3_600_000 }}
+        categories={categories}
+        members={members}
+        timeZone="Europe/Paris"
+        submitLabel="create"
+        cancelHref="/events/evt1"
+        statusChoices={['DRAFT', 'CONFIRMED']}
+        isEditing={false}
+        intra={false}
+      />,
+    );
+
+  it('cannot be sent before a date is chosen', () => {
+    action.mockClear();
+    renderCopy();
+    fireEvent.click(screen.getByRole('button', { name: 'create' }));
+    expect(start()).toHaveAttribute('aria-invalid', 'true');
+    expect(action).not.toHaveBeenCalled();
+  });
+
+  it('gives the end the duration of the original, until somebody types an end', () => {
+    renderCopy();
+    fireEvent.change(start(), { target: { value: '2026-11-07T20:00' } });
+    expect(end().value).toBe('2026-11-07T23:00');
+    fireEvent.change(start(), { target: { value: '2026-11-14T22:30' } });
+    expect(end().value).toBe('2026-11-15T01:30');
+    fireEvent.change(end(), { target: { value: '2026-11-15T03:00' } });
+    fireEvent.change(start(), { target: { value: '2026-11-14T21:00' } });
+    expect(end().value).toBe('2026-11-15T03:00');
+  });
+
+  it('says which event it comes from; a new event says nothing', () => {
+    renderCopy();
+    expect(document.querySelector('[name=duplicatedFrom]')).toHaveValue('evt1');
+    cleanup();
+    renderForm(complete);
+    expect(document.querySelector('[name=duplicatedFrom]')).toBeNull();
+    fireEvent.change(start(), { target: { value: '2026-11-07T20:00' } });
+    expect(end().value).toBe(complete.endsAt);
+  });
+});
+
 function renderForm(
   initial: RawEventInput,
   statusChoices: ComponentProps<typeof EventForm>['statusChoices'] = ['DRAFT', 'CONFIRMED'],

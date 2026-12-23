@@ -28,6 +28,7 @@ import {
   type EventFormField,
   type RawEventInput,
 } from '@/lib/events/input';
+import { endAfter } from '@/lib/events/time';
 import { DescriptionField } from './description-field';
 import { NativeSelect } from './field-styles';
 import { IntraFields } from './intra-fields';
@@ -71,6 +72,9 @@ interface EventFormProps {
   isEditing: boolean;
   /** Editing one date of a series (absent for an event that does not repeat). */
   series?: SeriesEditing;
+  /** The new event starts from another one: its id (written in the audit log) and how long it lasts, so that the end follows the date
+   * chosen until somebody types an end of their own. */
+  duplicate?: { id: string; durationMs: number };
   /** The platform publishes the events on the intra: the form asks for the fields of the intra's form. */
   intra: boolean;
 }
@@ -140,6 +144,7 @@ export function EventForm({
   statusChoices,
   isEditing,
   series,
+  duplicate,
   intra,
 }: EventFormProps) {
   const t = useTranslations('events');
@@ -149,6 +154,7 @@ export function EventForm({
   // The first date and the end typed: the repeat choices are worded from them.
   const [startsAt, setStartsAt] = useState(values.startsAt);
   const [endsAt, setEndsAt] = useState(values.endsAt);
+  const [endFollows, setEndFollows] = useState(duplicate !== undefined);
   // Errors found in the browser before sending; null until a first failed attempt.
   const [clientErrors, setClientErrors] = useState<EventFormErrors | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -239,6 +245,8 @@ export function EventForm({
         </>
       )}
 
+      {duplicate && <input type="hidden" name="duplicatedFrom" value={duplicate.id} />}
+
       {state.formError && (
         <Alert variant="destructive">
           <AlertDescription>{t(`form.formErrors.${state.formError}`)}</AlertDescription>
@@ -313,7 +321,12 @@ export function EventForm({
               name="startsAt"
               type="datetime-local"
               value={startsAt}
-              onChange={(event) => setStartsAt(event.target.value)}
+              onChange={(event) => {
+                setStartsAt(event.target.value);
+                if (duplicate && endFollows) {
+                  setEndsAt(endAfter(event.target.value, duplicate.durationMs, timeZone));
+                }
+              }}
               {...field('startsAt', true)}
             />
             {fieldError('startsAt')}
@@ -328,7 +341,10 @@ export function EventForm({
               name="endsAt"
               type="datetime-local"
               value={endsAt}
-              onChange={(event) => setEndsAt(event.target.value)}
+              onChange={(event) => {
+                setEndsAt(event.target.value);
+                setEndFollows(false);
+              }}
               {...field('endsAt', true)}
             />
             {fieldError('endsAt')}

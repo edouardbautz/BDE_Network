@@ -66,6 +66,22 @@ refusé s'ils en tapent l'adresse.
   peuvent seulement proposer choisissent entre un brouillon et **en attente de validation**, voir
   [plus bas](#proposer-et-valider-des-événements).
 
+### Dupliquer un événement
+
+Pour refaire le même événement, ouvrez-le et appuyez sur **Dupliquer**. Le formulaire d'un nouvel événement s'ouvre, rempli avec son
+titre, sa description, son lieu, sa catégorie, ses membres en charge et, quand la plateforme publie sur l'intra, les champs de
+l'intra.
+
+- **La date est à choisir** : elle est vide exprès. La fin suit le début que vous choisissez, avec la durée de l'original, jusqu'à
+  ce que vous la changiez.
+- **C'est un nouvel événement comme un autre** : un brouillon pour ceux qui valident les événements, une proposition pour ceux qui
+  peuvent seulement proposer. Les membres ne sont prévenus de rien avant la confirmation, et l'original ne change pas.
+- **Depuis une série**, c'est la date que vous regardez qui est copiée, avec ce qu'elle a en propre, comme un **événement simple**.
+  La répétition n'est pas copiée ; choisissez-en une dans le formulaire si vous en voulez une.
+- Un membre en charge parti depuis, ou une catégorie qui n'existe plus, n'est pas copié.
+
+Le bouton est là pour ceux qui peuvent créer des événements.
+
 ### Les champs obligatoires
 
 Six champs sont obligatoires, repérés par un `*` : **titre, début, fin, lieu, description et catégorie**. Pour une
@@ -512,7 +528,7 @@ garde les rappels déjà envoyés. Le rappel montre l'heure, le lieu et les memb
 
 ## Journal d'audit
 
-Les propriétaires y voient la création, la modification (avec la liste des champs changés), la suppression, le
+Les propriétaires y voient la création (et, pour une copie, l'événement dupliqué), la modification (avec la liste des champs changés), la suppression, le
 changement de statut, la **proposition** (`event.propose`), son **retrait**, sa **validation** et son **refus**
 (avec le commentaire), l'annulation et le rétablissement d'une date, et les actions sur le lien du BDE (jamais le
 lien lui-même). Pour une série, chaque entrée dit si l'action portait sur **une date** ou sur **cette date et les

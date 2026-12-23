@@ -586,6 +586,7 @@
       "back": "Tous les événements",
       "occurrenceCancelled": "Annulé",
       "addToCalendar": "Ajouter à mon agenda",
+      "duplicate": "Dupliquer",
       "addSeriesToCalendar": "Ajouter toute la série à mon agenda",
       "edit": "Modifier",
       "confirm": "Confirmer",
@@ -656,6 +657,12 @@
     "form": {
       "createTitle": "Nouvel événement",
       "editTitle": "Modifier l'événement",
+      "duplicateTitle": "Dupliquer un événement",
+      "duplicate": {
+        "title": "Copie de « {title} »",
+        "date": "L'original : {date}. Choisissez le début de la copie : la fin suit, avec la même durée. Les membres ne sont prévenus qu'à la confirmation.",
+        "series": "La répétition n'est pas copiée : la copie est un événement simple, sauf si vous en choisissez une."
+      },
       "create": "Créer l'événement",
       "save": "Enregistrer",
       "saving": "Enregistrement…",

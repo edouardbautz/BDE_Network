@@ -548,6 +548,109 @@ describe('/events/new and /events/[id]/edit', () => {
   });
 });
 
+describe('duplicating an event', () => {
+  const copy = (search: Record<string, string>) => renderPage(newEventPage(search));
+  const page = (event: object = storedEvent) => {
+    vi.mocked(getVisibleEvent).mockResolvedValue(event as never);
+    return renderPage(
+      EventDetailPage({
+        params: Promise.resolve({ id: 'evt1' }),
+        searchParams: Promise.resolve({}),
+      }),
+    );
+  };
+
+  it('is offered on the page of an event to whoever may create one, and to nobody else', async () => {
+    vi.mocked(getEventsAccess).mockResolvedValue(asValidator);
+    expect(await page()).toContain('href="/events/new?from=evt1"');
+    vi.mocked(getEventsAccess).mockResolvedValue(accessFor(['events.view', 'events.propose']));
+    expect(await page()).toContain('href="/events/new?from=evt1"');
+    vi.mocked(getEventsAccess).mockResolvedValue(asMember);
+    expect(await page()).not.toContain('/events/new');
+  });
+
+  it('opens the form on what the event says, as a draft, with the date to choose', async () => {
+    vi.mocked(getEventsAccess).mockResolvedValue(asValidator);
+    vi.mocked(getVisibleEvent).mockResolvedValue({
+      ...storedEvent,
+      categoryKey: 'sport',
+      assignees: [{ login: 'alice' }, { login: 'left' }],
+    } as never);
+    const html = await copy({ from: 'evt1' });
+    expect(html).toContain('form.duplicateTitle');
+    expect(html).toContain('value="Soirée de rentrée"');
+    expect(html).toContain('value="Salle B"');
+    expect(html).toContain('Venez nombreux');
+    expect(html).toContain('<option value="sport" selected="">');
+    expect(html).toContain('<option value="DRAFT" selected="">');
+    expect(html).toMatch(/name="assignees"[^>]*checked=""[^>]*value="alice"/);
+    expect(html).toMatch(/name="startsAt"[^>]*value=""/);
+    expect(html).toMatch(/name="endsAt"[^>]*value=""/);
+    expect(html).toMatch(/name="duplicatedFrom"[^>]*value="evt1"/);
+    expect(html).toContain('href="/events/evt1"');
+    expect(html).not.toContain('form.duplicate.series');
+  });
+
+  it('starts a proposal for somebody who only proposes', async () => {
+    vi.mocked(getEventsAccess).mockResolvedValue(asProposer);
+    vi.mocked(getVisibleEvent).mockResolvedValue(storedEvent as never);
+    const html = await copy({ from: 'evt1' });
+    expect(html).toContain('<option value="PROPOSED" selected="">');
+    expect(html).not.toContain('<option value="CONFIRMED"');
+  });
+
+  it('copies a date of a series with its own values, without the repetition', async () => {
+    vi.mocked(getEventsAccess).mockResolvedValue(asValidator);
+    const start = new Date('2099-10-17T18:00:00Z');
+    vi.mocked(getVisibleEvent).mockResolvedValue({
+      ...storedEvent,
+      repeat: { freq: 'WEEKLY', interval: 1 },
+      recurrenceUntil: new Date('2099-11-30T21:00:00Z'),
+      occurrences: [
+        {
+          occurrenceStart: start,
+          title: 'Édition spéciale',
+          description: null,
+          location: null,
+          categoryKey: null,
+          status: null,
+          startsAt: null,
+          endsAt: null,
+          assigneesOverridden: false,
+          assignees: [],
+          confirmationNotifiedAt: null,
+          updatedAt: new Date('2099-01-01T00:00:00Z'),
+        },
+      ],
+    } as never);
+    const html = await copy({ from: 'evt1', occ: String(start.getTime()) });
+    expect(html).toContain('value="Édition spéciale"');
+    expect(html).toContain('<option value="NONE" selected="">');
+    expect(html).toContain('form.duplicate.series');
+    expect(html).toContain(`href="/events/evt1?occ=${start.getTime()}"`);
+  });
+
+  it('is not found for an event the person may not see, and for what is not an event', async () => {
+    vi.mocked(getEventsAccess).mockResolvedValue(asProposer);
+    vi.mocked(getVisibleEvent).mockResolvedValue(null);
+    await expect(copy({ from: 'evt9' })).rejects.toThrow(NotFoundSignal);
+    expect(getVisibleEvent).toHaveBeenCalledWith('evt9', {
+      includeDrafts: false,
+      ownLogin: 'alice',
+    });
+    vi.mocked(getVisibleEvent).mockClear();
+    await expect(copy({ from: '../x' })).rejects.toThrow(NotFoundSignal);
+    expect(getVisibleEvent).not.toHaveBeenCalled();
+  });
+
+  it('is refused to a member before any event is read', async () => {
+    vi.mocked(getEventsAccess).mockResolvedValue(asMember);
+    vi.mocked(getVisibleEvent).mockClear();
+    await expect(copy({ from: 'evt1' })).rejects.toThrow(new RedirectSignal('/events'));
+    expect(getVisibleEvent).not.toHaveBeenCalled();
+  });
+});
+
 describe('/events/[id]/edit on a series that ends after some dates', () => {
   const counted = {
     ...storedEvent,
