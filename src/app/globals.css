@@ -274,6 +274,19 @@
   }
 }
 
+/* The room the bar of what is not saved takes at the bottom of the page: the messages that pass (sonner.tsx) stand over it. */
+:root {
+  --save-bar: 0px;
+}
+:root:has([data-save-bar]) {
+  --save-bar: 72px;
+}
+@media (max-width: 639px) {
+  :root:has([data-save-bar]) {
+    --save-bar: 112px;
+  }
+}
+
 @layer base {
   /* The small controls (docs/design.md, "Fields"): a checkbox and a radio button are 20 px, the accent, and keep that size whatever the
      text beside them says. In a flex row they would otherwise be squeezed by a long label (a flex item shrinks, and a width is only

@@ -62,6 +62,37 @@ test.describe('one notification', () => {
     expect(await written()).toBeUndefined();
   });
 
+  for (const [screen, viewport] of [
+    ['a computer', { width: 1280, height: 720 }],
+    ['a phone', { width: 390, height: 844 }],
+  ] as const) {
+    test(`says it is saved over the bar of what is not, never on its buttons, on ${screen}`, async ({
+      as,
+    }) => {
+      const page = await as('owner', { viewport });
+      await open(page);
+      await page.getByRole('button', { name: /^Change the title/ }).click();
+      await page.keyboard.press('End');
+      await page.keyboard.type(' to read');
+      await page.keyboard.press('Enter');
+      const bar = page.locator('[data-save-bar]');
+      await bar.getByRole('button', { name: 'Save' }).click();
+      const message = page.locator('[data-sonner-toast]');
+      await expect(message).toBeVisible();
+      await page.getByRole('button', { name: "Back to the BDE's style" }).click();
+      await expect(bar).toBeVisible();
+      // the message moves up with a transition: what counts is where it settles, while both are there
+      await expect
+        .poll(async () => {
+          const [over, under] = [await message.boundingBox(), await bar.boundingBox()];
+          return over !== null && under !== null && over.y + over.height <= under.y;
+        })
+        .toBe(true);
+      await save(page);
+      expect(await written()).toBeUndefined();
+    });
+  }
+
   test('takes a piece of information where the cursor is, and what is pasted as plain text', async ({
     as,
   }) => {

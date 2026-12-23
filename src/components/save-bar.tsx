@@ -62,6 +62,7 @@ export function SaveBar({
       </p>
       {dirty && (
         <section
+          data-save-bar
           aria-label={t('label')}
           className="bg-surface elev-3 sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl px-4 py-3 max-sm:bottom-24"
         >

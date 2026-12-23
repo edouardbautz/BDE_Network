@@ -176,7 +176,7 @@ const TEMPLATE_CASES: readonly ActionCase[] = [
     effect: ['NotificationStyle', 'NotificationStyleVersion', 'AuditLog'],
     allowed: templates,
     args: () => [
-      { style: { content: { tone: 'fun', signature: 'The access matrix' }, expectedVersion: 0 } },
+      { style: { content: { tone: 'fun', signature: 'The access matrix' }, expectedVersion: 1 } },
     ],
     strictThrow: true,
   },

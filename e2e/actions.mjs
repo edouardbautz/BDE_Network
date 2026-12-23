@@ -149,6 +149,8 @@ const network = await watchNetwork(page);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const signIn = () => page.setCookie({ name: COOKIE, value: token, url: base, httpOnly: true });
 await signIn();
+// A page with something unsaved asks before it is left: a scenario that failed there says so, it does not hold those that follow.
+page.on('dialog', (question) => question.accept().catch(() => {}));
 
 /** True when `until` becomes true in the page within `timeout`; a page being replaced is "not yet", not an error. */
 async function waitFor(until, argument, timeout = 7000) {
@@ -1014,7 +1016,7 @@ const SCENARIOS = [
         await goto('/notifications?type=memberPending');
         await page.waitForSelector('details summary');
         await page.click('details summary');
-        await click('Versions précédentes');
+        await click('Tous les canaux', 'details');
         await page.waitForSelector(dialog);
         await click('Restaurer', dialog);
         await Promise.all([
