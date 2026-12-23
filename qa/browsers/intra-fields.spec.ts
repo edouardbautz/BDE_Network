@@ -103,7 +103,7 @@ test.describe('the intra fields', () => {
       path = new URL(page.url()).pathname;
 
       // The event shows the Markdown as drawn text, and what the staff will copy.
-      await expect(page.getByRole('heading', { name: 'Titre', level: 3 })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Titre', level: 4 })).toBeVisible();
       await expect(page.getByText('qa-owner').first()).toBeVisible();
       await expect(page.getByText('Meet/meet_up').first()).toBeVisible();
       await expect(page.getByText('12 hours before the start').first()).toBeVisible();
