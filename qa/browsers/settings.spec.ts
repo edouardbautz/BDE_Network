@@ -41,23 +41,29 @@ async function neverCovered(page: Page) {
   for (const end of [true, false]) {
     const seen = await page.evaluate(async (atEnd) => {
       window.scrollTo(0, atEnd ? document.documentElement.scrollHeight : 0);
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      // what is on the screen: read once a frame is drawn, not before (the bar measures itself while the frame is being made)
+      const drawn = () =>
+        new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
+      await drawn();
+      await drawn();
       let frames = 0;
-      let covered = 0;
+      const covered: string[] = [];
       const until = performance.now() + 500;
       while (performance.now() < until) {
         const box = document.querySelector('[data-save-bar]')!.getBoundingClientRect();
         for (const one of document.querySelectorAll('[data-sonner-toast]')) {
           const message = one.getBoundingClientRect();
           frames += 1;
-          if (message.bottom > box.top + 1 && message.top < box.bottom - 1) covered += 1;
+          if (message.bottom > box.top + 1 && message.top < box.bottom - 1) {
+            covered.push(`${frames}: ${message.top}-${message.bottom} on ${box.top}-${box.bottom}`);
+          }
         }
-        await new Promise(requestAnimationFrame);
+        await drawn();
       }
       return { frames, covered };
     }, end);
     expect(seen.frames).toBeGreaterThan(0);
-    expect(seen.covered).toBe(0);
+    expect(seen.covered).toEqual([]);
   }
   await contact(page).fill('bureau@example.org');
   await expect(bar(page)).toHaveCount(0);
