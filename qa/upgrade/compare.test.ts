@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
+  archiveProblems,
   diffCounts,
   diffBoxes,
   diffFeeds,
   diffRoles,
   migratedPermissions,
   parseFeed,
+  rewriteProblems,
   sameCounts,
   tickedBoxes,
+  type ArchiveFacts,
 } from './compare';
 
 const ics = (...events: string[]) =>
@@ -154,5 +157,68 @@ describe('tickedBoxes and diffBoxes: the table of notifications as the page draw
   it('says what is missing and what ticked itself', () => {
     expect(diffBoxes(['a', 'b'], ['b', 'a'])).toEqual([]);
     expect(diffBoxes(['a', 'b'], ['b', 'c'])).toEqual(['not ticked: a', 'ticked by itself: c']);
+  });
+});
+
+describe('an automatic backup', () => {
+  const sum = (digit: string) => digit.repeat(64);
+  const files = {
+    'database.sql': { bytes: 10, sha256: sum('a') },
+    'logo.tar': { bytes: 20, sha256: sum('b') },
+  };
+  const archive = (
+    members: ArchiveFacts['members'],
+    listed: ArchiveFacts['members'] = files,
+    secrets = false,
+  ): ArchiveFacts => ({
+    name: 'bde-auto-2026-12-20_02-11-00Z.tar.gz',
+    file: '600 1001 1',
+    members: { ...members, 'manifest.json': { bytes: 1, sha256: sum('f') } },
+    manifest: JSON.stringify({
+      format: 1,
+      createdAt: '2026-12-20T02:11:00Z',
+      secrets,
+      logo: true,
+      files: listed,
+    }),
+  });
+  const keys = { 'secrets.tar': { bytes: 5, sha256: sum('c') } };
+
+  it('is right when it holds what its manifest lists, and no key', () => {
+    expect(archiveProblems(archive(files))).toEqual([]);
+  });
+
+  it('is wrong with the keys in it, in the manifest, or both', () => {
+    expect(archiveProblems(archive({ ...files, ...keys }))).toEqual([
+      'it holds the keys',
+      'secrets.tar is not in the manifest',
+    ]);
+    expect(archiveProblems(archive(files, files, true))).toEqual(['its manifest lists the keys']);
+    expect(archiveProblems(archive(files, { ...files, ...keys }))).toEqual([
+      'its manifest lists the keys',
+      'secrets.tar is missing',
+    ]);
+  });
+
+  it('is wrong when a file differs from its manifest by its size or its sum, or the manifest cannot be read', () => {
+    const other = (entry: { bytes: number; sha256: string }) => ({ ...files, 'logo.tar': entry });
+    const said = ['logo.tar does not match the manifest'];
+    expect(archiveProblems(archive(other({ bytes: 21, sha256: sum('b') })))).toEqual(said);
+    expect(archiveProblems(archive(other({ bytes: 20, sha256: sum('d') })))).toEqual(said);
+    expect(archiveProblems({ ...archive(files), manifest: '{' })).toHaveLength(1);
+  });
+
+  it('may lose its keys and change its manifest in a rewrite, and nothing else', () => {
+    const before = archive({ ...files, ...keys }, { ...files, ...keys }, true);
+    expect(rewriteProblems(before, archive(files))).toEqual([]);
+    expect(rewriteProblems(before, { ...archive(files), file: '644 1001 1' })).toEqual([
+      'file: 600 1001 1 → 644 1001 1',
+    ]);
+    expect(rewriteProblems(before, archive({ 'database.sql': files['database.sql'] }))).toEqual([
+      'logo.tar changed',
+    ]);
+    expect(rewriteProblems(before, archive({ ...files, extra: keys['secrets.tar'] }))).toEqual([
+      'extra appeared',
+    ]);
   });
 });

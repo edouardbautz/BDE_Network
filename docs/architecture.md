@@ -1888,7 +1888,7 @@ checks`), only that exact message, a known behaviour of Next.js's client in Safa
     reminder loop with a tick that fails for months (phase 10, with the virtual clock), a disk that is full (the logo's folder), and the
     supervisor's own handling of a database that is absent at start (`e2e/safe-update.sh` plays it).
 - **Updates** (`qa/upgrade/`, the `upgrade` job of `qa.yml`, one job per version to leave; `npx tsx qa/upgrade/run.ts --from
-1.0.0|1.1.0|1.2.0|1.3.0|1.4.0|1.5.0`, after `docker build -t bde-network:local .`). The guide of upgrading played for real, the way an operator does
+1.0.0|1.1.0|1.2.0|1.3.0|1.4.0|1.5.0|1.6.0`, after `docker build -t bde-network:local .`). The guide of upgrading played for real, the way an operator does
   it: a folder of the project at the old version (a **worktree of its tag**, moved to the version under test with `git checkout`, as
   `git pull` does), its `.env` and `bde.config.yml`, a Docker Compose project whose volumes stay through the update. 1.1.0 and
   1.2.0, 1.3.0 and 1.4.0 come from the registry; **1.0.0 was never published as an image and is built from its folder**, as its compose file says.
@@ -1930,6 +1930,13 @@ checks`), only that exact message, a known behaviour of Next.js's client in Safa
     still managed by its holder and refused to a proposer (a refusal that is a streamed redirect counts, `isDenied`), and the way back
     by the backup. The suite compares the old release with the code under test, so on the day of a release, 1.4.0 is held to 1.4.0
     plus whatever came after.
+  - **From 1.6.0** (`server.ts`): the server of a BDE as it runs, a standard Docker that has lived. Its keys are the platform's own (the `secrets` volume, no
+    `AUTH_SECRET` in `.env`), the owner sent a logo, everybody gave their ids, and **two nights went by** (the clock of the platform at 03:10, `qa/fake-clock.cjs`):
+    `backups/auto` holds two real archives of 1.6.0, with `secrets.tar`. After the update: the platform rewrites them by itself, each matches its manifest file by file, holds
+    neither key, and nothing else of it changed (the database and the logo to the byte, the rights, the owner, the date); somebody signs in with 42 (the stand-in, the whole way there
+    and back), the owner sends a new logo to the read-only container, the backup of the next night has no key and is read again; a rewritten archive is
+    restored by `restore.sh --auto` with nothing lost; and, back on 1.6.0, its own `restore.sh` still restores one. **There is no migration between 1.6.0 and
+    1.6.1**, so the platform makes no copy before the update (the suite asks for a copy exactly when there is a migration) and the way back is the backup the operator made.
   - **Traps met writing it**: the tokens of the calendar links have a format an invariant checks (43 characters of the URL-safe
     alphabet), and the first fixture's did not have it, so the feeds were empty and the comparison compared nothing (`the old version
 gives calendar files with the data in them` guards that); the not-found page marks itself, the words are in every page's payload.
