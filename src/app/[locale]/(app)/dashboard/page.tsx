@@ -10,6 +10,7 @@ import {
 import { getLocale, getTranslations } from 'next-intl/server';
 import { getConfig } from '@/config';
 import { AccountCard } from '@/components/dashboard/account-card';
+import { IntraToDoCard } from '@/components/dashboard/intra-to-do-card';
 import { NextEventCard } from '@/components/dashboard/next-event-card';
 import { Shortcuts, type Shortcut } from '@/components/dashboard/shortcuts';
 import { UpcomingList } from '@/components/dashboard/upcoming-list';
@@ -27,10 +28,17 @@ import { formatShortDate } from '@/lib/events/format';
 import { countIntraToDo } from '@/lib/events/intra-queries';
 import { countProposals, listUpcomingOccurrences } from '@/lib/events/queries';
 import { draftVisibility } from '@/lib/events/review';
-import { can, canManageSettings, MEMBERS_MANAGE } from '@/lib/permissions';
+import {
+  can,
+  canManageSettings,
+  MEMBERS_MANAGE,
+  NOTIFICATIONS_TEMPLATES,
+  ROLES_MANAGE,
+} from '@/lib/permissions';
 import { Link } from '@/i18n/navigation';
 import { pageTitle } from '@/lib/page-title';
 import { initialsOf } from '@/lib/initials';
+import { introFor } from '@/lib/home-intro';
 import { cn } from '@/lib/utils';
 
 export const dynamic = 'force-dynamic';
@@ -83,8 +91,8 @@ export default async function DashboardPage() {
   }
   // The staff's page needs no access to the calendar: it is offered on its own.
   const intraAccess = await getIntraAccess();
+  const toDo = intraAccess?.canPublish ? await countIntraToDo() : 0;
   if (intraAccess) {
-    const toDo = intraAccess.canPublish ? await countIntraToDo() : 0;
     shortcuts.push({
       href: '/events/intra',
       label: tNav('rail.eventsIntra'),
@@ -100,6 +108,19 @@ export default async function DashboardPage() {
     shortcuts.push({ href: '/settings', label: tNav('rail.settings'), icon: Settings });
   }
 
+  const intro = introFor({
+    isOwner: canManageSettings(session.user),
+    canValidate: eventsAccess?.canValidate ?? false,
+    canPropose: eventsAccess?.canCreate ?? false,
+    canView: eventsAccess !== null,
+    canPublishOnIntra: intraAccess?.canPublish ?? false,
+    canManageMembers: can(session.user, MEMBERS_MANAGE),
+    hasOtherPages:
+      intraAccess !== null ||
+      can(session.user, ROLES_MANAGE) ||
+      can(session.user, NOTIFICATIONS_TEMPLATES),
+  });
+
   return (
     <>
       <PageHeader
@@ -114,6 +135,18 @@ export default async function DashboardPage() {
           ) : undefined
         }
       />
+
+      {/* One sentence: what this person can do here. Nobody explains the platform to a new member, so the first screen does.
+          `relative`: it goes up into the space of the header, which would otherwise lie over its link. */}
+      <p className="text-body text-muted-foreground relative -mt-2 mb-4 max-w-[68ch] sm:-mt-3 sm:mb-5">
+        {t.rich(`intro.${intro}`, {
+          a: (chunks) => (
+            <Link href="/profile" className="text-ink underline underline-offset-3">
+              {chunks}
+            </Link>
+          ),
+        })}
+      </p>
 
       <div className="flex flex-col gap-3 sm:gap-4">
         {oauthRejected && <OAuthRejectedAlert withLink />}
@@ -131,8 +164,11 @@ export default async function DashboardPage() {
                 categories={getCategories()}
                 timeZone={timeZone}
                 canCreate={eventsAccess.canCreate}
+                canValidate={eventsAccess.canValidate}
               />
             )}
+            {/* The school's staff has no calendar here: what it came for is its whole home page. */}
+            {!eventsAccess && intraAccess?.canPublish && <IntraToDoCard count={toDo} />}
           </div>
 
           {/* The narrow column: who is signed in comes first on a computer, the shortcuts first on a phone. */}

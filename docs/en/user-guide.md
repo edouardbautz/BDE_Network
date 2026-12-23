@@ -18,12 +18,12 @@ There is no password to remember: signing in goes through your 42 account only.
 The first time you sign in, your account is **awaiting approval**. A board member who has the "Manage members" right
 (an owner, or a role such as President or Secretary) must approve your access and give you a role.
 
-Come back a little later, or contact someone in charge of your BDE. Until then you cannot do anything else: that is
-normal.
+There is nothing else for you to do. The page says whether you will get an e-mail (when the BDE chose to send one), gives the BDE's address if
+it entered one, and its button **See if it is approved** lets you in as soon as your request is accepted.
 
 ## Once your account is approved
 
-You land on the **home page**: the next event, the ones after it, shortcuts and your account.
+You land on the **home page**: one sentence says what your role lets you do, then come the next event, the ones after it, shortcuts and your account.
 
 ![The home page](../images/en/dashboard.webp)
 

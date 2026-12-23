@@ -23,7 +23,11 @@ export async function NextEventCard({
   timeZone: string;
   className?: string;
 }) {
-  const [locale, t] = await Promise.all([getLocale(), getTranslations('dashboard.nextEvent')]);
+  const [locale, t, tStatus] = await Promise.all([
+    getLocale(),
+    getTranslations('dashboard.nextEvent'),
+    getTranslations('events.status'),
+  ]);
   const days = daysFromToday(occurrence.start, now, timeZone);
   const when = days <= 0 ? t('today') : days === 1 ? t('tomorrow') : t('inDays', { count: days });
 
@@ -40,6 +44,10 @@ export async function NextEventCard({
           {t('label')}
         </span>
         <span className="text-caption font-extrabold">{when}</span>
+        {/* One's own proposal, or a draft: without a word it reads as an event that everybody sees. */}
+        {occurrence.status !== 'CONFIRMED' && (
+          <span className="text-caption font-extrabold">· {tStatus(occurrence.status)}</span>
+        )}
       </div>
 
       <h2 id="next-event-title" className="text-display max-w-[28ch]">

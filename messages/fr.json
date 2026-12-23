@@ -118,7 +118,7 @@
   },
   "auth": {
     "loginTitle": "Connexion",
-    "loginSubtitle": "Connectez-vous avec votre compte 42 pour accéder à la plateforme.",
+    "loginSubtitle": "Les événements du BDE et leur organisation. Votre compte 42 suffit : pas de mot de passe à créer.",
     "loginButton": "Se connecter avec 42",
     "logout": "Se déconnecter",
     "errors": {
@@ -135,12 +135,18 @@
       "title": "Connexion avec 42 momentanément impossible",
       "description": "42 refuse l'identifiant ou la clé secrète de l'application de ce BDE (clé expirée ou régénérée ?). Réessayer ne servira à rien : prévenez un propriétaire du BDE.",
       "operator": "Pour un propriétaire : vérifiez la clé sur https://profile.intra.42.fr/oauth/applications, puis mettez-la à jour dans Paramètres, section Application 42 (il faut être encore connecté). Si plus personne ne peut se connecter, la personne qui gère le serveur peut ajouter FORTYTWO_CLIENT_SECRET=<la nouvelle clé> et BDE_REIMPORT=settings dans le fichier .env, lancer docker compose up -d, puis retirer ces deux lignes."
-    }
+    },
+    "firstTime": "Première visite ? Connectez-vous : votre demande part à un responsable du BDE, qui l'approuve."
   },
   "pending": {
-    "title": "Votre compte est en attente d'approbation",
-    "description": "Un responsable de votre BDE doit approuver votre demande. Vous n'avez rien d'autre à faire : revenez un peu plus tard, avec le même compte 42.",
-    "signedInAs": "Connecté en tant que {name} ({login})"
+    "title": "Votre demande est envoyée",
+    "description": "Votre compte est en attente d'approbation : un responsable du BDE doit l'accepter. Vous n'avez rien d'autre à faire.",
+    "signedInAs": "Connecté en tant que {name} ({login})",
+    "next": "Ensuite, vous verrez ici les événements du BDE et ce que vous pouvez y faire.",
+    "byEmail": "Vous recevrez un e-mail à {email} dès que c'est fait.",
+    "comeBack": "Revenez un peu plus tard avec le même compte 42, ou parlez-en à un membre du bureau.",
+    "contact": "Une question ? Écrivez à",
+    "check": "Voir si c'est approuvé"
   },
   "unavailable": {
     "title": "Service momentanément indisponible",
@@ -202,6 +208,23 @@
     },
     "account": {
       "profile": "Mon profil"
+    },
+    "intro": {
+      "owner": "Tout le BDE est ici. Un nombre sur une entrée du menu, c'est ce qui attend votre réponse.",
+      "validator": "Vous pouvez créer un événement, et valider ceux que les membres proposent dans « À valider ».",
+      "proposer": "Vous pouvez proposer un événement : une personne du bureau le valide, puis tous les membres le voient.",
+      "reader": "Vous voyez ici ce que le BDE prépare. Pour l'avoir aussi dans votre téléphone, ajoutez les événements à <a>votre propre agenda</a>.",
+      "staff": "Le BDE vous confie l'annonce de ses événements sur l'intra 42.",
+      "members": "Vous pouvez approuver les nouveaux membres et choisir leur rôle.",
+      "nothing": "Votre rôle n'ouvre aucune page pour l'instant. Demandez à un responsable du BDE de vous en donner un autre.",
+      "menu": "Ouvrez une page du menu : il ne montre que ce que vous pouvez faire."
+    },
+    "staff": {
+      "toDo": "{count, plural, one {# événement à annoncer sur l'intra} other {# événements à annoncer sur l'intra}}",
+      "toDoHint": "Ouvrez un événement, recopiez ses informations sur l'intra, puis dites que c'est fait.",
+      "done": "Tout est à jour sur l'intra",
+      "doneHint": "Le prochain événement confirmé par le BDE arrivera ici.",
+      "open": "Voir les événements à annoncer"
     }
   },
   "members": {
@@ -219,7 +242,7 @@
       "actions": "Actions"
     },
     "empty": "Aucun membre pour l'instant.",
-    "pendingEmpty": "Aucune demande en attente.",
+    "pendingEmpty": "Personne n'attend. Donnez l'adresse de la plateforme aux membres du BDE : à leur première connexion, leur demande arrive ici.",
     "pendingCount": "{count, plural, one {# demande} other {# demandes}}",
     "manageRoles": "Gérer les rôles",
     "roleOf": "Rôle de {name}",
@@ -297,7 +320,8 @@
     "removeTitle": "Retirer {name} du BDE ?",
     "roleChangeTitle": "Changer le rôle de {name} ?",
     "roleChangeBody": "{name} passera de « {from} » à « {to} ». Ses droits changent tout de suite.",
-    "roleChangeConfirm": "Changer le rôle"
+    "roleChangeConfirm": "Changer le rôle",
+    "pendingHint": "Choisissez le rôle de chaque personne (ce qu'elle pourra faire), puis approuvez sa demande."
   },
   "backups": {
     "notifications": {
@@ -575,12 +599,13 @@
     },
     "empty": {
       "title": "Aucun événement à venir",
-      "description": "Les prochains événements du bureau apparaîtront ici dès qu'ils seront confirmés.",
+      "description": "Quand le BDE confirme un événement, il s'affiche ici.",
       "descriptionManager": "Créez le premier événement du bureau : gardez-le en brouillon le temps de l'organiser, puis confirmez-le pour prévenir les membres.",
       "filteredTitle": "Aucun événement ne correspond",
       "filteredDescription": "Choisissez d'autres filtres, ou effacez-les.",
       "monthTitle": "Rien de prévu ce mois-ci",
-      "monthDescription": "Aucun événement sur cette période. Passez au mois suivant ou à la vue liste."
+      "monthDescription": "Passez au mois suivant avec la flèche, ou à la liste pour voir tout ce qui arrive.",
+      "descriptionProposer": "Proposez le premier : une personne du bureau le validera, puis tous les membres le verront."
     },
     "detail": {
       "back": "Tous les événements",
@@ -776,7 +801,9 @@
       "title": "Prochains événements",
       "viewAll": "Tout voir",
       "emptyTitle": "Aucun événement à venir",
-      "emptyDescription": "Les prochains événements du bureau s'afficheront ici."
+      "emptyDescription": "Quand le BDE confirme un événement, il s'affiche ici.",
+      "emptyValidator": "Créez le premier : il s'affichera ici, et les membres le verront une fois confirmé.",
+      "emptyProposer": "Proposez le premier : une personne du bureau le validera, puis tous les membres le verront."
     },
     "sharedCalendar": {
       "open": "Agenda partagé",
@@ -856,9 +883,9 @@
     },
     "review": {
       "title": "À valider",
-      "subtitle": "Événements proposés par des membres, en attente d'un validateur.",
+      "subtitle": "Des membres proposent ces événements. Validez-les pour que tout le monde les voie, ou refusez-les en disant ce qu'il faut changer.",
       "emptyTitle": "Rien à valider",
-      "emptyDescription": "Les événements proposés apparaîtront ici dès qu'un membre en propose un.",
+      "emptyDescription": "Quand un membre propose un événement, il attend votre réponse ici, et un nombre apparaît dans le menu.",
       "proposedBy": "Proposé par {author} le {date}"
     },
     "repeat": {
@@ -945,9 +972,9 @@
         "subtitle": "Les événements du BDE à annoncer sur l'intra 42, dans l'ordre où ils ont été demandés. Ouvrez-en un, recopiez ses informations sur l'intra, puis dites que c'est fait.",
         "subtitleReadOnly": "Où en est la publication de chaque événement sur l'intra 42. Vous suivez ces demandes sans pouvoir y répondre.",
         "emptyTitle": "Aucune demande",
-        "emptyDescription": "Les demandes apparaissent ici dès qu'un événement est confirmé, ou qu'on en demande une.",
-        "nothingWaitingTitle": "Rien à traiter",
-        "nothingWaitingDescription": "Toutes les demandes ont reçu une réponse. Les nouvelles arriveront ici.",
+        "emptyDescription": "Quand le BDE confirme un événement, il arrive ici avec tout ce qu'il faut recopier sur l'intra.",
+        "nothingWaitingTitle": "Rien à faire pour l'instant",
+        "nothingWaitingDescription": "Tout est à jour sur l'intra. Le prochain événement confirmé arrivera ici.",
         "waiting": "À faire",
         "answered": "Déjà faits",
         "moreDates": "{count, plural, one {(+ # autre date)} other {(+ # autres dates)}}",
@@ -2295,9 +2322,9 @@
     "leaveEmpty": "Laissez vide pour garder celui qui est enregistré."
   },
   "mentionIds": {
-    "eyebrow": "Dernière étape avant l’accès",
-    "stepTitle": "Un dernier détail, {name}",
-    "stepIntro": "Donnez votre identifiant pour que le BDE puisse <b>vous mentionner dans ses notifications</b> (par exemple quand l’événement que vous avez proposé est validé). Personne d’autre ne le voit.",
+    "eyebrow": "Étape 1 sur 2",
+    "stepTitle": "Bienvenue, {name}",
+    "stepIntro": "Donnez votre identifiant pour que le BDE puisse <b>vous mentionner dans ses notifications</b> (par exemple quand l’événement que vous avez proposé est validé). Personne d’autre ne le voit. Ensuite, un responsable du BDE approuvera votre demande d’accès.",
     "gateTitle": {
       "one": "Il manque votre identifiant {platform}",
       "many": "Il manque vos identifiants Discord et Slack"

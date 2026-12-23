@@ -9,8 +9,8 @@
   [
     "vocabulary: the waiting page speaks of validation again (FR)",
     "messages/fr.json",
-    "\"title\": \"Votre compte est en attente d'approbation\"",
-    "\"title\": \"Votre compte est en attente de validation\"",
+    "Votre compte est en attente d'approbation :",
+    "Votre compte est en attente de validation :",
     ["src/i18n/vocabulary.test.ts"]
   ],
   [

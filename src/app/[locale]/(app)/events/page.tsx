@@ -152,6 +152,7 @@ export default async function EventsPage({
                     description={
                       hasFilters ? t('empty.filteredDescription') : t('empty.monthDescription')
                     }
+                    action={hasFilters ? undefined : (createButton ?? undefined)}
                   />
                 </CardContent>
               </Card>
@@ -170,9 +171,11 @@ export default async function EventsPage({
                     description={
                       hasFilters
                         ? t('empty.filteredDescription')
-                        : access.canCreate
+                        : access.canValidate
                           ? t('empty.descriptionManager')
-                          : t('empty.description')
+                          : access.canCreate
+                            ? t('empty.descriptionProposer')
+                            : t('empty.description')
                     }
                     action={hasFilters ? undefined : (createButton ?? undefined)}
                   />

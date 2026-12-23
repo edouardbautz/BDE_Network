@@ -32,12 +32,14 @@ export async function UpcomingList({
   categories,
   timeZone,
   canCreate,
+  canValidate = false,
   className,
 }: {
   occurrences: readonly OccurrenceView[];
   categories: readonly CategoryView[];
   timeZone: string;
   canCreate: boolean;
+  canValidate?: boolean;
   className?: string;
 }) {
   const [locale, t, tEvents] = await Promise.all([
@@ -61,7 +63,9 @@ export async function UpcomingList({
         <EmptyState
           icon={CalendarDays}
           title={t('emptyTitle')}
-          description={t('emptyDescription')}
+          description={t(
+            canValidate ? 'emptyValidator' : canCreate ? 'emptyProposer' : 'emptyDescription',
+          )}
           action={
             canCreate ? (
               <Link href="/events/new" className={pillButton({ size: 'md' })}>
@@ -87,6 +91,9 @@ export async function UpcomingList({
                   <span className="text-small text-muted-foreground tabular truncate">
                     {formatTime(occurrence.start, locale, timeZone)}
                     {occurrence.location ? ` · ${occurrence.location}` : ''}
+                    {occurrence.status === 'CONFIRMED'
+                      ? ''
+                      : ` · ${tEvents(`status.${occurrence.status}`)}`}
                   </span>
                 </span>
                 <span className="hidden min-w-0 sm:block">

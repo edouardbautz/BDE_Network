@@ -170,49 +170,55 @@ export default async function MembersPage({
             {pending.length === 0 ? (
               <p className="text-body text-muted-foreground">{t('pendingEmpty')}</p>
             ) : (
-              <ScrollableTable label={t('pendingSection')}>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>{t('columns.name')}</TableHead>
-                      <TableHead>{t('columns.login')}</TableHead>
-                      <TableHead>{t('columns.campus')}</TableHead>
-                      <TableHead className="text-right">{t('columns.actions')}</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {pending.map((user) => (
-                      <TableRow key={user.id}>
-                        <TableCell>
-                          <MemberIdentity name={user.fullName} photoUrl={user.photoUrl} />
-                        </TableCell>
-                        <TableCell
-                          className="text-muted-foreground"
-                          data-label={t('columns.login')}
-                        >
-                          {user.login}
-                        </TableCell>
-                        <TableCell
-                          className="text-muted-foreground"
-                          data-label={t('columns.campus')}
-                        >
-                          {user.campus}
-                        </TableCell>
-                        <TableCell className="whitespace-normal" data-label={t('columns.actions')}>
-                          {offeredFirst && (
-                            <PendingMemberActions
-                              userId={user.id}
-                              memberName={user.fullName}
-                              roles={choices}
-                              initialRoleId={offeredFirst.id}
-                            />
-                          )}
-                        </TableCell>
+              <>
+                <p className="text-body text-muted-foreground mb-3">{t('pendingHint')}</p>
+                <ScrollableTable label={t('pendingSection')}>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>{t('columns.name')}</TableHead>
+                        <TableHead>{t('columns.login')}</TableHead>
+                        <TableHead>{t('columns.campus')}</TableHead>
+                        <TableHead className="text-right">{t('columns.actions')}</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </ScrollableTable>
+                    </TableHeader>
+                    <TableBody>
+                      {pending.map((user) => (
+                        <TableRow key={user.id}>
+                          <TableCell>
+                            <MemberIdentity name={user.fullName} photoUrl={user.photoUrl} />
+                          </TableCell>
+                          <TableCell
+                            className="text-muted-foreground"
+                            data-label={t('columns.login')}
+                          >
+                            {user.login}
+                          </TableCell>
+                          <TableCell
+                            className="text-muted-foreground"
+                            data-label={t('columns.campus')}
+                          >
+                            {user.campus}
+                          </TableCell>
+                          <TableCell
+                            className="whitespace-normal"
+                            data-label={t('columns.actions')}
+                          >
+                            {offeredFirst && (
+                              <PendingMemberActions
+                                userId={user.id}
+                                memberName={user.fullName}
+                                roles={choices}
+                                initialRoleId={offeredFirst.id}
+                              />
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </ScrollableTable>
+              </>
             )}
           </CardContent>
         </Card>

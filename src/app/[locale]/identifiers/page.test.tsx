@@ -51,9 +51,7 @@ describe('the step that asks the ids', () => {
   it('greets the person, says why, asks every platform the session says, and offers a way out', async () => {
     mocks.session.mockResolvedValue(waiting());
     await open();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Un dernier détail, Camille',
-    );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Bienvenue, Camille');
     expect(screen.getByText(/vous mentionner dans ses notifications/)).toBeInTheDocument();
     expect(screen.getByLabelText('Votre identifiant Discord')).toBeRequired();
     expect(screen.getByLabelText('Votre identifiant Slack')).toBeRequired();

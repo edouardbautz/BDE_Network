@@ -3,11 +3,15 @@ import { getTranslations } from 'next-intl/server';
 import { signOut } from '@/lib/auth';
 import { homeFor } from '@/lib/auth/home';
 import { getEffectiveSession } from '@/lib/auth/session';
-import { redirect } from '@/i18n/navigation';
+import { getConfig } from '@/config';
+import { channelsFor } from '@/config/schema';
+import { Link, redirect } from '@/i18n/navigation';
 import { LocaleSwitcher } from '@/components/locale-switcher';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { pillButton } from '@/components/galets/styles';
 import { pageTitle } from '@/lib/page-title';
+import { cn } from '@/lib/utils';
 
 export const dynamic = 'force-dynamic';
 export const generateMetadata = pageTitle('pending', 'title');
@@ -29,6 +33,9 @@ export default async function PendingPage({ params }: { params: Promise<{ locale
 
   const t = await getTranslations('pending');
   const tAuth = await getTranslations('auth');
+  const config = getConfig();
+  // The person is told by e-mail only where the BDE turned that notification on: never promise a message that will not come.
+  const toldByEmail = channelsFor(config, 'memberApproved').includes('email') && session.user.email;
 
   return (
     <main className="flex min-h-screen items-center justify-center p-6">
@@ -46,7 +53,23 @@ export default async function PendingPage({ params }: { params: Promise<{ locale
           <CardDescription>{t('description')}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <p className="text-muted-foreground text-body">
+          <div className="bg-surface-2 text-body flex flex-col gap-2 rounded-lg p-3.5 text-left">
+            <p>{toldByEmail ? t('byEmail', { email: session.user.email! }) : t('comeBack')}</p>
+            <p>{t('next')}</p>
+          </div>
+          {/* A link to the page itself: it is loaded again, and an account that was approved meanwhile lands on its home page. */}
+          <Link href="/pending" className={cn(pillButton({ size: 'lg' }), 'w-full')}>
+            {t('check')}
+          </Link>
+          {config.bde.contactEmail && (
+            <p className="text-muted-foreground text-small">
+              {t('contact')}{' '}
+              <a href={`mailto:${config.bde.contactEmail}`} className="text-foreground underline">
+                {config.bde.contactEmail}
+              </a>
+            </p>
+          )}
+          <p className="text-muted-foreground text-small">
             {t('signedInAs', {
               name: session.user.name ?? session.user.login,
               login: session.user.login,
