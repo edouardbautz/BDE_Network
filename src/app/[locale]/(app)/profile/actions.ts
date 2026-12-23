@@ -64,18 +64,23 @@ export async function saveMentionIds(
     discord: 'discordUserId',
     slack: 'slackUserId',
   };
+  // An owner who links a channel gives their id with it, before the platform starts asking everybody for one.
+  const about = (['discord', 'slack'] as const).filter(
+    (platform) =>
+      session.requiredIds.includes(platform) || formData.getAll('linking').includes(platform),
+  );
   // A platform that is asked must come with an id: a blank answer, or a field the request left out, is not an answer.
-  for (const platform of session.requiredIds) {
+  for (const platform of about) {
     const field = asked[platform];
     if (!errors[field] && values[field].trim() === '') errors[field] = 'required';
   }
   if (Object.keys(errors).length > 0 || !parsed.ok) return { errors, values };
 
   const data: Partial<MentionIds> = {};
-  for (const platform of session.requiredIds) {
+  for (const platform of about) {
     data[asked[platform]] = parsed.data[asked[platform]];
   }
-  const changed = session.requiredIds.filter(
+  const changed = about.filter(
     (platform) => (data[asked[platform]] ?? null) !== (session.user[asked[platform]] ?? null),
   );
 

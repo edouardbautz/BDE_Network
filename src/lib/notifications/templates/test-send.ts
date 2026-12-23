@@ -15,6 +15,7 @@ import { STAFF_TYPES } from './kinds';
 import { renderPreview, type PreviewOptions } from './preview';
 import type { TemplateIssue } from './schema';
 import { loadMentions } from './store';
+import { validateStyle } from './style';
 import { withStyle } from './style-store';
 import type { TemplateChannel, TemplateContent, TemplateType } from './types';
 
@@ -67,6 +68,8 @@ export interface TestInput {
   type: TemplateType;
   channel: TemplateChannel;
   drafts: Drafts;
+  /** The style on the screen, when it is not the saved one. */
+  style?: unknown;
   /** The mentions of the template are live: they notify. */
   withMentions: boolean;
   /** Where the e-mail goes: the address of the person who asks. */
@@ -131,7 +134,14 @@ export async function sendTemplateTest(
   const { directory } = await loadMentions();
   const composed = composeDrafts(type, channel, input.drafts, directory);
   if (!composed.ok) return { ok: false, code: 'invalid', issues: composed.issues };
-  const content = await withStyle(type, channel, composed.template);
+  const style = input.style === undefined ? undefined : validateStyle(input.style);
+  if (style && !style.ok) return { ok: false, code: 'invalid' };
+  const content = await withStyle(
+    type,
+    channel,
+    composed.template,
+    style?.ok ? style.value : undefined,
+  );
 
   // from here on a test counts, whatever happens: a failing channel is not asked again at once either
   clock().set(channel, now);

@@ -94,9 +94,9 @@ export function MentionChoices({
 
   return (
     <fieldset className="flex min-w-0 flex-col gap-2">
-      <legend className="text-body-strong mb-1">{t('who')}</legend>
+      <legend className="text-title-3 mb-1">{t('who')}</legend>
       <p className="text-muted-foreground text-body">{t('whoHint')}</p>
-      <div className="grid gap-x-6 sm:grid-cols-2">
+      <div className="grid gap-x-6">
         {choices.map(({ token, label, hint }) => (
           <label
             key={spell(token)}
@@ -114,6 +114,11 @@ export function MentionChoices({
           </label>
         ))}
       </div>
+      {isMentioned(value, { kind: 'everyone' }) && (
+        <p role="status" className="bg-warning-soft text-ink text-body rounded-lg p-3">
+          {t('everyoneWarning')}
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         {platforms.map((platform) => (
           <Button

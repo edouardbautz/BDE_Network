@@ -1,4 +1,5 @@
 import type { NotificationEvent } from '@/config/schema';
+import type { EmailModel } from '../email-layout';
 import type { MentionDirectory, MentionPeople } from './mentions';
 
 /**
@@ -130,4 +131,6 @@ export interface TemplateContext {
    * that came from a proposal (it tells the author, `{@author}`). Set only when the author gave an id for the platform.
    */
   defaultAbove?: string;
+  /** Told what an e-mail holds before it is written as HTML: the editor draws its picture from it. */
+  onEmail?: (model: EmailModel) => void;
 }

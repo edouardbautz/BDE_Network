@@ -14,6 +14,7 @@ const describeWithDatabase = ADMIN_URL ? describe : describe.skip;
 describeWithDatabase('the storage of the notification templates', () => {
   let database: TestDatabase;
   let service: typeof import('./service');
+  let styles: typeof import('./style-service');
   let prismaClient: typeof import('@/lib/prisma').prisma;
   const paula = { login: 'paula', id: null as string | null };
 
@@ -24,6 +25,7 @@ describeWithDatabase('the storage of the notification templates', () => {
     vi.resetModules();
     ({ prisma: prismaClient } = await import('@/lib/prisma'));
     service = await import('./service');
+    styles = await import('./style-service');
     const user = await database.client.query(
       `INSERT INTO "User" (id, login, "fullName", email, campus, status, "updatedAt")
        VALUES ('u-paula', 'paula', 'Paula Martin', 'paula@example.fr', 'Nice', 'OWNER', now()) RETURNING id`,
@@ -38,7 +40,7 @@ describeWithDatabase('the storage of the notification templates', () => {
 
   beforeEach(async () => {
     await database.client.query(
-      'TRUNCATE "NotificationTemplate", "NotificationTemplateVersion", "NotificationMention", "AuditLog"',
+      'TRUNCATE "NotificationTemplate", "NotificationTemplateVersion", "NotificationMention", "NotificationStyle", "NotificationStyleVersion", "AuditLog"',
     );
   });
 
@@ -267,70 +269,18 @@ describeWithDatabase('the storage of the notification templates', () => {
     });
   });
 
-  describe('making a channel different', () => {
-    it('starts the channel as a copy of what was written for all of them, without what the channel cannot hold', async () => {
-      await service.saveTemplate(
-        {
-          type: 'eventConfirmed',
-          scope: 'all',
-          content: { title: 'Shared', subject: 'A subject', above: '{@here}' },
-          expectedVersion: 0,
-        },
-        paula,
-      );
-      expect(
-        await service.customizeChannel({ type: 'eventConfirmed', channel: 'slack' }, paula),
-      ).toEqual({
-        ok: true,
-        version: 1,
-      });
-      expect(
-        await service.customizeChannel({ type: 'eventConfirmed', channel: 'email' }, paula),
-      ).toEqual({
-        ok: true,
-        version: 1,
-      });
-      const copies = await rows(
-        `SELECT scope, content FROM "NotificationTemplate" WHERE scope <> 'all' ORDER BY scope`,
-      );
-      expect(copies).toEqual([
-        { scope: 'email', content: { title: 'Shared', subject: 'A subject' } },
-        { scope: 'slack', content: { title: 'Shared', above: '{@here}' } },
-      ]);
-    });
-
-    it('starts empty when nothing was shared, and refuses a channel that already differs', async () => {
-      expect(
-        await service.customizeChannel({ type: 'eventReminder', channel: 'discord' }, paula),
-      ).toEqual({
-        ok: true,
-        version: 1,
-      });
-      expect(
-        await service.customizeChannel({ type: 'eventReminder', channel: 'discord' }, paula),
-      ).toEqual({
-        ok: false,
-        code: 'conflict',
-      });
-    });
-
-    it('does not exist for a channel the notification is not sent on', async () => {
-      expect(
-        await service.customizeChannel({ type: 'memberRemoved', channel: 'email' }, paula),
-      ).toEqual({
-        ok: false,
-        code: 'channelNotForType',
-      });
-    });
-  });
-
   describe('going back to the platform’s own', () => {
     const save = (scope: 'all' | 'slack', content: unknown, expectedVersion = 0) =>
       service.saveTemplate({ type: 'eventConfirmed', scope, content, expectedVersion }, paula);
 
     it('removes the template, keeps what it was in the history, and goes on counting', async () => {
       await save('all', { title: 'A' });
-      expect(await service.resetTemplate({ type: 'eventConfirmed', scope: 'all' }, paula)).toEqual({
+      expect(
+        await service.resetTemplate(
+          { type: 'eventConfirmed', scope: 'all', expectedVersion: 1 },
+          paula,
+        ),
+      ).toEqual({
         ok: true,
         changed: true,
       });
@@ -346,35 +296,16 @@ describeWithDatabase('the storage of the notification templates', () => {
     });
 
     it('says nothing changed, and writes nothing, when there was nothing to reset', async () => {
-      expect(await service.resetTemplate({ type: 'eventConfirmed', scope: 'all' }, paula)).toEqual({
+      expect(
+        await service.resetTemplate(
+          { type: 'eventConfirmed', scope: 'all', expectedVersion: 0 },
+          paula,
+        ),
+      ).toEqual({
         ok: true,
         changed: false,
       });
       expect(await audit()).toHaveLength(0);
-    });
-
-    it('resets every scope of a notification at once, and only that notification’s', async () => {
-      await save('all', { title: 'A' });
-      await save('slack', { title: 'B' });
-      await service.saveTemplate(
-        { type: 'eventReminder', scope: 'all', content: { title: 'C' }, expectedVersion: 0 },
-        paula,
-      );
-      expect(await service.resetType({ type: 'eventConfirmed' }, paula)).toEqual({
-        ok: true,
-        scopes: ['all', 'slack'],
-      });
-      expect(await rows(`SELECT type FROM "NotificationTemplate"`)).toEqual([
-        { type: 'eventReminder' },
-      ]);
-      const entries = (await audit()).filter(
-        (entry) => entry.action === 'notification_template.reset_type',
-      );
-      expect(entries).toHaveLength(1);
-      expect(entries[0]?.metadata).toMatchObject({
-        type: 'eventConfirmed',
-        scopes: ['all', 'slack'],
-      });
     });
   });
 
@@ -406,7 +337,10 @@ describeWithDatabase('the storage of the notification templates', () => {
 
     it('restoring a reset resets again', async () => {
       await save({ title: 'A' });
-      await service.resetTemplate({ type: 'eventConfirmed', scope: 'all' }, paula);
+      await service.resetTemplate(
+        { type: 'eventConfirmed', scope: 'all', expectedVersion: 1 },
+        paula,
+      );
       await save({ title: 'B' }, 0);
       expect(
         await service.restoreVersion({ type: 'eventConfirmed', scope: 'all', version: 2 }, paula),
@@ -544,7 +478,10 @@ describeWithDatabase('the storage of the notification templates', () => {
         code: 'mentionInUse',
         detail: 'eventReminder:discord',
       });
-      await service.resetTemplate({ type: 'eventReminder', scope: 'discord' }, paula);
+      await service.resetTemplate(
+        { type: 'eventReminder', scope: 'discord', expectedVersion: 1 },
+        paula,
+      );
       expect(await service.removeMention({ id: added.id }, paula)).toEqual({ ok: true });
     });
 
@@ -584,6 +521,74 @@ describeWithDatabase('the storage of the notification templates', () => {
         paula,
       );
       expect(result).toMatchObject({ ok: false, code: 'invalid' });
+    });
+  });
+
+  describe('the style of the BDE', () => {
+    const save = (content: unknown, expectedVersion = 0) =>
+      styles.saveStyle({ content, expectedVersion }, paula);
+
+    it('is saved with its history and its audit entry, which says what changed and not the words', async () => {
+      expect(await save({ tone: 'fun', signature: 'Le bureau' })).toEqual({
+        ok: true,
+        version: 1,
+        changed: true,
+      });
+      expect(await save({ tone: 'fun', mention: true }, 1)).toMatchObject({ version: 2 });
+      expect(
+        await rows('SELECT id, content, version, "updatedById" FROM "NotificationStyle"'),
+      ).toEqual([
+        { id: 'bde', content: { tone: 'fun', mention: true }, version: 2, updatedById: 'u-paula' },
+      ]);
+      expect(
+        await rows('SELECT version, action FROM "NotificationStyleVersion" ORDER BY version'),
+      ).toEqual([
+        { version: 1, action: 'save' },
+        { version: 2, action: 'save' },
+      ]);
+      const entries = await audit();
+      expect(entries.map((entry) => entry.metadata)).toEqual([
+        { version: 1, changed: ['tone', 'signature'] },
+        { version: 2, changed: ['signature', 'mention'] },
+      ]);
+      expect(JSON.stringify(entries)).not.toContain('Le bureau');
+    });
+
+    it('writes nothing for the same style, refuses one that is not valid, and one over a version not seen', async () => {
+      await save({ tone: 'fun', mention: true });
+      expect(await save({ mention: true, tone: 'fun' }, 1)).toEqual({
+        ok: true,
+        version: 1,
+        changed: false,
+      });
+      expect(await save({ tone: 'loud' }, 1)).toMatchObject({ ok: false, code: 'invalid' });
+      expect(await save({ tone: 'sober' }, 0)).toEqual({ ok: false, code: 'conflict' });
+      expect(await audit()).toHaveLength(1);
+      expect(await rows('SELECT content FROM "NotificationStyle"')).toEqual([
+        { content: { tone: 'fun', mention: true } },
+      ]);
+    });
+
+    it('lets one of two saves at the same moment through', async () => {
+      const results = await Promise.all([save({ tone: 'fun' }), save({ tone: 'sober' })]);
+      expect(results.filter((result) => result.ok)).toHaveLength(1);
+      expect(results.find((result) => !result.ok)).toEqual({ ok: false, code: 'conflict' });
+      expect(await rows('SELECT version FROM "NotificationStyleVersion"')).toHaveLength(1);
+    });
+
+    it('notes that what became of the earlier templates was read, and keeps what it says', async () => {
+      expect(await styles.acknowledgeConversion()).toEqual({ ok: false, code: 'notFound' });
+      await database.client.query(
+        `INSERT INTO "NotificationStyle" (id, content, version, conversion, "updatedAt", "updatedByLogin")
+         VALUES ('bde', '{}', 1, '{"status":"done","at":"x","merged":["eventReminder"]}', now(), 'system')`,
+      );
+      expect(await styles.acknowledgeConversion()).toEqual({ ok: true });
+      expect(await styles.acknowledgeConversion()).toEqual({ ok: true });
+      expect(await rows('SELECT conversion FROM "NotificationStyle"')).toEqual([
+        {
+          conversion: { status: 'done', at: 'x', merged: ['eventReminder'], acknowledged: true },
+        },
+      ]);
     });
   });
 });

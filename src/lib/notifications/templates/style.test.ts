@@ -16,10 +16,10 @@ const findUnique = vi.fn();
 vi.mock('@/lib/prisma', () => ({ prisma: { notificationStyle: { findUnique } } }));
 
 import { channelsOfType, ITEMS, VARIABLES } from './catalog';
-import { GROUPS_OF } from './mention-groups';
+import { CONCERNED, GROUPS_OF } from './mention-groups';
 import { mentionsIn } from './mentions';
 import { validateTemplate } from './schema';
-import { CONCERNED, styleLayer, TONES, validateStyle, type NotificationStyle } from './style';
+import { styleLayer, TONES, validateStyle, type NotificationStyle } from './style';
 import type { TemplateType } from './types';
 import { variablesIn } from './text';
 

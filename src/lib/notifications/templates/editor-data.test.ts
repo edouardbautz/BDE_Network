@@ -7,6 +7,7 @@ import type { StoredMention, StoredTemplate } from './store';
 const mocks = vi.hoisted(() => ({
   templates: [] as StoredTemplate[],
   mentions: [] as StoredMention[],
+  style: {} as Record<string, unknown>,
   revisionChanges: [] as Array<{ since: number; note: string }>,
 }));
 
@@ -43,6 +44,9 @@ vi.mock('./store', () => ({
     mocks.templates.filter((row) => !type || row.type === type),
   loadMentions: async () => ({ rows: mocks.mentions, directory: {} }),
 }));
+vi.mock('@/lib/prisma', () => ({
+  prisma: { notificationStyle: { findUnique: async () => ({ content: mocks.style }) } },
+}));
 vi.mock('./revisions', async (importOriginal) => {
   const actual = await importOriginal<typeof import('./revisions')>();
   return {
@@ -71,6 +75,7 @@ beforeEach(() => {
   mocks.templates = [];
   mocks.mentions = [];
   mocks.revisionChanges = [];
+  mocks.style = {};
 });
 
 describe('the notifications the page lists', () => {
@@ -262,5 +267,17 @@ describe('what the editor is given for a notification', () => {
         externalId: '123456789012345678',
       },
     ]);
+  });
+
+  it('says what the style of the BDE gives this notification on each channel, and whether it mentions anybody', async () => {
+    expect((await loadEditorData('eventReminder')).inherited).toEqual({});
+    mocks.style = { emoji: 'none', mention: true };
+    const data = await loadEditorData('eventReminder');
+    expect(data.inherited).toEqual({
+      discord: { emoji: '', above: '{@assignees}' },
+      slack: { emoji: '', above: '{@assignees}' },
+      email: { emoji: '' },
+    });
+    expect(data.styleMentions).toBe(true);
   });
 });

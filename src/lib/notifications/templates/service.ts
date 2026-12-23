@@ -3,17 +3,10 @@ import { logAuditEvent } from '@/lib/audit-log';
 import { prisma } from '@/lib/prisma';
 import { channelsOfType } from './catalog';
 import { directoryOf } from './store';
-import { withMention } from './mention-choice';
-import {
-  directoryKey,
-  mentionsIn,
-  type MentionDirectory,
-  type MentionKind,
-  type MentionPlatform,
-} from './mentions';
+import { mentionsIn, type MentionKind, type MentionPlatform } from './mentions';
 import { REVISIONS } from './revisions';
 import { validateTemplate, type TemplateIssue, type TemplateScope } from './schema';
-import type { TemplateChannel, TemplateContent, TemplateType } from './types';
+import type { TemplateContent, TemplateType } from './types';
 
 /**
  * What the people who customise the notifications do, as the database sees it. Every operation:
@@ -37,7 +30,7 @@ export interface TemplateActor {
 export type TemplateResult<T extends object = object> =
   ({ ok: true } & T) | { ok: false; code: string; issues?: TemplateIssue[]; detail?: string };
 
-const fail = (code: string, extra: { issues?: TemplateIssue[]; detail?: string } = {}) =>
+export const fail = (code: string, extra: { issues?: TemplateIssue[]; detail?: string } = {}) =>
   ({ ok: false, code, ...extra }) as const;
 
 type Tx = Prisma.TransactionClient;
@@ -70,28 +63,6 @@ function reachOf(content: TemplateContent | null | undefined) {
   };
 }
 
-/** A template written for all channels, as the start of one channel's: what that channel cannot hold is left out. */
-export function forChannel(
-  content: TemplateContent,
-  channel: TemplateChannel,
-  directory: MentionDirectory = {},
-): TemplateContent {
-  const copy: TemplateContent = JSON.parse(JSON.stringify(content));
-  if (channel === 'email') delete copy.above;
-  else {
-    delete copy.subject;
-    delete copy.preheader;
-    delete copy.note;
-    for (const token of mentionsIn(copy.above ?? '')) {
-      // a role, a group or a person of the other platform
-      if ('key' in token && directory[directoryKey(channel, token.key)]?.kind !== token.kind)
-        copy.above = withMention(copy.above!, token, false);
-    }
-    if (copy.above === '') delete copy.above;
-  }
-  return copy;
-}
-
 function scopeApplies(type: TemplateType, scope: TemplateScope): boolean {
   return scope === 'all' || channelsOfType(type).includes(scope);
 }
@@ -110,7 +81,7 @@ const MAX_ATTEMPTS = 3;
  * database cannot serialize after the last try, and a unique violation (the same version written twice), are a conflict: the
  * answer for somebody who did nothing wrong, not an error.
  */
-async function transact<T extends object>(
+export async function transact<T extends object>(
   work: (tx: Tx) => Promise<TemplateResult<T>>,
 ): Promise<TemplateResult<T>> {
   for (let attempt = 1; ; attempt += 1) {
@@ -254,66 +225,6 @@ export function saveTemplate(
   });
 }
 
-/**
- * Makes a channel different from the others: its own template, starting as a copy of what was written for all of them, which the
- * channel then no longer follows.
- */
-export function customizeChannel(
-  input: { type: TemplateType; channel: TemplateChannel },
-  actor: TemplateActor,
-): Promise<TemplateResult<{ version: number }>> {
-  const { type, channel } = input;
-  if (!scopeApplies(type, channel)) return Promise.resolve(fail('channelNotForType'));
-
-  return transact<{ version: number }>(async (tx) => {
-    if (
-      await tx.notificationTemplate.findUnique({ where: { type_scope: { type, scope: channel } } })
-    ) {
-      return fail('conflict');
-    }
-    const shared = await tx.notificationTemplate.findUnique({
-      where: { type_scope: { type, scope: 'all' } },
-    });
-    const directory = await directoryIn(tx);
-    const content = forChannel((shared?.content ?? {}) as TemplateContent, channel, directory);
-    const checked = validateTemplate(type, channel, content, directory);
-    if (!checked.ok) return fail('invalid', { issues: checked.issues });
-
-    const version = await nextVersion(tx, type, channel);
-    const basedOnRevision = shared?.basedOnRevision ?? REVISIONS[type];
-    await put(tx, {
-      type,
-      scope: channel,
-      content: checked.value,
-      version,
-      basedOnRevision,
-      actor,
-    });
-    await record(tx, {
-      type,
-      scope: channel,
-      version,
-      content: checked.value,
-      basedOnRevision,
-      action: 'save',
-      actor,
-    });
-    await logAuditEvent(
-      {
-        actorLogin: actor.login,
-        actorId: actor.id,
-        action: 'notification_template.customize',
-        targetType: TARGET,
-        targetId: idOf(type, channel),
-        targetLabel: label(type, channel),
-        metadata: { type, scope: channel, version, ...reachOf(checked.value) },
-      },
-      tx,
-    );
-    return { ok: true, version };
-  });
-}
-
 /** Back to the platform's own, for one scope. */
 async function resetIn(tx: Tx, type: TemplateType, scope: TemplateScope, actor: TemplateActor) {
   const current = await tx.notificationTemplate.findUnique({
@@ -336,11 +247,15 @@ async function resetIn(tx: Tx, type: TemplateType, scope: TemplateScope, actor: 
 
 /** Back to the platform's own for one scope: "all channels", or one channel. */
 export function resetTemplate(
-  input: { type: TemplateType; scope: TemplateScope },
+  input: { type: TemplateType; scope: TemplateScope; expectedVersion: number },
   actor: TemplateActor,
 ): Promise<TemplateResult<{ changed: boolean }>> {
   const { type, scope } = input;
   return transact<{ changed: boolean }>(async (tx) => {
+    const current = await tx.notificationTemplate.findUnique({
+      where: { type_scope: { type, scope } },
+    });
+    if ((current?.version ?? 0) !== input.expectedVersion) return fail('conflict');
     const changed = await resetIn(tx, type, scope, actor);
     if (changed) {
       await logAuditEvent(
@@ -357,35 +272,6 @@ export function resetTemplate(
       );
     }
     return { ok: true, changed };
-  });
-}
-
-/** Back to the platform's own for a whole notification: every scope at once. */
-export function resetType(
-  input: { type: TemplateType },
-  actor: TemplateActor,
-): Promise<TemplateResult<{ scopes: TemplateScope[] }>> {
-  const { type } = input;
-  return transact<{ scopes: TemplateScope[] }>(async (tx) => {
-    const reset: TemplateScope[] = [];
-    for (const scope of ['all', 'discord', 'slack', 'email'] as const) {
-      if (await resetIn(tx, type, scope, actor)) reset.push(scope);
-    }
-    if (reset.length > 0) {
-      await logAuditEvent(
-        {
-          actorLogin: actor.login,
-          actorId: actor.id,
-          action: 'notification_template.reset_type',
-          targetType: TARGET,
-          targetId: type,
-          targetLabel: type,
-          metadata: { type, scopes: reset },
-        },
-        tx,
-      );
-    }
-    return { ok: true, scopes: reset };
   });
 }
 

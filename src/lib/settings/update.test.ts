@@ -577,6 +577,41 @@ describe('the sections', () => {
       expect(JSON.stringify([state.audit, state.row])).not.toContain('secret-part');
     });
 
+    it('the boxes alone: what goes where changes, the addresses stay, and none can be given or removed with them', async () => {
+      const { db, state } = fakeDb();
+      const boxes = (matrix: unknown) => run({ section: 'notification-matrix', matrix }, db);
+      expect(await boxes({ ...none, memberPending: ['discord'] })).toMatchObject({
+        ok: false,
+        code: 'channelNotConfigured',
+      });
+      await save({ matrix: none, discordWebhook: discord }, db);
+      state.audit.length = 0;
+
+      expect(await boxes({ ...none, eventReminder: ['discord'] })).toEqual({
+        ok: true,
+        changed: true,
+      });
+      expect(getRuntimeSettings()?.config.notifications.eventReminder).toEqual(['discord']);
+      expect(setting('DISCORD_WEBHOOK_URL')).toBe(discord);
+      expect(state.audit).toHaveLength(1);
+      expect(state.audit[0]).toMatchObject({
+        action: 'settings.notifications.update',
+        metadata: {
+          channels: { eventReminder: { from: [], to: ['discord'] } },
+          changedSecrets: [],
+        },
+      });
+
+      expect(await boxes({ ...none, eventReminder: ['discord'] })).toEqual({
+        ok: true,
+        changed: false,
+      });
+      expect(await boxes({ ...none, eventReminder: ['pigeon'] })).toMatchObject({ ok: false });
+      expect(await boxes({ ...none, memberRemoved: ['email'] })).toMatchObject({ ok: false });
+      expect(await boxes({ matrix: none, removed: ['discord'] })).toMatchObject({ ok: false });
+      expect(setting('DISCORD_WEBHOOK_URL')).toBe(discord);
+    });
+
     it('the notifications about the intra: saved with the others, and kept when a page that does not know them saves', async () => {
       const { db, state } = fakeDb();
       await save(

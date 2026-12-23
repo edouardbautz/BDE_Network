@@ -42,6 +42,23 @@ export const GROUPS_OF: Readonly<Record<TemplateType, readonly MentionGroup[]>> 
   backupStale: ['owners'],
 };
 
+/**
+ * Whom each notification concerns, as the mention the style writes. The announcement of an event is not here: it tells the author of a
+ * proposal in a sentence of its own (`defaultAbove`). The arrival and the departure of a member call nobody.
+ */
+export const CONCERNED: Readonly<Partial<Record<TemplateType, string>>> = {
+  eventReminder: '{@assignees}',
+  eventProposed: '{@validators}',
+  intraRequested: '{@staff}',
+  intraChanged: '{@staff}',
+  intraCancelled: '{@staff}',
+  intraPublished: '{@author}',
+  intraRefused: '{@author}',
+  memberPending: '{@managers}',
+  backupFailed: '{@owners}',
+  backupStale: '{@owners}',
+};
+
 /** The example person each group stands for in the editor's picture: an id nobody has, which the page shows by the group's name. */
 export const EXAMPLE_PEOPLE: Readonly<Record<MentionGroup, { discord: string; slack: string }>> = {
   assignees: { discord: '100000000000000001', slack: 'U0EXAMPLE01' },

@@ -11,14 +11,16 @@ const mocks = vi.hoisted(() => ({
   requireEditor: vi.fn(),
   service: {
     saveTemplate: vi.fn(),
-    customizeChannel: vi.fn(),
     resetTemplate: vi.fn(),
-    resetType: vi.fn(),
     restoreVersion: vi.fn(),
     acknowledgeRevision: vi.fn(),
     addMention: vi.fn(),
     removeMention: vi.fn(),
   },
+  styleService: { saveStyle: vi.fn(), acknowledgeConversion: vi.fn() },
+  updateSettings: vi.fn(),
+  editable: vi.fn(),
+  loadTemplates: vi.fn(),
   loadMentions: vi.fn(),
   renderPreview: vi.fn(),
   previewOptions: vi.fn(),
@@ -26,6 +28,7 @@ const mocks = vi.hoisted(() => ({
   findVersions: vi.fn(),
 }));
 
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('next-intl/server', () => ({ getLocale: async () => 'fr' }));
 vi.mock('@/i18n/navigation', () => ({
   getPathname: ({
@@ -40,7 +43,13 @@ vi.mock('@/lib/notifications/templates/access', () => ({
   requireTemplateEditor: mocks.requireEditor,
 }));
 vi.mock('@/lib/notifications/templates/service', () => mocks.service);
-vi.mock('@/lib/notifications/templates/store', () => ({ loadMentions: mocks.loadMentions }));
+vi.mock('@/lib/notifications/templates/store', () => ({
+  loadMentions: mocks.loadMentions,
+  loadTemplates: mocks.loadTemplates,
+}));
+vi.mock('@/lib/notifications/templates/style-service', () => mocks.styleService);
+vi.mock('@/lib/settings/access', () => ({ isSettingsEditable: mocks.editable }));
+vi.mock('@/lib/settings/update', () => ({ updateSettings: mocks.updateSettings }));
 vi.mock('@/lib/notifications/templates/preview', () => ({ renderPreview: mocks.renderPreview }));
 vi.mock('@/lib/notifications/templates/test-send', () => ({
   previewOptions: mocks.previewOptions,
@@ -58,23 +67,26 @@ const actions = await import('./actions');
 const EDITOR = { user: { login: 'paula', id: 'u-paula', email: 'paula@exemple.fr' } };
 const ACTOR = { login: 'paula', id: 'u-paula' };
 
+const writers = [...Object.values(mocks.service), ...Object.values(mocks.styleService)];
+
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.requireEditor.mockResolvedValue(EDITOR);
   mocks.loadMentions.mockResolvedValue({ rows: [], directory: {} });
   mocks.previewOptions.mockResolvedValue({ locale: 'fr' });
-  for (const service of Object.values(mocks.service)) service.mockResolvedValue({ ok: true });
+  mocks.loadTemplates.mockResolvedValue([]);
+  mocks.editable.mockReturnValue(true);
+  mocks.updateSettings.mockResolvedValue({ ok: true, changed: true });
+  for (const service of writers) service.mockResolvedValue({ ok: true });
 });
 
 const CALLS: Array<[string, (input: unknown) => Promise<unknown>, unknown]> = [
   [
-    'saveTemplate',
-    actions.saveTemplate,
-    { type: 'eventConfirmed', scope: 'all', content: {}, expectedVersion: 0 },
+    'saveNotification',
+    actions.saveNotification,
+    { type: 'eventConfirmed', changes: [{ scope: 'all', content: {}, expectedVersion: 0 }] },
   ],
-  ['customizeChannel', actions.customizeChannel, { type: 'eventConfirmed', channel: 'slack' }],
-  ['resetTemplate', actions.resetTemplate, { type: 'eventConfirmed', scope: 'all' }],
-  ['resetNotification', actions.resetNotification, { type: 'eventConfirmed' }],
+  ['saveNotificationsPage', actions.saveNotificationsPage, { matrix: {} }],
   ['restoreVersion', actions.restoreVersion, { type: 'eventConfirmed', scope: 'all', version: 1 }],
   ['acknowledgeRevision', actions.acknowledgeRevision, { type: 'eventConfirmed', scope: 'all' }],
   [
@@ -107,7 +119,7 @@ describe('every action is an entry point of its own', () => {
     it(`${name} is refused without the permission, before anything is read or written`, async () => {
       mocks.requireEditor.mockRejectedValue(new Error('Forbidden'));
       await expect(action(input)).rejects.toThrow('Forbidden');
-      for (const service of Object.values(mocks.service)) expect(service).not.toHaveBeenCalled();
+      for (const service of writers) expect(service).not.toHaveBeenCalled();
       expect(mocks.sendTest).not.toHaveBeenCalled();
       expect(mocks.findVersions).not.toHaveBeenCalled();
       expect(mocks.loadMentions).not.toHaveBeenCalled();
@@ -118,35 +130,99 @@ describe('every action is an entry point of its own', () => {
         action({ type: 'nope', scope: 'nope', channel: 'nope', id: 1 }),
       ).rejects.toThrow();
       await expect(action(null)).rejects.toThrow();
-      for (const service of Object.values(mocks.service)) expect(service).not.toHaveBeenCalled();
+      for (const service of writers) expect(service).not.toHaveBeenCalled();
       expect(mocks.sendTest).not.toHaveBeenCalled();
     });
   }
 });
 
 describe('what an action writes is the service’s, as the person who asks', () => {
-  it('saves for the person behind the request', async () => {
-    mocks.service.saveTemplate.mockResolvedValue({ ok: true, version: 2, changed: true });
-    const input = {
-      type: 'eventConfirmed',
-      scope: 'all',
-      content: { title: 'x' },
-      expectedVersion: 1,
-    };
-    expect(await actions.saveTemplate(input)).toEqual({ ok: true, version: 2, changed: true });
-    expect(mocks.service.saveTemplate).toHaveBeenCalledWith(input, ACTOR);
+  const change = (scope: string, content: unknown, expectedVersion: number) => ({
+    scope,
+    content,
+    expectedVersion,
   });
 
-  it('answers a refusal as a code the page says in words, never a throw', async () => {
-    mocks.service.saveTemplate.mockResolvedValue({ ok: false, code: 'conflict' });
-    expect(
-      await actions.saveTemplate({
-        type: 'eventConfirmed',
-        scope: 'all',
-        content: {},
-        expectedVersion: 0,
-      }),
-    ).toEqual({ ok: false, code: 'conflict' });
+  it('saves what changed for the person behind the request, and resets what says nothing any more', async () => {
+    mocks.service.saveTemplate.mockResolvedValue({ ok: true, version: 2, changed: true });
+    mocks.service.resetTemplate.mockResolvedValue({ ok: true, changed: true });
+    const answer = await actions.saveNotification({
+      type: 'eventConfirmed',
+      changes: [change('all', { title: 'x' }, 1), change('slack', null, 4), change('email', {}, 3)],
+    });
+    expect(answer).toEqual({ ok: true, versions: { all: 2, slack: 0, email: 0 } });
+    expect(mocks.service.saveTemplate).toHaveBeenCalledExactlyOnceWith(
+      { type: 'eventConfirmed', ...change('all', { title: 'x' }, 1) },
+      ACTOR,
+    );
+    expect(mocks.service.resetTemplate.mock.calls).toEqual([
+      [{ type: 'eventConfirmed', scope: 'slack', expectedVersion: 4 }, ACTOR],
+      [{ type: 'eventConfirmed', scope: 'email', expectedVersion: 3 }, ACTOR],
+    ]);
+  });
+
+  it('answers a refusal as a code, with what was saved before it, and stops there', async () => {
+    mocks.service.saveTemplate
+      .mockResolvedValueOnce({ ok: true, version: 5, changed: true })
+      .mockResolvedValueOnce({ ok: false, code: 'conflict' });
+    const answer = await actions.saveNotification({
+      type: 'eventConfirmed',
+      changes: [
+        change('all', { title: 'x' }, 4),
+        change('slack', { title: 'y' }, 1),
+        change('email', { title: 'z' }, 1),
+      ],
+    });
+    expect(answer).toEqual({ ok: false, code: 'conflict', versions: { all: 5 } });
+    expect(mocks.service.saveTemplate).toHaveBeenCalledTimes(2);
+  });
+
+  it('saves the page: the style, then what goes where', async () => {
+    mocks.styleService.saveStyle.mockResolvedValue({ ok: true, version: 3, changed: true });
+    const style = { content: { tone: 'fun' }, expectedVersion: 2 };
+    const matrix = { eventConfirmed: ['discord'] };
+    expect(await actions.saveNotificationsPage({ style, matrix })).toEqual({
+      ok: true,
+      styleVersion: 3,
+    });
+    expect(mocks.styleService.saveStyle).toHaveBeenCalledWith(style, ACTOR);
+    expect(mocks.updateSettings).toHaveBeenCalledWith(
+      { section: 'notification-matrix', matrix },
+      ACTOR,
+    );
+  });
+
+  it('saves only what it is given, and nothing after a refusal', async () => {
+    await actions.saveNotificationsPage({ matrix: {} });
+    expect(mocks.styleService.saveStyle).not.toHaveBeenCalled();
+    mocks.updateSettings.mockClear();
+    mocks.styleService.saveStyle.mockResolvedValue({ ok: false, code: 'conflict' });
+    const style = { content: {}, expectedVersion: 0 };
+    expect(await actions.saveNotificationsPage({ style, matrix: {} })).toMatchObject({
+      ok: false,
+      code: 'conflict',
+    });
+    expect(mocks.updateSettings).not.toHaveBeenCalled();
+  });
+
+  it('tells the version of a style that was saved before the boxes were refused', async () => {
+    mocks.styleService.saveStyle.mockResolvedValue({ ok: true, version: 7, changed: true });
+    mocks.updateSettings.mockResolvedValue({ ok: false, code: 'channelNotConfigured' });
+    const input = { style: { content: {}, expectedVersion: 6 }, matrix: {} };
+    expect(await actions.saveNotificationsPage(input)).toEqual({
+      ok: false,
+      code: 'channelNotConfigured',
+      styleVersion: 7,
+    });
+    mocks.editable.mockReturnValue(false);
+    expect(await actions.saveNotificationsPage({ matrix: {} })).toMatchObject({ code: 'readOnly' });
+  });
+
+  it('notes that the conversion was read, for those who hold the permission only', async () => {
+    expect(await actions.acknowledgeConversion()).toEqual({ ok: true });
+    mocks.requireEditor.mockRejectedValue(new Error('Forbidden'));
+    await expect(actions.acknowledgeConversion()).rejects.toThrow('Forbidden');
+    expect(mocks.styleService.acknowledgeConversion).toHaveBeenCalledTimes(1);
   });
 
   it('adds and removes somebody to mention for the person behind the request', async () => {
@@ -168,34 +244,16 @@ describe('what an action writes is the service’s, as the person who asks', () 
 describe('the actions that change what the page shows send the browser to load it again', () => {
   const cases: Array<[string, (input: unknown) => Promise<unknown>, unknown, string]> = [
     [
-      'customizeChannel',
-      actions.customizeChannel,
-      { type: 'eventConfirmed', channel: 'slack' },
-      'scope=slack&notice=customised',
-    ],
-    [
-      'resetTemplate',
-      actions.resetTemplate,
-      { type: 'eventConfirmed', scope: 'email' },
-      'scope=email&notice=reset',
-    ],
-    [
-      'resetNotification',
-      actions.resetNotification,
-      { type: 'eventConfirmed' },
-      'scope=all&notice=resetAll',
-    ],
-    [
       'restoreVersion',
       actions.restoreVersion,
       { type: 'eventConfirmed', scope: 'all', version: 3 },
-      'scope=all&notice=restored',
+      'notice=restored',
     ],
     [
       'acknowledgeRevision',
       actions.acknowledgeRevision,
       { type: 'eventConfirmed', scope: 'discord' },
-      'scope=discord&notice=acknowledged',
+      'notice=acknowledged',
     ],
   ];
   for (const [name, action, input, expected] of cases) {
@@ -206,11 +264,10 @@ describe('the actions that change what the page shows send the browser to load i
   }
 
   it('answers the code instead when the service refuses', async () => {
-    mocks.service.customizeChannel.mockResolvedValue({ ok: false, code: 'conflict' });
-    expect(await actions.customizeChannel({ type: 'eventConfirmed', channel: 'slack' })).toEqual({
-      ok: false,
-      code: 'conflict',
-    });
+    mocks.service.restoreVersion.mockResolvedValue({ ok: false, code: 'restoreInvalid' });
+    expect(
+      await actions.restoreVersion({ type: 'eventConfirmed', scope: 'all', version: 3 }),
+    ).toEqual({ ok: false, code: 'restoreInvalid' });
   });
 });
 
@@ -225,7 +282,7 @@ describe('the preview', () => {
     expect(answer).toEqual({ ok: true, preview: { channel: 'discord', embed: { title: 'T' } } });
     const template = mocks.renderPreview.mock.calls[0]![2];
     expect(template).toEqual({ title: 'Mon {title}', footer: 'Le BDE' });
-    for (const service of Object.values(mocks.service)) expect(service).not.toHaveBeenCalled();
+    for (const service of writers) expect(service).not.toHaveBeenCalled();
   });
 
   it('says what is wrong with a draft instead of drawing it', async () => {
@@ -242,6 +299,25 @@ describe('the preview', () => {
 });
 
 describe('the test message', () => {
+  it('is what is saved, when nothing is on the screen: the list of the notifications', async () => {
+    mocks.sendTest.mockResolvedValue({ ok: true });
+    mocks.loadTemplates.mockResolvedValue([
+      { scope: 'all', content: { title: 'A' } },
+      { scope: 'slack', content: { title: 'S' } },
+      { scope: 'discord', content: { title: 'D' } },
+    ]);
+    await actions.sendTemplateTestMessage({
+      type: 'eventConfirmed',
+      channel: 'discord',
+      withMentions: false,
+      style: { tone: 'fun' },
+    });
+    expect(mocks.sendTest.mock.calls[0]![0]).toMatchObject({
+      drafts: { all: { title: 'A' }, own: { title: 'D' } },
+      style: { tone: 'fun' },
+    });
+  });
+
   it('goes to the address of the person who asks, for the e-mail', async () => {
     mocks.sendTest.mockResolvedValue({ ok: true });
     const input = {

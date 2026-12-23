@@ -1,3 +1,5 @@
+import { describeFacts } from '@/lib/backups/notifications/facts';
+import { backupValues } from '@/lib/backups/notifications/template-values';
 import { getConfig } from '@/config';
 import { channelsFor, EVENTS_MODULE_KEY } from '@/config/schema';
 import { eventValues } from '@/lib/events/template-values';
@@ -7,7 +9,8 @@ import { channelsOfType, ITEMS, nativeOrder, sharedChannels, VARIABLES } from '.
 import { describeDefaults } from './defaults';
 import { commonDefaults, type ChannelDefaults } from './defaults-shape';
 import { EVENT_KIND_OF, INTRA_TYPES } from './kinds';
-import { sampleEvent, sampleMember } from './samples';
+import { sampleBackup, sampleEvent, sampleMember } from './samples';
+import { layerFor, loadStyle } from './style-store';
 import type { TemplateScope } from './schema';
 import { changesSince } from './revisions';
 import { loadMentions, loadTemplates, type StoredMention, type StoredTemplate } from './store';
@@ -55,6 +58,10 @@ export interface EditorData {
   nativeOrder: Partial<Record<TemplateChannel, ItemId[]>>;
   variables: Array<{ id: string; sample: string }>;
   mentions: MentionView[];
+  /** What the style of the BDE says for this notification on each channel: what it follows while it says nothing of its own. */
+  inherited: Partial<Record<TemplateChannel, TemplateContent>>;
+  /** Whether the style mentions the people concerned (absent: it says nothing about it). */
+  styleMentions?: boolean;
   bde: { name: string; accent: string };
 }
 
@@ -112,7 +119,16 @@ export async function loadEditorData(type: TemplateType): Promise<EditorData> {
   const config = getConfig();
   const locale = config.bde.defaultLocale as 'fr' | 'en';
   const channels = [...channelsOfType(type)];
-  const [rows, mentions] = await Promise.all([loadTemplates(type), loadMentions()]);
+  const [rows, mentions, style] = await Promise.all([
+    loadTemplates(type),
+    loadMentions(),
+    loadStyle(),
+  ]);
+  const inherited: EditorData['inherited'] = {};
+  for (const channel of channels) {
+    const layer = await layerFor(type, channel, style);
+    if (layer) inherited[channel] = layer;
+  }
 
   const defaults: Partial<Record<TemplateChannel, ChannelDefaults>> = {};
   for (const channel of channels) defaults[channel] = await describeDefaults(type, channel, locale);
@@ -130,7 +146,18 @@ export async function loadEditorData(type: TemplateType): Promise<EditorData> {
         config.bde.timezone,
         config.bde.name,
       )
-    : memberValues(sampleMember(locale), config.bde.name, null);
+    : type === 'backupFailed' || type === 'backupStale'
+      ? backupValues(
+          describeFacts(sampleBackup(now), {
+            locale,
+            timeZone: config.bde.timezone,
+            t: await getNotificationTranslate(locale, 'backups.notifications'),
+            reasons: await getNotificationTranslate(locale, 'settings.backups.reasons'),
+          }),
+          config.bde.name,
+          null,
+        )
+      : memberValues(sampleMember(locale), config.bde.name, null);
 
   const scopes = {} as Record<TemplateScope, ScopeState>;
   for (const scope of ['all', 'discord', 'slack', 'email'] as const) {
@@ -154,6 +181,8 @@ export async function loadEditorData(type: TemplateType): Promise<EditorData> {
     ),
     variables: VARIABLES[type].map((id) => ({ id, sample: values[id] ?? '' })),
     mentions: mentions.rows.map(mentionView),
+    inherited,
+    ...(style.mention !== undefined && { styleMentions: style.mention }),
     bde: { name: config.bde.name, accent: config.bde.accentColor },
   };
 }

@@ -10,8 +10,8 @@ describe('the notice an address asks for', () => {
   });
 
   it('reads the first of several', () => {
-    expect(readNotice(['reset', 'x'])).toBe('reset');
-    expect(readNotice(['x', 'reset'])).toBeNull();
+    expect(readNotice(['restored', 'x'])).toBe('restored');
+    expect(readNotice(['x', 'restored'])).toBeNull();
     expect(readNotice([])).toBeNull();
   });
 });

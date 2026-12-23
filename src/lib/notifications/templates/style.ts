@@ -2,6 +2,7 @@ import '@/lib/zod-config';
 import { z } from 'zod';
 import { ITEMS } from './catalog';
 import { TEMPLATE_LIMITS } from './limits';
+import { CONCERNED } from './mention-groups';
 import { isOneEmoji } from './one-emoji';
 import { variablesIn } from './text';
 import type { ItemId, TemplateChannel, TemplateContent, TemplateType } from './types';
@@ -81,23 +82,6 @@ export function validateStyle(input: unknown): StyleValidation {
     })),
   };
 }
-
-/**
- * Whom each notification concerns, as the mention the style writes. The announcement of an event is not here: it tells the author of a
- * proposal in a sentence of its own (`defaultAbove`). The arrival and the departure of a member call nobody.
- */
-export const CONCERNED: Readonly<Partial<Record<TemplateType, string>>> = {
-  eventReminder: '{@assignees}',
-  eventProposed: '{@validators}',
-  intraRequested: '{@staff}',
-  intraChanged: '{@staff}',
-  intraCancelled: '{@staff}',
-  intraPublished: '{@author}',
-  intraRefused: '{@author}',
-  memberPending: '{@managers}',
-  backupFailed: '{@owners}',
-  backupStale: '{@owners}',
-};
 
 /** What the message is for: a refusal without its reason, or a request to the staff without the fields to copy, would be useless. */
 const ESSENTIAL: readonly ItemId[] = [

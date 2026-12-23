@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { slotted } from './slots';
 
 /**
  * The two chat markups the editor's preview draws, as small as they need to be: what the platform writes in a card (bold, italic,
@@ -57,16 +58,16 @@ export function discordInline(
   let last = 0;
   let index = 0;
   for (const match of text.matchAll(DISCORD_INLINE)) {
-    if (match.index > last) out.push(text.slice(last, match.index));
+    if (match.index > last) out.push(slotted(text.slice(last, match.index)));
     last = match.index + match[0].length;
     const key = index++;
-    if (match[1] !== undefined) out.push(<strong key={key}>{match[1]}</strong>);
+    if (match[1] !== undefined) out.push(<strong key={key}>{slotted(match[1])}</strong>);
     else if (match[2] !== undefined) out.push(<em key={key}>{match[2]}</em>);
     else if (match[3] !== undefined) out.push(<em key={key}>{match[3]}</em>);
     else if (match[4] !== undefined)
       out.push(
         <span key={key} className="text-accent-ink underline">
-          {match[4]}
+          {slotted(match[4])}
         </span>,
       );
     else if (match[6] !== undefined)
@@ -81,7 +82,7 @@ export function discordInline(
       out.push(<Mention key={key}>@{labels[match[9]] ?? '…'}</Mention>);
     else if (match[10] !== undefined) out.push(<Mention key={key}>@{match[10]}</Mention>);
   }
-  if (last < text.length) out.push(text.slice(last));
+  if (last < text.length) out.push(slotted(text.slice(last)));
   return out;
 }
 
@@ -153,16 +154,16 @@ export function slackInline(text: string, labels: MentionLabels = {}): ReactNode
     let last = 0;
     let index = 0;
     for (const match of line.matchAll(SLACK_INLINE)) {
-      if (match.index > last) out.push(line.slice(last, match.index));
+      if (match.index > last) out.push(slotted(line.slice(last, match.index)));
       last = match.index + match[0].length;
       const key = `${lineIndex}-${index++}`;
-      if (match[1] !== undefined) out.push(<strong key={key}>{match[1]}</strong>);
+      if (match[1] !== undefined) out.push(<strong key={key}>{slotted(match[1])}</strong>);
       else if (match[2] !== undefined) out.push(<em key={key}>{match[2]}</em>);
       else if (match[3] !== undefined) out.push(match[3]);
       else if (match[4] !== undefined || match[6] !== undefined)
         out.push(
           <span key={key} className="text-accent-ink underline">
-            {match[5] ?? match[4] ?? match[6]}
+            {slotted(match[5] ?? match[4] ?? match[6] ?? '')}
           </span>,
         );
       else if (match[7] !== undefined) out.push(<Mention key={key}>@{match[7]}</Mention>);
@@ -171,7 +172,7 @@ export function slackInline(text: string, labels: MentionLabels = {}): ReactNode
       else if (match[9] !== undefined)
         out.push(<Mention key={key}>@{labels[match[9]] ?? '…'}</Mention>);
     }
-    if (last < line.length) out.push(line.slice(last));
+    if (last < line.length) out.push(slotted(line.slice(last)));
   });
   return out;
 }

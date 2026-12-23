@@ -1,4 +1,4 @@
-import { renderEmail } from '@/lib/notifications/email-layout';
+import { drawEmail } from '@/lib/notifications/email-layout';
 import type { EmailModel } from '@/lib/notifications/email-layout';
 import type { EmailContent } from '@/lib/notifications/types';
 import { resolveItems, withEmoji } from '@/lib/notifications/templates/apply';
@@ -166,7 +166,7 @@ ${parts.reason.text}`;
   const showButton = buttonUrl && template?.button?.enabled !== false;
   const note =
     template?.note !== undefined ? say(template.note) : ics ? t('email.calendarNote') : '';
-  const rendered = renderEmail({
+  const rendered = drawEmail(context, {
     lang: locale,
     preheader:
       template?.preheader !== undefined
