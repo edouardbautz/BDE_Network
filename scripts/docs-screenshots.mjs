@@ -413,7 +413,7 @@ async function shootLanguage(browser, lang) {
       `INSERT INTO "NotificationStyle" (id, content, version, "updatedAt", "updatedByLogin") VALUES ('bde', '${style}'::jsonb, 1, now(), 'demo-owner')`,
     );
     sql(
-      `INSERT INTO "NotificationTemplate" (id, type, scope, content, version, "basedOnRevision", "updatedAt", "updatedByLogin") VALUES ('demo-template', 'eventConfirmed', 'all', '${written}'::jsonb, 1, 1, now(), 'demo-owner')`,
+      `INSERT INTO "NotificationTemplate" (id, type, scope, content, version, "basedOnRevision", "updatedAt", "updatedByLogin") VALUES ('demo-template', 'eventConfirmed', 'all', '${written}'::jsonb, 1, 2, now(), 'demo-owner')`,
     );
     sql(
       `INSERT INTO "NotificationTemplateVersion" (id, type, scope, version, content, "basedOnRevision", action, "authorLogin") VALUES ('demo-template-v1', 'eventConfirmed', 'all', 1, '${written}'::jsonb, 1, 'save', 'demo-owner')`,

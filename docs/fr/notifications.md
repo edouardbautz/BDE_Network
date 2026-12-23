@@ -6,7 +6,7 @@ La plateforme peut prévenir le BDE par **e-mail**, par un salon **Discord**, pa
 tout, et **chaque type de notification peut passer par plusieurs de ces canaux à la fois** (par exemple Discord et
 e-mail). **Discord est le plus simple à mettre en place.**
 
-Tout se règle sur une seule page, **Notifications** dans le menu : [relier un canal](#relier-un-canal), [choisir le style du
+Tout se règle sur une seule page, **Notifications** (la cloche du menu, « Messages ») : [relier un canal](#relier-un-canal), [choisir le style du
 BDE](#le-style-du-bde), et, si vous le voulez, [où part chaque notification](#une-notification-plusieurs-canaux) et [ce qu'elle
 dit](#personnaliser-les-messages). L'installateur demande aussi les canaux, à l'étape 7.
 
@@ -35,22 +35,19 @@ C'est tout. Le reste de ce guide sert à aller plus loin.
 | **Proposition validée** (`eventApproved`) | une proposition est validée       | E-mail : **son auteur**, personnellement. Jamais le salon : le salon a l'annonce de l'événement.                                                                                    |
 | **Proposition refusée** (`eventRefused`)  | une proposition est refusée       | E-mail : **son auteur**, avec le commentaire du validateur. Jamais le salon : le motif n'est pas pour tout le bureau.                                                               |
 
-Sur chaque canal coché, la notification part comme le tableau ci-dessus le dit : un e-mail aux personnes
+Sur chaque canal choisi, la notification part comme le tableau ci-dessus le dit : un e-mail aux personnes
 concernées, un message dans le salon pour Discord ou Slack.
 
 **Un seul message par fait.** Quand un validateur valide une proposition, le salon (Discord, Slack) reçoit **un** message :
 l'annonce de l'événement, qui affiche **Proposé par** et **Validé par**. La réponse à la proposition (« Proposition
 validée », « Proposition refusée ») est **personnelle** : un e-mail à son auteur, jamais un message dans le salon. Ces deux
-lignes du tableau n'ont donc qu'une **case e-mail** ; une case Discord ou Slack enregistrée avant est ignorée (rien n'est
-effacé de vos réglages : la prochaine sauvegarde de la page écrit la liste sans elle). Un membre qui est aussi l'auteur n'est
-pas écrit deux fois non plus : l'e-mail d'annonce saute l'auteur qui reçoit l'e-mail personnel.
+notifications ne peuvent donc aller que par **e-mail**. Un membre qui est aussi l'auteur ne reçoit pas deux e-mails : l'annonce saute
+l'auteur qui reçoit l'e-mail personnel.
 
-**Mentionner l'auteur.** Dans l'annonce d'un événement venu d'une proposition, `{@author}` notifie son auteur, par
-l'**identifiant Discord ou Slack** qu'il a donné dans son profil (personne d'autre ; Discord reçoit exactement cette
-personne). Un BDE qui n'a pas personnalisé l'annonce pour un canal l'a **par défaut** : « @auteur, votre proposition a été
-validée. » au-dessus de la carte, seulement quand l'auteur a donné un identifiant pour cette plateforme et n'a pas validé
-lui-même sa proposition. Un BDE qui a déjà personnalisé l'annonce garde son modèle tel quel ; pour avoir la mention, cochez
-**Auteur de l'événement** sous **Qui mentionner ?**. Si le style du BDE dit s'il faut **mentionner les personnes concernées**, c'est lui qui décide.
+**Mentionner l'auteur.** Dans l'annonce d'un événement venu d'une proposition, l'auteur est mentionné **par défaut** : « @auteur, votre
+proposition a été validée. », au-dessus de la carte, quand il a donné son identifiant pour cette plateforme et n'a pas validé lui-même sa
+proposition. Le [style du BDE](#le-style-du-bde) et les cases de [Qui mentionner ?](#les-mentions) permettent d'en décider autrement. Un BDE qui
+avait déjà écrit sa propre annonce la garde telle quelle.
 
 Les messages sont envoyés **après** l'action. **Chaque canal part de son côté** : un salon Discord en panne ne retient
 jamais les e-mails ni le message Slack, et n'annule rien de ce qui est déjà parti. Un envoi qui échoue n'empêche pas
@@ -101,7 +98,7 @@ Les textes sont écrits dans la langue des messages choisie dans **Paramètres**
 
 ### Enregistrer
 
-Rien ne part avant que vous enregistriez. **Une barre en bas de la page** dit combien de modifications ne sont pas enregistrées :
+Rien ne change avant que vous enregistriez. **Une barre en bas de la page** dit combien de modifications ne sont pas enregistrées :
 **Enregistrer** les écrit toutes, **Annuler** remet ce qui était enregistré. Quitter la page avec des modifications en attente demande
 d'abord confirmation. Un changement enregistré s'applique au prochain message envoyé.
 
@@ -249,7 +246,7 @@ La mention s'écrit dans **le message au-dessus de la carte**, le seul endroit q
 déjà droit aux personnes. Tant que vous ne changez rien ici, c'est le style du BDE qui dit s'il faut mentionner les personnes concernées.
 
 Une **information insérée** (un titre, un lieu, un nom saisi par un membre) **ne mentionne jamais personne**,
-quoi qu'il contienne : seules les cases cochées le peuvent. Un nom encore utilisé par une notification ne peut pas
+quoi qu'elle contienne : seules les cases cochées le peuvent. Un nom encore utilisé par une notification ne peut pas
 être retiré de la liste.
 
 ### L'essayer
@@ -291,16 +288,11 @@ message, ou le marquer comme vu. Les informations à insérer ne sont jamais ret
 
 ### Limites
 
-| Élément                            | Au plus                       |
-| ---------------------------------- | ----------------------------- |
-| Petit texte, nom d'une information | 80, 40 caractères             |
-| Titre, pied, objet, ligne d'aperçu | 200, 200, 150, 200 caractères |
-| Texte libre                        | 500 caractères, 8 au plus     |
-| Phrase d'introduction (membres)    | 300 caractères                |
-| Texte du bouton, adresse du bouton | 60, 500 caractères            |
-| Note sous un e-mail                | 300 caractères                |
-| Message au-dessus de la carte      | 1000 caractères               |
-| Informations dans la liste         | 24                            |
+| Élément                            | Au plus            |
+| ---------------------------------- | ------------------ |
+| Titre, signature                   | 200 caractères     |
+| Petit mot                          | 500 caractères     |
+| Texte du bouton, adresse du bouton | 60, 500 caractères |
 
 Discord et Slack ont leurs propres limites : la plateforme coupe ce qui les dépasse, comme elle l'a toujours fait.
 

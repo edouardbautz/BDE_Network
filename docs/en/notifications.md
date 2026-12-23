@@ -6,7 +6,7 @@ The platform can notify the BDE by **email**, through a **Discord** channel, thr
 all, and **each type of notification can go through several of them at once** (for example Discord and email).
 **Discord is the easiest to set up.**
 
-Everything is set on one page, **Notifications** in the menu: [link a channel](#linking-a-channel), [choose the BDE's
+Everything is set on one page, **Notifications** (the bell of the menu, "Messages"): [link a channel](#linking-a-channel), [choose the BDE's
 style](#the-bdes-style) and, if you want, [where each notification goes](#one-notification-several-channels) and [what it
 says](#customising-the-messages). The installer asks for the channels too, at step 7.
 
@@ -35,22 +35,19 @@ That is all. The rest of this guide is for going further.
 | **Proposal validated** (`eventApproved`) | a proposal is validated          | Email: **its author**, personally. Never the channel: the channel has the event announcement.                                                                                   |
 | **Proposal refused** (`eventRefused`)    | a proposal is refused            | Email: **its author**, with the validator's comment. Never the channel: the reason is not for the whole board.                                                                  |
 
-On every channel ticked, the notification goes out the way the table above says: email to the people concerned,
+On every channel chosen, the notification goes out the way the table above says: email to the people concerned,
 Discord or Slack as one message in the channel.
 
 **One message per fact.** When a validator validates a proposal, the channel (Discord, Slack) gets **one** message: the
 announcement of the event, which shows **Proposed by** and **Validated by**. The answer to the proposal ("Proposal
 validated", "Proposal refused") is **personal**: an email to its author, never a message in the channel. So these two
-rows of the table have an **email box only**; a Discord or Slack box saved before this is ignored (nothing is erased
-from your settings: the next save of the page writes the list without it). A member who is also the author is not
-written to twice either: the announcement email skips an author who receives the personal one.
+notifications can only go by **email**. A member who is also the author does not get two emails: the announcement skips an author who
+receives the personal one.
 
-**Mentioning the author.** In the announcement of an event that came from a proposal, `{@author}` pings its author, by the
-**Discord id or Slack id** they gave on their profile (nobody else; Discord is told exactly that person). A BDE that has
-not customised the announcement for a channel gets this **by default**: "@author, your proposal was validated." above the
-card, only when the author gave an id for that platform and did not validate their own proposal. A BDE that already
-customised the announcement keeps its template as it is; to get the mention, tick **Author of
-the event** under **Whom to mention?**. When the BDE's style says whether to **mention the people concerned**, the style decides.
+**Mentioning the author.** In the announcement of an event that came from a proposal, the author is mentioned **by default**: "@author, your
+proposal was validated.", above the card, when they gave their id for that platform and did not validate their own proposal. The [BDE's
+style](#the-bdes-style) and the boxes of [Whom to mention?](#mentions) let you decide otherwise. A BDE that had already written its own
+announcement keeps it as it is.
 
 Messages are sent **after** the action. **Each channel is sent on its own**: a Discord channel that is down never
 holds back the emails or the Slack message, and cancels nothing that already went. A send that fails never prevents
@@ -101,7 +98,7 @@ Texts are written in the language of the messages chosen in **Settings**, Your B
 
 ### Saving
 
-Nothing applies before you save. **A bar at the bottom of the page** says how many changes are not saved: **Save** writes them all,
+Nothing changes before you save. **A bar at the bottom of the page** says how many changes are not saved: **Save** writes them all,
 **Cancel** gives back what was saved. Leaving the page with changes waiting asks first. A saved change applies to the next message sent.
 
 ### Who can do what
@@ -281,16 +278,11 @@ never removed in a minor version.
 
 ### Limits
 
-| Part                               | At most                       |
-| ---------------------------------- | ----------------------------- |
-| Small text, name of a fact         | 80, 40 characters             |
-| Title, footer, subject, inbox line | 200, 200, 150, 200 characters |
-| Free text                          | 500 characters, 8 of them     |
-| Introductory sentence (members)    | 300 characters                |
-| Button text, button address        | 60, 500 characters            |
-| Note under an e-mail               | 300 characters                |
-| Message above the card             | 1000 characters               |
-| Facts in the list                  | 24                            |
+| Part                        | At most            |
+| --------------------------- | ------------------ |
+| Title, signature            | 200 characters     |
+| Short note                  | 500 characters     |
+| Button text, button address | 60, 500 characters |
 
 Discord and Slack have their own limits: the platform cuts what goes over them, as it always did.
 
