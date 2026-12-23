@@ -353,7 +353,7 @@ try {
     await waitText('Chaque notification');
   };
   await page.goto(`${base}/fr/settings`, { waitUntil: 'networkidle0' });
-  await waitText('Ouvrir les notifications');
+  await waitText('Ouvrir Notifications');
   await openNotifications();
   // the installer ticked Discord for the eight notifications it can reach (the two answers to a proposal are by e-mail only)
   if ((await sentOnDiscord()) !== 8)

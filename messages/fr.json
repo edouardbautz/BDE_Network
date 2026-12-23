@@ -1574,7 +1574,7 @@
         "body": "Téléchargez régulièrement une sauvegarde (bouton « Télécharger » ci-dessous) et gardez-la ailleurs que sur ce serveur, avec sa phrase de passe. Elle est la seule à porter les clés : sur un serveur neuf, elle restaure tout. Sans elle, une restauration sur un autre serveur remet la base mais vous demande de ressaisir la clé de l’application 42, le mot de passe du serveur d’e-mail et les webhooks, et tout le monde doit se reconnecter."
       },
       "where": "Les sauvegardes sont dans le dossier « backups/auto » à côté de docker-compose.yml sur le serveur (BDE_BACKUP_DIR), hors des volumes de Docker : elles survivent à « docker compose down -v ». Elles sont sur le même disque que la plateforme : copiez-les ailleurs de temps en temps.",
-      "notTold": "Aucun message ne prévient les propriétaires si une sauvegarde échoue : choisissez un canal pour « Sauvegarde échouée » et « Aucune sauvegarde depuis 2 jours » dans la section Notifications ci-dessous. Sans cela, ils ne le voient qu'ici."
+      "notTold": "Aucun message ne prévient les propriétaires si une sauvegarde échoue : choisissez un canal pour « Sauvegarde échouée » et « Aucune sauvegarde depuis 2 jours » sur la page Notifications. Sans cela, ils ne le voient qu'ici."
     },
     "oauthRejected": {
       "title": "42 refuse l'application de ce BDE",

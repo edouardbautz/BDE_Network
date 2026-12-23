@@ -1574,7 +1574,7 @@
         "body": "Download a backup regularly (the \"Download\" button below) and keep it somewhere other than this server, with its passphrase. It is the only one that carries the keys: on a new server it restores everything. Without it, a restore on another server puts the database back but asks you to type again the key of the 42 application, the mail server password and the webhooks, and everybody has to sign in again."
       },
       "where": "The backups are in the folder “backups/auto” next to docker-compose.yml on the server (BDE_BACKUP_DIR), outside Docker’s volumes: they survive “docker compose down -v”. They are on the same disk as the platform, so copy them somewhere else from time to time.",
-      "notTold": "No message tells the owners when a backup fails: choose a channel for “Backup failed” and “No backup for 2 days” in the Notifications section below. Without one, they only see it here."
+      "notTold": "No message tells the owners when a backup fails: choose a channel for “Backup failed” and “No backup for 2 days” on the Notifications page. Without one, they only see it here."
     },
     "oauthRejected": {
       "title": "42 refuses this BDE's application",
