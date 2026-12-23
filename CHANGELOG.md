@@ -6,15 +6,26 @@ All notable changes to this project are written here, in English. Format based o
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-23
+
+### Security
+
+- **Next.js 16.4.6.** Closes the ten advisories published against the 16.4.3 of version 1.6.0 (cache disclosure and poisoning, response injection, a bypass of the refusal of SVG images, cookies exposed on the Edge runtime).
+- **Alpine 3.25 in the image, and dependencies.** The image of the application moves to Alpine 3.25; `effect`, `cross-spawn` and `mysql2`, which come with the migration tool, are held above their advisories, in the image too; Vite, minimatch, re2js and the other development tools are updated. The nightly scan of the image now builds it without a layer cache (a cached layer kept old packages: that scan was red, while the builds of the CI and of the releases, which use no cache, were not affected).
+- An audit of version 1.6.0 was made; what it found is fixed below ("Security audit of v1.6.0").
+
+### Changed
+
+- **The update from 1.6.0 is played in the conditions of a BDE's server.** The update suite leaves 1.6.0 with the platform's own keys, a logo and two nights of real archives that hold the keys, and checks the archives after they are rewritten, a sign-in, a new logo, the next night, a restore and the way back to 1.6.0. The Mailpit image of the development stack is pinned to a version.
+
 ### Fixed
 
+- **The list of notifications in the customisation page wraps** instead of scrolling sideways: one per line on a phone, several per line on a tablet, a column on a computer.
 - **Security audit of v1.6.0, the application container.** The container of the application could gain privileges, held the default capabilities of Docker and could write to its whole image. `docker-compose.yml` now starts it with `no-new-privileges`, every capability dropped and a read-only image: it writes only to its volumes (keys, logo, backups) and to two scratch folders that go with the container. The platform's own suites (access matrix, attacks, browsers, installer, settings, backups, updates) now run under the same constraints, and a test lists the places the container may write. Nothing to do on an existing installation: `git pull` and `docker compose up -d`.
 
 - **Security audit of v1.6.0, build and images.** (1) **The migration tool of the image comes from the lockfile.** The image installed the Prisma CLI with `npm install --no-package-lock`: every build resolved its whole tree again from the registry, with no integrity check and with every install script running, and that tool runs at each start with the keys and the database password in its environment. It is now cut out of `package-lock.json` (`docker/migrate-lock.mjs`: same versions, same integrity hashes, the project's overrides) and installed with `npm ci --ignore-scripts`; the one script it needs, the download of the schema engine, is run alone. (2) **`.env.example` no longer proposes `POSTGRES_PASSWORD=change-me`**: the value is empty, so the platform makes a strong password itself (the development compose file uses `bde-dev` when it is empty). (3) **The development server is published on `127.0.0.1` only**, not on every interface. (4) **The workflow that makes the reference pictures keeps no write token next to the code of a pull request**: the job that runs that code reads only and keeps no credential (`persist-credentials: false`); a second job, which runs nothing of the project, receives the pictures and commits them.
 
 - **Security audit of v1.6.0, backups and restore.** (1) **`restore.sh` reads the manifest** that `encrypt.ts` said it checked: every file of an archive must match the size and SHA-256 of `manifest.json`, nothing else may be in it, and an archive of the platform without a manifest is refused (before anything is touched). (2) **`--auto` restores only a file that the application's user owns**: when the folder of the backups had to be opened with the `chmod 1777` fallback, another user of the machine could drop an archive there that `--auto` would have restored as the database's superuser. (3) **The archive is written out of reach**: it was written in the folder of the backups, readable by all (umask 022) until the rights were changed; it is now written in the work folder that only the application opens. (4) **The archives kept before the keys were taken out of them are rewritten without `secrets.tar`**, once, when the platform starts (same name and date, read again before the old file is replaced, an archive that cannot be rewritten is left as it was and said); a downloaded file, which carries the keys under its passphrase, is the way to restore everything without typing the secrets again.
-
-- **Security audit of v1.6.0, what members type and what the platform answers.** (1) A title, a place, a name or a comment typed by a member could make a link of the Discord card (`[Ticket office](https://elsewhere)` shows one thing and goes to another, under the BDE's name and logo): the Discord cards now end such a link in what members typed (mentions were already neutralized). (2) The mail test of the installer and the Settings page, which uses the server that was typed, answered with what the network said (so it could be used to find which ports of the platform's network are open); it now answers one of four words, the same for every way of not reaching a server. (3) A request with a method the platform does not answer (TRACE) got a 500 with no security header and a stack trace in the logs, for anybody; it is now a 405.
 
 - **Security audit of v1.6.0, what members type and what the platform answers.** (1) A title, a place, a name or a comment typed by a member could make a link of the Discord card (`[Ticket office](https://elsewhere)` shows one thing and goes to another, under the BDE's name and logo): the Discord cards now end such a link in what members typed (mentions were already neutralized). (2) The mail test of the installer and the Settings page, which uses the server that was typed, answered with what the network said (so it could be used to find which ports of the platform's network are open); it now answers one of four words, the same for every way of not reaching a server. (3) A request with a method the platform does not answer (TRACE) got a 500 with no security header and a stack trace in the logs, for anybody; it is now a 405, answered by the server before Next.js sees the request.
 
@@ -1078,7 +1089,8 @@ Initial version (never tagged): the platform's foundation.
 - Docker Compose (production and development with hot reload), Dockerfile.
 - GitHub Actions CI (lint, format, typecheck, build, test) on ubuntu-latest and windows-latest.
 
-[Unreleased]: https://github.com/edouardbautz/BDE_Network/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/edouardbautz/BDE_Network/compare/v1.6.1...HEAD
+[1.6.1]: https://github.com/edouardbautz/BDE_Network/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/edouardbautz/BDE_Network/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/edouardbautz/BDE_Network/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/edouardbautz/BDE_Network/compare/v1.3.0...v1.4.0
