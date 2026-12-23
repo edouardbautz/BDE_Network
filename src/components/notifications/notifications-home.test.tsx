@@ -274,6 +274,8 @@ describe('the channels', () => {
     const dialog = await typeSlack();
     fireEvent.click(dialog.getByRole('button', { name: 'Tester et relier' }));
     await waitFor(() => expect(dialog.getAllByRole('alert').length).toBeGreaterThan(0));
+    // the focus is on what was refused, not lost with the button that was busy
+    await waitFor(() => expect(document.activeElement?.getAttribute('aria-invalid')).toBe('true'));
     expect(settings.saveNotifications).not.toHaveBeenCalled();
     expect(profile.saveMentionIds).not.toHaveBeenCalled();
   });

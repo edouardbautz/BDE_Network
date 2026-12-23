@@ -182,5 +182,12 @@
     "      event.preventDefault();\n      event.stopPropagation();",
     "      return;",
     ["src/components/notifications/notifications-home.test.tsx"]
+  ],
+  [
+    "home: what was refused does not get the focus",
+    "src/components/notifications/channel-tiles.tsx",
+    "    target?.focus();\n",
+    "",
+    ["src/components/notifications/notifications-home.test.tsx"]
   ]
 ]

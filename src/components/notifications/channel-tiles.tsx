@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, useTransition, type RefObject } from 'react';
+import { useEffect, useRef, useState, useTransition, type RefObject } from 'react';
 import { Hash, Mail, MessageSquare, type LucideIcon } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { saveMentionIds } from '@/app/[locale]/(app)/profile/actions';
@@ -176,6 +176,15 @@ function LinkDialog({
   const [failure, setFailure] = useState<ActionFailure | null>(null);
   const [removing, setRemoving] = useState(false);
   const [pending, start] = useTransition();
+  const form = useRef<HTMLFormElement>(null);
+  // What was refused gets the focus, which the button lost while it was busy (and with it, Escape would no longer close the dialog).
+  useEffect(() => {
+    if (pending || (!failure && !idError)) return;
+    const target =
+      form.current?.querySelector<HTMLElement>('[aria-invalid="true"]') ??
+      form.current?.querySelector<HTMLElement>('[type="submit"]');
+    target?.focus();
+  }, [pending, failure, idError]);
   const asksId = channel !== 'email' && owner.idsMissing[channel];
 
   const payload = {
@@ -195,10 +204,10 @@ function LinkDialog({
       // The id first: as soon as the channel is saved, everybody is asked for one, this owner too.
       if (channel !== 'email' && myId.trim() !== '') {
         const field = channel === 'discord' ? 'discordUserId' : 'slackUserId';
-        const form = new FormData();
-        form.set(field, myId);
-        form.append('linking', channel);
-        const answer = await saveMentionIds({}, form);
+        const answers = new FormData();
+        answers.set(field, myId);
+        answers.append('linking', channel);
+        const answer = await saveMentionIds({}, answers);
         const code = answer.errors?.[field];
         if (code) return setIdError(tErrors(code === 'required' ? 'required' : channel));
       }
@@ -244,6 +253,7 @@ function LinkDialog({
           <DialogDescription>{t(`how.${channel}`)}</DialogDescription>
         </DialogHeader>
         <form
+          ref={form}
           noValidate
           className="flex flex-col gap-4"
           onSubmit={(event) => {

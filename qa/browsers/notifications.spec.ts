@@ -147,6 +147,7 @@ test.describe('the page of the notifications', () => {
       .fill('https://evil.example/x');
     await dialog.getByRole('button', { name: 'Test and link' }).click();
     await expect(dialog.getByRole('alert').first()).toBeVisible();
+    await expect(dialog.getByRole('textbox', { name: 'Discord webhook address' })).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
     await expect(tile(page, 'Discord')).toBeFocused();
