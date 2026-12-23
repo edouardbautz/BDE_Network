@@ -118,7 +118,7 @@
   },
   "auth": {
     "loginTitle": "Sign in",
-    "loginSubtitle": "Sign in with your 42 account to access the platform.",
+    "loginSubtitle": "The BDE's events, and what organising them takes. Your 42 account is enough: no password to create.",
     "loginButton": "Sign in with 42",
     "logout": "Sign out",
     "errors": {
@@ -135,12 +135,18 @@
       "title": "Signing in with 42 is temporarily impossible",
       "description": "42 refuses the identifier or the secret of this BDE's application (expired or regenerated key?). Trying again will not help: let a BDE owner know.",
       "operator": "For an owner: check the key at https://profile.intra.42.fr/oauth/applications, then update it in Settings, 42 application section (you must still be signed in). If nobody can sign in any more, the person who runs the server can add FORTYTWO_CLIENT_SECRET=<the new key> and BDE_REIMPORT=settings to the .env file, run docker compose up -d, then remove those two lines again."
-    }
+    },
+    "firstTime": "First visit? Sign in: your request goes to one of the people who run the BDE, who approves it."
   },
   "pending": {
-    "title": "Your account is awaiting approval",
-    "description": "One of the people who run your BDE has to approve your request. There is nothing else for you to do: come back a little later, with the same 42 account.",
-    "signedInAs": "Signed in as {name} ({login})"
+    "title": "Your request has been sent",
+    "description": "Your account is awaiting approval: one of the people who run the BDE has to accept it. There is nothing else for you to do.",
+    "signedInAs": "Signed in as {name} ({login})",
+    "next": "Then you will see the BDE's events here, and what you can do with them.",
+    "byEmail": "You will get an e-mail at {email} as soon as it is done.",
+    "comeBack": "Come back a little later with the same 42 account, or tell a member of the board.",
+    "contact": "A question? Write to",
+    "check": "See if it is approved"
   },
   "unavailable": {
     "title": "Service temporarily unavailable",
@@ -202,6 +208,22 @@
     },
     "account": {
       "profile": "My profile"
+    },
+    "intro": {
+      "owner": "The whole BDE is here. A number on an entry of the menu is what waits for your answer.",
+      "validator": "You can create an event, and validate the ones members propose in \"To validate\".",
+      "proposer": "You can propose an event: someone on the board validates it, then every member sees it.",
+      "reader": "This is what the BDE has coming up. To have it on your phone too, add the events to <a>your own calendar</a>.",
+      "staff": "The BDE counts on you to announce its events on the 42 intra.",
+      "members": "You can approve new members and choose their role.",
+      "nothing": "Your role opens no page for now. Ask one of the people who run the BDE to give you another."
+    },
+    "staff": {
+      "toDo": "{count, plural, one {# event to announce on the intra} other {# events to announce on the intra}}",
+      "toDoHint": "Open an event, copy its information onto the intra, then say it is done.",
+      "done": "Everything is up to date on the intra",
+      "doneHint": "The next event the BDE confirms will show up here.",
+      "open": "See the events to announce"
     }
   },
   "members": {
@@ -219,7 +241,7 @@
       "actions": "Actions"
     },
     "empty": "No members yet.",
-    "pendingEmpty": "No pending requests.",
+    "pendingEmpty": "Nobody is waiting. Give the platform's address to the BDE's members: when they first sign in, their request arrives here.",
     "pendingCount": "{count, plural, one {# request} other {# requests}}",
     "manageRoles": "Manage roles",
     "roleOf": "Role of {name}",
@@ -297,7 +319,8 @@
     "removeTitle": "Remove {name} from the BDE?",
     "roleChangeTitle": "Change {name}'s role?",
     "roleChangeBody": "{name} will go from \"{from}\" to \"{to}\". Their rights change immediately.",
-    "roleChangeConfirm": "Change the role"
+    "roleChangeConfirm": "Change the role",
+    "pendingHint": "Choose each person's role (what they will be able to do), then approve their request."
   },
   "backups": {
     "notifications": {
@@ -575,12 +598,13 @@
     },
     "empty": {
       "title": "No upcoming events",
-      "description": "The board's upcoming events will appear here once they are confirmed.",
+      "description": "When the BDE confirms an event, it shows up here.",
       "descriptionManager": "Create the board's first event: keep it as a draft while you organise it, then confirm it to let members know.",
       "filteredTitle": "No events match",
       "filteredDescription": "Choose other filters, or clear them.",
       "monthTitle": "Nothing planned this month",
-      "monthDescription": "No events in this period. Go to the next month or switch to the list view."
+      "monthDescription": "Go to the next month with the arrow, or to the list to see everything coming up.",
+      "descriptionProposer": "Propose the first one: someone on the board will validate it, then every member will see it."
     },
     "detail": {
       "back": "All events",
@@ -776,7 +800,9 @@
       "title": "Upcoming events",
       "viewAll": "View all",
       "emptyTitle": "No upcoming events",
-      "emptyDescription": "The board's upcoming events will show up here."
+      "emptyDescription": "When the BDE confirms an event, it shows up here.",
+      "emptyValidator": "Create the first one: it will show up here, and members will see it once it is confirmed.",
+      "emptyProposer": "Propose the first one: someone on the board will validate it, then every member will see it."
     },
     "sharedCalendar": {
       "open": "Shared calendar",
@@ -856,9 +882,9 @@
     },
     "review": {
       "title": "To validate",
-      "subtitle": "Events proposed by members, waiting for a validator.",
+      "subtitle": "Members propose these events. Validate them so that everybody sees them, or refuse them and say what needs to change.",
       "emptyTitle": "Nothing to validate",
-      "emptyDescription": "Proposed events will show up here as soon as a member proposes one.",
+      "emptyDescription": "When a member proposes an event, it waits here for your answer, and a number shows up in the menu.",
       "proposedBy": "Proposed by {author} on {date}"
     },
     "repeat": {
@@ -945,9 +971,9 @@
         "subtitle": "The BDE's events to announce on the 42 intra, in the order they were asked for. Open one, copy its information onto the intra, then say it is done.",
         "subtitleReadOnly": "Where the publication of each event on the 42 intra stands. You follow these requests without being able to answer them.",
         "emptyTitle": "No request",
-        "emptyDescription": "Requests show up here as soon as an event is confirmed, or someone asks for one.",
-        "nothingWaitingTitle": "Nothing to handle",
-        "nothingWaitingDescription": "Every request has been answered. New ones will show up here.",
+        "emptyDescription": "When the BDE confirms an event, it arrives here with everything to copy onto the intra.",
+        "nothingWaitingTitle": "Nothing to do for now",
+        "nothingWaitingDescription": "Everything is up to date on the intra. The next event confirmed will arrive here.",
         "waiting": "To do",
         "answered": "Already done",
         "moreDates": "{count, plural, one {(+ # other date)} other {(+ # other dates)}}",
@@ -2295,9 +2321,9 @@
     "leaveEmpty": "Leave it empty to keep the one that is saved."
   },
   "mentionIds": {
-    "eyebrow": "Last step before access",
-    "stepTitle": "One last detail, {name}",
-    "stepIntro": "Give your id so that the BDE can <b>mention you in its notifications</b> (for example when the event you proposed is validated). Nobody else sees it.",
+    "eyebrow": "Step 1 of 2",
+    "stepTitle": "Welcome, {name}",
+    "stepIntro": "Give your id so that the BDE can <b>mention you in its notifications</b> (for example when the event you proposed is validated). Nobody else sees it. Then one of the people who run the BDE will approve your access request.",
     "gateTitle": {
       "one": "Your {platform} id is missing",
       "many": "Your Discord and Slack ids are missing"

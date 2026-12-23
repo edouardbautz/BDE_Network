@@ -82,6 +82,7 @@ export default async function LoginPage({ params }: { params: Promise<{ locale: 
               {t('loginButton')}
             </Button>
           </form>
+          <p className="text-muted-foreground text-small text-center">{t('firstTime')}</p>
         </CardContent>
       </Card>
       <Link
