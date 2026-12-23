@@ -53,7 +53,7 @@ async function confirmedEvent(page: Page, title: string, day: string): Promise<s
   await page.getByRole('spinbutton', { name: /^Maximum number of people/ }).fill('40');
   await choose(page, 'Yes');
   await page.getByRole('combobox', { name: /^Kind/ }).selectOption('Meet/meet_up');
-  await page.getByRole('spinbutton', { name: /^Delay before unsubscribing/ }).fill('12');
+  await page.getByRole('spinbutton', { name: /^Last moment to unsubscribe/ }).fill('12');
   const keywords = page.getByRole('textbox', { name: /^Keywords/ });
   await keywords.fill('jeux');
   await keywords.press('Enter');

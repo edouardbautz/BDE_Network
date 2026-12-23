@@ -75,8 +75,7 @@ applied` (ou `No pending migrations to apply`), puis `Ready`.
 3. **Le site répond** : `curl http://127.0.0.1:3000/api/health` affiche `{"status":"ok"}` (changez le port si vous
    avez réglé `APP_PORT`).
 4. **Tout est là** : ouvrez la plateforme, connectez-vous, regardez les membres, les rôles et les événements.
-5. **Les réglages se lisent** : en tant que propriétaire, **Paramètres** doit dire « Réglages enregistrés dans la base
-   de données ».
+5. **Les réglages se lisent** : en tant que propriétaire, **Paramètres** doit dire « Plateforme installée le… ».
 
 Si la page affiche une erreur 503 au lieu de la plateforme, elle dit ce qui ne va pas : voir
 [Problèmes fréquents](troubleshooting.md#le-site-affiche-une-page-derreur-au-lieu-de-la-plateforme).

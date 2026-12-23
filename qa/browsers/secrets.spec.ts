@@ -65,7 +65,7 @@ test.describe('the secrets of the settings page', () => {
     };
     for (const name of ['Discord', 'Slack'] as const) {
       await openChannel(page, name);
-      await held([`${name} webhook address`], [`${name} webhook address`]);
+      await held([`${name} channel link`], [`${name} channel link`]);
     }
     await openChannel(page, 'E-mail');
     await held(
@@ -125,7 +125,7 @@ test.describe('the secrets of the settings page', () => {
     expect(await look(mail.getByRole('textbox', { name: 'Password (optional)' }))).toEqual(plain);
     for (const name of ['Discord', 'Slack'] as const) {
       const dialog = await openChannel(page, name);
-      const webhook = dialog.getByRole('textbox', { name: `${name} webhook address` });
+      const webhook = dialog.getByRole('textbox', { name: `${name} channel link` });
       // the first field of a dialog has the focus, and its ring: the idle state is what is compared, once the ring has faded
       await webhook.blur();
       await expect.poll(() => look(webhook), name).toEqual(plain);

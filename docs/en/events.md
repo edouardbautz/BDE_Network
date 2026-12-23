@@ -123,7 +123,7 @@ When the platform **publishes the events on the intra** (an owner turns it on in
 - **Maximum number of people** and **waiting list** (yes or no).
 - **Kind**: one of the intra's kinds (Pedago/Rush, Pedago/Piscine, Pedago/Partnership, Meet/Conference, Meet/meet_up,
   Meet/event, Association, Speed working/Hackathon, Speed working/Workshop, Speed working/Challenge, Extern).
-- **Delay before unsubscribing is no longer possible**, in hours before the start.
+- **Last moment to unsubscribe**, in hours before the start.
 - **Keywords**: at least one, added with Enter or a comma.
 
 They belong to **the whole series**: on a series, they are saved with "this date and the following" (editing a single date

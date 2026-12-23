@@ -54,7 +54,7 @@ const PAGES = [
     weight: 12,
     p95: 2500,
     path: () => '/en/events/qa-fx-series',
-    marker: 'Upcoming occurrences',
+    marker: 'Next dates',
   },
   {
     name: 'profile',

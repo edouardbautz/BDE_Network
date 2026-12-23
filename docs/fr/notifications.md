@@ -6,7 +6,7 @@ La plateforme peut prévenir le BDE par **e-mail**, par un salon **Discord**, pa
 tout, et **chaque type de notification peut passer par plusieurs de ces canaux à la fois** (par exemple Discord et
 e-mail). **Discord est le plus simple à mettre en place.**
 
-Tout se règle sur une seule page, **Notifications** (la cloche du menu, « Messages ») : [relier un canal](#relier-un-canal), [choisir le style du
+Tout se règle sur une seule page, **Notifications** (la cloche du menu) : [relier un canal](#relier-un-canal), [choisir le style du
 BDE](#le-style-du-bde), et, si vous le voulez, [où part chaque notification](#une-notification-plusieurs-canaux) et [ce qu'elle
 dit](#personnaliser-les-messages). L'installateur demande aussi les canaux, à l'étape 7.
 

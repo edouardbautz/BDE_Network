@@ -664,7 +664,7 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
     const owner = await page(stack, '/en/settings', OLD.owner);
     check(
       'the settings were copied into the database, and the owner reads them',
-      owner.status === 200 && /Settings stored in the database/.test(owner.body),
+      owner.status === 200 && /Platform installed on/.test(owner.body),
       `${owner.status}`,
     );
     // What every version before 1.5.0 wrote, one channel per notification, is read as boxes of the table: the same notifications go

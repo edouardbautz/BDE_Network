@@ -129,7 +129,7 @@ copie dans le formulaire d'événement de l'intra, sous les mêmes noms. Les sep
 - **Nombre maximum de personnes** et **liste d'attente** (oui ou non).
 - **Genre** : un de ceux de l'intra (Pedago/Rush, Pedago/Piscine, Pedago/Partnership, Meet/Conference, Meet/meet_up,
   Meet/event, Association, Speed working/Hackathon, Speed working/Workshop, Speed working/Challenge, Extern).
-- **Délai avant de ne plus pouvoir se désinscrire**, en heures avant le début.
+- **Dernier moment pour se désinscrire**, en heures avant le début.
 - **Mots-clés** : au moins un, ajoutés avec Entrée ou une virgule.
 
 Ils appartiennent à **toute la série** : sur une série, ils sont enregistrés avec « celui-ci et les suivants » (modifier une seule

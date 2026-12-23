@@ -89,7 +89,7 @@ test.describe('the intra fields', () => {
       await page.getByRole('spinbutton', { name: /^Maximum number of people/ }).fill('40');
       await choose(page, 'No');
       await page.getByRole('combobox', { name: /^Kind/ }).selectOption('Meet/meet_up');
-      await page.getByRole('spinbutton', { name: /^Delay before unsubscribing/ }).fill('12');
+      await page.getByRole('spinbutton', { name: /^Last moment to unsubscribe/ }).fill('12');
       const keywords = page.getByRole('textbox', { name: /^Keywords/ });
       await keywords.fill('jeux');
       await keywords.press('Enter');
@@ -136,7 +136,7 @@ test.describe('the intra fields', () => {
 
       await setPublication(page, true);
       await page.goto(path);
-      await expect(page.getByText('The intra fields are not filled in.')).toBeVisible();
+      await expect(page.getByText('The information for the intra is missing.')).toBeVisible();
       await atRest(page);
 
       // Confirming says no, and says why.
@@ -149,12 +149,14 @@ test.describe('the intra fields', () => {
 
       // Editing asks for the fields (and says why), and then it can be confirmed.
       await page.getByRole('button', { name: 'Edit', exact: true }).click();
-      await expect(page.getByText('This event predates publication on the intra.')).toBeVisible();
+      await expect(
+        page.getByText('This event was created before this information was asked for.'),
+      ).toBeVisible();
       await choose(page, 'Both');
       await page.getByRole('spinbutton', { name: /^Maximum number of people/ }).fill('25');
       await choose(page, 'Yes');
       await page.getByRole('combobox', { name: /^Kind/ }).selectOption('Association');
-      await page.getByRole('spinbutton', { name: /^Delay before unsubscribing/ }).fill('0');
+      await page.getByRole('spinbutton', { name: /^Last moment to unsubscribe/ }).fill('0');
       const keywords = page.getByRole('textbox', { name: /^Keywords/ });
       await keywords.fill('bde');
       await keywords.press('Enter');

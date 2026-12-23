@@ -73,7 +73,7 @@ makes a copy of the database if there are migrations to apply (see
 3. **The site answers**: `curl http://127.0.0.1:3000/api/health` prints `{"status":"ok"}` (change the port if you
    set `APP_PORT`).
 4. **Everything is there**: open the platform, sign in, look at members, roles and events.
-5. **Settings can be read**: as an owner, **Settings** must say "Settings stored in the database".
+5. **Settings can be read**: as an owner, **Settings** must say "Platform installed on…".
 
 If the page shows a 503 error instead of the platform, it says what is wrong: see
 [Troubleshooting](troubleshooting.md#the-site-shows-an-error-page-instead-of-the-platform).

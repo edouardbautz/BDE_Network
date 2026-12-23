@@ -42,7 +42,8 @@ async function propose(
     await expect(preview).toContainText(String(repeatAfter));
   }
 
-  await page.getByRole('button', { name: 'Send the proposal' }).click();
+  // the button says what the choice does: a proposer sends, a validator keeps a draft
+  await page.getByRole('button', { name: /^(Send the proposal|Save the draft)$/ }).click();
   await expect(page).toHaveURL(/\/en\/events\/[^/?]+/);
   await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
   return new URL(page.url()).pathname;

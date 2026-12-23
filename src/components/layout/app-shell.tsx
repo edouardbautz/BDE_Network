@@ -286,7 +286,7 @@ function TabBar({
         )}
       >
         <Icon aria-hidden="true" strokeWidth={isActive ? 2.4 : 2} className="size-6" />
-        <span className="text-micro">{item.shortLabel}</span>
+        <span className="text-micro whitespace-nowrap">{item.shortLabel}</span>
         <Counter item={item} className="absolute top-1.5 left-1/2 ml-2" />
       </Link>
     );
@@ -296,7 +296,7 @@ function TabBar({
     <div className="fixed inset-x-4 bottom-[calc(var(--tabbar-gap)+env(safe-area-inset-bottom))] z-30 sm:hidden">
       <nav
         aria-label={label}
-        className="bg-surface elev-2 grid h-(--tabbar-height) auto-cols-fr grid-flow-col items-center rounded-pill px-2"
+        className="bg-surface elev-2 grid h-(--tabbar-height) auto-cols-fr grid-flow-col items-center rounded-pill px-1"
       >
         {before.map(tab)}
 
