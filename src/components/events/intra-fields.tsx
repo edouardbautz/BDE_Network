@@ -22,7 +22,8 @@ import {
 import { cn } from '@/lib/utils';
 import { NativeSelect } from './field-styles';
 
-/** Beside the name of a field: it was filled in from the last event. The field names it too, for a screen reader. */
+/** Beside the name of a field: it was filled in from the last event. A screen reader hears it with the field (its description), or with the
+ * name of the group for a choice, whose legend holds it. */
 function Prefilled({ name }: { name: string }) {
   const t = useTranslations('events.form.intra');
   return <Badge id={`${name}-prefilled`}>{t('prefilled')}</Badge>;
@@ -49,18 +50,20 @@ function Choices({
   prefilled?: boolean;
 }) {
   return (
-    <fieldset
-      className="flex flex-col gap-1.5"
-      aria-describedby={describedBy(name, error, prefilled)}
-    >
+    <fieldset className="flex flex-col gap-1.5" aria-describedby={describedBy(name, error, false)}>
       <legend className="mb-1.5 text-body-strong">
         {legend}
         <span aria-hidden className="text-muted-foreground">
           {' '}
           *
         </span>
+        {prefilled && (
+          <span className="ml-2 inline-flex align-middle">
+            <Prefilled name={name} />
+          </span>
+        )}
       </legend>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap gap-2">
         {options.map((option, index) => (
           <label key={option.value} className="cursor-pointer">
             <input
@@ -77,7 +80,6 @@ function Choices({
             </span>
           </label>
         ))}
-        {prefilled && <Prefilled name={name} />}
       </div>
       {error && (
         <p id={`${name}-error`} className="text-destructive text-small">
