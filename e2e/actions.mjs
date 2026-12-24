@@ -41,6 +41,7 @@ import { join } from 'node:path';
 import { deflateSync } from 'node:zlib';
 import { encode } from '@auth/core/jwt';
 import puppeteer from 'puppeteer-core';
+import { openAccountMenu } from './account-menu.mjs';
 import { watchNetwork } from './network.mjs';
 import { sqlRunner } from './sql.mjs';
 
@@ -276,8 +277,7 @@ const setDefaultRoleByName = (name) =>
 
 // The language is chosen in the menu of the account, at the foot of the rail.
 async function chooseLanguage(name) {
-  await page.click('aside button[aria-haspopup="menu"]');
-  await page.waitForSelector('[role="menuitemradio"]');
+  await openAccountMenu(page);
   await page.evaluate((wanted) => {
     [...document.querySelectorAll('[role="menuitemradio"]')]
       .find((item) => item.textContent.includes(wanted))
@@ -329,11 +329,13 @@ const putVersion = (scope, version, content, action = 'save') =>
 /** What is not saved yet, at the bottom of the page. */
 const SAVE_BAR = 'section[aria-label="Modifications non enregistrées"]';
 /** Clicks a button of the dialog on top (a confirmation opened from another dialog is the last one in the page). */
+/** In the window that opened over another one: it comes a frame after the click that asks for it. */
 async function clickInTopDialog(label) {
   const handle = await page.waitForFunction(
     (wanted) => {
       const dialogs = [...document.querySelectorAll('[role="dialog"]')];
-      return [...(dialogs.at(-1)?.querySelectorAll('button') ?? [])].find(
+      if (dialogs.length < 2) return null;
+      return [...dialogs.at(-1).querySelectorAll('button')].find(
         (el) => el.textContent?.trim().startsWith(wanted) && !el.disabled,
       );
     },
