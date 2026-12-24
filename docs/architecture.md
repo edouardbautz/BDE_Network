@@ -88,7 +88,7 @@ src/
                            (`dialog.tsx` was written by hand in the same style: the CLI would overwrite
                            button.tsx and add a stray dependency)
     confirm-dialog.tsx     the one confirmation for destructive actions (see "Design system")
-    layout/                app-shell (rail + tab bar), page-header, user-menu and account preferences, footer, status card
+    layout/                app-shell (rail + tab bar), section-tabs (the pages of one entry of the menu), page-header, user-menu and account preferences, footer, status card
     galets/                what the design system shares outside `ui/`: pill/card classes, empty state, spinner
     dashboard/             the cards of the dashboard (next event, upcoming list, shortcuts, account)
     events/                calendar, list, form, toolbar, category badge (module UI)
@@ -96,7 +96,7 @@ src/
     members/               role menu, approve/refuse and remove controls of the members panel
     notifications/         the page of the notifications: channels, style, one notification (its picture, whose texts are changed in place)
     save-bar.tsx           what is not saved yet, on a page saved as a whole (unsaved-sections.tsx: a page made of sections)
-    settings/              the settings page: panels (the installer's forms in "section" mode), owners, 42 refusal alert
+    settings/              the settings: the list, the panels (the installer's forms in "section" mode), owners, 42 refusal alert
     theme-provider.tsx, theme-toggle.tsx, locale-switcher.tsx (FR/EN, in the menu and on the public pages)
   config/                  bde.config.yml loader + Zod schema (src/config/index.ts, schema.ts)
   i18n/                    next-intl routing/request config; `navigation.ts` is what code imports (`Link` is ours, `link.tsx`,
@@ -117,6 +117,7 @@ src/
     roles/view.ts          what pages need to show the right choices (actor from a session, role facts) — display only
     branding/              the uploaded logo: what is accepted (image.ts), where it lives (storage.ts)
     backups/               the nightly backups: retention and schedule (pure), the run, the check by reading it again, the status file, the encryption of a download (see "Automatic backups")
+    navigation.ts          the entries of the menu and their tabs, from what the person may do (pure, see "The menu")
     public-address.ts      the platform's public address, in one place (see "The public address")
     markdown.ts            the Markdown of a description (see "Markdown for a description")
     audit-log.ts, account-label.ts, health.ts, prisma.ts, color.ts (the accent), utils.ts (`cn`)
@@ -350,6 +351,11 @@ button of their own, nothing takes the focus), the same validators (`lib/setup/v
 `notify-test.ts`), one copy of each. The forms call an `api` object (`StepApi`) that is the installer's actions on
 `/setup` and the settings actions here; both answer `ActionResult` with the same codes (`setup.errors.<code>`).
 
+- **A short list, and one page for each subject** (`lib/settings/sections.ts`, `overview.ts`, `components/settings/settings-list.tsx`; mutations `qa/mutations/menu-settings.json`). `/settings` is nine lines,
+  each with what is set today (`settingsStates`, pure: read from the settings and the backups' status, so the list costs no statement of its own); a subject is `/settings?section=<key>` (`readSection`: a closed list, anything else is
+  the list), drawn by the same `SettingsPanels`, asked for the panels of that subject only. **The query is a choice of what to draw, never a right**: the page checks the owner first, and every action still checks itself (the matrix
+  probes each section as each persona). A platform that reads its settings from files can open the backups and nothing else. The history and the notifications keep their own pages and have a way back to the list. A link to a setting names its
+  section (`sectionHref`): the alert when 42 refuses the application leads to `connection`, the first steps to `identity`, the backups' action comes back to `backups`.
 - **One bar saves the page, section by section** (`components/unsaved-sections.tsx`; mutations `qa/mutations/settings-save-bar.json`). Each section tells the page how many
   of its values differ from what is saved and how to save them (`useUnsavedSection`: the title, the count, the save that answers whether it went through); the bar
   (`SaveBar`, the one of the notifications) shows the total and the sections, and Save calls **only the sections that changed**, one after the other, each through its
@@ -966,7 +972,7 @@ recurrenceUntil IS NULL`**, a CHECK of the migration (`Event_repeat_has_an_end`)
   - **Who** (`access.ts`): `getIntraAccess` is null while the module or `events.intraPublication` is off, for a visitor, and for an account with none of the rights; `canPublish`
     answers, `canRequest` asks (`events.intra_request` **or validating**), and following is any of the three or validating. `requireIntraPublisher` / `requireIntraRequester` are
     the first line of every action. The staff does not need the calendar: the pages do not go through `getEventsAccess`, and the layout offers the entry **To publish on the intra**
-    (`NavItem` `eventsIntra`, counted for those who can answer, `countIntraToDo`: waiting + to update) and the dashboard a shortcut.
+    (`NavItem` `eventsIntra`, counted for those who can answer, `countIntraToDo`: waiting + to update) and the dashboard a line of "To do". Whoever also sees the calendar finds it as a tab of Events.
   - **The page of a request** shows the fields **in a fixed order** (the 42 intra's, written once in code and the same for every BDE; nothing in the texts says it is a form) (`COPY_FIELDS`: organizer, name, available for, start date, start time, end date, end time,
     description, place, maximum, waiting list, kind, delay, keywords), each with a `CopyButton` (clipboard, with the hidden field as fallback on a page without HTTPS; the button's
     name is its visible word followed by the field, WCAG 2.5.3). Dates are `DD/MM/YYYY` and times `HH:mm` **in the BDE's zone whatever the language of the interface** (`intraDay`,
@@ -1055,10 +1061,9 @@ recurrenceUntil IS NULL`**, a CHECK of the migration (`Event_repeat_has_an_end`)
     `approved`, `refused`; `data.review` carries the author, the validator and the comment); the comment is a quote that
     keeps every line, first in the card, and is neutralized by the adapters like any text a member typed.
   - **The "To validate" page** (`events/review`, a 404 for anybody who cannot validate) lists `listProposals()` (the oldest
-    first) with validate and refuse. The entry of the menu (`NavItem.badge`, counted by `countProposals()` in `(app)/layout.tsx`
+    first) with validate and refuse. Its tab and the entry Events (`NavItem.badge`, counted by `countProposals()` in `(app)/layout.tsx`
     only for validators) shows the count, with the number for a screen reader (`badgeLabel`) and in a neutral colour (the accent
-    stays for primary actions); the longest matching address is the active entry, so `/events/review` does not light up
-    "Events" too. Refusing asks for the comment in a `ConfirmDialog` with a `field`.
+    stays for primary actions). Refusing asks for the comment in a `ConfirmDialog` with a `field`.
   - **Navigation.** Every action of the circuit that stays on its page answers an `ActionTarget` (rule 2 of "Navigation"):
     the browser loads the page, so the counter, the list and the banners are always the real ones. `setEventStatus` and
     `refuseEvent` take a `returnTo` from a closed list (`event`, `review`), never an address.
@@ -2159,6 +2164,10 @@ specification): **`docs/design.md`**. Read it before touching layout or adding U
   `sr-only`, which wins over the base layer. Found by a person, not by a suite: the browser test now measures every control of the main screens with a 600-character sentence beside it,
   on a computer and a phone, in the three engines (on the previous code it fails in Chromium and Firefox; WebKit does not squeeze a native checkbox, but it showed the 16 px ones).
 - Per-fork colours that are not the accent (`events.categories[].color`) are a dot, never the text colour.
+- **The menu** (`lib/navigation.ts`, `buildNavItems`, pure; `navigation.test.ts`). Four entries at most: Home, Events, Members, Settings. An entry stands for a section: its other pages are its `tabs`
+  (`SectionTabs`, drawn by `PageHeader` under the title, only on the pages the tabs lead to), or addresses that light it up (`also`: the history and the notifications for Settings). A counter is on the tab and **added up on the entry**.
+  Somebody who may open only one page of a section has that page as the entry, under its own name, so nobody loses a way to what they may do; the menu grants nothing, the pages check for themselves.
+  The count of the access requests is read with every page of somebody who manages members (one statement more, in the budgets). On a phone the bar holds the same entries and a "+" for whoever can create an event.
 - **The frame** (`components/layout`): a rail of 96 px from 640 px, a floating tab bar under it, a `PageHeader` on each page (title, actions; a back link for a thing that
   belongs to a list). Nav items are keyed by `NavItem['id']` mapped to a Lucide icon in `NAV_ICONS`, with a short label (`nav.rail.*`): a new top-level module extends that type and
   table, it does not inline an icon in JSX, and **no entry is invented for something the platform does not have**.

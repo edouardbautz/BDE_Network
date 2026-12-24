@@ -263,15 +263,15 @@ Avatar: circle of 26, 34 or 44, `surface-2`, initials 800.
 
 `components/layout/app-shell.tsx`. 96 wide, `bg`, no separator. The logo of the BDE at the top: a tile of 46 (the logo it uploaded, or its
 initials on `accent-fill`). Entries: 74 wide, radius 16, a 23 px icon above a `micro` label; hover `hover-on-bg`; active (`aria-current`)
-`accent-soft`, icon `accent-ink` with a thicker stroke, label `ink` 800. The entries are the ones the person may use, in order: Home,
-Calendar, To validate (with a counter), Members, Roles, Log, Settings: **an entry for a thing that does not exist is never invented**. The avatar at the foot opens the account
+`accent-soft`, icon `accent-ink` with a thicker stroke, label `ink` 800. The entries are the ones the person may use, four at most: Home,
+Events, Members, Settings (`lib/navigation.ts`): **an entry for a thing that does not exist is never invented**. The pages of one subject are tabs under the title of the page
+(`SectionTabs`, links to pages of their own), whose counters are added up on the entry; whoever may open only one of them has that page as the entry. The avatar at the foot opens the account
 menu: profile, theme, language, sign out. A counter is a pill of 18, accent, over the corner of the icon.
 
 ### Tab bar (phone)
 
-Fixed at 16 from the edges and 26 above the bottom (plus the safe area), 70 high, a pill on `surface` with `elev-2`. Home · Calendar · **Create** · Members · More, as far as the
-person may use them. "More" opens a sheet with the rest of the platform, the profile, the theme, the language and sign out; Create opens a sheet of what the person may
-start (today: a new event). The content has 120 of padding at the bottom so that the bar never hides it.
+Fixed at 16 from the edges and 26 above the bottom (plus the safe area), 70 high, a pill on `surface` with `elev-2`. The entries of the rail, and between them, for whoever can create an
+event, a round button that opens the form at once. There is no "More": nothing is hidden behind it, and the account is the avatar at the top of the page. The content has 120 of padding at the bottom so that the bar never hides it.
 
 ### Page header
 
@@ -382,11 +382,16 @@ action ("Undo") as a card link. Bottom right at 24 on a computer, centred above 
 `aria-live="polite"` region. They come and go by fading, where they are. While the bar of unsaved changes is there, they stand 8 px over it, wherever it is (the bar measures
 itself: `--save-bar`), and never pass in front of its buttons.
 
+### Settings list
+
+`components/settings/settings-list.tsx`. Three titled groups of rows that open a page ("Rows that open a page"): an icon, the subject in `body-strong`, what is set today in `muted`, a chevron. Above
+them one card says "Everything works" (`success`) or what needs attention, with a link to the line. A line says a fact ("3 owners"), never an instruction.
+
 ### Unsaved changes
 
 `components/save-bar.tsx`. A page saved as a whole has one bar at the bottom, only while something is not saved: `surface`, `elev-3`, radius `xl`, a dot of `warning`, the number of changes and
 what they touch, then "Cancel" (ghost) and "Save" (the main button). It sticks 12 px from the bottom of a computer, above the tab bar of a phone. Leaving the page with something unsaved asks first.
-On a page made of sections (Settings, `components/unsaved-sections.tsx`) the bar names them, a section that holds something unsaved carries a "Not saved" badge (`warning`) next to its title, and no section has a Save button of its own.
+On a page made of sections (a line of the settings, `components/unsaved-sections.tsx`) the bar names them, a section that holds something unsaved carries a "Not saved" badge (`warning`) next to its title, and no section has a Save button of its own.
 
 ## Copywriting
 
@@ -424,13 +429,13 @@ says when something will show and, to whoever can, offers the next step. Under i
 | The tests that hold it             | `design-tokens.test.ts` (contrast, tokens, no hex/emoji/font/`outline-none`), `color.test.ts`, `utils.test.ts`, the visual references (`qa visual references`), axe |
 
 Choices made for this platform that the original specification did not foresee or states otherwise: **Lucide** instead of an icon font (no third-party request); the dark `danger-fill` darkened to `#D34247` (AA);
-counters at 11 px, not 10 (nothing under 10.5); the entries of the navigation are those the platform has (no Budget, no Announcements, no search, no "change BDE"); no gauge on the accent card
+counters at 11 px, not 10 (nothing under 10.5); the entries of the navigation are those the platform has, four at most, the rest being tabs of a section or lines of the settings (no Budget, no Announcements, no search, no "change BDE"); no gauge on the accent card
 (no registrations); the view switch of the events is a `<nav>` of links (it changes the address), not a `tablist`; the week strip of the phone's list is not built; the compact title bar of a phone is
 `title-3` (18), not 17.
 
 ## For future modules
 
-A module adds: a nav entry (a key in `NavItem['id']`, an icon in `NAV_ICONS` of `app-shell.tsx`, a short label under `nav.rail.*`), its pages with a `PageHeader`, cards on the standard surface, an empty state
+A module adds: a nav entry in `lib/navigation.ts` (one, whatever its number of pages: the others are tabs of `SectionTabs`; a key in `NavItem['id']`, an icon in `NAV_ICONS` of `app-shell.tsx`, a short label under `nav.rail.*`), its pages with a `PageHeader`, cards on the standard surface, an empty state
 and a `loading.tsx` with skeletons, `ConfirmDialog` for anything destructive, tokens only (the guards of `design-tokens.test.ts` apply to it), and a screen in the visual references.
 
 ## Checklist

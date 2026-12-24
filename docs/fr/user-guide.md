@@ -36,23 +36,22 @@ Vous arrivez à l'**accueil** : il commence par ce qui vous concerne, puis vienn
 ### Se repérer
 
 Sur ordinateur et sur tablette, le menu est une **colonne d'icônes à gauche**, chacune avec son nom dessous. Sur
-téléphone, c'est une **barre en bas de l'écran** : Accueil, Agenda, un bouton rond **Créer**, Membres et **Plus** (le
-reste de la plateforme, votre profil, le thème, la langue et la déconnexion). Il n'affiche que ce que **votre rôle**
-permet :
+téléphone, c'est une **barre en bas de l'écran**, avec les mêmes entrées et, si vous pouvez créer des événements, un bouton rond **+** qui
+ouvre le formulaire. Il n'affiche que ce que **votre rôle** permet, en quatre entrées au plus :
 
-| Entrée         | Qui la voit                                                       |
-| -------------- | ----------------------------------------------------------------- |
-| **Accueil**    | Tout le monde.                                                    |
-| **Événements** | Ceux qui peuvent consulter les événements, si le BDE les utilise. |
-| **À valider**  | Ceux qui peuvent valider les événements (elle les compte).        |
-| **Membres**    | Ceux qui ont le droit « Gérer les membres ».                      |
-| **Rôles**      | Ceux qui ont le droit « Gérer les rôles ».                        |
-| **Historique** | Les propriétaires.                                                |
-| **Paramètres** | Les propriétaires.                                                |
+| Entrée         | Ce qu'on y trouve                                                                                                     | Qui la voit                                                       |
+| -------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| **Accueil**    | Ce qui vous concerne aujourd'hui.                                                                                     | Tout le monde.                                                    |
+| **Événements** | L'agenda. Sous le titre, **À valider** pour ceux qui valident, et **À publier sur l'intra** pour ceux qui le suivent. | Ceux qui peuvent consulter les événements, si le BDE les utilise. |
+| **Membres**    | Les personnes et leurs demandes d'accès. Sous le titre, les **Rôles**.                                                | Ceux qui ont le droit « Gérer les membres ».                      |
+| **Réglages**   | Une [liste courte](configuration.md#la-page-réglages), avec les **Notifications** et l'**Historique**.                | Les propriétaires.                                                |
+
+Un **nombre** sur une entrée dit combien de choses attendent votre réponse. Si votre rôle n'ouvre qu'une de ces pages (les rôles, les
+notifications, la publication sur l'intra), c'est elle qui est dans le menu.
 
 En bas de la colonne, votre **photo ronde ou vos initiales** ouvrent le menu de votre compte : votre nom et votre rôle,
-**Mon profil**, le thème, la langue et **Se déconnecter**. Sur téléphone, la même photo est en haut à droite de la page,
-et tout se trouve aussi sous **Plus**. Le lien **Confidentialité** est en bas de la page.
+**Mon profil**, le thème, la langue et **Se déconnecter**. Sur téléphone, la même photo est en haut à droite de la page.
+Le lien **Confidentialité** est en bas de la page.
 
 ### Changer de langue
 
@@ -99,7 +98,7 @@ Il faut le droit **Gérer les membres**. La page **Membres** montre deux listes.
 compte d'un membre, qui pourra redemander l'accès en se reconnectant. Ces actions demandent une confirmation. Si
 quelqu'un d'autre a déjà traité la demande, un message l'explique et la liste se met à jour.
 
-Les propriétaires n'ont pas de menu de rôle : ils se gèrent dans **Paramètres**.
+Les propriétaires n'ont pas de menu de rôle : ils se gèrent dans **Réglages**.
 
 Vous n'agissez que dans la limite de vos propres droits. Un rôle qui donne un droit que vous n'avez pas est grisé,
 et vous ne pouvez pas changer votre propre rôle, ni celui d'un membre qui a plus de droits que vous. Le message
@@ -113,7 +112,7 @@ Il faut le droit **Gérer les rôles**. La page **Rôles** liste les rôles du B
 
 **Créer un rôle** : donnez-lui un nom (Trésorier, Secrétaire…) et cochez ce que ses membres pourront faire. Chaque
 case a une phrase d'explication. Deux rôles existent dès l'installation, et on peut les modifier : **Admin**
-(tous les droits, sauf l'historique et les Paramètres, qui sont réservés aux propriétaires) et **Membre**
+(tous les droits, sauf l'historique et les Réglages, qui sont réservés aux propriétaires) et **Membre**
 (consulter les événements).
 
 Un rôle encore donné à des membres ne peut pas être supprimé : donnez d'abord un autre rôle à ces membres.
@@ -134,9 +133,9 @@ modifié ni supprimé depuis l'interface.
 
 ### Les réglages de la plateforme (propriétaires)
 
-**Paramètres** regroupe tout ce que l'installateur a demandé, plus le logo, les catégories d'événements et l'heure du
+**Réglages** regroupe tout ce que l'installateur a demandé, plus le logo, les catégories d'événements et l'heure du
 rappel. Une barre dit ce qui n'est pas encore enregistré ; une fois enregistré, un changement s'applique tout de suite. Voir
-[Configuration](configuration.md#la-page-paramètres).
+[Configuration](configuration.md#la-page-réglages).
 
 ## Les événements
 
@@ -149,8 +148,8 @@ un validateur). Voir [Événements](events.md).
 
 ## Sur téléphone
 
-La plateforme s'utilise sur téléphone. Le menu s'ouvre avec le bouton « ☰ ». Les événements s'ouvrent en liste ;
-la vue Calendrier montre des pastilles de couleur par jour.
+La plateforme s'utilise sur téléphone. Le menu est la barre en bas de l'écran. Les événements s'ouvrent en liste ;
+**Voir le mois** montre des pastilles de couleur par jour.
 
 <img src="../images/fr/mobile.webp" alt="L'accueil sur un téléphone" width="260">
 

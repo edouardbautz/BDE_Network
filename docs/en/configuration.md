@@ -7,7 +7,7 @@ page, which is for owners only. They are saved in the database, the secrets encr
 
 This page has three parts:
 
-1. [The Settings page](#the-settings-page): what you set, section by section.
+1. [The Settings page](#the-settings-page): what you set, line by line.
 2. [Where the settings are](#where-the-settings-are): the database, the keys, and how to start over from files.
 3. [The settings reference](#settings-reference): the name and role of each setting, as they appear in the
    `bde.config.yml` and `.env` files (useful for a files-driven installation).
@@ -18,23 +18,27 @@ This page has three parts:
 
 ![The Settings page](../images/en/settings.webp)
 
-As soon as something changes, a bar at the bottom says **how many changes are not saved** and in which sections: **Save** writes them,
+The page is a **short list**: each line says what is set today, and opens to change it. At the top, one sentence says whether everything
+works or something needs your attention (the backups, the sign-in with 42). Nothing you had set has changed: only the way it is shown is
+new.
+
+As soon as something changes, a bar at the bottom says **how many changes are not saved** and in which parts: **Save** writes them,
 **Cancel** gives back what was saved, and leaving the page asks first. Only the sections that changed are written, each one checked on its
 own: one that is refused holds back none of the others and stays in the bar, with its error. What is saved **applies at once** (no
 restart, no rebuild) and is written to the **history**. For a secret, the log only says that it changed, never its value.
 The page never sends a secret back to the browser: leave the field empty to keep the saved one.
 
-| Section                     | What you set there                                                                                                                                |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Your BDE**                | The name, the main color, the language of the messages sent (Discord, Slack, email) and the contact address shown on the privacy page (optional). |
-| **Logo**                    | The BDE's logo: menu, sign-in page, messages.                                                                                                     |
-| **Address of the platform** | The address your members type, and that 42 uses for signing in.                                                                                   |
-| **42 application**          | The OAuth application's UID and secret.                                                                                                           |
-| **Campuses**                | The allowed campuses, the BDE's campus and the time zone.                                                                                         |
-| **Owners**                  | The owners' 42 logins.                                                                                                                            |
-| **Features**                | Turn events on or off.                                                                                                                            |
-| **Events**                  | The categories and the hour of the day-before reminder (if they are on).                                                                          |
-| **New versions**            | Whether owners are told when a new version of the platform is published (on by default).                                                          |
+| Group            | Line                            | What you set there                                                                                                                                           |
+| ---------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **The BDE**      | **Name, logo and colour**       | The name, the main color, the language of the messages sent (Discord, Slack, email), the contact address shown on the privacy page (optional), and the logo. |
+|                  | **Events**                      | The categories, the hour of the day-before reminder and the publication on the intra. While they are off, the line is where you turn them on.                |
+|                  | **Notifications**               | Opens the [Notifications](notifications.md) page: the channels, the style, each message.                                                                     |
+| **The people**   | **Owners**                      | The owners' 42 logins.                                                                                                                                       |
+|                  | **Accepted campuses**           | The allowed campuses, the BDE's campus and the time zone.                                                                                                    |
+|                  | **History**                     | Opens the history: who did what, and when.                                                                                                                   |
+| **The platform** | **Backups**                     | The state of the [backups](backups.md), their download and **Back up now**.                                                                                  |
+|                  | **Address and sign-in with 42** | The address your members type, and that 42 uses for signing in; the OAuth application's UID and secret.                                                      |
+|                  | **Features and versions**       | Turn events on or off; whether owners are told when a new version of the platform is published (on by default).                                              |
 
 ![The Events section of the Settings page](../images/en/settings-events.webp)
 
@@ -130,7 +134,7 @@ and keeps the saved one) and **Remove** takes it out (nothing is forgotten befor
 
 ### Notifications
 
-Notifications have a page of their own, **Notifications**, in the menu: link a channel (Discord, Slack, email; for the owners only),
+Notifications have a page of their own, **Notifications**, a line of the settings: link a channel (Discord, Slack, email; for the owners only),
 choose the BDE's style, then say where each notification goes: **nowhere, one channel or several**. A channel is linked only if its test
 message went out; removing it forgets its address and stops what was sent there. See [Notifications](notifications.md).
 
@@ -148,7 +152,7 @@ server, only when an owner opens the home page or this page, and carries **nothi
 address, no setting, no login. GitHub sees the server's address and the version it runs, as for any download. If GitHub
 cannot be reached, nothing is shown and nothing is slowed down (the banner is loaded after the page).
 
-The **New versions** section turns this off (`updates.check`): the platform then asks nobody.
+The **New versions** card (Features and versions line) turns this off (`updates.check`): the platform then asks nobody.
 
 ### The backup reminder
 

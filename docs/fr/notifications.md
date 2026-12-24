@@ -6,7 +6,7 @@ La plateforme peut prévenir le BDE par **e-mail**, par un salon **Discord**, pa
 tout, et **chaque type de notification peut passer par plusieurs de ces canaux à la fois** (par exemple Discord et
 e-mail). **Discord est le plus simple à mettre en place.**
 
-Tout se règle sur une seule page, **Notifications** (la cloche du menu) : [relier un canal](#relier-un-canal), [choisir le style du
+Tout se règle sur une seule page, **Notifications** (une ligne des **Réglages** pour un propriétaire, une entrée du menu pour qui en a seulement le droit) : [relier un canal](#relier-un-canal), [choisir le style du
 BDE](#le-style-du-bde), et, si vous le voulez, [où part chaque notification](#une-notification-plusieurs-canaux) et [ce qu'elle
 dit](#personnaliser-les-messages). L'installateur demande aussi les canaux, à l'étape 7.
 
@@ -94,7 +94,7 @@ pour l'envoyer à plusieurs endroits. **Aucun bouton allumé : rien n'est envoy�
 Une configuration écrite avant la version 1.5.0, avec **un canal par notification**, est lue comme elle était voulue. Rien ne se perd, et
 rien ne change tant que vous n'enregistrez pas (voir [Configuration](configuration.md#notifications)).
 
-Les textes sont écrits dans la langue des messages choisie dans **Paramètres**, section Votre BDE.
+Les textes sont écrits dans la langue des messages choisie dans **Réglages**, ligne Nom, logo et couleur.
 
 ### Enregistrer
 
@@ -112,7 +112,7 @@ d'abord confirmation. Un changement enregistré s'applique au prochain message e
 
 ## Messages sur la publication sur l'intra
 
-Quand la plateforme **publie les événements sur l'intra** (un propriétaire l'active dans Paramètres, Événements ; voir
+Quand la plateforme **publie les événements sur l'intra** (un propriétaire l'active dans Réglages, Événements ; voir
 [Événements](events.md#publier-sur-lintra)), cinq notifications de plus apparaissent sur la page **Notifications**, sous
 **Publication sur l'intra**. Elles sont éteintes tant que vous ne leur choisissez pas de canal.
 
@@ -141,7 +141,7 @@ Quand la plateforme **publie les événements sur l'intra** (un propriétaire l'
 ## Messages sur les sauvegardes
 
 Deux notifications pour les propriétaires, **éteintes tant que vous ne leur choisissez pas de canal** (page **Notifications**,
-groupe « Sauvegardes » ; la section [Sauvegardes](backups.md) des Paramètres le dit tant qu'aucun n'est choisi) :
+groupe « Sauvegardes » ; la section [Sauvegardes](backups.md) des Réglages le dit tant qu'aucun n'est choisi) :
 
 | Notification                                         | Quand                                          | Qui est prévenu                                                                          |
 | ---------------------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -149,7 +149,7 @@ groupe « Sauvegardes » ; la section [Sauvegardes](backups.md) des Paramètres 
 | **Aucune sauvegarde depuis 2 jours** (`backupStale`) | aucune sauvegarde n'a réussi depuis deux jours | Les mêmes, une fois par jour tant que cela dure.                                         |
 
 Chacune dit pourquoi, quand la dernière bonne sauvegarde a été faite et sa taille, et porte un bouton vers la section Sauvegardes de la
-page Paramètres. Elles se personnalisent comme les autres, depuis la page **Notifications**. Au plus un message de chaque sorte par
+page Réglages. Elles se personnalisent comme les autres, depuis la page **Notifications**. Au plus un message de chaque sorte par
 jour : la plateforme réessaie 30 minutes après un échec (trois fois par jour au plus) et ne se répète pas. Une sauvegarde que vous
 demandez avec **Sauvegarder maintenant** et qui échoue est montrée sur la page, pas envoyée.
 
@@ -170,7 +170,7 @@ toutes les pages, pour un propriétaire aussi (celui qui vient d'ajouter la plat
 page d'erreur. Tant qu'un identifiant manque, la plateforme n'envoie rien d'autre : retirer la fenêtre du navigateur laisse une page vide, et toute action est
 refusée jusqu'à ce que l'identifiant soit donné.
 
-**Un propriétaire n'est jamais enfermé dehors.** Un propriétaire qui n'a pas de compte sur une plateforme où le BDE publie ne peut pas donner d'identifiant pour elle : il garde donc deux pages : **Notifications**, où il peut retirer ou modifier le canal (et rien d'autre), et les **Paramètres**. Un bandeau au-dessus, impossible à masquer, lui rappelle l'identifiant manquant et renvoie vers la fenêtre qui le demande ; la fenêtre a elle-même un lien vers les canaux. Partout ailleurs la fenêtre s'applique comme pour tout le monde, et les membres, le staff et tous les rôles (le rôle Admin compris) n'ont aucune exception. Dès que le propriétaire retire le canal, plus personne n'a cet identifiant à donner, dès sa page suivante.
+**Un propriétaire n'est jamais enfermé dehors.** Un propriétaire qui n'a pas de compte sur une plateforme où le BDE publie ne peut pas donner d'identifiant pour elle : il garde donc deux pages : **Notifications**, où il peut retirer ou modifier le canal (et rien d'autre), et les **Réglages**. Un bandeau au-dessus, impossible à masquer, lui rappelle l'identifiant manquant et renvoie vers la fenêtre qui le demande ; la fenêtre a elle-même un lien vers les canaux. Partout ailleurs la fenêtre s'applique comme pour tout le monde, et les membres, le staff et tous les rôles (le rôle Admin compris) n'ont aucune exception. Dès que le propriétaire retire le canal, plus personne n'a cet identifiant à donner, dès sa page suivante.
 
 Les deux donnent un petit guide, avec des schémas, pour trouver l'identifiant (Discord : _Paramètres → Avancés → Mode développeur_, puis clic droit, ou appui
 long sur téléphone, sur votre nom → _Copier l'identifiant de l'utilisateur_ ; Slack : votre profil → ⋮ → _Copier l'ID du membre_), et disent pourquoi : être
@@ -376,16 +376,16 @@ Discord va **chercher lui-même** l'image : elle doit donc être publique et dan
 | **Taille conseillée** | Un carré de 512 × 512 pixels (128 au minimum), moins de 2 Mo.                 |
 | **Forme**             | Discord l'affiche **en rond** : gardez l'essentiel au centre, loin des coins. |
 
-Pour mettre le logo de votre BDE : **Paramètres** → **Logo**. La plateforme choisit l'image ainsi :
+Pour mettre le logo de votre BDE : **Réglages** → **Nom, logo et couleur**. La plateforme choisit l'image ainsi :
 
-1. le logo que vous avez envoyé dans Paramètres, s'il y en a un ;
+1. le logo que vous avez envoyé dans Réglages, s'il y en a un ;
 2. sinon, le logo fourni avec la plateforme (un monogramme « BDE » neutre).
 
 Si Discord ne peut pas récupérer l'image, **le message part quand même**, au nom du BDE et sans avatar : jamais
 d'image cassée. C'est le cas quand :
 
 - l'adresse de la plateforme n'est pas renseignée, ou n'est pas publique (`localhost`, un réseau privé : Discord ne
-  les voit pas). Renseignez-la dans **Paramètres**, section Adresse de la plateforme ;
+  les voit pas). Renseignez-la dans **Réglages**, ligne Adresse et connexion avec 42 ;
 - le serveur ne répond pas, ou ne sert pas le fichier comme une image.
 
 La plateforme vérifie l'image (une requête rapide, retenue dix minutes) avant d'envoyer, pour ne pas afficher un

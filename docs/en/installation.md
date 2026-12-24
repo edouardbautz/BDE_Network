@@ -124,8 +124,8 @@ Signing in works with 42 accounts only. The platform needs an "application" regi
 4. Validate with **Submit**. On the application's page, copy the **UID** and the **SECRET** into step 3.
 
 > **The secret can expire or be regenerated.** The day 42 refuses it, nobody can sign in any more. A signed-in owner
-> then sees an alert banner. Create a new secret on the application's page, and paste it in **Settings**, 42
-> application section.
+> then sees an alert banner. Create a new secret on the application's page, and paste it in **Settings**, line
+> Address and sign-in with 42.
 
 ## 5. Finish
 
@@ -164,7 +164,7 @@ Once the installation is finished, **the installer disappears for good** and no 
 
 Sign in with 42. Since your login is in the owners' list, you have every right.
 
-1. **Settings** (the menu, owners only): everything the installer asked can be changed here, section by section,
+1. **Settings** (the menu, owners only): everything the installer asked can be changed here, line by line,
    and applies at once. See [Configuration](configuration.md).
 
    ![The Settings page](../images/en/settings.webp)

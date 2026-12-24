@@ -77,7 +77,7 @@ docker compose ps
 ```
 
 La plateforme tourne alors en arrière-plan et redémarre toute seule avec le serveur. La page d'installation
-a disparu pour de bon : les réglages se modifient ensuite depuis **Paramètres** (propriétaires).
+a disparu pour de bon : les réglages se modifient ensuite depuis **Réglages** (propriétaires).
 
 Au démarrage, l'application vérifie sa configuration, puis la base de données. Si quelque chose
 ne va pas (valeur manquante ou invalide, mot de passe de la base refusé, base qui ne répond pas, mise à jour
@@ -172,7 +172,7 @@ APP_BIND=0.0.0.0
 ```
 
 puis `docker compose up -d`, et donnez `http://adresse-ou-ip-du-serveur:3000` comme adresse de la plateforme
-(à l'installation, ou dans **Paramètres**). L'URL de redirection de l'application OAuth 42 doit alors être
+(à l'installation, ou dans **Réglages**). L'URL de redirection de l'application OAuth 42 doit alors être
 `http://adresse-ou-ip-du-serveur:3000/api/auth/callback/42-school`. Rien d'autre ne change :
 l'application fonctionne en HTTP (elle n'impose pas HTTPS aux navigateurs).
 
@@ -207,7 +207,7 @@ l'écriture sera refusée : donnez-lui un volume, ou retirez `read_only` dans vo
 Si le module Événements est activé, le conteneur `app` doit **tourner en continu** : c'est lui
 qui envoie les rappels de la veille (une boucle interne, aucun cron à configurer). S'il est
 arrêté à l'heure du rappel, celui-ci part au redémarrage tant que l'événement n'a pas commencé.
-Renseignez l'adresse de la plateforme (installateur ou **Paramètres**) pour que les notifications contiennent un
+Renseignez l'adresse de la plateforme (installateur ou **Réglages**) pour que les notifications contiennent un
 lien. Détails : [Événements](events.md#comment-fonctionne-le-rappel-de-la-veille).
 
 ## Mettre à jour
@@ -220,7 +220,7 @@ la vérification et le retour arrière, est dans [Mettre à jour](upgrading.md).
 
 `docker-compose.yml` nomme l'image d'**une version précise** (`ghcr.io/edouardbautz/bde_network:1.6.1`), jamais
 « latest » : ce qui tourne est ce pour quoi le dossier a été écrit, et revenir à une ancienne version du dossier
-revient à son image. La version s'affiche aussi en haut de la page **Paramètres**. Les versions sont listées sur la
+revient à son image. La version s'affiche aussi en bas de la page **Réglages**. Les versions sont listées sur la
 [page des versions](https://github.com/edouardbautz/BDE_Network/releases) du projet.
 
 Pour rester sur une version pendant que vous récupérez des fichiers plus récents avec `git pull`, ou pour en essayer
@@ -257,10 +257,10 @@ vous déplacez ou gardez.
 
 Une sauvegarde est faite de **deux archives**, créées ensemble par `scripts/backup.sh` :
 
-| Archive                                          | Contenu                                                                                                      |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `backups/bde-backup-AAAA-MM-JJ_HH-MM-SS.tar.gz`  | **La base de données** : membres, événements, rôles, réglages. Le logo envoyé depuis Paramètres y est aussi. |
-| `backups/bde-secrets-AAAA-MM-JJ_HH-MM-SS.tar.gz` | **Les clés du volume `secrets`** : la clé des sessions et la clé qui chiffre les secrets de la plateforme.   |
+| Archive                                          | Contenu                                                                                                    |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `backups/bde-backup-AAAA-MM-JJ_HH-MM-SS.tar.gz`  | **La base de données** : membres, événements, rôles, réglages. Le logo envoyé depuis Réglages y est aussi. |
+| `backups/bde-secrets-AAAA-MM-JJ_HH-MM-SS.tar.gz` | **Les clés du volume `secrets`** : la clé des sessions et la clé qui chiffre les secrets de la plateforme. |
 
 > **Sauvegardez le volume `secrets`, c'est indispensable.** Les secrets de la plateforme (clé de
 > l'application 42, mot de passe SMTP, adresses de webhooks) sont enregistrés **chiffrés** dans la base
@@ -363,7 +363,7 @@ l'application arrêtée : c'est ce qu'il faut pour revenir à une version préc�
 (aucun `.env` n'est nécessaire), copiez les deux archives dans `backups/`, puis restaurez avec `--secrets`
 comme ci-dessus. Si vous n'avez plus l'archive des clés : la plateforme démarre quand même et dit dans
 ses journaux (`docker compose logs app`) que les secrets ne sont pas déchiffrables ; il faut alors les
-ressaisir dans **Paramètres**.
+ressaisir dans **Réglages**.
 
 ## Un problème ?
 

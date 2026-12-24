@@ -34,22 +34,22 @@ You land on the **home page**: it starts with what concerns you, then come the n
 ### Finding your way around
 
 On a computer or a tablet, the menu is a **column of icons on the left**, each with its name under it. On a phone it
-is a **bar at the bottom of the screen**: Home, Calendar, a round **Create** button, Members and **More** (the rest of the
-platform, your profile, the theme, the language and sign-out). It only shows what **your role** allows:
+is a **bar at the bottom of the screen**, with the same entries and, if you can create events, a round **+** button that opens the form.
+It only shows what **your role** allows, in four entries at most:
 
-| Entry           | Who sees it                                      |
-| --------------- | ------------------------------------------------ |
-| **Home**        | Everyone.                                        |
-| **Events**      | Those who can view events, if the BDE uses them. |
-| **To validate** | Those who can validate events (it counts them).  |
-| **Members**     | Those who have the "Manage members" right.       |
-| **Roles**       | Those who have the "Manage roles" right.         |
-| **History**     | Owners.                                          |
-| **Settings**    | Owners.                                          |
+| Entry        | What is there                                                                                                                   | Who sees it                                      |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| **Home**     | What concerns you today.                                                                                                        | Everyone.                                        |
+| **Events**   | The calendar. Under the title, **To validate** for those who validate, and **To publish on the intra** for those who follow it. | Those who can view events, if the BDE uses them. |
+| **Members**  | The people and their access requests. Under the title, the **Roles**.                                                           | Those who have the "Manage members" right.       |
+| **Settings** | A [short list](configuration.md#the-settings-page), with the **Notifications** and the **History**.                             | Owners.                                          |
+
+A **number** on an entry says how many things wait for your answer. If your role opens only one of these pages (the roles, the notifications,
+the publication on the intra), that page is in the menu.
 
 At the foot of the column, your **round picture or initials** open the menu of your account: your name and role,
-**My profile**, the theme, the language and **Sign out**. On a phone the same picture is at the top right of the page,
-and everything is also behind **More**. The **Privacy** link is at the bottom of the page.
+**My profile**, the theme, the language and **Sign out**. On a phone the same picture is at the top right of the page.
+The **Privacy** link is at the bottom of the page.
 
 ### Changing the language
 
@@ -143,8 +143,8 @@ events, you create and edit them here (a proposal waits for a validator). See [E
 
 ## On a phone
 
-The platform works on a phone. The menu is the bar at the bottom of the screen. Events open as a list; the Calendar
-view shows a colored dot for each day.
+The platform works on a phone. The menu is the bar at the bottom of the screen. Events open as a list; **See the
+month** shows a colored dot for each day.
 
 <img src="../images/en/mobile.webp" alt="The home page on a phone" width="260">
 

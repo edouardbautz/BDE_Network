@@ -10,8 +10,8 @@ check.
 
 ## Turning events on
 
-Events are on by default at installation. To turn them on or off afterwards: **Settings**, **Features** section. To
-set its categories and the reminder hour: **Events** section ([details](configuration.md#events)).
+Events are on by default at installation. To turn them on or off afterwards: **Settings**, **Features and versions** line. To
+set its categories and the reminder hour: **Events** line ([details](configuration.md#events)).
 
 While they are off, they do not exist: no page, no link in the menu, no block on the home page, no reminder.
 
@@ -115,7 +115,7 @@ by hand, a picture or a link that is not `http`, `https` or `mailto` is shown as
 
 ### The fields of the intra
 
-When the platform **publishes the events on the intra** (an owner turns it on in Settings, section Events, see
+When the platform **publishes the events on the intra** (an owner turns it on in Settings, line Events, see
 [Configuration](configuration.md#events)), the form has a second block, **Information for the 42 intra**: what the school's staff needs to publish the event on the intra. All seven are required:
 
 - **Organizer's login**: filled in with the author's login, editable.
@@ -164,7 +164,7 @@ An event goes through three statuses:
 
 ### Validating
 
-- The **To validate** entry of the menu (only for those who validate) says how many proposals are waiting. The page
+- The **To validate** tab of the Events page (only for those who validate) says how many proposals are waiting. The page
   lists them, the oldest first, each with **Validate** and **Refuse**.
 - **Validate** publishes the event, as confirming it would: the members are notified **once**, in one announcement that
   says who proposed and who validated it. The author is told personally by email (if `eventApproved` is on), and pinged in the
@@ -211,7 +211,7 @@ any member, approved by the BDE, with a role that holds the right **Publish on t
 
 ### What the staff does
 
-The entry **To publish on the intra** of the menu counts what waits (a first publication, or an update). The list shows what
+The page **To publish on the intra** (an entry of the menu for the staff, a tab of Events for the others) counts what waits (a first publication, or an update). The list shows what
 waits first, the oldest first, then what was answered. The page of a request gives the event **in a fixed order**, each field with a **Copy** button: the organizer's login, the name, who it is available for, the start date, the start
 time, the end date, the end time, the description (as typed, in Markdown), the place, the maximum number of people, the waiting
 list, the kind, the delay before unsubscribing and the keywords. Dates are written **DD/MM/YYYY** and times **HH:mm**, in the
@@ -393,7 +393,7 @@ The **Delete** button on a page that is not a series deletes the event, for good
 - **One event**: the **Add to my calendar** button on its page downloads an `.ics` file, which every calendar can
   read. For a series: the displayed date, or the whole series. A date edited or moved shows up as the
   same entry, updated; a canceled date, or one put back to draft for the BDE link, disappears.
-- **Automatic sync**: the menu of your name → **My profile** → **See the events in my own calendar**. Copy the personal link and
+- **Automatic sync**: **In my calendar**, above the calendar, or the menu of your name → **My profile** → **See the events in my own calendar**. Copy the personal link and
   add it to Google Calendar, Outlook or Apple Calendar (see [step by step](#adding-a-link-to-your-calendar-step-by-step)).
   Changes then show up by themselves, at the refresh rhythm of your calendar app.
 - **One link for the whole BDE**: see [below](#the-bde-link-shared-calendar).

@@ -3,42 +3,46 @@
 # Configuration
 
 Les réglages de la plateforme se font **dans le navigateur** : à l'[installation](installation.md), puis dans la
-page **Paramètres**, réservée aux propriétaires. Ils sont enregistrés dans la base de données, les secrets
+page **Réglages**, réservée aux propriétaires. Ils sont enregistrés dans la base de données, les secrets
 chiffrés. Vous n'ouvrez aucun fichier.
 
 Cette page a trois parties :
 
-1. [La page Paramètres](#la-page-paramètres) : ce que l'on règle, section par section.
+1. [La page Réglages](#la-page-réglages) : ce que l'on règle, ligne par ligne.
 2. [Où sont les réglages](#où-sont-les-réglages) : la base, les clés, et comment repartir de fichiers.
 3. [La référence des réglages](#référence-des-réglages) : le nom et le rôle de chaque réglage, tels qu'ils figurent
    dans les fichiers `bde.config.yml` et `.env` (utiles pour une installation par fichiers).
 
-## La page Paramètres
+## La page Réglages
 
-Les **propriétaires** (et eux seuls) ont une entrée **Paramètres** dans le menu.
+Les **propriétaires** (et eux seuls) ont une entrée **Réglages** dans le menu.
 
-![La page Paramètres](../images/fr/settings.webp)
+![La page Réglages](../images/fr/settings.webp)
 
-Dès qu'un réglage change, une barre en bas dit **combien de modifications ne sont pas enregistrées** et dans quelles sections :
+La page est une **liste courte** : chaque ligne dit ce qui est réglé aujourd'hui, et s'ouvre pour le changer. En haut, une phrase dit si tout
+fonctionne ou si quelque chose demande votre attention (les sauvegardes, la connexion avec 42). Rien n'a changé dans ce que vous aviez réglé :
+seule la présentation est nouvelle.
+
+Dès qu'un réglage change, une barre en bas dit **combien de modifications ne sont pas enregistrées** et dans quelles parties :
 **Enregistrer** les écrit, **Annuler** remet ce qui était enregistré, et quitter la page demande d'abord confirmation. Seules les sections
 modifiées sont écrites, chacune vérifiée à part : une section refusée ne bloque pas les autres et reste dans la barre, avec son erreur. Ce
 qui est enregistré **s'applique tout de suite** (sans redémarrer ni reconstruire) et est inscrit à l'**historique**. Pour un secret, le journal dit
 seulement qu'il a changé, jamais sa valeur. La page ne renvoie jamais un secret au navigateur : laissez le champ
 vide pour garder celui qui est enregistré.
 
-| Section                      | Ce qu'on y règle                                                                                                                                                      |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Votre BDE**                | Le nom, la couleur principale, la langue des messages envoyés (Discord, Slack, e-mail) et l'adresse de contact affichée sur la page de confidentialité (facultative). |
-| **Logo**                     | Le logo du BDE : menu, page de connexion, messages.                                                                                                                   |
-| **Adresse de la plateforme** | L'adresse que vos membres tapent, et que 42 utilise pour la connexion.                                                                                                |
-| **Application 42**           | L'UID et la clé secrète de l'application OAuth.                                                                                                                       |
-| **Campus**                   | Les campus autorisés, le campus du BDE et le fuseau horaire.                                                                                                          |
-| **Propriétaires**            | Les logins 42 des propriétaires.                                                                                                                                      |
-| **Fonctionnalités**          | Activer ou désactiver les événements.                                                                                                                                 |
-| **Événements**               | Les catégories et l'heure du rappel de la veille (s'ils sont activés).                                                                                                |
-| **Nouvelles versions**       | Prévenir ou non les propriétaires quand une nouvelle version de la plateforme est publiée (activé par défaut).                                                        |
+| Groupe            | Ligne                            | Ce qu'on y règle                                                                                                                                                                |
+| ----------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Le BDE**        | **Nom, logo et couleur**         | Le nom, la couleur principale, la langue des messages envoyés (Discord, Slack, e-mail), l'adresse de contact affichée sur la page de confidentialité (facultative), et le logo. |
+|                   | **Événements**                   | Les catégories, l'heure du rappel de la veille et la publication sur l'intra. S'ils sont désactivés, la ligne sert à les activer.                                               |
+|                   | **Notifications**                | Ouvre la page [Notifications](notifications.md) : les canaux, le style, chaque message.                                                                                         |
+| **Les personnes** | **Propriétaires**                | Les logins 42 des propriétaires.                                                                                                                                                |
+|                   | **Campus acceptés**              | Les campus autorisés, le campus du BDE et le fuseau horaire.                                                                                                                    |
+|                   | **Historique**                   | Ouvre l'historique : qui a fait quoi, et quand.                                                                                                                                 |
+| **La plateforme** | **Sauvegardes**                  | L'état des [sauvegardes](backups.md), leur téléchargement et **Sauvegarder maintenant**.                                                                                        |
+|                   | **Adresse et connexion avec 42** | L'adresse que vos membres tapent, et que 42 utilise pour la connexion ; l'UID et la clé secrète de l'application OAuth.                                                         |
+|                   | **Fonctionnalités et versions**  | Activer ou désactiver les événements ; prévenir ou non les propriétaires quand une nouvelle version de la plateforme est publiée (activé par défaut).                           |
 
-![La section Événements de la page Paramètres](../images/fr/settings-events.webp)
+![La ligne Événements de la page Réglages](../images/fr/settings-events.webp)
 
 ### Le logo
 
@@ -136,7 +140,7 @@ oublié avant **Enregistrer**).
 
 ### Les notifications
 
-Les notifications ont leur propre page, **Notifications**, dans le menu : relier un canal (Discord, Slack, e-mail ; réservé aux
+Les notifications ont leur propre page, **Notifications**, une ligne des réglages : relier un canal (Discord, Slack, e-mail ; réservé aux
 propriétaires), choisir le style du BDE, puis dire où part chaque notification : **nulle part, sur un canal ou sur plusieurs**. Un canal n'est
 relié que si son message de test est parti ; le retirer oublie son adresse et arrête ce qui y était envoyé. Voir
 [Notifications](notifications.md).
@@ -156,7 +160,7 @@ ni de ses membres** : ni adresse, ni réglage, ni login. GitHub voit l'adresse d
 tourner, comme pour n'importe quel téléchargement. Si GitHub est injoignable, rien n'est affiché et rien n'est ralenti
 (le bandeau se charge après la page).
 
-La section **Nouvelles versions** le désactive (`updates.check`) : la plateforme ne demande alors rien à personne.
+La carte **Nouvelles versions** (ligne Fonctionnalités et versions) le désactive (`updates.check`) : la plateforme ne demande alors rien à personne.
 
 ### Le rappel de sauvegarde
 
@@ -177,7 +181,7 @@ quand ces fichiers sont complets. Les secrets (clé de l'application 42, mot de 
 
 Les clés qui signent les sessions et chiffrent les secrets sont créées une fois, toutes seules, dans le volume
 Docker `secrets`. **Sauvegardez-le** : voir [Sauvegardes](deployment.md#sauvegardes-et-restauration). Sans lui,
-après une restauration sur un autre serveur, il faut ressaisir les secrets dans Paramètres.
+après une restauration sur un autre serveur, il faut ressaisir les secrets dans Réglages.
 
 Une installation neuve n'a donc pas de `.env`. Seuls `APP_BIND` et `APP_PORT`, qui sont des réglages de Docker et
 non de la plateforme, s'y écrivent encore si besoin.
@@ -217,7 +221,7 @@ exemple le login `votre-login-42` resté dans `auth.owners`, ou une adresse en `
 | `defaultLocale` | `"fr"` ou `"en"`     | Langue des **messages envoyés** (e-mail, Discord, Slack). L'interface a sa propre langue : chacun la choisit avec le sélecteur de langue. |
 | `contactEmail`  | e-mail, facultatif   | Adresse affichée sur la page de confidentialité. Sans elle, la page renvoie vers un propriétaire ou un administrateur.                    |
 | `accentColor`   | couleur hexadécimale | Couleur principale de l'interface, par exemple `"#2F5BEA"` (le défaut d'une nouvelle installation).                                       |
-| `logoPath`      | chemin               | Le logo. `"/logo.svg"` (par défaut) ou `"/api/logo?v=…"` pour un logo envoyé depuis Paramètres.                                           |
+| `logoPath`      | chemin               | Le logo. `"/logo.svg"` (par défaut) ou `"/api/logo?v=…"` pour un logo envoyé depuis Réglages.                                             |
 
 ### `auth`
 
@@ -260,7 +264,7 @@ disparu s'affiche quand même, sans couleur.
 
 Section **facultative** : une clé absente ne prévient personne. Chaque type de notification a une **liste** de canaux,
 parmi `discord`, `slack` et `email` : `[]` n'envoie rien, `[discord]` publie dans Discord, `[discord, email]` fait les deux
-(les canaux sont indépendants : l'un en panne n'arrête pas l'autre). La page Paramètres écrit ces listes pour vous.
+(les canaux sont indépendants : l'un en panne n'arrête pas l'autre). La page Réglages écrit ces listes pour vous.
 
 ```yaml
 notifications:

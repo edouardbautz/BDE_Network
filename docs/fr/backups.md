@@ -53,7 +53,7 @@ Une sauvegarde porte le nom du moment où elle a été faite, en UTC : `bde-auto
 | Fichier         | Contenu                                                                                                          |
 | --------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `database.sql`  | **La base de données** : membres, événements, rôles, réglages.                                                   |
-| `logo.tar`      | Le logo envoyé depuis Paramètres (seulement s'il y en a un).                                                     |
+| `logo.tar`      | Le logo envoyé depuis Réglages (seulement s'il y en a un).                                                       |
 | `info.txt`      | La date et la version de la plateforme.                                                                          |
 | `manifest.json` | La liste de ces fichiers, avec la taille et le SHA-256 de chacun : ce à quoi la vérification ci-dessous compare. |
 
@@ -64,7 +64,7 @@ pas non plus : une sauvegarde se restaure sous n'importe quel mot de passe.
 
 > **Pour pouvoir tout restaurer sans ressaisir vos secrets, téléchargez régulièrement une sauvegarde** (voir plus bas) et gardez-la
 > ailleurs que sur ce serveur, avec sa phrase de passe. C'est le seul fichier qui porte les clés. Sans lui, une restauration sur **un autre
-> serveur** remet la base mais vous ressaisissez le secret de l'application 42, le mot de passe e-mail et les webhooks (la page Paramètres
+> serveur** remet la base mais vous ressaisissez le secret de l'application 42, le mot de passe e-mail et les webhooks (la page Réglages
 > dit lesquels), et tout le monde se reconnecte. Sur le même serveur, les clés sont toujours dans le volume `secrets` et rien n'est à
 > ressaisir.
 >
@@ -72,9 +72,9 @@ pas non plus : une sauvegarde se restaure sous n'importe quel mot de passe.
 > jour, un volume supprimé), pas de la perte du serveur entier ou de son disque. Copiez le dossier ailleurs de temps en
 > temps.
 
-## Depuis la page Paramètres
+## Depuis la page Réglages
 
-Réservée aux propriétaires. La section **Sauvegardes** de la page Paramètres montre :
+Réservée aux propriétaires. La section **Sauvegardes** de la page Réglages montre :
 
 - **la dernière sauvegarde** : sa date, sa taille, et jusqu'où elle a été vérifiée ;
 - un avertissement quand **aucune sauvegarde n'a réussi depuis deux jours**, et la raison de l'échec de la dernière tentative ;
@@ -145,7 +145,7 @@ d'où elle vient, les clés du volume `secrets` sont conservées et rien d'autre
 **Sur un serveur neuf** (l'ancien est perdu) : installez Docker, récupérez le projet (`git clone`), lancez `docker
 compose up -d` (aucun `.env` n'est nécessaire), copiez le fichier de sauvegarde dans `backups/auto/` du nouveau
 serveur, puis `./scripts/restore.sh --auto`. Le BDE est de retour avec ses données. Le nouveau serveur a ses propres clés : la page
-Paramètres dit que les secrets enregistrés ne peuvent pas être lus, vous ressaisissez le secret de l'application 42, le mot de passe e-mail
+Réglages dit que les secrets enregistrés ne peuvent pas être lus, vous ressaisissez le secret de l'application 42, le mot de passe e-mail
 et les webhooks, et tout le monde se reconnecte. **Pour l'éviter, restaurez depuis un fichier téléchargé (ci-dessous).**
 
 **Depuis un fichier téléchargé** : mettez le fichier `.enc` où vous voulez sur le nouveau serveur et donnez son chemin. Le script demande la
@@ -170,7 +170,7 @@ vous-même, donnez son chemin à la place de `--auto`.
 **Les sauvegardes faites avant ce changement.** Les anciennes versions gardaient les clés dans chaque archive. Au démarrage, la
 plateforme réécrit chaque sauvegarde gardée sur le serveur **sans** elles (même nom, même date, relue avant de remplacer l'ancien
 fichier, une seule fois : une ligne du journal dit combien). Ces sauvegardes ne peuvent plus redonner les clés sur un nouveau serveur :
-téléchargez une sauvegarde depuis la page Paramètres juste après la mise à jour. Les copies de ces sauvegardes sorties du serveur avant
+téléchargez une sauvegarde depuis la page Réglages juste après la mise à jour. Les copies de ces sauvegardes sorties du serveur avant
 gardent les clés en clair ; protégez-les comme les clés elles-mêmes.
 
 ## Docker sans droits d'administrateur (rootless)
@@ -186,15 +186,15 @@ compte, et l'utilisateur de la plateforme (un numéro de la plage de votre compt
 plateforme demande au système de fichiers de lui donner le dossier ; quand il refuse (un disque réseau, un partage, un montage
 Windows), l'étape de préparation ouvre le dossier à tous les utilisateurs du serveur à la place, avec le bit collant
 (`chmod 1777`), et le dit dans `docker compose logs secrets`. Les archives restent privées pour la plateforme (`600`). Si ce
-n'est pas possible non plus, la page Paramètres dit exactement ce qu'elle a trouvé (voir plus bas). Vous pouvez le faire vous-même,
+n'est pas possible non plus, la page Réglages dit exactement ce qu'elle a trouvé (voir plus bas). Vous pouvez le faire vous-même,
 en tant que propriétaire du dossier : `chmod 1777 backups/auto`, puis `docker compose up -d`.
 
 Si le dossier ne peut pas servir du tout (un disque monté en lecture seule, un partage qui refuse de donner le dossier à
 l'application, un dossier où le conteneur n'a pas le droit d'écrire), la plateforme **démarre quand même** : la sauvegarde échoue
-chaque nuit avec la raison `folder`, la section Sauvegardes de la page Paramètres le montre, et les propriétaires sont prévenus si un
+chaque nuit avec la raison `folder`, la section Sauvegardes de la page Réglages le montre, et les propriétaires sont prévenus si un
 canal est choisi pour cela (voir plus bas).
 
-## Si la page Paramètres dit que le dossier n'est pas utilisable
+## Si la page Réglages dit que le dossier n'est pas utilisable
 
 La section **Sauvegardes** nomme alors le dossier vérifié (`/auto-backups` pour la plateforme, et sa place sur le serveur), ce qui
 ne va pas, et ce qu'il faut faire. La même ligne est dans les journaux au démarrage de la plateforme (`docker compose logs app`).
@@ -211,7 +211,7 @@ ne va pas, et ce qu'il faut faire. La même ligne est dans les journaux au déma
 
 Les propriétaires peuvent en être prévenus par e-mail et dans le salon du BDE, la première fois chaque jour, et de nouveau quand aucune
 sauvegarde n'a réussi depuis deux jours : choisissez un canal pour ces deux messages sur la page **Notifications** (voir
-[Notifications](notifications.md#messages-sur-les-sauvegardes)). Sans canal, la section Sauvegardes de la page Paramètres le dit.
+[Notifications](notifications.md#messages-sur-les-sauvegardes)). Sans canal, la section Sauvegardes de la page Réglages le dit.
 
 Chaque sauvegarde, faite ou échouée, est écrite dans les journaux de la plateforme :
 
@@ -223,7 +223,7 @@ Un échec vient avec une raison :
 
 | Raison           | Ce que cela veut dire                                                              | Que faire                                                                 |
 | ---------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `folder`         | Le dossier des sauvegardes ne peut pas être créé ou écrit.                         | Voir la section ci-dessus : la page Paramètres dit lequel et pourquoi.    |
+| `folder`         | Le dossier des sauvegardes ne peut pas être créé ou écrit.                         | Voir la section ci-dessus : la page Réglages dit lequel et pourquoi.      |
 | `space`          | Moins de 50 Mio de libres, ou moins de trois fois la dernière sauvegarde.          | Libérez de la place sur le disque des sauvegardes.                        |
 | `dump`           | La base de données n'a pas pu être exportée.                                       | La base tourne-t-elle ? `docker compose ps`.                              |
 | `secrets`        | Les clés n'ont pas pu être lues.                                                   | Vérifiez le volume `secrets`.                                             |

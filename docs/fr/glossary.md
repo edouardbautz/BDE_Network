@@ -11,7 +11,7 @@ chose dans cette documentation.
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **BDE**             | Bureau Des Étudiants : l'association étudiante d'une école. « Le bureau » désigne les membres qui la dirigent.                                             |
 | **Plateforme**      | Le site que fait tourner un BDE avec BDE_Network. Une plateforme appartient à un seul BDE (une _instance_).                                                |
-| **Propriétaire**    | Compte qui a **tous les droits**, y compris l'historique et les Paramètres. La liste des propriétaires se gère dans **Paramètres**, section Propriétaires. |
+| **Propriétaire**    | Compte qui a **tous les droits**, y compris l'historique et les Réglages. La liste des propriétaires se gère dans **Réglages**, ligne Propriétaires.       |
 | **Membre**          | Compte approuvé. Ses droits sont ceux de son **rôle**.                                                                                                     |
 | **En attente**      | Compte qui vient de se connecter et que personne n'a encore approuvé. Il n'a accès qu'à la page d'attente.                                                 |
 | **Approuver**       | Ce que l'on fait d'une **demande d'accès** : on l'approuve (le compte devient membre) ou on la refuse. Un seul mot pour les demandes : jamais « valider ». |
@@ -63,7 +63,7 @@ chose dans cette documentation.
 | **Modèle**              | Ce qu'un BDE a changé d'**une** notification, par-dessus son style : seul ce qui est changé est gardé.                                                                                 |
 | **Information insérée** | Une pastille dans un texte (le titre de l'événement, la date…), remplacée dans chaque message par ce qui lui est propre.                                                               |
 | **Mention**             | Un groupe (membres en charge, auteur…), un rôle, une personne ou `@everyone` choisi pour une notification : la seule façon pour un message de prévenir quelqu'un sur Discord ou Slack. |
-| **Rappel**              | La notification envoyée la veille d'un événement, à l'**heure du rappel** réglée dans Paramètres.                                                                                      |
+| **Rappel**              | La notification envoyée la veille d'un événement, à l'**heure du rappel** réglée dans Réglages.                                                                                        |
 
 ## L'exploitation
 
@@ -71,7 +71,7 @@ chose dans cette documentation.
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | **Installateur**        | La page qui guide l'installation dans le navigateur. Elle disparaît définitivement une fois la plateforme installée.                   |
 | **Code d'installation** | Le code à 8 caractères (`K7QM-4XPD`) affiché dans le terminal, qui empêche une autre personne d'installer la plateforme à votre place. |
-| **Paramètres**          | La page où les propriétaires modifient les réglages, section par section.                                                              |
+| **Réglages**            | La page où les propriétaires modifient les réglages : une liste courte, une ligne par sujet.                                           |
 | **Historique**          | La liste en lecture seule des actions sensibles (qui a fait quoi, quand). Réservé aux propriétaires.                                   |
 | **Volume « secrets »**  | Le volume Docker qui garde les clés de la plateforme. Il faut le **sauvegarder** avec la base de données.                              |
 | **Sauvegarde**          | Deux fichiers créés par `./scripts/backup.sh` : la base de données et les clés.                                                        |

@@ -134,7 +134,7 @@ async function shootLanguage(browser, lang) {
     const text = () => page.evaluate(() => document.body.innerText);
     const waitText = (needle) =>
       page.waitForFunction((value) => document.body.innerText.includes(value), {}, needle);
-    /** The card that holds the heading `title` of the settings page. */
+    /** The card that holds the heading `title` of a page of the settings. */
     const shootSection = async (title, name) => {
       const handle = await page.evaluateHandle((wanted) => {
         const heading = [...document.querySelectorAll('h2, h3')].find(
@@ -390,6 +390,7 @@ async function shootLanguage(browser, lang) {
     await open('/settings');
     await save('settings.webp');
     log('settings.webp');
+    await open('/settings?section=events');
     await shootSection(t.settings.events.title, 'settings-events.webp');
 
     // The notifications: the style of the BDE, then one of them changed, as a BDE would.

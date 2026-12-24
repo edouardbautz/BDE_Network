@@ -55,13 +55,13 @@ première fois, leur compte est **en attente** : un membre du bureau l'approuve 
 
 ### Comment devient-on propriétaire ?
 
-Un propriétaire ajoute le login 42 de la personne dans **Paramètres**, section Propriétaires. Un rôle, même « Tous
+Un propriétaire ajoute le login 42 de la personne dans **Réglages**, ligne Propriétaires. Un rôle, même « Tous
 les droits », ne rend jamais propriétaire. Voir [Rôles et droits](roles.md).
 
 ### Quelle différence entre propriétaire et Admin ?
 
-Le **propriétaire** a tous les droits, y compris l'historique et les Paramètres, et ne dépend d'aucun rôle.
-**Admin** est un rôle comme un autre, avec « Tous les droits » : il ne voit ni les Paramètres ni l'historique.
+Le **propriétaire** a tous les droits, y compris l'historique et les Réglages, et ne dépend d'aucun rôle.
+**Admin** est un rôle comme un autre, avec « Tous les droits » : il ne voit ni les Réglages ni l'historique.
 
 ### Un membre peut-il avoir plusieurs rôles ?
 
@@ -81,13 +81,13 @@ propose d'en générer un nouveau.
 
 ### Comment changer le nom, la couleur ou le logo du BDE ?
 
-Dans **Paramètres** : la section **Votre BDE** pour le nom et la couleur, la section **Logo** pour le logo. C'est
+Dans **Réglages** : la ligne **Nom, logo et couleur**. C'est
 immédiat.
 
 ### Comment changer la langue ?
 
 Chaque personne choisit la langue de l'interface dans le menu de son compte (sa photo ronde, au pied du menu). La langue des
-**messages envoyés** (e-mail, Discord, Slack) est la même pour tout le BDE : section **Votre BDE** de Paramètres.
+**messages envoyés** (e-mail, Discord, Slack) est la même pour tout le BDE : ligne **Nom, logo et couleur** de Réglages.
 
 ## Les événements et les agendas
 
@@ -97,7 +97,7 @@ Non. C'est le calendrier **interne** du bureau. Les inscriptions des étudiants 
 
 ### La plateforme publie-t-elle mes événements sur l'intra toute seule ?
 
-Non, et elle ne peut pas : l'intra ne lui offre aucune porte d'entrée. Quand un propriétaire active **Publier les événements sur l'intra 42** (Paramètres, Événements ; désactivé par défaut), chaque événement confirmé devient une **demande** que le staff de l'école lit, recopie sur l'intra et à laquelle il répond. Si l'événement change ensuite, le staff est prévenu de ce qui a changé. Voir
+Non, et elle ne peut pas : l'intra ne lui offre aucune porte d'entrée. Quand un propriétaire active **Publier les événements sur l'intra 42** (Réglages, Événements ; désactivé par défaut), chaque événement confirmé devient une **demande** que le staff de l'école lit, recopie sur l'intra et à laquelle il répond. Si l'événement change ensuite, le staff est prévenu de ce qui a changé. Voir
 [Publier sur l'intra](events.md#publier-sur-lintra).
 
 ### Quelle différence entre un brouillon et un événement confirmé ?
@@ -163,7 +163,7 @@ prévenu.
 
 Sur **votre** serveur, dans votre base de données. Elles ne quittent la plateforme que pour quelques raisons : la
 connexion avec 42, l'envoi des notifications que vous avez choisies (Discord, Slack, serveur e-mail), le logo que
-Discord vient chercher lui-même et, sauf si vous le désactivez dans Paramètres, une requête vers GitHub qui demande la
+Discord vient chercher lui-même et, sauf si vous le désactivez dans Réglages, une requête vers GitHub qui demande la
 dernière version publiée (elle ne transporte rien de votre BDE ; voir
 [Nouvelles versions](configuration.md#nouvelles-versions)).
 
@@ -199,7 +199,7 @@ Sauvegardez, puis deux commandes : `git pull` et `docker compose up -d`. Voir [M
 
 ### Que faire si la clé de l'application 42 expire ?
 
-Un propriétaire en crée une nouvelle sur l'intra et la colle dans **Paramètres**, section Application 42. Si plus
+Un propriétaire en crée une nouvelle sur l'intra et la colle dans **Réglages**, ligne Adresse et connexion avec 42. Si plus
 personne ne peut se connecter, il existe un moyen de secours : voir
 [Problèmes fréquents](troubleshooting.md#à-la-connexion).
 
