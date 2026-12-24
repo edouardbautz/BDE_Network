@@ -138,5 +138,19 @@
     "(i === 0 || BEFORE_ADDRESS.test(text[i - 1]!))",
     "!isWord(text[i - 1])",
     ["src/lib/markdown.test.ts"]
+  ],
+  [
+    "markdown: a heading followed by spaces holds the server up",
+    "src/lib/markdown.ts",
+    "const HEADING = /^(#{1,6})\\s+(.*)$/;",
+    "const HEADING = /^(#{1,6})\\s+(.*?)\\s*#*\\s*$/;",
+    ["src/lib/markdown.test.ts"]
+  ],
+  [
+    "markdown: the marks that close a heading are shown",
+    "src/lib/markdown.ts",
+    "while (text[end - 1] === '#') end -= 1;",
+    "",
+    ["src/lib/markdown.test.ts"]
   ]
 ]
