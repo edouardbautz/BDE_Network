@@ -5,7 +5,7 @@ import { atRest } from './rest';
 /**
  * What axe cannot judge, played with the keyboard alone, in the three engines (they differ most here: what Tab reaches, where
  * the focus goes after a link to an anchor, what a menu does with the arrow keys): the link that skips the menu, the focus
- * that is always visible, menus and the phone's drawer that open, close and give the focus back, and a form that says what is
+ * that is always visible, menus and filters that open, close and give the focus back, and a form that says what is
  * wrong and puts the focus on it.
  */
 
@@ -22,7 +22,11 @@ async function focusIsVisible(page: Page): Promise<{ ok: boolean; what: string }
     ) {
       return { ok: true, what: `${element.type} field` };
     }
-    const style = getComputedStyle(element);
+    // the title of a row that opens a page: the row draws the ring, around all of it (components/galets/link-row.tsx)
+    const drawn = element.matches('[data-row-link]')
+      ? (element.closest('.group\\/row') ?? element)
+      : element;
+    const style = getComputedStyle(drawn);
     const outline = style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0;
     const ring = style.boxShadow !== 'none' && style.boxShadow !== '';
     const label =
@@ -100,6 +104,9 @@ test.describe('with the keyboard alone', () => {
     ['owner', '/en/roles/new', 'the form of a role'],
     ['owner', '/en/members', 'the members'],
     ['owner', '/en/settings', 'the settings'],
+    ['owner', '/en/settings?section=identity', 'the identity of the BDE'],
+    ['owner', '/en/settings?section=events', 'the settings of the events'],
+    ['owner', '/en/settings?section=connection', 'the address and the sign-in'],
     ['member', '/en/profile', 'the profile'],
   ] as const) {
     test(`every control the Tab key reaches shows where the focus is: ${label}`, async ({ as }) => {
@@ -146,28 +153,21 @@ test.describe('with the keyboard alone', () => {
     await expect(page).toHaveURL(/\/fr\/dashboard/);
   });
 
-  test("the phone's sheet opens, keeps the focus inside, closes with Escape, and gives the focus back", async ({
-    as,
-  }) => {
-    const page = await as('member', { viewport: { width: 390, height: 800 } });
-    await page.goto('/en/dashboard');
-    const open = page.getByRole('button', { name: 'More' });
-    await open.focus();
+  test('the filters of the events unfold with the keyboard, and fold again', async ({ as }) => {
+    const page = await as('member');
+    await page.goto('/en/events');
+    await atRest(page);
+    const toggle = page.locator('summary').filter({ hasText: 'Filter' });
+    const category = page.getByRole('combobox', { name: 'Category' });
+    await expect(category).toBeHidden();
+    await toggle.focus();
     await page.keyboard.press('Enter');
-    const drawer = page.getByRole('dialog');
-    await expect(drawer).toBeVisible();
-    await expect
-      .poll(() => drawer.evaluate((element) => element.contains(document.activeElement)))
-      .toBe(true);
-    for (let step = 0; step < 6; step += 1) {
-      await page.keyboard.press('Tab');
-      await expect
-        .poll(() => drawer.evaluate((element) => element.contains(document.activeElement)))
-        .toBe(true);
-    }
-    await page.keyboard.press('Escape');
-    await expect(drawer).toBeHidden();
-    await focused(open);
+    await expect(category).toBeVisible();
+    await page.keyboard.press('Tab');
+    await focused(category);
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await expect(category).toBeHidden();
   });
 
   test('a form that is sent with a field missing says so, puts the focus on the first one, and links the message to it', async ({

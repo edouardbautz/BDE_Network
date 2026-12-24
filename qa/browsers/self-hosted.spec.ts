@@ -11,7 +11,7 @@ test.describe('what a page loads', () => {
     ['/en', 'anonymous'],
     ['/en/dashboard', 'member'],
     ['/en/events', 'member'],
-    ['/en/settings', 'owner'],
+    ['/en/settings?section=identity', 'owner'],
   ];
 
   for (const [path, who] of pages) {

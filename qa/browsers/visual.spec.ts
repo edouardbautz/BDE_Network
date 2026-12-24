@@ -73,7 +73,11 @@ const SHOTS: Shot[] = [
   { name: 'roles', who: 'owner', path: '/en/roles', full: true },
   { name: 'role-form', who: 'owner', path: '/en/roles/new', full: true },
   { name: 'audit-log', who: 'owner', path: '/en/audit-log' },
-  { name: 'settings', who: 'owner', path: '/en/settings' },
+  { name: 'settings', who: 'owner', path: '/en/settings', full: true, french: true },
+  { name: 'settings-identity', who: 'owner', path: '/en/settings?section=identity', full: true },
+  { name: 'settings-events', who: 'owner', path: '/en/settings?section=events', full: true },
+  { name: 'settings-backups', who: 'owner', path: '/en/settings?section=backups', full: true },
+  { name: 'events-list', who: 'owner', path: '/en/events?view=list' },
   { name: 'notifications', who: 'owner', path: '/en/notifications', full: true, french: true },
   {
     name: 'notification',

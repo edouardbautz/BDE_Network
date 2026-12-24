@@ -61,16 +61,16 @@ const WORDS = {
     previous: 'Mois précédent',
     next: 'Mois suivant',
     today: "Aujourd'hui",
-    calendar: 'Calendrier',
-    list: 'Liste',
+    calendar: 'Voir le mois',
+    list: 'Voir la liste',
     addOnDay: 'Ajouter un événement le',
   },
   en: {
     previous: 'Previous month',
     next: 'Next month',
     today: 'Today',
-    calendar: 'Calendar',
-    list: 'List',
+    calendar: 'See the month',
+    list: 'See the list',
     addOnDay: 'Add an event on',
   },
 };
@@ -145,7 +145,7 @@ async function run(screen, lang) {
     }
   };
   const link = (name) => `a[aria-label="${name}"]`;
-  const tab = (name) => `nav a::-p-text("${name}")`;
+  const tab = (name) => `#main-content a::-p-text("${name}")`;
 
   // Nothing chosen: the screen decides (the calendar on a computer, the list on a phone).
   await page.goto(`${base}/${lang}/events`, { waitUntil: 'networkidle0' });

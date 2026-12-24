@@ -150,7 +150,7 @@ test.describe('the icon and the preview of a link', () => {
     as,
   }) => {
     const page = await as('owner');
-    await page.goto('/en/settings');
+    await page.goto('/en/settings?section=identity');
     const region = page.getByRole('region', { name: 'Logo' });
     await expect(region.getByText('The logo that comes with the platform')).toBeVisible();
     const before = await head(page);
@@ -198,7 +198,7 @@ test.describe('the icon and the preview of a link', () => {
         manifest.icons.every((icon) => /\/api\/logo\/icon\/\d+\?v=[a-f0-9]{16}$/.test(icon.src)),
       ).toBe(true);
     } finally {
-      await page.goto('/en/settings');
+      await page.goto('/en/settings?section=identity');
       const logo = page.getByRole('region', { name: 'Logo' });
       await expect(logo).toBeVisible();
       await atRest(page);

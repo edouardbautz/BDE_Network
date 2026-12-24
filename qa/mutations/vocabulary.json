@@ -58,8 +58,8 @@
   [
     "plain words: the menu calls the settings by another name (FR)",
     "messages/fr.json",
-    "\"settings\": \"Paramètres\",\n      ",
     "\"settings\": \"Réglages\",\n      ",
+    "\"settings\": \"Paramètres\",\n      ",
     ["src/i18n/plain-words.test.ts"]
   ],
   [

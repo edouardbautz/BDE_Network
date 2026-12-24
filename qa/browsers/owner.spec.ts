@@ -15,6 +15,7 @@ const BOARD = [
   ['/en/roles', /^Roles · /],
   ['/en/audit-log', /^History · /],
   ['/en/settings', /^Settings · /],
+  ['/en/notifications', /^Notifications · /],
   ['/en/profile', /^My profile · /],
 ] as const;
 
@@ -33,13 +34,65 @@ test.describe('an owner', () => {
     // The menu lists them too, with the proposals waiting counted for those who validate.
     await page.goto('/en/dashboard');
     const menu = page.getByRole('navigation', { name: 'Navigation' });
-    // what the rail prints under each icon: one short word
-    for (const name of ['Home', 'Events', 'Members', 'Roles', 'History', 'Settings']) {
-      await expect(menu.getByRole('link', { name, exact: true })).toBeVisible();
+    // what the rail prints under each icon: one short word, and four entries for the person who may open everything
+    const rail = menu.getByRole('link');
+    await expect(rail).toHaveCount(4);
+    for (const [index, name] of [
+      /^Home$/,
+      /^Events \d+ proposals? to validate/,
+      /^Members \d+ (person asks|people ask) for access$/,
+      /^Settings$/,
+    ].entries()) {
+      await expect(rail.nth(index)).toHaveAccessibleName(name);
     }
-    await expect(
-      menu.getByRole('link', { name: /^To validate \d+ proposals? to validate$/ }),
-    ).toBeVisible();
+  });
+
+  test('reaches what left the menu: the tabs of a section, and the lines of the settings', async ({
+    as,
+  }) => {
+    const page = await as('owner');
+    await page.goto('/en/events');
+    await atRest(page);
+    const events = page.getByRole('main').getByRole('navigation', { name: 'Events' });
+    await events.getByRole('link', { name: /^To validate/ }).click();
+    await expect(page.getByRole('heading', { name: 'To validate', level: 1 })).toBeVisible();
+    await expect(events.getByRole('link', { name: /^To validate/ })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await atRest(page);
+
+    await page.goto('/en/members');
+    await atRest(page);
+    await page
+      .getByRole('main')
+      .getByRole('navigation', { name: 'Members' })
+      .getByRole('link', { name: 'Roles' })
+      .click();
+    await expect(page.getByRole('heading', { name: 'Roles', level: 1 })).toBeVisible();
+    await atRest(page);
+
+    // each line opens its subject, under its own name, and there is a way back to the list
+    for (const line of [
+      'Name, logo and colour',
+      'Events',
+      'Notifications',
+      'Owners',
+      'Accepted campuses',
+      'History',
+      'Backups',
+      'Address and sign-in with 42',
+      'Features and versions',
+    ]) {
+      await page.goto('/en/settings');
+      await atRest(page);
+      await page.getByRole('main').getByRole('link', { name: line, exact: true }).click();
+      await expect(page.getByRole('heading', { name: line, level: 1 })).toBeVisible();
+      await atRest(page);
+      await page.getByRole('main').getByRole('link', { name: 'Settings', exact: true }).click();
+      await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
+      await atRest(page);
+    }
   });
 
   for (const locale of ['fr', 'en']) {
@@ -56,7 +109,7 @@ test.describe('an owner', () => {
         // A name is one line, or breaks between two words: never in the middle of a word.
         const cut = await page.evaluate(() => {
           const names = document.querySelectorAll(
-            'nav a span, main section ul a > span:last-child',
+            'nav a span, nav a, main section ul a, main section ul a > span:last-child',
           );
           return [...names]
             .filter((name) => name.children.length === 0 && name.getClientRects().length > 0)
@@ -80,7 +133,7 @@ test.describe('an owner', () => {
 
   test('uploads a logo, sees it in the menu, and goes back to the default one', async ({ as }) => {
     const page = await as('owner');
-    await page.goto('/en/settings');
+    await page.goto('/en/settings?section=identity');
     const region = page.getByRole('region', { name: 'Logo' });
     await expect(region.getByText('The logo that comes with the platform')).toBeVisible();
 
@@ -118,7 +171,7 @@ test.describe('an owner', () => {
       // Whatever happened above, the platform is left with the logo it came with. The page is drawn and at rest before it is
       // asked what it shows: `isVisible()` answers at once and does not wait, and an answer given too early ("no button to go
       // back") left the uploaded logo in place for the journey that follows, which then failed on a logo it never uploaded.
-      await page.goto('/en/settings');
+      await page.goto('/en/settings?section=identity');
       const logo = page.getByRole('region', { name: 'Logo' });
       await expect(logo).toBeVisible();
       await atRest(page);
@@ -140,7 +193,7 @@ test.describe('an owner', () => {
 
   test('is refused a file that is not an image, whatever its name says', async ({ as }) => {
     const page = await as('owner');
-    await page.goto('/en/settings');
+    await page.goto('/en/settings?section=identity');
     const region = page.getByRole('region', { name: 'Logo' });
     // The platform starts with the logo it came with: if not, the journey before this one left its own (and says so here).
     await expect(region.getByText('The logo that comes with the platform')).toBeVisible();

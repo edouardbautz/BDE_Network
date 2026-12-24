@@ -174,28 +174,50 @@ try {
   await signInAs(MEMBER);
   await page.goto(`${base}/fr/settings`, { waitUntil: 'networkidle0' });
   if (page.url().includes('/settings')) fail(`a member reached the settings page: ${page.url()}`);
-  if ((await text()).includes('Paramètres')) fail('a member sees "Paramètres"');
+  if ((await text()).includes('Réglages')) fail('a member sees "Réglages"');
   step('a member is sent away from the settings, and the menu does not show them');
 
   await signInAs(OWNER);
   await page.goto(`${base}/fr/settings`, { waitUntil: 'networkidle0' });
-  await waitText('Les réglages de la plateforme');
+  await waitText('Tout fonctionne. Ouvrez une ligne pour la changer.');
   await shot('settings');
   const opened = await text();
   for (const expected of [
-    'Paramètres',
-    'Sauvegardes',
-    'Sauvegarder maintenant',
-    'Votre BDE',
-    'Application 42',
-    'Propriétaires',
+    'Réglages',
+    'Nom, logo et couleur',
+    'Événements',
     'Notifications',
+    'Propriétaires',
+    'Campus acceptés',
+    'Historique',
+    'Sauvegardes',
+    'Adresse et connexion avec 42',
+    'Fonctionnalités et versions',
   ]) {
-    if (!opened.includes(expected)) fail(`the page lacks "${expected}"`);
+    if (!opened.includes(expected)) fail(`the list lacks "${expected}"`);
   }
-  step('an owner sees the settings, with the backups and the button to make one');
+  if (await page.$('main form')) fail('the list of the settings already shows a form');
+  step('an owner sees the settings as a short list');
+
+  /** Opens a subject the way a person does: from the list, by its line. */
+  const openSection = async (name) => {
+    await page.goto(`${base}/fr/settings`, { waitUntil: 'networkidle0' });
+    await page.evaluate((wanted) => {
+      [...document.querySelectorAll('main a')].find((a) => a.textContent.trim() === wanted).click();
+    }, name);
+    await page.waitForFunction(
+      (wanted) => document.querySelector('h1')?.textContent.trim() === wanted,
+      {},
+      name,
+    );
+    await networkRests(page, { idleTime: 500 });
+  };
+  await openSection('Sauvegardes');
+  await waitText('Sauvegarder maintenant');
+  step('the line of the backups opens them, with the button to make one');
 
   // 1. identity
+  await openSection('Nom, logo et couleur');
   await clear('#setup-name');
   await page.type('#setup-name', 'BDE Renommé');
   await save();
@@ -205,6 +227,7 @@ try {
   step(`identity saved and applied at once (title: "${title}")`);
 
   // 2. owners: unknown login refused, a real one added after a confirmation, then removed
+  await openSection('Propriétaires');
   await page.type('#settings-owner-login', 'nobody');
   await clickButton('Ajouter');
   await waitText("n'existe pas sur l'intra");
@@ -230,6 +253,7 @@ try {
   step('an owner is removed after a confirmation; there is no way to remove oneself');
 
   // 3. modules
+  await openSection('Fonctionnalités et versions');
   await page.click('[role="switch"]');
   await save();
   await page.reload({ waitUntil: 'networkidle0' });
@@ -240,15 +264,17 @@ try {
   step('the events module is turned off and the menu follows');
   await page.click('[role="switch"]');
   await save();
+  await openSection('Événements');
   await page.waitForSelector('#settings-events-hour');
 
   // 3b. the contact address, shown on the privacy page
+  await openSection('Nom, logo et couleur');
   await page.type('#setup-contact', 'bureau@exemple.fr');
   await save();
   await page.goto(`${base}/fr/privacy`, { waitUntil: 'networkidle0' });
   if (!(await text()).includes('bureau@exemple.fr'))
     fail('the contact address is not on the privacy page');
-  await page.goto(`${base}/fr/settings`, { waitUntil: 'networkidle0' });
+  await openSection('Nom, logo et couleur');
   step('the contact address is saved and shown on the privacy page');
 
   // 3c. the logo: a refused file, then a real one, served as an image and used at once, then the default again
@@ -309,7 +335,7 @@ try {
   step('going back to the default logo removes the uploaded file');
 
   // 3d. the events: a category added, the hour of the reminder, a category taken out after a confirmation
-  await page.reload({ waitUntil: 'networkidle0' });
+  await openSection('Événements');
   await clickButton('Ajouter une catégorie');
   await page.type('[aria-label="Nom de la catégorie 5"]', 'Tournoi');
   await page.select('#settings-events-hour', '9');
@@ -357,8 +383,10 @@ try {
     await page.goto(`${base}/fr/notifications`, { waitUntil: 'networkidle0' });
     await waitText('Chaque notification');
   };
-  await page.goto(`${base}/fr/settings`, { waitUntil: 'networkidle0' });
-  await waitText('Ouvrir Notifications');
+  // the line of the settings leads there, and the page leads back
+  await openSection('Notifications');
+  if (!(await page.$('main header a[href$="/settings"]')))
+    fail('the page of the notifications has no way back to the settings');
   await openNotifications();
   // the installer ticked Discord for the eight notifications it can reach (the two answers to a proposal are by e-mail only)
   if ((await sentOnDiscord()) !== 8)
@@ -387,7 +415,7 @@ try {
   if ((await page.content()).includes('e2eslacksecret')) fail('the Slack address is shown back');
   step('a channel whose test fails is not linked, and its address is kept nowhere');
 
-  await page.goto(`${base}/fr/settings`, { waitUntil: 'networkidle0' });
+  await openSection('Adresse et connexion avec 42');
   // 4. the 42 application: a wrong secret is refused, the real one saved without leaving the page
   // a secret that is saved is not a field: it says "Configuré", and "Remplacer" opens an empty one
   if (await page.$('#setup-secret'))
@@ -401,7 +429,7 @@ try {
   step('a wrong 42 secret is refused before it is saved (it would lock everybody out)');
 
   // 5. the language switcher keeps the page
-  await page.goto(`${base}/fr/settings`, { waitUntil: 'networkidle0' });
+  await openSection('Sauvegardes');
   // the language is chosen in the menu of the account, at the foot of the rail
   await page.click('aside button[aria-haspopup="menu"]');
   await page.waitForSelector('[role="menuitemradio"]');
@@ -410,7 +438,9 @@ try {
       .find((i) => i.textContent.includes('English'))
       .click();
   });
-  await page.waitForFunction(() => location.pathname === '/en/settings');
+  await page.waitForFunction(
+    () => location.pathname === '/en/settings' && location.search === '?section=backups',
+  );
   await waitText('Back up now');
   await shot('settings-en');
   step('the language switcher moves to the same page in English');

@@ -41,7 +41,7 @@ test.describe('the secrets of the settings page', () => {
     as,
   }) => {
     const page = await as('owner');
-    await page.goto('/en/settings');
+    await page.goto('/en/settings?section=connection');
     await atRest(page);
     expect(await page.locator('input[type="password"]').count()).toBe(0);
 
@@ -78,7 +78,7 @@ test.describe('the secrets of the settings page', () => {
     as,
   }) => {
     const page = await as('owner');
-    await page.goto('/en/settings');
+    await page.goto('/en/settings?section=connection');
     await atRest(page);
 
     // everything that makes a field look like a field, as the engine computed it, for the idle state

@@ -9,8 +9,10 @@ const name = (page: Page) => page.getByRole('textbox', { name: 'Name of the BDE'
 const contact = (page: Page) => page.getByRole('textbox', { name: /^Contact address/ });
 const updates = (page: Page) => page.getByRole('switch', { name: 'Tell me about new versions' });
 
+const language = (page: Page) => page.getByRole('combobox', { name: /^Language of the messages/ });
+
 async function open(page: Page) {
-  await page.goto('/en/settings');
+  await page.goto('/en/settings?section=identity');
   await expect(name(page)).toBeVisible();
   await atRest(page);
 }
@@ -74,28 +76,27 @@ for (const [size, viewport] of [
   ['a phone', { width: 390, height: 844 }],
 ] as const) {
   test.describe(`the bar of the settings, on ${size}`, () => {
-    test('counts what changed in several sections, gives it back, and saves it at once', async ({
-      as,
-    }) => {
+    test('counts what changed, gives it back, and saves it at once', async ({ as }) => {
       const page = await as('owner', { viewport });
       await open(page);
       await expect(bar(page)).toHaveCount(0);
       const before = await contact(page).inputValue();
-      const told = await updates(page).isChecked();
+      const spoken = await language(page).inputValue();
+      const other = spoken === 'fr' ? 'en' : 'fr';
 
       await contact(page).fill('bureau@example.org');
-      await updates(page).click();
+      await language(page).selectOption(other);
       await expect(bar(page)).toContainText('2 unsaved changes');
       await expect(bar(page)).toBeInViewport({ ratio: 1 });
-      await expect(page.getByText('Not saved', { exact: true })).toHaveCount(2);
+      await expect(page.getByText('Not saved', { exact: true })).toHaveCount(1);
 
       await bar(page).getByRole('button', { name: 'Cancel' }).click();
       await expect(contact(page)).toHaveValue(before);
-      await expect(updates(page)).toBeChecked({ checked: told });
+      await expect(language(page)).toHaveValue(spoken);
       await expect(bar(page)).toHaveCount(0);
 
       await contact(page).fill('bureau@example.org');
-      await updates(page).click();
+      await language(page).selectOption(other);
       try {
         const slid = slideOfMessages(page);
         await bar(page).getByRole('button', { name: 'Save' }).click();
@@ -105,16 +106,33 @@ for (const [size, viewport] of [
         await neverCovered(page);
         await open(page);
         await expect(contact(page)).toHaveValue('bureau@example.org');
-        await expect(updates(page)).toBeChecked({ checked: !told });
+        await expect(language(page)).toHaveValue(other);
       } finally {
         await open(page);
         await contact(page).fill(before);
-        if ((await updates(page).isChecked()) !== told) await updates(page).click();
+        await language(page).selectOption(spoken);
         const save = bar(page).getByRole('button', { name: 'Save' });
         if ((await save.count()) > 0) await save.click();
         await expect(bar(page)).toHaveCount(0);
         await atRest(page);
       }
+    });
+
+    test('counts two parts of the same page, and gives both back', async ({ as }) => {
+      const page = await as('owner', { viewport });
+      await page.goto('/en/settings?section=features');
+      const events = page.getByRole('switch').first();
+      await expect(updates(page)).toBeVisible();
+      await atRest(page);
+      const told = await updates(page).isChecked();
+      await events.click();
+      await updates(page).click();
+      await expect(bar(page)).toContainText('2 unsaved changes');
+      await expect(page.getByText('Not saved', { exact: true })).toHaveCount(2);
+      await bar(page).getByRole('button', { name: 'Cancel' }).click();
+      await expect(events).toBeChecked();
+      await expect(updates(page)).toBeChecked({ checked: told });
+      await expect(bar(page)).toHaveCount(0);
     });
 
     test('takes the person to what is refused, and asks before a link loses what was typed', async ({
@@ -129,7 +147,8 @@ for (const [size, viewport] of [
       await expect(name(page)).toHaveAttribute('aria-invalid', 'true');
       await expect(bar(page)).toBeVisible();
 
-      const link = page.getByRole('main').locator('a', { hasText: 'Open Notifications' });
+      // the way back to the list: the same address without its question mark, which the browser loads again
+      const link = page.getByRole('main').getByRole('link', { name: 'Settings', exact: true });
       await link.click();
       const question = page.getByRole('dialog', { name: 'Leave without saving?' });
       await question.getByRole('button', { name: 'Cancel' }).click();
@@ -137,7 +156,7 @@ for (const [size, viewport] of [
       await expect(name(page)).toHaveValue('');
       await link.click();
       await question.getByRole('button', { name: 'Leave the page' }).click();
-      await expect(page).toHaveURL(/\/en\/notifications$/);
+      await expect(page).toHaveURL(/\/en\/settings$/);
       await open(page);
       await expect(name(page)).toHaveValue(before);
     });

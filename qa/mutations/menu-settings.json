@@ -1,0 +1,79 @@
+[
+  [
+    "menu: the roles are out of reach from the members",
+    "src/lib/navigation.ts",
+    "if (facts.roles) members.push(",
+    "if (false) members.push(",
+    ["src/lib/navigation.test.ts"]
+  ],
+  [
+    "menu: the history and the notifications do not light the settings",
+    "src/lib/navigation.ts",
+    "also: ['/notifications', '/audit-log'],",
+    "also: [],",
+    ["src/lib/navigation.test.ts"]
+  ],
+  [
+    "menu: whoever only writes the notifications has no way to them",
+    "src/lib/navigation.ts",
+    "} else if (facts.notifications) {",
+    "} else if (facts.notifications && facts.settings) {",
+    ["src/lib/navigation.test.ts"]
+  ],
+  [
+    "menu: the counter of an entry is the one of its first page",
+    "src/lib/navigation.ts",
+    "waiting.reduce((sum, tab) => sum + (tab.badge ?? 0), 0)",
+    "waiting[0]?.badge ?? 0",
+    ["src/lib/navigation.test.ts"]
+  ],
+  [
+    "tabs: drawn on the page of one event too",
+    "src/components/layout/section-tabs.tsx",
+    "tab.href === pathname)) return null",
+    "pathname.startsWith(tab.href))) return null",
+    ["src/components/layout/app-shell.test.tsx"]
+  ],
+  [
+    "settings: any word opens a form",
+    "src/lib/settings/sections.ts",
+    "SECTIONS.includes(value)",
+    "value.length > 0",
+    ["src/app/[locale]/(app)/settings/page.test.tsx"]
+  ],
+  [
+    "settings: a form opens while the settings are in the files",
+    "src/app/[locale]/(app)/settings/page.tsx",
+    "editable || asked === 'backups' ? asked : null",
+    "asked",
+    ["src/app/[locale]/(app)/settings/page.test.tsx"]
+  ],
+  [
+    "settings: everything works, whatever the backups say",
+    "src/app/[locale]/(app)/settings/page.tsx",
+    "secretsStatus === 'lost' || backupsNeedAttention(backups)",
+    "secretsStatus === 'lost'",
+    ["src/app/[locale]/(app)/settings/page.test.tsx"]
+  ],
+  [
+    "settings: a stale backup is in order",
+    "src/lib/settings/overview.ts",
+    "overview.stale || overview.lastFailure",
+    "overview.lastFailure",
+    ["src/lib/settings/overview.test.ts"]
+  ],
+  [
+    "events: a week starts on Sunday",
+    "src/lib/events/calendar.ts",
+    "day.day - weekdayIndex(day)",
+    "day.day - weekdayIndex(day) - 1",
+    ["src/lib/events/calendar.test.ts"]
+  ],
+  [
+    "events: what is going on is put in the past",
+    "src/lib/events/calendar.ts",
+    "Math.max(0, Math.round(",
+    "Math.max(-9, Math.round(",
+    ["src/lib/events/calendar.test.ts"]
+  ]
+]

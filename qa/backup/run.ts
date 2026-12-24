@@ -177,6 +177,9 @@ async function facts(stack: Stack) {
   });
 }
 
+/** The line "Backups" of the settings (the list itself says whether the saved secrets could be read). */
+const BACKUPS_PAGE = '/fr/settings?section=backups';
+
 async function pageAs(stack: Stack, path: string, secret: string) {
   const cookie = `${SESSION_COOKIE}=${await forgeSessionCookie(OWNER, secret)}`;
   const response = await fetch(`${stack.base}${path}`, {
@@ -330,7 +333,7 @@ export async function playBackups(report: Report): Promise<void> {
       (before.counts.Event ?? 0) > 100 && (before.counts.User ?? 0) > 100,
       JSON.stringify(before.counts),
     );
-    const owner = await pageAs(a, '/fr/settings', secret);
+    const owner = await pageAs(a, BACKUPS_PAGE, secret);
     check(
       'the owner reads the settings with the session of before (the baseline)',
       shown(owner),
@@ -609,7 +612,7 @@ export async function playBackups(report: Report): Promise<void> {
 
     check('the database is started again', b.compose('start', 'postgres').ok);
     await answers(b, 'and the platform answers again');
-    const warned = await pageAs(b, '/fr/settings', secret);
+    const warned = await pageAs(b, BACKUPS_PAGE, secret);
     check(
       'the Settings page says that the last attempt failed, and why',
       /La dernière tentative a échoué/.test(warned.body) &&
@@ -647,7 +650,7 @@ export async function playBackups(report: Report): Promise<void> {
       spoiled.ok,
       spoiled.out.slice(-200),
     );
-    const refusedPage = await pageAs(b, '/fr/settings', secret);
+    const refusedPage = await pageAs(b, BACKUPS_PAGE, secret);
     check(
       'the Settings page names the folder checked, on the platform and on the server',
       refusedPage.body.includes('Le dossier des sauvegardes n’est pas utilisable') &&
@@ -677,7 +680,7 @@ export async function playBackups(report: Report): Promise<void> {
       'busybox chown 1001:1001 /auto-backups && chmod 755 /auto-backups',
     );
     check('the folder is handed back', healed.ok, healed.out.slice(-200));
-    const fine = await pageAs(b, '/fr/settings', secret);
+    const fine = await pageAs(b, BACKUPS_PAGE, secret);
     check(
       'and the Settings page has nothing to say about the folder any more',
       !fine.body.includes(FOLDER_ALERT),
