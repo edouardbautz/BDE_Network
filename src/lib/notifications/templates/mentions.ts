@@ -1,4 +1,9 @@
-import { neutralizeForDiscord, neutralizeForSlack } from '../sanitize';
+import {
+  defuseDiscordLinks,
+  neutralizeForDiscord,
+  neutralizeForSlack,
+  ZERO_WIDTH_SPACE,
+} from '../sanitize';
 import { truncate } from '../text';
 import { MENTION_GROUPS, type MentionGroup } from './mention-groups';
 
@@ -12,7 +17,8 @@ import { MENTION_GROUPS, type MentionGroup } from './mention-groups';
  *   (`{@assignees}`, `{@author}`, `{@validators}`, `{@managers}`, `{@staff}`, `{@owners}`: `mention-groups.ts`, each person pinged by the id
  *   they gave on their profile, never a name typed here), and `{@role:bureau}`, `{@user:paula}`, `{@group:bureau}`, whose names stand for an identifier of the platform in the BDE's directory
  *   (`NotificationMention`). A mention typed as plain text (`@everyone`), and everything a variable stands for (a title, a place,
- *   a name), comes out defused, as every text sent to a chat has always been.
+ *   a name), comes out defused, as every text sent to a chat has always been: no mention, and no link of its own on Discord. Two harmless
+ *   texts put side by side (`@{title}` for an event called "everyone") do not make a mention either.
  * - What comes out is the text with its mentions written for the platform, and the list of who may be pinged: Discord is told
  *   exactly that list (`allowed_mentions`), so even a mention that slipped into the text could not ping anybody else.
  *
@@ -131,17 +137,27 @@ export function renderAbove(
   const mentions: AllowedMentions = { everyone: false, roles: [], users: [] };
 
   const parts: Array<{ text: string; cuttable: boolean }> = [];
+  // The words written since the last mention: what follows them must not finish a mention they began.
+  let words = '';
+  const write = (text: string) => {
+    const joined = words + text;
+    const kept = neutralizeForDiscord(joined) === joined ? text : ZERO_WIDTH_SPACE + text;
+    parts.push({ text: kept, cuttable: true });
+    words += kept;
+  };
   let last = 0;
   for (const match of source.matchAll(TOKEN)) {
     const index = match.index ?? 0;
-    if (index > last) parts.push({ text: defuse(source.slice(last, index)), cuttable: true });
+    if (index > last) write(defuse(source.slice(last, index)));
     last = index + match[0].length;
 
     if (match[0] === '{{' || match[0] === '}}') {
-      parts.push({ text: match[0] === '{{' ? '{' : '}', cuttable: true });
+      write(match[0] === '{{' ? '{' : '}');
     } else if (match[4]) {
-      parts.push({ text: defuse(values[match[4]] ?? ''), cuttable: true });
+      const value = values[match[4]] ?? '';
+      write(defuse(platform === 'discord' ? defuseDiscordLinks(value) : value));
     } else {
+      words = '';
       if (match[1] && isGroup(match[1])) {
         // The people who gave their id, each pinged by it: nobody typed in the template, nothing read from a variable. Somebody who is in
         // two groups is written once, and each person is a part of their own: a long group is cut between two people, not dropped.
@@ -166,7 +182,7 @@ export function renderAbove(
       else if (entry && token.kind === 'user') mentions.users.push(entry.externalId);
     }
   }
-  if (last < source.length) parts.push({ text: defuse(source.slice(last)), cuttable: true });
+  if (last < source.length) write(defuse(source.slice(last)));
 
   // Cut to the limit between two parts: never in the middle of a mention.
   let text = '';

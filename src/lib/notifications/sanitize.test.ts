@@ -147,6 +147,14 @@ describe('defuseDiscordLinks', () => {
     expect(out.replace(ZWSP, '')).toBe(masked);
   });
 
+  it.each([
+    ['[Tickets]', '(https://example.org)'],
+    ['[Tickets', '](https://example.org)'],
+  ])('does not let two texts side by side make one: %s then %s', (first, second) => {
+    expect(makesALink(first + second)).toBe(true);
+    expect(makesALink(defuseDiscordLinks(first) + defuseDiscordLinks(second))).toBe(false);
+  });
+
   it('reaches every string of the facts, however deep, and leaves dates and other values alone', () => {
     const date = new Date('2026-10-06T12:00:00Z');
     const out = defuseDiscordLinks({
