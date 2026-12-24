@@ -33,6 +33,10 @@ All notable changes to this project are written here, in English. Format based o
 - **Lighter pages.** Every page carried all the texts of the interface; each now carries those of its own forms and buttons only. The compressed page of the home goes from 48 to 15 KiB, an event from 47 to 13, the list of events from 71 to 38. The counters of the menu and of the home page are read in one request to the database, and nothing on screen changes.
 - **Pages that start sooner on a phone.** The windows that ask for a confirmation and the menus are fetched once the page is there, or at once when somebody goes for them, and three pages no longer load a library they did not use: 40 to 80 KiB less of scripts on every page, a fifth of the total. They open, look and are named as before.
 
+### Security
+
+- **A Discord or Slack id belongs to one member.** An id that another account already gave is refused, on the profile, at the first sign-in and in the window that asks for it: somebody else would have been mentioned in that person's place. The history says who holds it, for the owners. A platform that already has the same id twice locks nobody out; the Settings page tells the owners who they are.
+
 ### Fixed
 
 - **Bold and italic together** (`***text***`, or a bold word inside an italic sentence) are drawn as both, in the description of an event: a star was left over. A number typed after an empty line no longer starts the list at 1 again, and an address that holds brackets is no longer cut.

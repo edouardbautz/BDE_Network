@@ -209,7 +209,7 @@ function LinkDialog({
         answers.append('linking', channel);
         const answer = await saveMentionIds({}, answers);
         const code = answer.errors?.[field];
-        if (code) return setIdError(tErrors(code === 'required' ? 'required' : channel));
+        if (code) return setIdError(tErrors(code === 'invalid' ? channel : code));
       }
       const saved = await saveNotifications(payload);
       if (!saved.ok) return setFailure(saved);

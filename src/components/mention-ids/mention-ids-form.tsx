@@ -81,9 +81,12 @@ export function MentionIdsForm({
           const showInvalid =
             serverError === 'invalid' || (touched[field] && value.trim() !== '' && !live.ok);
           const showRequired = serverError === 'required' && value.trim() === '';
-          const valid = value.trim() !== '' && live.ok && !showInvalid;
+          // somebody else gave this very id: said until another one is typed
+          const showTaken = serverError === 'taken' && value === state.values?.[field];
+          const refused = showInvalid || showRequired || showTaken;
+          const valid = value.trim() !== '' && live.ok && !refused;
           const id = `${idPrefix}-${platform}`;
-          const describedBy = showInvalid || showRequired ? `${id}-error` : `${id}-hint`;
+          const describedBy = refused ? `${id}-error` : `${id}-hint`;
 
           return (
             <div key={platform} className="flex flex-col gap-2.5">
@@ -112,18 +115,24 @@ export function MentionIdsForm({
                 inputMode={platform === 'discord' ? 'numeric' : 'text'}
                 required
                 aria-required="true"
-                aria-invalid={showInvalid || showRequired ? true : undefined}
+                aria-invalid={refused ? true : undefined}
                 aria-describedby={describedBy}
                 className="font-mono"
               />
-              {showInvalid || showRequired ? (
+              {refused ? (
                 <p
                   id={`${id}-error`}
                   role="alert"
                   className="text-destructive text-small flex gap-2 font-bold"
                 >
                   <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                  <span>{showRequired ? t('errors.required') : t(`errors.${platform}`)}</span>
+                  <span>
+                    {showRequired
+                      ? t('errors.required')
+                      : showTaken
+                        ? t('errors.taken')
+                        : t(`errors.${platform}`)}
+                  </span>
                 </p>
               ) : valid ? (
                 <p id={`${id}-hint`} className="text-success text-small flex gap-2 font-bold">

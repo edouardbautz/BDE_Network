@@ -10,6 +10,7 @@ import { getEventsAccess } from '@/lib/events/access';
 import { regenerateCalendarToken } from '@/lib/events/export';
 import { parseMentionIds, type MentionIds, type MentionIdsInput } from '@/lib/members/mention-ids';
 import type { MentionPlatform } from '@/lib/mention-ids/required';
+import { holdersOfIds, oneAnswerAtATime } from '@/lib/mention-ids/taken';
 import { prisma } from '@/lib/prisma';
 
 /** Replaces the caller's calendar subscription token. The previous link stops
@@ -30,7 +31,7 @@ export async function regenerateMyCalendarToken(): Promise<ActionTarget> {
 export interface MentionIdsState {
   /** The ids were saved (or removed). */
   saved?: boolean;
-  errors?: Partial<Record<keyof MentionIdsInput, 'invalid' | 'required'>>;
+  errors?: Partial<Record<keyof MentionIdsInput, 'invalid' | 'required' | 'taken'>>;
   /** What was typed, so a form that is refused keeps it. */
   values?: MentionIdsInput;
 }
@@ -41,6 +42,8 @@ export interface MentionIdsState {
  * on the intra): a blank or missing one of those is refused, and a platform that is not asked is left alone (nothing is erased that the page did not
  * show). The account is the session's, never the request's, and any signed-in account may call it, one waiting for approval included and one whose
  * session holds nothing until it has given its ids: it is the way out of that state. Audited, with the platforms that changed and never the ids.
+ * **An id that another account already gave is refused** (`taken`), and written in the history with the account that holds it, which only the owners read:
+ * it is how they know whom to ask. An id the account already had is never questioned, even when somebody else has the same (`lib/mention-ids/taken.ts`).
  */
 export async function saveMentionIds(
   _previous: MentionIdsState,
@@ -85,7 +88,30 @@ export async function saveMentionIds(
     (platform) => (data[asked[platform]] ?? null) !== (session.user[asked[platform]] ?? null),
   );
 
-  await prisma.$transaction(async (tx) => {
+  const taken = await prisma.$transaction(async (tx) => {
+    if (changed.length > 0) await oneAnswerAtATime(tx);
+    const holders = await holdersOfIds(
+      tx,
+      session.user.id,
+      Object.fromEntries(changed.map((platform) => [asked[platform], data[asked[platform]]])),
+    );
+    const refused = changed.filter((platform) => holders[platform]);
+    for (const platform of refused) {
+      await logAuditEvent(
+        {
+          actorLogin: session.user.login,
+          actorId: session.user.id,
+          action: 'profile.mention_id_taken',
+          targetType: 'User',
+          targetId: holders[platform]!.id,
+          targetLabel: holders[platform]!.login,
+          metadata: { platform },
+        },
+        tx,
+      );
+    }
+    if (refused.length > 0) return refused;
+
     await tx.user.update({ where: { id: session.user.id }, data });
     if (changed.length > 0) {
       await logAuditEvent(
@@ -101,7 +127,14 @@ export async function saveMentionIds(
         tx,
       );
     }
+    return [];
   });
+  if (taken.length > 0) {
+    return {
+      errors: Object.fromEntries(taken.map((platform) => [asked[platform], 'taken'])),
+      values,
+    };
+  }
 
   return {
     saved: true,

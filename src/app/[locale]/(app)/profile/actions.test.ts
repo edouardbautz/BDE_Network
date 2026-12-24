@@ -13,7 +13,8 @@ vi.mock('@/lib/auth/session', () => ({ getEffectiveSession: vi.fn() }));
 vi.mock('@/lib/audit-log', () => ({ logAuditEvent: vi.fn() }));
 vi.mock('@/lib/prisma', () => {
   const prisma = {
-    user: { update: vi.fn() },
+    user: { update: vi.fn(), findFirst: vi.fn(async (): Promise<unknown> => null) },
+    $executeRaw: vi.fn(),
     $transaction: vi.fn(async (work: (tx: unknown) => Promise<unknown>) => work(prisma)),
   };
   return { prisma };
@@ -189,6 +190,95 @@ describe('saveMentionIds', () => {
     });
     expect(JSON.stringify(entry)).not.toContain('U04ABCD1234');
     expect(JSON.stringify(entry)).not.toContain('348291047563210241');
+  });
+
+  describe('an id that another account already gave', () => {
+    const DISCORD = '348291047563210241';
+    /** What the other accounts hold, answered as the database would: never the account that asks. */
+    const others = (
+      rows: { id: string; login: string; discordUserId?: string; slackUserId?: string }[],
+    ) =>
+      vi
+        .mocked(prisma.user.findFirst)
+        .mockImplementation(
+          (async ({
+            where,
+          }: {
+            where: { id: { not: string }; discordUserId?: string; slackUserId?: string };
+          }) =>
+            rows.find(
+              (row) =>
+                row.id !== where.id.not &&
+                (where.discordUserId
+                  ? row.discordUserId === where.discordUserId
+                  : row.slackUserId === where.slackUserId),
+            ) ?? null) as never,
+        );
+    beforeEach(() => {
+      others([]);
+    });
+
+    it.each(['PENDING', 'MEMBER', 'OWNER'])(
+      'is refused to an account that is %s: nothing is written, what was typed is kept',
+      async (status) => {
+        others([{ id: 'u2', login: 'bob', discordUserId: DISCORD }]);
+        signedInAs(status);
+        await expect(saveMentionIds({}, form(`<@${DISCORD}>`, 'u04abcd1234'))).resolves.toEqual({
+          errors: { discordUserId: 'taken' },
+          values: { discordUserId: `<@${DISCORD}>`, slackUserId: 'u04abcd1234' },
+        });
+        expect(prisma.user.update).not.toHaveBeenCalled();
+      },
+    );
+
+    it('is refused on each platform, whatever the case it is typed in', async () => {
+      others([
+        { id: 'u2', login: 'bob', discordUserId: DISCORD },
+        { id: 'u3', login: 'eve', slackUserId: 'U04ABCD1234' },
+      ]);
+      signedInAs('MEMBER');
+      await expect(saveMentionIds({}, form(DISCORD, 'u04abcd1234'))).resolves.toMatchObject({
+        errors: { discordUserId: 'taken', slackUserId: 'taken' },
+      });
+    });
+
+    it('is refused to an owner who links a channel with it', async () => {
+      others([{ id: 'u2', login: 'bob', discordUserId: DISCORD }]);
+      signedInAs('OWNER', { required: [] });
+      const data = form(DISCORD, null);
+      data.append('linking', 'discord');
+      await expect(saveMentionIds({}, data)).resolves.toMatchObject({
+        errors: { discordUserId: 'taken' },
+      });
+    });
+
+    it('is written in the history with who holds it, for the owners, and never the id', async () => {
+      others([{ id: 'u2', login: 'bob', discordUserId: DISCORD }]);
+      signedInAs('MEMBER');
+      const state = await saveMentionIds({}, form(DISCORD, 'U04ABCD1234'));
+      expect(vi.mocked(logAuditEvent).mock.calls.map(([entry]) => entry)).toEqual([
+        {
+          actorLogin: 'camille',
+          actorId: 'u1',
+          action: 'profile.mention_id_taken',
+          targetType: 'User',
+          targetId: 'u2',
+          targetLabel: 'bob',
+          metadata: { platform: 'discord' },
+        },
+      ]);
+      // the person who asked is not told whose it is
+      expect(JSON.stringify(state)).not.toContain('bob');
+    });
+
+    it('blocks nobody who already shares one: the id they had is not questioned, and the other one is saved', async () => {
+      others([{ id: 'u2', login: 'bob', discordUserId: DISCORD }]);
+      signedInAs('MEMBER', { discord: DISCORD });
+      await expect(saveMentionIds({}, form(DISCORD, 'U04ABCD1234'))).resolves.toMatchObject({
+        saved: true,
+      });
+      expect(written()?.data).toEqual({ discordUserId: DISCORD, slackUserId: 'U04ABCD1234' });
+    });
   });
 
   it('writes no audit entry when nothing changed', async () => {

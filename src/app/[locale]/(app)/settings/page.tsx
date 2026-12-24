@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { BackupsSection } from '@/components/settings/backups-section';
+import { DuplicateIdsAlert } from '@/components/settings/duplicate-ids-alert';
 import { OAuthRejectedAlert } from '@/components/settings/oauth-rejected-alert';
 import { UpdateBanner } from '@/components/updates/update-banner';
 import { SettingsList } from '@/components/settings/settings-list';
@@ -13,6 +14,7 @@ import { checkFortyTwoCredentials } from '@/lib/auth/oauth-check';
 import { readOverview } from '@/lib/backups/list';
 import { readBackupNotice } from '@/lib/backups/notice';
 import { backupDir } from '@/lib/backups/service';
+import { duplicateMentionIds } from '@/lib/mention-ids/taken';
 import { prisma } from '@/lib/prisma';
 import { PageHeader } from '@/components/layout/page-header';
 import { pageTitle } from '@/lib/page-title';
@@ -120,7 +122,9 @@ export default async function SettingsPage({
     : null;
   const backups = await readOverview(backupDir(), new Date());
   const states = await settingsStates({ locale, backups, rejected, version });
-  const attention = rejected || secretsStatus === 'lost' || backupsNeedAttention(backups);
+  const duplicates = await duplicateMentionIds();
+  const attention =
+    rejected || secretsStatus === 'lost' || backupsNeedAttention(backups) || duplicates.length > 0;
 
   return (
     <ClientMessages of={['updates.banner', 'profile.calendar.copied', 'profile.calendar.copy']}>
@@ -132,6 +136,7 @@ export default async function SettingsPage({
       <div className="flex max-w-3xl flex-col gap-3 sm:gap-4">
         {updates}
         {rejected && <OAuthRejectedAlert withLink />}
+        {duplicates.length > 0 && <DuplicateIdsAlert duplicates={duplicates} />}
         {secretsStatus === 'lost' && (
           <Alert variant="destructive">
             <ShieldAlert aria-hidden="true" />

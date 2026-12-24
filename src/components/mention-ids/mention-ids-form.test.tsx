@@ -108,6 +108,28 @@ describe('the form of the ids', () => {
     );
   });
 
+  it('says that somebody else already gave this id, until another one is typed', async () => {
+    save.mockResolvedValue({
+      errors: { discordUserId: 'taken' },
+      values: { discordUserId: DISCORD, slackUserId: '' },
+    });
+    renderForm({ platforms: ['discord'] });
+    const field = screen.getByLabelText('Votre identifiant Discord');
+    fireEvent.change(field, { target: { value: DISCORD } });
+    fireEvent.click(screen.getByRole('button', { name: 'Continuer' }));
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        /déjà utilisé par un autre membre.*contactez un propriétaire/,
+      ),
+    );
+    expect(field).toHaveValue(DISCORD);
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.queryByText('Identifiant valable')).toBeNull();
+    fireEvent.change(field, { target: { value: '111111111111111111' } });
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByText('Identifiant valable')).toBeInTheDocument();
+  });
+
   it('loads the page again after a save in the step and the window (what they hid is then there), not on the profile', async () => {
     const reload = vi.fn();
     vi.stubGlobal('location', { ...window.location, reload });

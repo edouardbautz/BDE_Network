@@ -104,7 +104,9 @@ function startHang(): { ok: boolean; detail: string } {
 async function giveEveryoneIds(db: {
   query: (sql: string, params?: unknown[]) => Promise<unknown>;
 }) {
-  await db.query('UPDATE "User" SET "discordUserId" = $1', ['348291047563210241']);
+  await db.query(
+    `UPDATE "User" SET "discordUserId" = '3482910475632' || lpad((abs(hashtext(id)) % 100000)::text, 5, '0')`,
+  );
 }
 
 export async function checkWebhook(platform: Platform, report: Report): Promise<void> {

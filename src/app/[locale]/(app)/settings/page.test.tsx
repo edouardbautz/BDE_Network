@@ -21,6 +21,7 @@ const mocks = vi.hoisted(() => {
     updatesCheck: true,
     backupChannels: [] as string[],
     stale: false,
+    duplicates: [] as unknown[],
   };
 });
 
@@ -121,6 +122,15 @@ vi.mock('@/lib/settings/view', () => ({
     events: null,
   }),
 }));
+vi.mock('@/lib/mention-ids/taken', () => ({
+  duplicateMentionIds: async () => mocks.duplicates,
+}));
+vi.mock('@/components/settings/duplicate-ids-alert', () => ({
+  // an async Server Component: its own test is next to it
+  DuplicateIdsAlert: ({ duplicates }: { duplicates: unknown[] }) => (
+    <div>same ids: {duplicates.length}</div>
+  ),
+}));
 vi.mock('@/lib/prisma', () => ({
   prisma: {
     platformSettings: {
@@ -165,6 +175,7 @@ beforeEach(() => {
   mocks.updatesCheck = true;
   mocks.stale = false;
   mocks.backupChannels = [];
+  mocks.duplicates = [];
   mocks.installedAt = new Date('2026-10-01T10:00:00Z');
 });
 afterEach(cleanup);
@@ -182,6 +193,16 @@ describe('SettingsPage', () => {
     expect(screen.getByText(`lines: ${LINES.join(' ')}`)).toBeInTheDocument();
     expect(mocks.panels).not.toHaveBeenCalled();
     expect(screen.queryByText(/^backups, notice/)).toBeNull();
+  });
+
+  it('tells the owner when several accounts gave the same id, and says nothing otherwise', async () => {
+    await renderPage();
+    expect(screen.queryByText(/same ids/)).toBeNull();
+    cleanup();
+    mocks.duplicates = [{ platform: 'discord', people: [] }];
+    await renderPage();
+    expect(screen.getByText('same ids: 1')).toBeInTheDocument();
+    expect(screen.getByText('subtitleAttention')).toBeInTheDocument();
   });
 
   it.each(['identity', 'events', 'owners', 'campuses', 'connection', 'features'])(
