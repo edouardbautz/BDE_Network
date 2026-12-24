@@ -1,5 +1,6 @@
 import { getConfig } from '@/config';
-import { channelsFor, type NotificationChannel } from '@/config/schema';
+import type { NotificationChannel } from '@/config/names';
+import { channelsFor } from '@/config/schema';
 import { deliver } from '@/lib/notifications/deliver';
 import { withRichMessage } from '@/lib/notifications/rich';
 import { getNotificationTranslate } from '@/lib/notifications/translate';

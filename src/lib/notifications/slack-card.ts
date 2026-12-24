@@ -1,5 +1,6 @@
 import { getConfig } from '@/config';
-import { channelsFor, type NotificationEvent } from '@/config/schema';
+import type { NotificationEvent } from '@/config/names';
+import { channelsFor } from '@/config/schema';
 import type { EmailModel } from './email-layout';
 import { resolveLogoUrl } from './sender';
 import type { SlackPayload } from './slack-blocks';

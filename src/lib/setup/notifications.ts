@@ -8,7 +8,7 @@ import {
   NOTIFICATION_EVENTS,
   type NotificationChannel,
   type NotificationEvent,
-} from '@/config/schema';
+} from '@/config/names';
 import type { SmtpSettings } from './notify-test';
 import {
   validateDiscordWebhook,

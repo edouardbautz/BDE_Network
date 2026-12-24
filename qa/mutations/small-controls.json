@@ -15,7 +15,7 @@
   ],
   [
     "controls: a component gives a radio button a size of its own",
-    "src/components/confirm-dialog.tsx",
+    "src/components/confirm-window.tsx",
     "className=\"mt-0.5\"",
     "className=\"mt-0.5 size-4\"",
     ["src/components/small-controls.test.ts"]

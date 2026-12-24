@@ -6,7 +6,7 @@ vi.mock('next-intl', () => ({
   useTranslations: () => (key: string) => `confirmDialog.${key}`,
 }));
 
-const { ConfirmDialog } = await import('./confirm-dialog');
+const { ConfirmDialog, confirmWindow } = await import('./confirm-dialog');
 
 afterEach(cleanup);
 
@@ -244,6 +244,38 @@ describe('ConfirmDialog — controlled by something that is not a button', () =>
 
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     await waitFor(() => expect(document.activeElement).toBe(select));
+  });
+});
+
+describe('ConfirmDialog — the window, fetched after the page', () => {
+  it('has no window of its own until somebody goes for the button, then keeps it', async () => {
+    const Page = () => (
+      <>
+        {['one', 'two', 'three'].map((name) => (
+          <ConfirmDialog
+            key={name}
+            title={`Remove ${name}?`}
+            description="It is gone."
+            confirmLabel="Remove"
+            onConfirm={async () => undefined}
+          >
+            {name}
+          </ConfirmDialog>
+        ))}
+      </>
+    );
+    await confirmWindow.fetch();
+    const made = vi.spyOn(window, 'requestAnimationFrame');
+    render(<Page />);
+    expect(made).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'two' }));
+    expect(screen.getByRole('button', { name: 'two', hidden: true })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    expect(await screen.findAllByRole('dialog')).toHaveLength(1);
+    expect(screen.getByRole('dialog', { name: 'Remove two?' })).toBeInTheDocument();
+    made.mockRestore();
   });
 });
 

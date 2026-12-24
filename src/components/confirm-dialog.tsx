@@ -1,30 +1,8 @@
 'use client';
 
-import {
-  useId,
-  useRef,
-  useState,
-  useTransition,
-  type ComponentProps,
-  type ReactNode,
-  type RefObject,
-} from 'react';
-import { useTranslations } from 'next-intl';
-import { Textarea } from '@/components/events/field-styles';
-import { Spinner } from '@/components/galets/spinner';
+import { useRef, useState, type ComponentProps, type ReactNode, type RefObject } from 'react';
+import { onDemand, useOnDemand } from '@/components/on-demand/on-demand';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { isActionTarget } from '@/lib/action-target';
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
 
 type ButtonProps = ComponentProps<typeof Button>;
 
@@ -46,7 +24,8 @@ export interface ConfirmField {
   required?: boolean;
 }
 
-interface ConfirmDialogProps {
+/** What the window asks and does. */
+export interface ConfirmContent {
   /** A short question or statement: "Retirer ce membre ?". */
   title: string;
   /** One sentence on what happens, and what cannot be undone. */
@@ -65,7 +44,11 @@ interface ConfirmDialogProps {
   choices?: readonly ConfirmChoice[];
   /** `destructive` (default) for what cannot be undone; `default` for a change that can. */
   tone?: 'destructive' | 'default';
+  /** Called when the dialog is dismissed without confirming (Cancel, Escape, a click outside). */
+  onCancel?: () => void;
+}
 
+interface ConfirmDialogProps extends ConfirmContent {
   /** The content of the button that opens the dialog. Omit it to control the dialog yourself. */
   children?: ReactNode;
   triggerVariant?: ButtonProps['variant'];
@@ -76,11 +59,13 @@ interface ConfirmDialogProps {
   /** Controlled mode (a menu, a select: there is no button to click). */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /** Called when the dialog is dismissed without confirming (Cancel, Escape, a click outside). */
-  onCancel?: () => void;
   /** Where focus goes back on close when there is no trigger button (controlled mode). */
   returnFocusRef?: RefObject<HTMLElement | null>;
 }
+
+export const confirmWindow = onDemand(() =>
+  import('./confirm-window').then((module) => module.ConfirmWindow),
+);
 
 /**
  * The one confirmation for every destructive or irreversible action (docs/design.md,
@@ -88,15 +73,10 @@ interface ConfirmDialogProps {
  * Focus starts on Cancel, is trapped inside, and returns to where it was on close; Escape and a
  * click outside cancel; while the action runs the confirm button is busy and cannot be pressed
  * twice, and the dialog cannot be dismissed (the request is on its way).
+ *
+ * This file is what a page loads first: the button. The window is fetched after the page (`confirm-window.tsx`).
  */
 export function ConfirmDialog({
-  title,
-  description,
-  confirmLabel,
-  onConfirm,
-  choices,
-  field,
-  tone = 'destructive',
   children,
   triggerVariant = 'destructive',
   triggerSize = 'sm',
@@ -104,146 +84,58 @@ export function ConfirmDialog({
   triggerLabel,
   open: controlledOpen,
   onOpenChange,
-  onCancel,
   returnFocusRef,
+  ...content
 }: ConfirmDialogProps) {
-  const t = useTranslations('confirmDialog');
-  const cancelRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const [localOpen, setLocalOpen] = useState(false);
-  const [choice, setChoice] = useState(choices?.[0]?.value ?? '');
-  const [text, setText] = useState('');
-  const fieldId = useId();
-  const [isPendingNow, startTransition] = useTransition();
-  // The action answered with an address to load: busy until the browser replaces the page.
-  const [leaving, setLeaving] = useState(false);
-  const isPending = isPendingNow || leaving;
   const open = controlledOpen ?? localOpen;
-  const firstChoice = choices?.[0]?.value ?? '';
+  const hasTrigger = children !== undefined;
+  // The window exists once somebody goes for its button (a pointer over it, the focus on it) or opens it: a list of members has hundreds.
+  const [near, setNear] = useState(false);
+  if (open && !near) setNear(true); // and stays, closed, once it was opened
+  // Written open by its page, it is there at once; opened by somebody, it comes in.
+  const [startsOpen] = useState(open);
+  const { Loaded } = useOnDemand(confirmWindow, open, near);
 
-  // Each time the dialog opens, by its button or by its parent, the narrowest choice is the selected one. (Done while
-  // rendering, the way React asks for a state that follows another: an effect would draw the old choice first.)
-  const resetKey = open ? firstChoice : null;
-  const [seenKey, setSeenKey] = useState(resetKey);
-  if (seenKey !== resetKey) {
-    setSeenKey(resetKey);
-    if (open) {
-      setChoice(firstChoice);
-      setText('');
-    }
-  }
+  const go = () => {
+    setNear(true);
+    void confirmWindow.fetch().catch(() => undefined);
+  };
 
   const setOpen = (next: boolean) => {
     setLocalOpen(next);
     onOpenChange?.(next);
   };
 
-  const handleOpenChange = (next: boolean) => {
-    if (isPending) return; // the request is on its way: nothing to cancel any more
-    if (!next) onCancel?.();
-    setOpen(next);
-  };
-
-  const missingText = !!field?.required && text.trim() === '';
-
-  const confirm = () => {
-    if (isPending || leaving || missingText) return;
-    startTransition(async () => {
-      try {
-        const answer = await onConfirm(choice, text);
-        if (isActionTarget(answer)) {
-          // The action stays on the page it was asked on, and says where to look next: load it (see
-          // lib/action-target.ts). The dialog stays busy until the page is replaced.
-          setLeaving(true);
-          window.location.assign(answer.href);
-          return;
-        }
-      } catch (error) {
-        setOpen(false);
-        throw error;
-      }
-      setOpen(false);
-    });
-  };
-
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      {children !== undefined && (
-        <DialogTrigger
-          render={
-            <Button
-              variant={triggerVariant}
-              size={triggerSize}
-              className={triggerClassName}
-              aria-label={triggerLabel}
-            />
-          }
+    <>
+      {hasTrigger && (
+        <Button
+          ref={triggerRef}
+          type="button"
+          variant={triggerVariant}
+          size={triggerSize}
+          className={triggerClassName}
+          aria-label={triggerLabel}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          onPointerEnter={go}
+          onFocus={go}
+          onClick={() => setOpen(true)}
         >
           {children}
-        </DialogTrigger>
+        </Button>
       )}
-      <DialogContent initialFocus={cancelRef} finalFocus={returnFocusRef} closeLabel={t('close')}>
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
-        </DialogHeader>
-        {choices && choices.length > 0 && (
-          <fieldset className="flex flex-col gap-2" disabled={isPending}>
-            <legend className="sr-only">{title}</legend>
-            {choices.map((option) => (
-              <label
-                key={option.value}
-                className="bg-surface-2 has-checked:bg-accent-soft text-body flex cursor-pointer items-start gap-3 rounded-lg p-3.5 transition-colors duration-(--dur-fast)"
-              >
-                <input
-                  type="radio"
-                  name="confirm-choice"
-                  value={option.value}
-                  checked={choice === option.value}
-                  onChange={() => setChoice(option.value)}
-                  className="mt-0.5"
-                />
-                <span className="flex flex-col gap-0.5">
-                  <span className="text-body-strong">{option.label}</span>
-                  {option.hint && (
-                    <span className="text-small text-muted-foreground">{option.hint}</span>
-                  )}
-                </span>
-              </label>
-            ))}
-          </fieldset>
-        )}
-        {field && (
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor={fieldId}>{field.label}</Label>
-            {field.hint && <p className="text-small text-muted-foreground">{field.hint}</p>}
-            <Textarea
-              id={fieldId}
-              value={text}
-              onChange={(event) => setText(event.target.value)}
-              maxLength={field.maxLength}
-              required={field.required}
-              disabled={isPending}
-              rows={4}
-            />
-          </div>
-        )}
-        <DialogFooter>
-          <DialogClose render={<Button ref={cancelRef} variant="secondary" disabled={isPending} />}>
-            {t('cancel')}
-          </DialogClose>
-          <Button
-            variant={tone === 'destructive' ? 'confirm' : 'default'}
-            onClick={confirm}
-            disabled={isPending || missingText}
-            focusableWhenDisabled
-            aria-busy={isPending || undefined}
-          >
-            {isPending && <Spinner />}
-            {confirmLabel}
-            {isPending && <span className="sr-only"> — {t('working')}</span>}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      {Loaded && (
+        <Loaded
+          {...content}
+          open={open}
+          setOpen={setOpen}
+          startsOpen={startsOpen}
+          returnFocusRef={returnFocusRef ?? (hasTrigger ? triggerRef : undefined)}
+        />
+      )}
+    </>
   );
 }

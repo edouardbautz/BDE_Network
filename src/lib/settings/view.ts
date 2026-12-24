@@ -1,5 +1,6 @@
 import { getConfig } from '@/config';
-import { EVENTS_MODULE_KEY, type EventCategory } from '@/config/schema';
+import { EVENTS_MODULE_KEY } from '@/config/names';
+import type { EventCategory } from '@/config/schema';
 import { logoVersionOf } from '@/lib/branding/storage';
 import { prisma } from '@/lib/prisma';
 import type { DraftView } from '@/lib/setup/draft';

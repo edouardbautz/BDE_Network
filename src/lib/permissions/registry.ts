@@ -1,4 +1,4 @@
-import { EVENTS_MODULE_KEY } from '@/config/schema';
+import { EVENTS_MODULE_KEY } from '@/config/names';
 
 /**
  * The list of permissions a role can hold. It lives in code, not in the database:

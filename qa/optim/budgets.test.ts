@@ -16,8 +16,8 @@ const page = (name: string, over: Partial<PageMeasure> = {}): PageMeasure => ({
   firstByteMs: spread(10),
   totalMs: spread(20),
   htmlBytes: 40 * 1024,
-  scripts: { count: 8, bytes: 180 * 1024 },
-  referencedScripts: { count: 9, bytes: 200 * 1024 },
+  scripts: { count: 8, bytes: 160 * 1024 },
+  referencedScripts: { count: 9, bytes: 180 * 1024 },
   stylesheets: { count: 1, bytes: 10 * 1024 },
   ...over,
 });
@@ -60,7 +60,7 @@ describe('the budgets', () => {
     ],
     [
       'the scripts of a page',
-      { pages: [page('dashboard', { scripts: { count: 9, bytes: 190 * 1024 } })] },
+      { pages: [page('dashboard', { referencedScripts: { count: 9, bytes: 190 * 1024 } })] },
       'scripts loaded at once is 190 KiB',
     ],
     [

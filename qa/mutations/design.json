@@ -92,7 +92,7 @@
   ],
   [
     "default accent: the old teal",
-    "src/config/schema.ts",
+    "src/config/names.ts",
     "export const DEFAULT_ACCENT = '#2F5BEA';",
     "export const DEFAULT_ACCENT = '#0f766e';",
     ["src/config/schema.test.ts"]
@@ -141,9 +141,9 @@
   ],
   [
     "frame: the account button is named by an aria-label again",
-    "src/components/layout/user-menu.tsx",
-    "      <DropdownMenuTrigger\n",
-    "      <DropdownMenuTrigger\n        aria-label={name}\n",
+    "src/components/layout/account-button.tsx",
+    "<button {...standIn} className={ACCOUNT_BUTTON}>",
+    "<button {...standIn} aria-label={account.name} className={ACCOUNT_BUTTON}>",
     ["src/components/layout/user-menu.test.tsx"]
   ],
   [

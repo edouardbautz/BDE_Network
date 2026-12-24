@@ -1902,7 +1902,12 @@ checks`), only that exact message, a known behaviour of Next.js's client in Safa
   The scripts a page "loads at once" leave out the polyfills of the `nomodule` tag (38.7 KiB that no browser that matters downloads: the first reading
   counted them). **What every page loads first** is held by `client-weight.test.ts`: the routing and the language menus once imported the list of
   languages from the schema of the configuration, which imports Zod, so Zod (27 KiB on the wire) was on every page; the list is now `config/locales.ts`,
-  and the toasts are drawn by a component fetched once the page is interactive (`layout/lazy-toaster.tsx`). A phone with a slow network runs the scripts four
+  and the toasts are drawn by a component fetched once the page is interactive (`layout/lazy-toaster.tsx`). **What opens is
+  fetched after the page** (`components/on-demand/`, `qa/mutations/on-demand.json`): the window of `ConfirmDialog`, the menu of the account, the menu of the languages and the window that asks for the ids are
+  files of their own, fetched half a second after the page has loaded, or at once when somebody goes for the button (a pointer over it, the focus on it, a click, which is kept: it opens when the file arrives). The page draws the button alone,
+  with the same name, the same role and the same look. The rules: a button that is being pressed is not replaced (the press would be no click); the focus passes from the one to the other; a file that cannot be fetched is silent in advance and the
+  page's error when somebody asked; a menu's button stands over the picture and does not hold it, so that the picture is not drawn again; **the window of a button exists only once somebody goes for that button** (the page of the members has six
+  hundred of them: they were all made when the page started). The names the configuration is made of are in `config/names.ts`, like the languages in `config/locales.ts`: three pages loaded Zod for a list of channels. `client-weight.test.ts` fails when one of the four brings its window back. A phone with a slow network runs the scripts four
   times slower in the Lighthouse test, so the largest contentful paint follows the scripts, not the bytes of the messages (a trial that left the
   catalog of messages out of the page, 24 KiB, did not move it and was not kept; the precompilation of the messages of next-intl fails on four of
   ours and is experimental).
@@ -1917,7 +1922,7 @@ checks`), only that exact message, a known behaviour of Next.js's client in Safa
     says why, never a retry. **The HTML of a long page is not one number**: the server compresses it in more or fewer pieces as it streams it, so thirty answers of the same
     code weighed 75.0 to 76.5 KiB for the proposals and 91.2 to 95.7 for the members (the short pages do not move). The weight is therefore the median of the runs, and a limit
     stands above what was seen: 78 for the proposals (74 to 76.5 over seven runs of the CI), whose 76 was inside the spread and failed one run in seven;
-    then 80. Those numbers held the catalog that every page carried; since each page carries its own words only (2026-12-24: 33 KiB less on each), the limits are 50 for the proposals and 70 for the members.
+    then 80. Those numbers held the catalog that every page carried; since each page carries its own words only (2026-12-24: 33 KiB less on each), the limits are 50 for the proposals and 70 for the members. **The scripts are every one the page names**, in its tags and in its data: until 2026-12-24 only the tags were counted, and the page of the notifications grew by 32 KiB unseen.
 - **Resilience** (`qa/resilience/`, the `resilience` job of `qa.yml`; `npx tsx qa/resilience/run.ts [--only database,app,webhook]` on a
   platform made by `sh qa/platform.sh up --webhook https://qa-hang:8443/hook --now 2026-10-16T12:00:00Z`). What happens to the platform when what it stands
   on goes away. The suites stop, freeze and kill the platform's containers (Docker only, started without a shell, every wait has a
@@ -2138,7 +2143,7 @@ specification): **`docs/design.md`**. Read it before touching layout or adding U
   or near-black text reaches 4.5:1 on it, else darkened; `ink` reaches 4.6:1 on its own tint). The server writes both themes on `<html>`
   (`--accent-fill-l`, `--accent-fill-d`…), the CSS picks the one of the theme (`:root` / `.dark`; `.light` forces it in the settings preview): no
   script, no flash. **One filled accent "moment" per screen**, plus the main button; never the accent for data, statuses or running text.
-  The default of a new installation is `#2F5BEA` (`DEFAULT_ACCENT`, `config/schema.ts`); a platform that has a colour keeps it. The settings page and the
+  The default of a new installation is `#2F5BEA` (`DEFAULT_ACCENT`, `config/names.ts`); a platform that has a colour keeps it. The settings page and the
   installer preview it, light and dark (`AccentPreview`), and say when it was adjusted.
 - **The ids asked of everybody** (`lib/mention-ids/required.ts`, `lib/auth/session.ts`, `lib/auth/home.ts`, `components/mention-ids/`, `app/[locale]/identifiers/`, `profile/actions.ts`; tests `required.test.ts`, `session-incomplete.test.ts`, `layout.test.ts`,
   `profile/actions.test.ts`, `qa/browsers/mention-ids.spec.ts`; mutations `qa/mutations/mention-ids.json`). The platform mentions people (`{@staff}`, `{@author}`), so it needs their Discord and Slack ids. **What is required** (`requiredPlatforms`, a pure
@@ -2286,7 +2291,7 @@ specification): **`docs/design.md`**. Read it before touching layout or adding U
   UI text in components.
 - **Every page has its own title** (WCAG 2.4.2): `export const generateMetadata = pageTitle('namespace', 'key');`
   (`lib/page-title.ts`); the root layout adds " · BDE name". A new page without it shows only the BDE name.
-- **A new module's key goes in `KNOWN_MODULE_KEYS`** (`src/config/schema.ts`), or `modules.enabled` warns about it
+- **A new module's key goes in `KNOWN_MODULE_KEYS`** (`src/config/names.ts`), or `modules.enabled` warns about it
   at start-up (that warning is what catches a typo). Node ≥ 22 (`engines`); after touching `package-lock.json`
   check it with `npx -y npm@10 ci --dry-run` (CI runs npm 10).
 - shadcn/ui components in `src/components/ui/` are excluded from ESLint/Prettier (generated

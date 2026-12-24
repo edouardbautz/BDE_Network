@@ -1,5 +1,5 @@
 import { getConfig } from '@/config';
-import { DEFAULT_ACCENT } from '@/config/schema';
+import { DEFAULT_ACCENT } from '@/config/names';
 import { DEFAULT_LOGO_PATH } from '@/lib/branding/storage';
 import { prisma } from '@/lib/prisma';
 import { setting } from '@/lib/settings/runtime';

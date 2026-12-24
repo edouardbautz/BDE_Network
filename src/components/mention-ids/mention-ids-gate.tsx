@@ -2,7 +2,7 @@ import { signOut } from '@/lib/auth';
 import type { EffectiveSession } from '@/lib/auth/session';
 import { PageHeaderSkeleton } from '@/components/layout/page-header-skeleton';
 import { Skeleton } from '@/components/ui/skeleton';
-import { MentionIdsWindow } from './mention-ids-window';
+import { MentionIdsWindowOnDemand } from './mention-ids-window-on-demand';
 import { ClientMessages } from '@/i18n/client-messages';
 
 /**
@@ -20,7 +20,7 @@ export function MentionIdsGate({ session }: { session: EffectiveSession }) {
       <Skeleton className="h-40 w-full rounded-xl" />
       <Skeleton className="h-64 w-full rounded-xl" />
       <ClientMessages of={['mentionIds']}>
-        <MentionIdsWindow
+        <MentionIdsWindowOnDemand
           missing={session.missingIds}
           required={session.requiredIds}
           initial={{

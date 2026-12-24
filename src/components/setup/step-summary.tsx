@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { useTranslations } from 'next-intl';
-import { NOTIFICATION_CHANNELS } from '@/config/schema';
+import { NOTIFICATION_CHANNELS } from '@/config/names';
 import { countFor } from '@/lib/setup/notification-matrix';
 import { finishInstallation, type ActionFailure } from '@/app/[locale]/setup/actions';
 import type { DraftView } from '@/lib/setup/draft';

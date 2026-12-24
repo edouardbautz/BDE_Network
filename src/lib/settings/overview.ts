@@ -1,7 +1,8 @@
 import { getTranslations } from 'next-intl/server';
 import type { LineId, LineState } from '@/components/settings/settings-list';
 import { getConfig } from '@/config';
-import { channelsFor, EVENTS_MODULE_KEY, NOTIFICATION_EVENTS } from '@/config/schema';
+import { EVENTS_MODULE_KEY, NOTIFICATION_EVENTS } from '@/config/names';
+import { channelsFor } from '@/config/schema';
 import type { BackupOverview } from '@/lib/backups/list';
 import { prisma } from '@/lib/prisma';
 import { registeredAddress } from '@/lib/public-address';

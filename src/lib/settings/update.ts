@@ -1,11 +1,6 @@
 import { validateEnvironment } from '@/config/env';
-import {
-  EVENTS_MODULE_KEY,
-  NOTIFICATION_EVENTS,
-  bdeConfigSchema,
-  channelsFor,
-  type BdeConfig,
-} from '@/config/schema';
+import { EVENTS_MODULE_KEY, NOTIFICATION_EVENTS } from '@/config/names';
+import { bdeConfigSchema, channelsFor, type BdeConfig } from '@/config/schema';
 import { DEFAULT_LOGO_PATH, logoVersionOf } from '@/lib/branding/storage';
 import type { PrismaClient } from '@/generated/prisma/client';
 import { logAuditEvent } from '@/lib/audit-log';

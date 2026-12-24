@@ -1,5 +1,6 @@
 import { getConfig } from '@/config';
-import { channelsFor, type NotificationChannel, type NotificationEvent } from '@/config/schema';
+import type { NotificationChannel, NotificationEvent } from '@/config/names';
+import { channelsFor } from '@/config/schema';
 import { notify, notifyMany } from './index';
 import { webhookOf, type Room } from './rooms';
 import type { NotificationMessage } from './types';

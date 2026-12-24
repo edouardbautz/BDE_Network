@@ -86,9 +86,7 @@ describe('the history of a template', () => {
     actions.restoreVersion.mockResolvedValue({ ok: false, code: 'restoreInvalid' });
     show();
     fireEvent.click(await screen.findByRole('button', { name: 'Restaurer la version 1' }));
-    const dialogs = await screen.findAllByRole('dialog');
-    const confirm = dialogs.at(-1)!;
-    expect(within(confirm).getByText('Restaurer la version 1 ?')).toBeInTheDocument();
+    const confirm = await screen.findByRole('dialog', { name: 'Restaurer la version 1 ?' });
     fireEvent.click(within(confirm).getByRole('button', { name: 'Restaurer' }));
     await waitFor(() =>
       expect(actions.restoreVersion).toHaveBeenCalledWith({

@@ -1,5 +1,6 @@
 import { getConfig } from '@/config';
-import { channelsFor, type NotificationEvent } from '@/config/schema';
+import type { NotificationEvent } from '@/config/names';
+import { channelsFor } from '@/config/schema';
 import type { DiscordEmbed } from './discord-embed';
 import type { RenderedAbove } from './templates/mentions';
 import { discordSender, type DiscordSender } from './sender';

@@ -1,6 +1,6 @@
 'use client';
 
-import { DEFAULT_ACCENT } from '@/config/schema';
+import { DEFAULT_ACCENT } from '@/config/names';
 import { useState, useTransition } from 'react';
 import { useTranslations } from 'next-intl';
 import { Input } from '@/components/ui/input';

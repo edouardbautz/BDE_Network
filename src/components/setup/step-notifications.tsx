@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { secretTail } from '@/lib/settings/secret-tail';
 import { Input } from '@/components/ui/input';
 import type { ActionFailure } from '@/app/[locale]/setup/actions';
-import { NOTIFICATION_CHANNELS, type NotificationChannel } from '@/config/schema';
+import { NOTIFICATION_CHANNELS, type NotificationChannel } from '@/config/names';
 import { effectiveMatrix, type Configured } from '@/lib/setup/notification-matrix';
 import type { DraftView } from '@/lib/setup/draft';
 import type { StepApi } from './api';
