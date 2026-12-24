@@ -5,6 +5,7 @@
 //
 //   node qa/mutate-image.mjs <mutations.json> [name filter]
 // The suite that must notice is the access matrix, or what MUTATION_RUN says (the attacks: `MUTATION_RUN="qa/security/run.ts"`).
+// MUTATION_PART=2/3 plays one mutation in three, from the second: the parts of a list that one machine has no time for run on several.
 // mutations.json: [[name, file, find, replace, variant?], ...]  (variant: the platform variant to play, default events-enabled)
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -14,7 +15,11 @@ import { addWorktree, removeWorktree } from './worktree.mjs';
 
 const PROJECT = execFileSync('git', ['rev-parse', '--show-toplevel']).toString().trim();
 const [file, only] = process.argv.slice(2);
-const mutations = JSON.parse(readFileSync(file, 'utf8'));
+const [part, parts] = (process.env.MUTATION_PART ?? '1/1').split('/').map(Number);
+if (!(part >= 1 && part <= parts)) throw new Error('MUTATION_PART is like 2/3');
+const mutations = JSON.parse(readFileSync(file, 'utf8')).filter(
+  (_, index) => index % parts === part - 1,
+);
 
 const wt = join(mkdtempSync(join(tmpdir(), 'bde-image-mutations-')), 'tree');
 const git = (...args) => execFileSync('git', args, { cwd: wt, stdio: 'pipe' }).toString();
