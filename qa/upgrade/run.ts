@@ -201,12 +201,11 @@ async function page(stack: Stack, path: string, login?: string) {
   };
 }
 
-/** Everybody gave their Discord and Slack ids, as the members do one by one. */
+/** Everybody gave their Discord and Slack ids, as the members do one by one: each their own (an id given twice is refused, and told to the owners). */
 const giveIds = (db: Client) =>
-  db.query(`UPDATE "User" SET "discordUserId" = $1, "slackUserId" = $2`, [
-    '348291047563210241',
-    'U04ABCD1234',
-  ]);
+  db.query(
+    `UPDATE "User" SET "discordUserId" = '3482910475' || lpad((hashtext("id") & 67108863)::text, 8, '0'), "slackUserId" = 'U04' || upper(left(md5("id"), 8))`,
+  );
 
 export async function playUpgrade(from: (typeof VERSIONS)[number], report: Report): Promise<void> {
   const area = `upgrade from ${from}`;

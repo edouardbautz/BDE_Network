@@ -110,7 +110,7 @@ const setUp = () => {
     INSERT INTO "Role" (id, name, permissions, "allPermissions", "isDefault", "updatedAt")
       VALUES (${quote(ROLE)}, 'E2E Pôle Events', ARRAY['events.propose', 'events.view'], false, false, now());
     INSERT INTO "User" (id, login, "fullName", email, campus, status, "roleId", "discordUserId", "updatedAt")
-      VALUES ('e2e-${PROPOSER}', ${quote(PROPOSER)}, 'Dave Pôle', 'dave@example.org', 'Nice', 'MEMBER', ${quote(ROLE)}, '123456789012345678', now());
+      VALUES ('e2e-${PROPOSER}', ${quote(PROPOSER)}, 'Dave Pôle', 'dave@example.org', 'Nice', 'MEMBER', ${quote(ROLE)}, '123456789012345680', now());
   `);
 };
 /** A proposal the proposer made, without going through the form. */

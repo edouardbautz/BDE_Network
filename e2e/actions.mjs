@@ -252,13 +252,16 @@ async function during(what, promise) {
 }
 
 const suffix = () => `${Date.now().toString(36)}${Math.floor(Math.random() * 1e3).toString(36)}`;
+/** An id of its own for each account made here: the platform refuses one that somebody else gave, and tells the owners about it. */
+const discordIdOf = (login) =>
+  `'1234567890' || lpad((hashtext('${login}') & 67108863)::text, 8, '0')`;
 const createPending = (login) =>
   sql(
-    `INSERT INTO "User" (id, login, "fullName", email, campus, status, "discordUserId", "updatedAt") VALUES ('u-${login}', '${login}', 'Person ${login}', '${login}@example.org', 'Nice', 'PENDING', '123456789012345678', now())`,
+    `INSERT INTO "User" (id, login, "fullName", email, campus, status, "discordUserId", "updatedAt") VALUES ('u-${login}', '${login}', 'Person ${login}', '${login}@example.org', 'Nice', 'PENDING', ${discordIdOf(login)}, now())`,
   );
 const createMember = (login) =>
   sql(
-    `INSERT INTO "User" (id, login, "fullName", email, campus, status, "discordUserId", "roleId", "updatedAt") SELECT 'u-${login}', '${login}', 'Person ${login}', '${login}@example.org', 'Nice', 'MEMBER', '123456789012345678', id, now() FROM "Role" WHERE "isDefault"`,
+    `INSERT INTO "User" (id, login, "fullName", email, campus, status, "discordUserId", "roleId", "updatedAt") SELECT 'u-${login}', '${login}', 'Person ${login}', '${login}@example.org', 'Nice', 'MEMBER', ${discordIdOf(login)}, id, now() FROM "Role" WHERE "isDefault"`,
   );
 const deleteUser = (login) => sql(`DELETE FROM "User" WHERE login = '${login}'`);
 const createRole = (name) =>
