@@ -31,6 +31,10 @@ All notable changes to this project are written here, in English. Format based o
 - **The guides follow the new Notifications page**, in French and in English: the setup in five minutes, the style, who can do what, and what becomes of messages customised before. The screenshots are taken again.
 - **The update from 1.6.1 is played by the update suite**, by a BDE that had customised its messages, with the way back.
 
+### Security
+
+- **A description could hold the platform up.** A heading followed by thousands of spaces in the description of an event kept the server busy for about eight seconds each time somebody opened that event, and nobody was answered meanwhile. Anybody who may propose an event could write one; version 1.6.1 is concerned. A heading is now read in one pass and looks the same.
+
 ### Fixed
 
 - **Bold and italic together** (`***text***`, or a bold word inside an italic sentence) are drawn as both, in the description of an event: a star was left over. A number typed after an empty line no longer starts the list at 1 again, and an address that holds brackets is no longer cut.

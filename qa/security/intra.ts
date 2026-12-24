@@ -52,6 +52,9 @@ const MARKDOWN_PAYLOADS: readonly string[] = [
   '*'.repeat(5000),
   '> '.repeat(500) + 'x',
   '- '.repeat(500) + 'x',
+  // a line made to keep the reader busy: a heading and a run of spaces took eight seconds of the server for each reader
+  '# a' + ' '.repeat(4900) + 'x',
+  '> # a' + ' '.repeat(4900) + 'x',
 ];
 
 /** What a description turned into Markdown must not contain: found by building the page like a browser. */
@@ -219,7 +222,10 @@ export async function checkIntra(platform: Platform, report: Report): Promise<vo
           ['the event', `/fr/events/${id}`, 'owner'],
           ['the request', `/fr/events/intra/${id}`, 'staff'],
         ] as const) {
+          const asked = Date.now();
           const response = await send(platform, path, { as });
+          const took = Date.now() - asked;
+          if (took > 3000) bad.push(`${source.slice(0, 30)} (${where}) → ${took} ms`);
           const found =
             response.status < 500
               ? markdownViolations(response.body)
@@ -230,7 +236,7 @@ export async function checkIntra(platform: Platform, report: Report): Promise<vo
       }
       report.check(
         'intra',
-        'a Markdown description never becomes a link that runs, a picture from elsewhere or a tag',
+        'a Markdown description never becomes a link that runs, a picture from elsewhere or a tag, nor holds the server up',
         bad.length === 0,
         bad.slice(0, 3).join('; ') || `${MARKDOWN_PAYLOADS.length} descriptions, 2 pages each`,
       );

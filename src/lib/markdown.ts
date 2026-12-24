@@ -239,7 +239,9 @@ export function parseInline(text: string, depth = 0, inLink = false): Inline[] {
   return parts;
 }
 
-const HEADING = /^(#{1,6})\s+(.*?)\s*#*\s*$/;
+// What a line holds is read by expressions with one way to match: `(.*?)\s*#*\s*$` tried every way to share out a run of spaces, and a
+// title of 5000 characters kept the server busy for eight seconds each time the page was drawn.
+const HEADING = /^(#{1,6})\s+(.*)$/;
 const ITEM = /^( *)([-*+]|\d{1,9}[.)])( +)(.*)$/;
 const RULE = /^\s{0,3}([-*_])(\s*\1){2,}\s*$/;
 /** The marks that open a block of code; what follows them (the name of a language) is not shown, and holds no such mark. */
@@ -330,6 +332,14 @@ function readList(
   return { list, next: index };
 }
 
+/** The text of a heading, without the marks that may close it (`## Title ##`). */
+function headingText(typed: string): string {
+  const text = typed.trimEnd();
+  let end = text.length;
+  while (text[end - 1] === '#') end -= 1;
+  return text.slice(0, end).trimEnd();
+}
+
 export function parseMarkdown(source: string, depth = 0): Block[] {
   const lines = source
     .slice(0, MAX_LENGTH)
@@ -376,7 +386,7 @@ export function parseMarkdown(source: string, depth = 0): Block[] {
       blocks.push({
         type: 'heading',
         level: heading[1]!.length as 1 | 2 | 3 | 4 | 5 | 6,
-        children: parseInline(heading[2]!),
+        children: parseInline(headingText(heading[2]!)),
       });
       continue;
     }
