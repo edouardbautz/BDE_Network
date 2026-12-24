@@ -1723,7 +1723,10 @@ start from the same three things, so that what one finds the others can replay.
   repetition meant to be slow) and must stay text or a link opened apart; **identifiers** that ping (`@everyone`, `<@id>`, a role, a channel, a line break, digits of another script) and
   **links** that are not an https address of the intra, which the database itself must refuse; and **forged answers** (a link that runs, one that looks like the intra, a version that is not
   a hash, a refusal with no reason or a hundred thousand characters, a page to come back to that is an address, an answer by somebody who does not hold the right) that change nothing,
-  with the control that the same answer works with what the page sends. `logs`, last: none of the secrets met during the
+  with the control that the same answer works with what the page sends. `creation` (`qa/security/creation.ts`): the form of a new event and what an account keeps for itself: somebody who proposes never
+  publishes, whatever the step or the copy the request claims; the fields of the intra left "for later" are for a new draft alone, and nothing is
+  published without them; an author or an identifier added to the request is not read; an event one may not read gives nothing of it to a copy, on the page or in the
+  history; a choice of display and the export of one's data are the caller's own, whatever the request adds. `logs`, last: none of the secrets met during the
   run (the signing secret, the 42 secret, the database password, every calendar link and cookie) is in the logs, and no
   error is there that an attack should not have caused (the framework's own refusals are listed in `REFUSALS`). The
   detectors have unit tests (`detectors.test.ts`: what each must catch and what it must leave alone): a check that cannot

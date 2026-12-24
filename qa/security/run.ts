@@ -1,6 +1,7 @@
 import { appendFileSync, writeFileSync } from 'node:fs';
 import { platformFromEnvironment, type Platform } from '../access/http';
 import { Report } from './core';
+import { checkCreation } from './creation';
 import { checkCsrf } from './csrf';
 import { checkFeeds } from './feeds';
 import { checkInjection } from './injection';
@@ -31,6 +32,7 @@ export const SUITES: Record<string, (platform: Platform, report: Report) => Prom
   injection: checkInjection,
   templates: checkTemplates,
   intra: checkIntra,
+  creation: checkCreation,
   limits: checkLimits,
   sql: checkSql,
   logs: checkLogs,
