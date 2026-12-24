@@ -1565,7 +1565,7 @@ hid in `events.mjs`, whose waits ignored their timeout and so lasted their whole
 requests of the document on screen from the browser's own events, a new document forgets those of the one it replaces, and a
 wait that times out says what the page still had on its way (`network.describe()`; the query is left out, it may hold a token).
 **`waitUntil: 'networkidle0'` has the same kind of hole**, on the browser's side: with the processor slowed down twenty times, Chrome raised
-no `networkIdle` for three loads in ten, with nothing left on its way, and a scenario of `e2e/actions.mjs` failed on it in CI. That script waits
+no `networkIdle` for three loads in ten, with nothing left on its way. `e2e/actions.mjs` waits
 for `load`, then for `network.rests()` (`loaded`). `network.test.ts` plays the browser's events, mutation-checked (`qa/mutations/e2e-network.json`). Found with the stress
 workflow and the evidence it keeps: the log of the platform when a script fails, and the notes of each failed scenario.
 

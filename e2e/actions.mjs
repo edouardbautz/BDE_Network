@@ -710,7 +710,8 @@ const SCENARIOS = [
       await goto('/dashboard');
       const shown = () => Boolean(document.querySelector('#steps-title'));
       if (!(await page.evaluate(shown))) return 'FAILED';
-      await clickAndLoad('Masquer');
+      // in its card: the notice of a new version has a button that starts with the same word
+      await clickAndLoad('Masquer', '[aria-labelledby="steps-title"]');
       return await expectPage(
         () => Boolean(document.querySelector('h1')) && !document.querySelector('#steps-title'),
         undefined,
