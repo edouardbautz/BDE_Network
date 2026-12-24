@@ -19,6 +19,7 @@ import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { encode } from '@auth/core/jwt';
 import puppeteer from 'puppeteer-core';
+import { wholeForm } from './whole-form.mjs';
 import { settled, watchPage } from './watch-page.mjs';
 import { sqlRunner } from './sql.mjs';
 
@@ -228,6 +229,7 @@ async function round(lang) {
   try {
     // ---- the proposer creates an event: it is a proposal, not a published event ------------------------------------
     await dave.open('/events/new');
+    await wholeForm(dave.page);
     const status = await dave.page.$eval('#status', (el) => ({
       value: el.value,
       options: [...el.options].map((option) => option.value),

@@ -17,6 +17,7 @@ import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { encode } from '@auth/core/jwt';
 import puppeteer from 'puppeteer-core';
+import { wholeForm } from './whole-form.mjs';
 import { settled, watchPage } from './watch-page.mjs';
 import { sqlRunner } from './sql.mjs';
 
@@ -233,6 +234,7 @@ async function run(lang) {
   /** Opens the form, fills what every event needs, and starts on `start` (a Date: its day) at 18:00. */
   const newEvent = async (title, start) => {
     await goTo('/events/new');
+    await wholeForm(page);
     await page.type('#title', title);
     await page.type('#description', 'Written by a test');
     await page.type('#location', 'Room');

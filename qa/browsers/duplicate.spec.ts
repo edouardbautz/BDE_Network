@@ -1,3 +1,4 @@
+import { showWholeForm } from './event-form';
 import { FIXTURES } from '../dataset';
 import { sql } from './channels';
 import { expect, test } from './fixtures';
@@ -22,6 +23,7 @@ test('somebody who proposes duplicates an event, chooses its date, and nobody el
     proposer.getByRole('heading', { name: 'Duplicate an event', level: 1 }),
   ).toBeVisible();
   await expect(proposer.getByRole('status').filter({ hasText: original })).toBeVisible();
+  await showWholeForm(proposer);
   const title = proposer.getByRole('textbox', { name: 'Title' });
   await expect(title).toHaveValue(original);
   await expect(proposer.getByRole('combobox', { name: 'What to do with this event?' })).toHaveValue(
@@ -71,6 +73,7 @@ test('a date of a series is duplicated as a single event', async ({ as }) => {
   await expect(
     validator.getByRole('status').filter({ hasText: 'The repetition is not copied' }),
   ).toBeVisible();
+  await showWholeForm(validator);
   await expect(validator.getByRole('combobox', { name: 'Repeat' })).toHaveValue('NONE');
   await expect(
     validator.getByRole('combobox', { name: 'What to do with this event?' }),

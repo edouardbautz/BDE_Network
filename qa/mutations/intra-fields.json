@@ -37,7 +37,7 @@
   [
     "intra: nothing is asked even when the platform publishes on the intra",
     "src/lib/events/input.ts",
-    "const parsedIntra = options.intra ? parseIntra(raw) : null;",
+    "const parsedIntra = options.intra && !later ? parseIntra(raw) : null;",
     "const parsedIntra = null as ReturnType<typeof parseIntra> | null;",
     ["src/lib/events/input.test.ts", "src/app/[locale]/(app)/events/actions.test.ts"]
   ],

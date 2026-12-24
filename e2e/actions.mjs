@@ -2,7 +2,7 @@
 // covers: roles.createRole, roles.updateRole, roles.deleteRole, roles.setDefaultRole
 // covers: settings.saveIdentity, settings.saveLogo, settings.removeLogo, settings.saveModules, settings.checkOwner, settings.saveUpdates
 // covers: settings.addOwner, settings.removeOwner, settings.runBackupNow
-// covers: profile.regenerateMyCalendarToken, dashboard.hideHomeSteps
+// covers: profile.regenerateMyCalendarToken, dashboard.hideHomeSteps, new.saveEventFormView
 // covers: notifications.saveNotificationsPage, notifications.saveNotification, notifications.acknowledgeConversion
 // covers: notifications.restoreVersion, notifications.addMention, notifications.removeMention
 // covers: shared-calendar.enableSharedCalendar, shared-calendar.regenerateSharedCalendar, shared-calendar.disableSharedCalendar
@@ -717,6 +717,25 @@ const SCENARIOS = [
         undefined,
         'home-steps',
       );
+    },
+  },
+  {
+    name: 'profile: show the whole form of a new event, and keep it',
+    async run() {
+      sql(`UPDATE "User" SET "eventFormShowAll" = false WHERE login = '${OWNER}'`);
+      const whole = () => Boolean(document.querySelector('select#status'));
+      try {
+        await goto('/events/new');
+        if (await page.evaluate(whole)) return 'FAILED';
+        await click('Tout afficher');
+        if (!(await waitFor(whole))) return 'STALE';
+        // the choice is kept behind the page, which already follows: it is there the next time
+        await network.rests({ idleTime: 500 });
+        await goto('/events/new');
+        return (await page.evaluate(whole)) ? 'ok' : 'FAILED';
+      } finally {
+        sql(`UPDATE "User" SET "eventFormShowAll" = false WHERE login = '${OWNER}'`);
+      }
     },
   },
   {

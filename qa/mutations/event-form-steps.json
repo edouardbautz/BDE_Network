@@ -1,0 +1,65 @@
+[
+  [
+    "steps: the step on screen tells what is wrong in the next ones",
+    "src/lib/events/form-steps.ts",
+    "<= last,",
+    "<= 99,",
+    ["src/lib/events/form-steps.test.ts"]
+  ],
+  [
+    "steps: somebody who proposes is offered to confirm",
+    "src/lib/events/form-steps.ts",
+    "return choices.includes('PROPOSED') ? 'PROPOSED' : 'DRAFT';",
+    "return 'CONFIRMED';",
+    ["src/components/events/event-form.test.tsx"]
+  ],
+  [
+    "steps: the draft button sends the event as it would be confirmed",
+    "src/components/events/event-form.tsx",
+    "draft ? 'DRAFT' : final",
+    "final",
+    ["src/components/events/event-form.test.tsx"]
+  ],
+  [
+    "steps: what was begun for the intra is thrown away with a draft",
+    "src/components/events/event-form.tsx",
+    "(missing && !intraTouched.current)",
+    "missing",
+    ["src/components/events/event-form.test.tsx"]
+  ],
+  [
+    "steps: the choice of the whole form is not kept",
+    "src/components/events/event-form.tsx",
+    "void view?.save(showAll)",
+    "void Promise.resolve(showAll)",
+    ["src/components/events/event-form.test.tsx"]
+  ],
+  [
+    "input: anything can leave the fields of the intra for later",
+    "src/lib/events/input.ts",
+    "raw.status === 'DRAFT' && raw.intraLater === '1'",
+    "raw.intraLater === '1'",
+    ["src/lib/events/input.test.ts"]
+  ],
+  [
+    "input: an event that exists can leave them for later",
+    "src/lib/events/input.ts",
+    "options.draftWithoutIntra && raw.status",
+    "raw.status",
+    ["src/lib/events/input.test.ts"]
+  ],
+  [
+    "form: starts from what somebody else said for the intra",
+    "src/lib/events/form-start.ts",
+    "authorLogin: user.login, intraAudience",
+    "intraAudience",
+    ["src/lib/events/form-start.test.ts"]
+  ],
+  [
+    "form: anybody can write the choice",
+    "src/app/[locale]/(app)/events/new/actions.ts",
+    "const access = await requireEventsProposer();",
+    "const access = await requireEventsProposer().catch(() => ({ session: { user: { id: 'u1' } } }));",
+    ["src/app/[locale]/(app)/events/new/actions.test.ts"]
+  ]
+]

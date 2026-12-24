@@ -1,3 +1,4 @@
+import { chooseCategory, showWholeForm } from './event-form';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
@@ -19,8 +20,9 @@ async function propose(
 ): Promise<string> {
   await page.goto(`/en/events/new?date=${day}`);
   await expect(page.getByRole('heading', { name: 'New event', level: 1 })).toBeVisible();
+  await showWholeForm(page);
   await page.getByRole('textbox', { name: 'Title' }).fill(title);
-  await page.getByRole('combobox', { name: 'Category' }).selectOption({ label: 'Sport' });
+  await chooseCategory(page, 'Sport');
   // The two fields of date and time are the browser's own (datetime-local): the part of the suite that differs most by engine.
   await page.getByRole('textbox', { name: 'Start' }).fill(`${day}T19:00`);
   await page.getByRole('textbox', { name: 'End' }).fill(`${day}T21:30`);

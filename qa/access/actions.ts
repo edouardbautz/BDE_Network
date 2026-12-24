@@ -633,6 +633,14 @@ export const CASES: readonly ActionCase[] = [
     args: () => [],
   },
   {
+    action: 'new.saveEventFormView',
+    label: 'keep the form of a new event on one page',
+    effect: ['User'],
+    allowed: (who, variant) => can(who, 'events.propose', variant),
+    strictThrow: true,
+    args: () => [true],
+  },
+  {
     action: 'profile.regenerateMyCalendarToken',
     label: 'regenerate one’s own feed link',
     effect: ['User'],

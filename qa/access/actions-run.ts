@@ -39,6 +39,7 @@ interface ManifestEntry {
 /** Where the actions of each folder live, in the image's manifest. */
 const FILE_OF: Record<string, RegExp> = {
   dashboard: /\(app\)\/dashboard\/actions\.ts$/,
+  new: /\(app\)\/events\/new\/actions\.ts$/,
   members: /\(app\)\/members\/actions\.ts$/,
   roles: /\(app\)\/roles\/actions\.ts$/,
   events: /\(app\)\/events\/actions\.ts$/,
