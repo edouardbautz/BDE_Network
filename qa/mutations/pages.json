@@ -8,7 +8,7 @@
   ],
   [
     "pages: the language menu takes the list of languages from the schema again",
-    "src/components/locale-switcher.tsx",
+    "src/components/locale-menu.tsx",
     "from '@/config/locales'",
     "from '@/config/schema'",
     ["src/lib/client-weight.test.ts"]

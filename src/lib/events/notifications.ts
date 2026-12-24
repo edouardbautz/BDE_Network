@@ -1,5 +1,6 @@
 import { getConfig } from '@/config';
-import { channelsFor, type NotificationEvent } from '@/config/schema';
+import type { NotificationEvent } from '@/config/names';
+import { channelsFor } from '@/config/schema';
 import { deliver as deliverNotification, type DeliveryResult } from '@/lib/notifications/deliver';
 import { emailsOfHolders } from '@/lib/notifications/recipients';
 import { withRichMessage } from '@/lib/notifications/rich';

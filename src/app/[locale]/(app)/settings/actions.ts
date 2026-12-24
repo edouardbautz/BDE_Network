@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { getLocale } from 'next-intl/server';
 import { z } from 'zod';
 import { getConfig } from '@/config';
-import { NOTIFICATION_CHANNELS } from '@/config/schema';
+import { NOTIFICATION_CHANNELS } from '@/config/names';
 import { getPathname } from '@/i18n/navigation';
 import type { ActionTarget } from '@/lib/action-target';
 import { backupNow } from '@/lib/backups/service';

@@ -15,6 +15,7 @@ import { join } from 'node:path';
 import { deflateSync } from 'node:zlib';
 import { encode } from '@auth/core/jwt';
 import puppeteer from 'puppeteer-core';
+import { openAccountMenu } from './account-menu.mjs';
 import { networkRests, watchNetwork } from './network.mjs';
 
 const [base] = process.argv.slice(2);
@@ -431,8 +432,7 @@ try {
   // 5. the language switcher keeps the page
   await openSection('Sauvegardes');
   // the language is chosen in the menu of the account, at the foot of the rail
-  await page.click('aside button[aria-haspopup="menu"]');
-  await page.waitForSelector('[role="menuitemradio"]');
+  await openAccountMenu(page);
   await page.evaluate(() => {
     [...document.querySelectorAll('[role="menuitemradio"]')]
       .find((i) => i.textContent.includes('English'))

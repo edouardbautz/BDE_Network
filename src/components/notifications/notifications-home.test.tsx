@@ -174,7 +174,7 @@ describe('the bar', () => {
     fireEvent.click(row('eventReminder').getByRole('button', { name: 'E-mail' }));
     const link = row('eventReminder').getByRole('button', { name: /^Modifier/ });
     expect(fireEvent.click(link)).toBe(false);
-    const dialog = await screen.findByRole('alertdialog').catch(() => screen.getByRole('dialog'));
+    const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText('1 modification sera perdue.')).toBeTruthy();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Annuler' }));
     await waitFor(() => expect(screen.queryByText('1 modification sera perdue.')).toBeNull());

@@ -1,4 +1,4 @@
-import { DEFAULT_ACCENT } from '@/config/schema';
+import { DEFAULT_ACCENT } from '@/config/names';
 import { secretTail } from '@/lib/settings/secret-tail';
 import type { Address } from './validate';
 import type { Campus } from './fortytwo';

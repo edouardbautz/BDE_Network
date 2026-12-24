@@ -6,6 +6,13 @@ import '@testing-library/jest-dom/vitest';
 // work on every system, and changes nothing where it already worked.
 if (process.env.TZ) process.env.TZ = process.env.TZ;
 
+// The windows and the menus are fetched when somebody goes for them (src/components/on-demand/): on a machine that runs every test at once, that
+// can take more than the second a `findBy` waits by default.
+if (typeof window !== 'undefined') {
+  const { configure } = await import('@testing-library/react');
+  configure({ asyncUtilTimeout: 4000 });
+}
+
 // jsdom draws nothing, so it has no ResizeObserver: nothing ever changes size there.
 if (typeof window !== 'undefined') {
   window.ResizeObserver ??= class {

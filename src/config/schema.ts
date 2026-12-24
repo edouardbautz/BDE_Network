@@ -1,62 +1,19 @@
 import '../lib/zod-config';
 import { z } from 'zod';
 import { SUPPORTED_LOCALES } from './locales';
+import {
+  DEFAULT_ACCENT,
+  EVENTS_MODULE_KEY,
+  isPersonal,
+  NOTIFICATION_CHANNELS,
+  NOTIFICATION_EVENTS,
+  type NotificationChannel,
+  type NotificationEvent,
+} from './names';
 
-// The list lives in locales.ts, which client code imports without Zod; it is still exported from here for the code that reads the configuration.
+// The names live in files that client code imports without Zod; they are still exported from here for the code that reads the configuration.
 export { SUPPORTED_LOCALES, type SupportedLocale } from './locales';
-
-/** The channels a notification can go through, in the order the tables and the files write them. */
-export const NOTIFICATION_CHANNELS = ['discord', 'slack', 'email'] as const;
-
-/**
- * The notifications about the publication of the events on the intra (only while `events.intraPublication` is on): the first three tell
- * the school's staff, the last two tell the author of the event and the BDE's room.
- */
-export const INTRA_NOTIFICATION_EVENTS = [
-  'intraRequested',
-  'intraChanged',
-  'intraCancelled',
-  'intraPublished',
-  'intraRefused',
-] as const;
-
-/**
- * The notifications about the backups, for the owners: the nightly backup failed, or none has succeeded for two days. They exist whatever
- * the modules, and a page drawn before they existed does not know them (what is saved for them is kept).
- */
-export const BACKUP_NOTIFICATION_EVENTS = ['backupFailed', 'backupStale'] as const;
-
-/**
- * Notification events wired at this stage of the project. Business modules
- * (events, finances, meetings...) will add their own keys here as they land.
- */
-export const NOTIFICATION_EVENTS = [
-  'memberPending',
-  'memberApproved',
-  'memberRemoved',
-  'eventConfirmed',
-  'eventReminder',
-  'eventProposed',
-  'eventApproved',
-  'eventRefused',
-  ...INTRA_NOTIFICATION_EVENTS,
-  ...BACKUP_NOTIFICATION_EVENTS,
-] as const;
-
-/** Module keys that ship with the platform. `modules.enabled` is free-form on
- * purpose (forks may add their own), but the built-in ones are referenced by
- * key from the config validation below. */
-export const EVENTS_MODULE_KEY = 'events';
-
-/** The modules this version ships. A fork that adds its own module adds its key here, which is
- * what keeps a typo in `modules.enabled` from passing unnoticed (see config/env.ts). */
-export const KNOWN_MODULE_KEYS: readonly string[] = [EVENTS_MODULE_KEY];
-
-/**
- * The accent of a platform nobody has chosen one for: the installer proposes it, the example configuration writes it. A platform
- * that already has a colour keeps it (the configuration and the settings always carry one).
- */
-export const DEFAULT_ACCENT = '#2F5BEA';
+export * from './names';
 
 const hexColor = z
   .string({ error: "la couleur d'accent doit être une chaîne de caractères" })
@@ -233,8 +190,6 @@ export const bdeConfigSchema = z
 
 export type BdeConfig = z.infer<typeof bdeConfigSchema>;
 export type EventCategory = z.infer<typeof eventCategory>;
-export type NotificationChannel = (typeof NOTIFICATION_CHANNELS)[number];
-export type NotificationEvent = (typeof NOTIFICATION_EVENTS)[number];
 
 /**
  * The channels a notification really goes through: what the configuration lists, except that
@@ -244,11 +199,6 @@ export type NotificationEvent = (typeof NOTIFICATION_EVENTS)[number];
  *   (the event is announced there once, and a refusal's reason is not for the whole board). A chat channel an older configuration lists
  *   for them is not read any more and nothing is rewritten: the page saves the list without it the next time.
  */
-export const PERSONAL_NOTIFICATIONS = ['eventApproved', 'eventRefused'] as const;
-
-export const isPersonal = (event: NotificationEvent): boolean =>
-  (PERSONAL_NOTIFICATIONS as readonly string[]).includes(event);
-
 export function channelsFor(
   config: Pick<BdeConfig, 'notifications'>,
   event: NotificationEvent,

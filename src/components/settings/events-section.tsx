@@ -1,6 +1,6 @@
 'use client';
 
-import { DEFAULT_ACCENT } from '@/config/schema';
+import { DEFAULT_ACCENT } from '@/config/names';
 import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Plus, Send, Undo2, X } from 'lucide-react';

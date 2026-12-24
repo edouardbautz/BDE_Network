@@ -1,7 +1,8 @@
 import { describeFacts } from '@/lib/backups/notifications/facts';
 import { backupValues } from '@/lib/backups/notifications/template-values';
 import { getConfig } from '@/config';
-import { channelsFor, EVENTS_MODULE_KEY } from '@/config/schema';
+import { EVENTS_MODULE_KEY } from '@/config/names';
+import { channelsFor } from '@/config/schema';
 import { eventValues } from '@/lib/events/template-values';
 import { memberValues } from '@/lib/members/template-values';
 import { getNotificationTranslate } from '../translate';

@@ -17,7 +17,7 @@ import type { Measurement } from './types';
 export interface PageBudget {
   /** Statements sent to PostgreSQL for one request of the page. */
   statements: number;
-  /** Scripts the page loads at once, compressed, in KiB. */
+  /** Every script the page names, compressed, in KiB: those of its tags and those its data points to, which the browser fetches with them. */
   scriptsKiB: number;
   /** The HTML on the wire, in KiB. */
   htmlKiB: number;
@@ -105,7 +105,13 @@ export function checkBudgets(measurement: Measurement, budgets: Budgets): Verdic
         unit: '',
       });
     }
-    over(page.name, 'scripts loaded at once', page.scripts.bytes / KIB, budget.scriptsKiB, 'KiB');
+    over(
+      page.name,
+      'scripts loaded at once',
+      page.referencedScripts.bytes / KIB,
+      budget.scriptsKiB,
+      'KiB',
+    );
     over(page.name, 'HTML', page.htmlBytes / KIB, budget.htmlKiB, 'KiB');
     const queries = statements.get(page.name);
     if (queries !== undefined) over(page.name, 'statements', queries, budget.statements, '');

@@ -31,6 +31,7 @@ All notable changes to this project are written here, in English. Format based o
 - **The guides follow the new Notifications page**, in French and in English: the setup in five minutes, the style, who can do what, and what becomes of messages customised before. The screenshots are taken again.
 - **The update from 1.6.1 is played by the update suite**, by a BDE that had customised its messages, with the way back.
 - **Lighter pages.** Every page carried all the texts of the interface; each now carries those of its own forms and buttons only. The compressed page of the home goes from 48 to 15 KiB, an event from 47 to 13, the list of events from 71 to 38. The counters of the menu and of the home page are read in one request to the database, and nothing on screen changes.
+- **Pages that start sooner on a phone.** The windows that ask for a confirmation and the menus are fetched once the page is there, or at once when somebody goes for them, and three pages no longer load a library they did not use: 40 to 80 KiB less of scripts on every page, a fifth of the total. They open, look and are named as before.
 
 ### Security
 

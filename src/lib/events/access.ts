@@ -1,5 +1,5 @@
 import { getConfig } from '@/config';
-import { EVENTS_MODULE_KEY } from '@/config/schema';
+import { EVENTS_MODULE_KEY } from '@/config/names';
 import { getEffectiveSession, type EffectiveSession } from '@/lib/auth/session';
 import {
   can,

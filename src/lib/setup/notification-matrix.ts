@@ -3,7 +3,7 @@ import {
   NOTIFICATION_CHANNELS,
   type NotificationChannel,
   type NotificationEvent,
-} from '@/config/schema';
+} from '@/config/names';
 import type { NotificationMatrix } from './notifications';
 
 /**

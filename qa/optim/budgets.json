@@ -1,97 +1,97 @@
 {
-  "_about": "Numbers a change must not go over: checked on every pull request (the budgets job of ci.yml: image, statements, scripts, HTML) and every night (measures.yml, which adds the server). Set from the measure of 2026-10-27 on the CI, the statements and the HTML from the one of 2026-12-24 (qa/optim/baselines/ holds the starting point) with the room written in docs/architecture.md; raising one is a pull request that says why.",
+  "_about": "Numbers a change must not go over: checked on every pull request (the budgets job of ci.yml: image, statements, scripts, HTML) and every night (measures.yml, which adds the server). Set from the measure of 2026-10-27 on the CI, the statements, the HTML and the scripts (every one the page names) from the one of 2026-12-24 (qa/optim/baselines/ holds the starting point) with the room written in docs/architecture.md; raising one is a pull request that says why.",
   "image": {
     "maxMiB": 276
   },
   "pages": {
     "login": {
       "statements": 1,
-      "scriptsKiB": 184,
+      "scriptsKiB": 194,
       "htmlKiB": 8
     },
     "privacy": {
       "statements": 0,
-      "scriptsKiB": 238,
+      "scriptsKiB": 191,
       "htmlKiB": 11
     },
     "dashboard": {
       "statements": 2,
-      "scriptsKiB": 191,
+      "scriptsKiB": 197,
       "htmlKiB": 17
     },
     "calendar": {
       "statements": 4,
-      "scriptsKiB": 184,
+      "scriptsKiB": 194,
       "htmlKiB": 43
     },
     "events-list": {
       "statements": 4,
-      "scriptsKiB": 184,
+      "scriptsKiB": 194,
       "htmlKiB": 42
     },
     "event": {
       "statements": 2,
-      "scriptsKiB": 215,
+      "scriptsKiB": 191,
       "htmlKiB": 15
     },
     "event-series": {
       "statements": 2,
-      "scriptsKiB": 215,
+      "scriptsKiB": 191,
       "htmlKiB": 17
     },
     "event-form": {
       "statements": 2,
-      "scriptsKiB": 255,
+      "scriptsKiB": 247,
       "htmlKiB": 29
     },
     "event-edit": {
       "statements": 4,
-      "scriptsKiB": 255,
+      "scriptsKiB": 247,
       "htmlKiB": 30
     },
     "proposals": {
       "statements": 3,
-      "scriptsKiB": 215,
+      "scriptsKiB": 194,
       "htmlKiB": 50
     },
     "shared-calendar": {
       "statements": 3,
-      "scriptsKiB": 215,
+      "scriptsKiB": 194,
       "htmlKiB": 13
     },
     "members": {
       "statements": 4,
-      "scriptsKiB": 225,
+      "scriptsKiB": 204,
       "htmlKiB": 70
     },
     "roles": {
       "statements": 3,
-      "scriptsKiB": 225,
+      "scriptsKiB": 201,
       "htmlKiB": 18
     },
     "role-form": {
       "statements": 2,
-      "scriptsKiB": 261,
+      "scriptsKiB": 213,
       "htmlKiB": 17
     },
     "audit-log": {
       "statements": 3,
-      "scriptsKiB": 184,
+      "scriptsKiB": 196,
       "htmlKiB": 21
     },
     "settings": {
       "statements": 4,
-      "scriptsKiB": 266,
+      "scriptsKiB": 248,
       "htmlKiB": 21
     },
     "notifications": {
       "statements": 5,
-      "scriptsKiB": 262,
+      "scriptsKiB": 250,
       "htmlKiB": 28
     },
     "profile": {
       "statements": 3,
-      "scriptsKiB": 215,
+      "scriptsKiB": 203,
       "htmlKiB": 14
     }
   },

@@ -3,7 +3,7 @@
 import { cookies, headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { getSetupSession as session } from '@/lib/setup/session';
-import { DEFAULT_ACCENT, NOTIFICATION_CHANNELS } from '@/config/schema';
+import { DEFAULT_ACCENT, NOTIFICATION_CHANNELS } from '@/config/names';
 import { z } from 'zod';
 import { installPlatform } from '@/lib/settings/store';
 import { forgetDrafts, type SetupDraft } from '@/lib/setup/draft';

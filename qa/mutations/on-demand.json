@@ -1,0 +1,107 @@
+[
+  [
+    "on demand: a button being pressed is replaced",
+    "src/components/on-demand/menu-button.ts",
+    "Menu: pressed ? null : Loaded",
+    "Menu: Loaded",
+    ["src/components/on-demand/on-demand.test.tsx"]
+  ],
+  [
+    "on demand: a click made before the menu is there is lost",
+    "src/components/on-demand/menu-button.ts",
+    "defaultOpen: wanted",
+    "defaultOpen: false",
+    ["src/components/on-demand/on-demand.test.tsx"]
+  ],
+  [
+    "on demand: the focus is lost with the button",
+    "src/components/on-demand/menu-button.ts",
+    "autoFocus: focused",
+    "autoFocus: false",
+    ["src/components/on-demand/on-demand.test.tsx"]
+  ],
+  [
+    "on demand: the arrows scroll the page",
+    "src/components/on-demand/menu-button.ts",
+    "event.preventDefault(); //",
+    "//",
+    ["src/components/on-demand/on-demand.test.tsx"]
+  ],
+  [
+    "on demand: a failure is final",
+    "src/components/on-demand/on-demand.ts",
+    "running = null; //",
+    "//",
+    ["src/components/on-demand/on-demand.test.tsx"]
+  ],
+  [
+    "on demand: a failure in advance is not caught",
+    "src/components/on-demand/on-demand.ts",
+    "void fetch().catch(() => undefined)",
+    "void fetch()",
+    ["src/components/on-demand/on-demand.test.tsx"]
+  ],
+  [
+    "on demand: a failure somebody waits for is silent",
+    "src/components/on-demand/on-demand.ts",
+    "if (here) setFailure({ error });",
+    "void error;",
+    ["src/components/on-demand/on-demand.test.tsx"]
+  ],
+  [
+    "on demand: the window comes with the button",
+    "src/components/confirm-dialog.tsx",
+    "import { Button } from '@/components/ui/button';",
+    "import { Button } from '@/components/ui/button';\nimport '@/components/ui/dialog';",
+    ["src/lib/client-weight.test.ts"]
+  ],
+  [
+    "confirm: the focus does not go back to the button",
+    "src/components/confirm-dialog.tsx",
+    "returnFocusRef ?? (hasTrigger ? triggerRef : undefined)",
+    "returnFocusRef",
+    ["src/components/confirm-dialog.test.tsx"]
+  ],
+  [
+    "on demand: what opens competes with the page",
+    "src/components/on-demand/on-demand.ts",
+    "if (document.readyState === 'complete') atRest();",
+    "if (document) atRest();",
+    ["src/components/on-demand/on-demand.test.tsx"]
+  ],
+  [
+    "on demand: going for a button fetches nothing",
+    "src/components/on-demand/menu-button.ts",
+    "const go = () => void part.fetch().catch(() => undefined);",
+    "const go = () => undefined;",
+    ["src/components/on-demand/on-demand.test.tsx"]
+  ],
+  [
+    "weight: the names of the notifications bring Zod again",
+    "src/lib/setup/notification-matrix.ts",
+    "from '@/config/names'",
+    "from '@/config/schema'",
+    ["src/lib/client-weight.test.ts"]
+  ],
+  [
+    "budgets: the scripts a page names in its data are not counted",
+    "qa/optim/budgets.ts",
+    "page.referencedScripts.bytes / KIB",
+    "page.scripts.bytes / KIB",
+    ["qa/optim/budgets.test.ts"]
+  ],
+  [
+    "on demand: every button of the page is drawn again",
+    "src/components/on-demand/on-demand.ts",
+    "near || wanted ? part.get : nothing",
+    "part.get",
+    ["src/components/on-demand/on-demand.test.tsx"]
+  ],
+  [
+    "confirm: every button of a page has its window",
+    "src/components/confirm-dialog.tsx",
+    "const [near, setNear] = useState(false);",
+    "const [near, setNear] = useState(true);",
+    ["src/components/confirm-dialog.test.tsx"]
+  ]
+]
