@@ -161,7 +161,16 @@ async function waitFor(until, argument, timeout = 7000) {
   }
   return false;
 }
-const goto = (path) => page.goto(`${base}/fr${path}`, { waitUntil: 'networkidle0' });
+/**
+ * A page loaded and at rest. Not the `networkidle0` of Puppeteer, which waits for an event of the browser: on a slow processor Chrome
+ * sometimes never raises it, with nothing left on its way (three loads in ten at a twentieth of the speed), and the wait then fails
+ * for a page that has been complete for a long time.
+ */
+const loaded = async (navigation) => {
+  await navigation;
+  await network.rests({ idleTime: 500 });
+};
+const goto = (path) => loaded(page.goto(`${base}/fr${path}`, { waitUntil: 'load' }));
 
 /** The first button or link of the page (or of `scope`) that starts with `label`, waited for. */
 async function find(label, scope = 'body') {
@@ -194,7 +203,7 @@ const click = async (label, scope) => {
 const dialog = '[role="dialog"]';
 /** Clicks something that makes the browser LOAD a page (an action that answers an address) and waits for the load. */
 const clickAndLoad = (label, scope) =>
-  Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), click(label, scope)]);
+  loaded(Promise.all([page.waitForNavigation({ waitUntil: 'load' }), click(label, scope)]));
 
 /** A button inside the table row (or list item) that holds `text`. */
 async function clickInRow(text, label) {
@@ -225,7 +234,7 @@ async function clickInRow(text, label) {
  */
 async function expectPage(until, argument, what) {
   if (await waitFor(until, argument)) return 'ok';
-  await page.reload({ waitUntil: 'networkidle0' });
+  await loaded(page.reload({ waitUntil: 'load' }));
   const afterReload = await waitFor(until, argument, 2500);
   if (shots)
     await page.screenshot({ path: join(shots, `actions-${what.replace(/\W+/g, '-')}.png`) });
@@ -1007,10 +1016,12 @@ const SCENARIOS = [
         await click('Tous les canaux', 'details');
         await page.waitForSelector(dialog);
         await click('Restaurer', dialog);
-        await Promise.all([
-          page.waitForNavigation({ waitUntil: 'networkidle0' }),
-          clickInTopDialog('Restaurer'),
-        ]);
+        await loaded(
+          Promise.all([
+            page.waitForNavigation({ waitUntil: 'load' }),
+            clickInTopDialog('Restaurer'),
+          ]),
+        );
         const shown = await expectPage(
           () =>
             document.body.innerText.includes('Version restaurée.') &&
