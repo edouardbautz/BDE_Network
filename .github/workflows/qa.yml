@@ -213,10 +213,15 @@ jobs:
   # runs here and not on a computer: put the label `qa-mutations` on a pull request that changes the attacks or one of the
   # guards in qa/mutations/attacks.json, or run this workflow by hand.
   mutations:
-    name: mutation check of the attacks (the image)
+    name: mutation check of the attacks (the image, ${{ matrix.part }})
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'qa-mutations'))
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 120
+    # about ten minutes a mutation: the whole list went over three hours on one machine
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ['1/3', '2/3', '3/3']
     steps:
       - uses: actions/checkout@v4
 
@@ -233,6 +238,7 @@ jobs:
       - name: Break each guard, build the image, play the attacks
         env:
           MUTATION_RUN: qa/security/run.ts
+          MUTATION_PART: ${{ matrix.part }}
         run: node qa/mutate-image.mjs qa/mutations/attacks.json
 
   # The journeys of the platform in the three engines people use: Chromium, Firefox and WebKit (Safari's), each in a job of its

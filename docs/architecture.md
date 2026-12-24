@@ -1743,7 +1743,7 @@ start from the same three things, so that what one finds the others can replay.
   address, the export's cache header, the logo's policy replaced by the pages', an unreadable `callbackUrl`, a log that
   shouted): see the CHANGELOG. **The attacks are mutation-checked on the image** (`qa/mutations/attacks.json`,
   `qa/mutate-image.mjs`: a guard is broken in a throwaway worktree, an image is built, the attacks must fail): one image build per
-  mutation, so it runs in the `mutations` job of `qa.yml` (label `qa-mutations` on a pull request, or by hand), not on a computer. Like
+  mutation, so it runs in the `mutations` job of `qa.yml` (label `qa-mutations` on a pull request, or by hand; three machines, `MUTATION_PART`: ten minutes each, the list went over three hours on one), not on a computer. Like
   the other heavy tools (ZAP's active scan included), it is a CI job. A guard that two layers hold (the logo's `nosniff` is written by
   its route **and** by the headers of every address) cannot be broken from one layer: that mutation survives, and is replaced by
   one on the layer whose loss the image shows, the other being held by the unit tests of the route.
