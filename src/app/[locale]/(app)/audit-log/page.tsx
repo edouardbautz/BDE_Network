@@ -30,8 +30,9 @@ export default async function AuditLogPage({ params }: { params: Promise<{ local
     redirect({ href: '/dashboard', locale });
   }
 
-  const [t, templates, entries] = await Promise.all([
+  const [t, tSettings, templates, entries] = await Promise.all([
     getTranslations('auditLog'),
+    getTranslations('settings'),
     getTranslations('templates'),
     prisma.auditLog.findMany({ orderBy: { createdAt: 'desc' }, take: 100 }),
   ]);
@@ -53,7 +54,7 @@ export default async function AuditLogPage({ params }: { params: Promise<{ local
 
   return (
     <>
-      <PageHeader title={t('title')} />
+      <PageHeader title={t('title')} back={{ href: '/settings', label: tSettings('title') }} />
       <p className="text-body text-muted-foreground -mt-2 mb-4 max-w-[68ch] sm:-mt-3 sm:mb-5">
         {t('subtitle')}
       </p>

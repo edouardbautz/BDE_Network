@@ -738,7 +738,9 @@ describe('the staff room', () => {
 describe('"back up now"', () => {
   it('makes the backup in the name of the owner, then answers the page to load with what came of it', async () => {
     mocks.backupNow.mockResolvedValue('made');
-    expect(await actions.runBackupNow()).toEqual({ href: '/fr/settings?backup=made' });
+    expect(await actions.runBackupNow()).toEqual({
+      href: '/fr/settings?section=backups&backup=made',
+    });
     expect(mocks.backupNow).toHaveBeenCalledWith({ login: 'alice', id: 'u-alice' });
   });
 
@@ -746,7 +748,9 @@ describe('"back up now"', () => {
     'answers why when it did not work (%s)',
     async (outcome) => {
       mocks.backupNow.mockResolvedValue(outcome);
-      expect(await actions.runBackupNow()).toEqual({ href: `/fr/settings?backup=${outcome}` });
+      expect(await actions.runBackupNow()).toEqual({
+        href: `/fr/settings?section=backups&backup=${outcome}`,
+      });
     },
   );
 });

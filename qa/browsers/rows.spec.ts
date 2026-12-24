@@ -9,10 +9,17 @@ import { atRest } from './rest';
  * two buttons side by side, each one 44 px high at least, with nothing that scrolls sideways.
  */
 
+type Box = { x: number; y: number; width: number; height: number };
+
+/** To the hundredth of a pixel: Firefox gives 43.99994 for a height of 44, depending on where in the page the control stands. */
+const measured = ({ x, y, width, height }: Box): Box => {
+  const round = (value: number) => Math.round(value * 100) / 100;
+  return { x: round(x), y: round(y), width: round(width), height: round(height) };
+};
 const box = async (locator: Locator) => {
   const found = await locator.boundingBox();
   if (!found) throw new Error('not drawn');
-  return found;
+  return measured(found);
 };
 const middle = (found: { y: number; height: number }) => found.y + found.height / 2;
 
@@ -154,7 +161,6 @@ test.describe('the actions of a role', () => {
     }
     return found;
   };
-  type Box = { x: number; y: number; width: number; height: number };
 
   test('are in fixed columns on a computer, whatever the role lacks', async ({ as }) => {
     const page = await as('owner');

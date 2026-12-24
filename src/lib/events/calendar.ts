@@ -124,3 +124,44 @@ export function groupByLocalDay(
 
   return groups;
 }
+
+/** The Monday of the week of a day. */
+export function startOfWeek(day: LocalDate): LocalDate {
+  const monday = new Date(Date.UTC(day.year, day.month - 1, day.day - weekdayIndex(day)));
+  return {
+    year: monday.getUTCFullYear(),
+    month: monday.getUTCMonth() + 1,
+    day: monday.getUTCDate(),
+  };
+}
+
+export interface Week<T> {
+  monday: LocalDate;
+  /** How many weeks from the one of today: 0 this week, 1 the next one. */
+  distance: number;
+  occurrences: T[];
+}
+
+/** Occurrences by the week they start in, in chronological order. What started before today and is still going on belongs to this week. */
+export function groupByWeek<T extends { start: Date }>(
+  occurrences: readonly T[],
+  todayDate: LocalDate,
+  timeZone: string,
+): Week<T>[] {
+  const DAY = 86_400_000;
+  const at = (day: LocalDate) => Date.UTC(day.year, day.month - 1, day.day);
+  const current = startOfWeek(todayDate);
+  const weeks = new Map<number, Week<T>>();
+  for (const occurrence of [...occurrences].sort((a, b) => a.start.getTime() - b.start.getTime())) {
+    const own = startOfWeek(today(occurrence.start, timeZone));
+    const distance = Math.max(0, Math.round((at(own) - at(current)) / (7 * DAY)));
+    const week = weeks.get(distance) ?? {
+      monday: distance === 0 ? current : own,
+      distance,
+      occurrences: [],
+    };
+    week.occurrences.push(occurrence);
+    weeks.set(distance, week);
+  }
+  return [...weeks.values()];
+}

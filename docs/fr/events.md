@@ -9,8 +9,8 @@ public où les étudiants s'inscrivent : la plateforme n'a donc ni inscriptions,
 
 ## Activer les événements
 
-Les événements sont activés par défaut à l'installation. Pour les activer ou les désactiver ensuite : **Paramètres**, section
-**Fonctionnalités**. Pour régler les catégories et l'heure du rappel : section **Événements**
+Les événements sont activés par défaut à l'installation. Pour les activer ou les désactiver ensuite : **Réglages**, ligne
+**Fonctionnalités et versions**. Pour régler les catégories et l'heure du rappel : ligne **Événements**
 ([détails](configuration.md#les-événements)).
 
 Tant qu'ils sont désactivés, ils n'existent pas : aucune page, aucun lien dans le menu, aucun bloc à l'accueil, aucun rappel.
@@ -56,7 +56,7 @@ refusé s'ils en tapent l'adresse.
 
 - **Titre, début, fin, lieu, description** : les heures sont saisies et affichées dans le fuseau du BDE, quel que
   soit celui de votre navigateur.
-- **Catégorie** : une de celles que le BDE a définies dans Paramètres.
+- **Catégorie** : une de celles que le BDE a définies dans Réglages.
 - **Membres en charge** : un ou plusieurs membres, **facultatif**. Ce sont eux qui reçoivent le rappel de la veille
   par e-mail. Sans personne en charge, le rappel part aux **propriétaires et aux membres dont le rôle permet de
   valider les événements** : il n'est jamais envoyé à personne.
@@ -120,7 +120,7 @@ s'exécute jamais.
 
 ### Les champs de l'intra
 
-Quand la plateforme **publie les événements sur l'intra** (un propriétaire l'active dans Paramètres, section Événements, voir
+Quand la plateforme **publie les événements sur l'intra** (un propriétaire l'active dans Réglages, ligne Événements, voir
 [Configuration](configuration.md#les-événements)), le formulaire a un second bloc, **Informations pour l'intra 42** : ce que le staff de l'école
 copie dans le formulaire d'événement de l'intra, sous les mêmes noms. Les sept champs sont obligatoires :
 
@@ -170,7 +170,7 @@ Un événement passe par trois statuts :
 
 ### Valider
 
-- L'entrée **À valider** du menu (réservée à ceux qui valident) indique combien de propositions attendent. La page les
+- L'onglet **À valider** de la page Événements (réservé à ceux qui valident) indique combien de propositions attendent. La page les
   liste, les plus anciennes d'abord, chacune avec **Valider** et **Refuser**.
 - **Valider** publie l'événement, comme le ferait une confirmation : les membres sont prévenus **une seule fois**, dans une annonce
   qui dit qui l'a proposé et qui l'a validé. L'auteur est prévenu personnellement par e-mail (si `eventApproved` est activée), et
@@ -219,7 +219,7 @@ n'importe quel membre, approuvé par le BDE, avec un rôle qui détient le droit
 
 ### Ce que fait le staff
 
-L'entrée **À publier sur l'intra** du menu compte ce qui attend (une première publication, ou une mise à jour). La liste montre
+La page **À publier sur l'intra** (une entrée du menu pour le staff, un onglet d'Événements pour les autres) compte ce qui attend (une première publication, ou une mise à jour). La liste montre
 d'abord ce qui attend, le plus ancien en premier, puis ce qui a reçu une réponse. La page d'une demande donne l'événement
 **dans un ordre fixe**, chaque champ avec un bouton **Copier** : le login de l'organisateur, le nom, à qui il
 est ouvert, la date de début, l'heure de début, la date de fin, l'heure de fin, la description (telle que tapée, en Markdown),
@@ -406,7 +406,7 @@ la série.
 - **Un événement** : le bouton **Ajouter à mon agenda** de sa page télécharge un fichier `.ics`, lisible par tous les
   calendriers. Pour une série : la date affichée, ou toute la série. Une date modifiée ou déplacée reste la même
   entrée, mise à jour ; une date annulée, ou repassée en brouillon pour le lien du BDE, disparaît.
-- **La synchronisation automatique** : menu de votre nom → **Mon profil** → **Voir les événements dans mon agenda**. Copiez
+- **La synchronisation automatique** : **Dans mon agenda**, au-dessus du calendrier, ou menu de votre nom → **Mon profil** → **Voir les événements dans mon agenda**. Copiez
   le lien personnel et ajoutez-le à Google Agenda, Outlook ou Apple Calendar (voir
   [pas à pas](#ajouter-un-lien-à-son-agenda-pas-à-pas)). Les changements apparaissent ensuite tout seuls, au rythme
   de rafraîchissement de votre application d'agenda.
@@ -499,7 +499,7 @@ calendrier avec abonnement**, puis collez le lien.
 
 Les canaux (e-mail, Discord, Slack : aucun, un ou plusieurs pour chaque notification) et leurs réglages se choisissent
 sur la page **Notifications**, avec un message de test pour chaque canal. Pour que les messages contiennent un lien vers l'événement,
-renseignez l'adresse de la plateforme (section **Adresse de la plateforme**) : sans elle, les messages partent sans lien.
+renseignez l'adresse de la plateforme (**Réglages**, ligne **Adresse et connexion avec 42**) : sans elle, les messages partent sans lien.
 
 | Notification                        | Quand                                                                                                                                                         | Qui la reçoit                                                                                 |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |

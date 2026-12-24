@@ -66,16 +66,10 @@ test.describe('a member', () => {
     await page.getByRole('button', { name: 'Today' }).click();
     await expect(heading).toHaveText(current);
 
-    await page
-      .getByRole('navigation', { name: 'View' })
-      .getByRole('link', { name: 'List' })
-      .click();
+    await page.getByRole('link', { name: 'See the list' }).click();
     await expect(page).toHaveURL(/view=list/);
     await expect(heading).toHaveCount(0);
-    await page
-      .getByRole('navigation', { name: 'View' })
-      .getByRole('link', { name: 'Calendar' })
-      .click();
+    await page.getByRole('link', { name: 'See the month' }).click();
     await expect(page).toHaveURL(/view=calendar/);
     await expect(heading).toHaveText(current);
   });
@@ -84,10 +78,15 @@ test.describe('a member', () => {
     const page = await as('member');
     await page.goto('/en/events?view=list');
     const category = page.getByRole('combobox', { name: 'Category' });
+    // folded until somebody asks for them, and open once one is on: nobody wonders where the events went
+    await expect(category).toBeHidden();
+    await page.locator('summary').filter({ hasText: 'Filter' }).click();
     await category.selectOption({ label: 'Sport' });
     await page.getByRole('button', { name: 'Filter' }).click();
     await expect(page).toHaveURL(/category=/);
-    await expect(page.getByRole('combobox', { name: 'Category' })).toHaveValue(/.+/);
+    await expect(category).toBeVisible();
+    await expect(category).toHaveValue(/.+/);
+    await expect(page.locator('summary').filter({ hasText: '1 filter' })).toBeVisible();
     for (const label of await page
       .getByRole('main')
       .getByRole('list')
@@ -187,19 +186,16 @@ test.describe('a member', () => {
     await expect(tabs.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
     await tabs.getByRole('link', { name: 'Events' }).click();
     await expect(page).toHaveURL(/\/en\/events/);
-    // the rest of the platform, and the account, are one tap away: behind "More"
-    await tabs.getByRole('button', { name: 'More' }).click();
-    const sheet = page.getByRole('dialog');
-    await expect(sheet.getByRole('link', { name: 'My profile' })).toBeVisible();
-    await expect(sheet.getByRole('radio', { name: 'Dark' })).toBeVisible();
+    // nothing is hidden behind a button of the bar, and the account is the picture at the top of the page
+    await expect(tabs.getByRole('button')).toHaveCount(0);
+    await page.getByRole('button', { name: /QA member/ }).click();
+    await expect(page.getByRole('menuitem', { name: 'My profile' })).toBeVisible();
+    await expect(page.getByRole('menuitemradio', { name: 'Dark' })).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(sheet).toBeHidden();
+    await expect(page.getByRole('menuitem', { name: 'My profile' })).toBeHidden();
     // With no choice made, a phone starts on the list; the calendar is one tap away and shows the day under the grid.
     await expect(page.getByRole('main').getByRole('link', { name: /.+/ }).first()).toBeVisible();
-    await page
-      .getByRole('navigation', { name: 'View' })
-      .getByRole('link', { name: 'Calendar' })
-      .click();
+    await page.getByRole('link', { name: 'See the month' }).click();
     await expect(page).toHaveURL(/view=calendar/);
     await expect(page.locator('h2[aria-live]')).toBeVisible();
     await expect(page.locator('#selected-day-heading')).toBeVisible();

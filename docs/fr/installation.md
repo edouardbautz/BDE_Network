@@ -19,7 +19,7 @@ Pour un essai sur votre ordinateur, comptez dix minutes. Pour un vrai serveur, s
   [plus bas](#créer-lapplication-sur-lintra-42)).
 - Les **logins 42** des propriétaires : les personnes qui auront tous les droits.
 - Facultatif : l'adresse d'un **webhook** Discord ou Slack, ou les réglages d'un serveur e-mail (SMTP), pour les
-  [notifications](notifications.md). Tout cela peut aussi se régler plus tard, dans **Paramètres**.
+  [notifications](notifications.md). Tout cela peut aussi se régler plus tard, dans **Réglages**.
 
 ## 1. Installer Docker et Git
 
@@ -130,7 +130,7 @@ détail du formulaire.
 
 > **Le secret peut expirer ou être régénéré.** Le jour où 42 le refuse, plus personne ne peut se connecter. Un
 > propriétaire connecté voit alors un bandeau d'alerte. Créez un nouveau secret sur la page de l'application, et
-> collez-le dans **Paramètres**, section Application 42.
+> collez-le dans **Réglages**, ligne Adresse et connexion avec 42.
 
 ## 5. Finir
 
@@ -171,10 +171,10 @@ Une fois l'installation terminée, **la page d'installation disparaît pour touj
 
 Connectez-vous avec 42. Comme votre login est dans la liste des propriétaires, vous avez tous les droits.
 
-1. **Paramètres** (le menu, propriétaires seulement) : tout ce que l'installateur a demandé se modifie ici,
-   section par section, et s'applique tout de suite. Voir [Configuration](configuration.md).
+1. **Réglages** (le menu, propriétaires seulement) : tout ce que l'installateur a demandé se modifie ici,
+   ligne par ligne, et s'applique tout de suite. Voir [Configuration](configuration.md).
 
-   ![La page Paramètres](../images/fr/settings.webp)
+   ![La page Réglages](../images/fr/settings.webp)
 
 2. **Rôles** : deux rôles existent, _Admin_ et _Membre_. Créez les vôtres (Président, Trésorier…) en cochant ce que
    chacun peut faire. Voir [Rôles et droits](roles.md).
@@ -203,7 +203,7 @@ avec un nouveau code.
 
 Une plateforme installée avec `.env` et `bde.config.yml` (avant l'installateur) n'a rien à refaire. Au premier
 démarrage après la mise à jour, ces deux fichiers sont **copiés dans la base de données**, secrets chiffrés, et la
-page **Paramètres** devient utilisable. Voir [Mettre à jour](upgrading.md).
+page **Réglages** devient utilisable. Voir [Mettre à jour](upgrading.md).
 
 ## Un problème ?
 

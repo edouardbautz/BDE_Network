@@ -38,6 +38,7 @@ vi.mock('next-intl', () => ({
   useLocale: () => 'fr',
 }));
 vi.mock('@/i18n/navigation', () => ({
+  usePathname: () => '/',
   redirect: vi.fn((options: { href: string }) => {
     throw new RedirectSignal(options.href);
   }),

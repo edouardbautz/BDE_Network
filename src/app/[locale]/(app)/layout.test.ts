@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Session } from 'next-auth';
+import type { NavTab } from '@/components/layout/app-shell';
 import { sessionFor, type AccountKind } from '@/test/session-fixtures';
 
 /**
@@ -33,6 +34,15 @@ vi.mock('next-intl/server', () => ({
 vi.mock('@/lib/events/queries', () => ({
   waitingProposals: vi.fn(async () => ({ count: 0, oldest: null })),
 }));
+// The events are turned on here, whatever the configuration file of the folder says.
+vi.mock('@/config', async (importOriginal) => {
+  const { getConfig, ...rest } = await importOriginal<typeof import('@/config')>();
+  return {
+    ...rest,
+    getConfig: () => ({ ...getConfig(), modules: { enabled: ['events'] } }),
+  };
+});
+vi.mock('@/lib/home/queries', () => ({ listAccessRequests: vi.fn(async () => []) }));
 // The platform of these tests does not publish on the intra, unless a test says so.
 vi.mock('@/lib/events/intra-queries', () => ({ countIntraToDo: vi.fn(async () => 0) }));
 vi.mock('@/lib/events/access', async (importOriginal) => ({
@@ -44,6 +54,7 @@ const { auth } = await import('@/lib/auth');
 const { redirect } = await import('@/i18n/navigation');
 const { isDatabaseReachable } = await import('@/lib/health');
 const { waitingProposals } = await import('@/lib/events/queries');
+const { listAccessRequests } = await import('@/lib/home/queries');
 const { countIntraToDo } = await import('@/lib/events/intra-queries');
 const { getIntraAccess } = await import('@/lib/events/access');
 const { default: AppLayout } = await import('./layout');
@@ -119,13 +130,44 @@ describe('(app) layout — the menu entry of the settings', () => {
   });
 });
 
-describe('(app) layout — the entry that counts the proposals to validate', () => {
-  const entry = async () => {
-    const shell = (await callLayout()) as {
-      props: { navItems: { id: string; badge?: number; badgeLabel?: string }[] };
-    };
-    return shell.props.navItems.find((item) => item.id === 'eventsReview');
+type Item = NavTab & { id: string; tabs?: NavTab[] };
+/** What the menu offers at an address: an entry, or the tab of one. */
+const offered = async (href: string) => {
+  const shell = (await callLayout()) as { props: { navItems: Item[] } };
+  return shell.props.navItems
+    .flatMap<NavTab>((item) => item.tabs ?? [item])
+    .find((page) => page.href === href);
+};
+
+describe('(app) layout — the counter of the people asking for access', () => {
+  it('is for whoever answers them', async () => {
+    vi.mocked(listAccessRequests).mockResolvedValue([{}, {}] as never);
+    mockAuth.mockResolvedValue(memberWith(['members.manage']));
+    expect(await offered('/members')).toMatchObject({ badge: 2, badgeLabel: 'membersCount:2' });
+  });
+
+  it('is not read for the others', async () => {
+    mockAuth.mockResolvedValue(memberWith(['events.view', 'roles.manage']));
+    expect(await offered('/members')).toBeUndefined();
+    expect(listAccessRequests).not.toHaveBeenCalled();
+  });
+});
+
+describe('(app) layout — the round button of a phone', () => {
+  const action = async (permissions: string[]) => {
+    mockAuth.mockResolvedValue(memberWith(permissions));
+    return ((await callLayout()) as { props: { createAction: unknown } }).props.createAction;
   };
+
+  it('opens the form of an event for whoever can create one, and is not there for the others', async () => {
+    expect(await action(['events.propose'])).toMatchObject({ href: '/events/new' });
+    expect(await action(['events.validate'])).toMatchObject({ href: '/events/new' });
+    expect(await action(['events.view'])).toBeNull();
+  });
+});
+
+describe('(app) layout — the entry that counts the proposals to validate', () => {
+  const entry = () => offered('/events/review');
 
   it('is offered to somebody who can validate events, with how many wait', async () => {
     vi.mocked(waitingProposals).mockResolvedValue({ count: 3, oldest: null });
@@ -158,12 +200,7 @@ describe('(app) layout — the entry that counts the proposals to validate', () 
 });
 
 describe('(app) layout — the entry that counts what the staff has to publish on the intra', () => {
-  const entry = async () => {
-    const shell = (await callLayout()) as {
-      props: { navItems: { id: string; badge?: number; badgeLabel?: string }[] };
-    };
-    return shell.props.navItems.find((item) => item.id === 'eventsIntra');
-  };
+  const entry = () => offered('/events/intra');
   const access = (canPublish: boolean) =>
     ({ canPublish, canRequest: false }) as Awaited<ReturnType<typeof getIntraAccess>>;
 

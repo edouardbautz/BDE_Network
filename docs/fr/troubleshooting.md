@@ -50,7 +50,7 @@ campus se tapent alors à la main, et les identifiants ne sont pas testés.
 ### « Connexion avec 42 momentanément impossible » sur la page de connexion
 
 42 refuse l'UID ou la clé secrète de l'application du BDE : la clé a expiré ou a été régénérée. Un propriétaire
-encore connecté voit un bandeau d'alerte et met la clé à jour dans **Paramètres**, section Application 42. La clé
+encore connecté voit un bandeau d'alerte et met la clé à jour dans **Réglages**, ligne Adresse et connexion avec 42. La clé
 actuelle est sur <https://profile.intra.42.fr/oauth/applications>.
 
 Si plus personne n'est connecté, la personne qui gère le serveur peut remettre la clé sans être connectée :
@@ -80,8 +80,8 @@ l'application 42 a déclarée, ou vous n'êtes pas sur cette adresse. Vérifiez 
    connexion par adresse : commencer la connexion sur une adresse et revenir sur une autre ne peut pas marcher.
 2. **L'URL de redirection de l'application 42** est exactement l'adresse enregistrée suivie de
    `/api/auth/callback/42-school`, par exemple `http://localhost:3000/api/auth/callback/42-school`. Elle se règle sur
-   <https://profile.intra.42.fr/oauth/applications>. Un propriétaire lit l'adresse enregistrée dans **Paramètres**,
-   section Adresse de la plateforme.
+   <https://profile.intra.42.fr/oauth/applications>. Un propriétaire lit l'adresse enregistrée dans **Réglages**,
+   ligne Adresse et connexion avec 42.
 3. **L'adresse enregistrée est la bonne.** Si elle est fausse et que plus personne ne peut se connecter pour la
    corriger, la personne qui gère le serveur la remet sans être connectée :
 
@@ -95,7 +95,7 @@ l'application 42 a déclarée, ou vous n'êtes pas sur cette adresse. Vérifiez 
 
    2. Lancez `docker compose up -d`. Le journal confirme : _« Adresse du site : ancienne → nouvelle »_.
    3. **Retirez ensuite ces deux lignes** de `.env` et relancez `docker compose up -d`. Sinon la valeur de `.env`
-      est reprise à chaque démarrage et écrase ce que vous changez dans Paramètres.
+      est reprise à chaque démarrage et écrase ce que vous changez dans Réglages.
 
    L'adresse est vérifiée comme dans l'installateur : `0.0.0.0` est refusée, et `127.0.0.1` est écrite `localhost`.
 
@@ -106,7 +106,7 @@ un `www.` en trop, un port oublié, une barre finale.
 ### « Connexion refusée » après avoir autorisé sur l'intra
 
 - _« Votre campus 42 (…) n'est pas autorisé »_ : le campus de la personne n'est pas dans la liste des campus
-  autorisés. Un propriétaire l'ajoute dans **Paramètres**, section Campus (une liste vide autorise tous les
+  autorisés. Un propriétaire l'ajoute dans **Réglages**, ligne Campus acceptés (une liste vide autorise tous les
   campus). Le nom s'écrit comme sur l'intra (`Nice`, `Paris`…) ; la casse n'a pas d'importance.
 - _« Votre profil 42 est incomplet »_ : le compte 42 n'a pas de login, d'e-mail ou de campus visible. Cela se règle
   sur l'intra, pas ici.
@@ -114,7 +114,7 @@ un `www.` en trop, un port oublié, une barre finale.
 ### Je me connecte mais je suis « en attente » alors que je devrais être propriétaire
 
 Votre login n'est pas dans la liste des propriétaires (une faute de frappe à l'installation ?). Un autre
-propriétaire l'ajoute dans **Paramètres**, section Propriétaires. S'il n'y en a aucun, voir
+propriétaire l'ajoute dans **Réglages**, ligne Propriétaires. S'il n'y en a aucun, voir
 [Configuration](configuration.md#remplacer-les-réglages-par-les-fichiers).
 
 ### Les photos de profil ne s'affichent pas, seulement les initiales
@@ -177,7 +177,7 @@ corriger » et son journal nomme le cas et le chemin vérifié. Si un **dossier*
 ## Les événements et les agendas
 
 - **« La configuration est invalide … events »** : une installation par fichiers a activé le module sans section
-  `events` ou sans catégorie. Dans une installation normale, les catégories se règlent dans **Paramètres**.
+  `events` ou sans catégorie. Dans une installation normale, les catégories se règlent dans **Réglages**.
 - **Un rappel n'est pas parti.** Vérifiez qu'un canal est choisi pour le rappel (page **Notifications**), que le serveur tournait à partir de
   l'heure du rappel, et que les membres en charge existent (pour l'e-mail). Cherchez `[events]` dans les journaux.
 - **Le lien d'agenda ne se met pas à jour.** C'est le rythme de rafraîchissement de votre application d'agenda :

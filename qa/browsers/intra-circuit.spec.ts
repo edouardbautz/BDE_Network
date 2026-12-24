@@ -20,7 +20,7 @@ const EVENT_PAGE = /\/en\/events\/(?!new)[^/?]+$/;
 const saveBar = (page: Page) => page.getByRole('region', { name: 'Unsaved changes' });
 
 async function setPublication(page: Page, on: boolean) {
-  await page.goto('/en/settings');
+  await page.goto('/en/settings?section=events');
   const toggle = page.getByRole('switch', { name: 'Publish events on the 42 intra' });
   await expect(toggle).toBeVisible();
   await atRest(page);

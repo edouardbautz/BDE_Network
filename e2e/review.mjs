@@ -299,13 +299,13 @@ async function round(lang) {
     if (!listed.includes(title) || !listed.includes('Dave Pôle')) {
       fail(`[${label}] the proposal and its author are not in the list to validate`);
     }
-    const highlighted = await alice.page.$$eval('nav a[aria-current="page"]', (els) =>
+    const highlighted = await alice.page.$$eval('main nav a[aria-current="page"]', (els) =>
       els.map((el) => el.getAttribute('href')),
     );
     if (highlighted.length !== 1 || !highlighted[0].endsWith('/events/review')) {
-      fail(`[${label}] the menu highlights ${JSON.stringify(highlighted)} on the list to validate`);
+      fail(`[${label}] the tabs highlight ${JSON.stringify(highlighted)} on the list to validate`);
     }
-    step('the validator sees the proposal counted in the menu, and in the list to validate');
+    step('the validator sees the proposal counted on the tab, and in the list to validate');
 
     // ---- validating it ---------------------------------------------------------------------------------------------
     await (await alice.find(words.approve, '#main-content')).click();

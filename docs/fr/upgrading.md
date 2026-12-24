@@ -11,12 +11,12 @@ Ce guide a été essayé pour de vrai, en passant d'une plateforme de la **versi
 `bde.config.yml`) à la version suivante, avec des membres, des rôles et des événements, puis en revenant en arrière.
 
 Les propriétaires sont prévenus quand une nouvelle version est publiée, par un bandeau à l'accueil et sur la
-page Paramètres, avec les deux commandes (voir [Nouvelles versions](configuration.md#nouvelles-versions)).
+page Réglages, avec les deux commandes (voir [Nouvelles versions](configuration.md#nouvelles-versions)).
 
 ## Avant de commencer
 
 1. **Lisez le [CHANGELOG](../../CHANGELOG.md)** : il dit ce qui change et ce qu'il faut savoir.
-2. **Notez la version actuelle**, pour pouvoir y revenir (elle est aussi en haut de la page **Paramètres**) :
+2. **Notez la version actuelle**, pour pouvoir y revenir (elle est aussi en bas de la page **Réglages**) :
 
    ```text
    git describe --tags --always
@@ -75,7 +75,7 @@ applied` (ou `No pending migrations to apply`), puis `Ready`.
 3. **Le site répond** : `curl http://127.0.0.1:3000/api/health` affiche `{"status":"ok"}` (changez le port si vous
    avez réglé `APP_PORT`).
 4. **Tout est là** : ouvrez la plateforme, connectez-vous, regardez les membres, les rôles et les événements.
-5. **Les réglages se lisent** : en tant que propriétaire, **Paramètres** doit dire « Plateforme installée le… ».
+5. **Les réglages se lisent** : en tant que propriétaire, **Réglages** doit dire « Plateforme installée le… ».
 
 Si la page affiche une erreur 503 au lieu de la plateforme, elle dit ce qui ne va pas : voir
 [Problèmes fréquents](troubleshooting.md#le-site-affiche-une-page-derreur-au-lieu-de-la-plateforme).
@@ -92,10 +92,10 @@ après la mise à jour :
   « Les réglages de bde.config.yml et de .env ont été copiés dans la base de données ») ;
 - le volume Docker `secrets` est créé : il reprend le mot de passe de la base et la clé de session de votre
   `.env`, donc **les sessions restent valables** et la base reste accessible ;
-- la page **Paramètres** devient utilisable.
+- la page **Réglages** devient utilisable.
 
 À partir de là, **la base fait foi** : modifier `.env` ou `bde.config.yml` ne change plus rien. Gardez-en une copie
-jusqu'à avoir vérifié que tout marche, puis changez les réglages dans **Paramètres**.
+jusqu'à avoir vérifié que tout marche, puis changez les réglages dans **Réglages**.
 
 **Construisez l'image une fois, sur place.** L'image publiée contient le modèle, pas votre `bde.config.yml` : votre
 fichier n'entre dans une image que quand elle est construite depuis votre dossier. Pour le premier démarrage après la
@@ -111,7 +111,7 @@ enregistré ». Rien n'est perdu, lancez la commande ci-dessus. Quand le journal
 vous mettez à jour comme tout le monde : `git pull`, puis `docker compose up -d`.
 
 Si les fichiers étaient incomplets (par exemple le login `votre-login-42` encore dans les propriétaires), la
-plateforme continue de lire les fichiers et la page Paramètres reste en lecture seule. Corrigez les fichiers, puis
+plateforme continue de lire les fichiers et la page Réglages reste en lecture seule. Corrigez les fichiers, puis
 relancez la même commande. Voir [Configuration](configuration.md#où-sont-les-réglages).
 
 ## Si la mise à jour elle-même échoue

@@ -45,6 +45,9 @@ async function stretchTheDataset(db: Client) {
 const SCREENS: Array<{ name: string; path: string; as: 'owner' | 'member' }> = [
   { name: 'the dashboard', path: '/en/dashboard', as: 'owner' },
   { name: 'the settings', path: '/en/settings', as: 'owner' },
+  { name: 'the identity of the BDE', path: '/en/settings?section=identity', as: 'owner' },
+  { name: 'the owners', path: '/en/settings?section=owners', as: 'owner' },
+  { name: 'the categories', path: '/en/settings?section=events', as: 'owner' },
   { name: 'the profile', path: '/en/profile', as: 'owner' },
   { name: 'the members', path: '/en/members', as: 'owner' },
   { name: 'the roles', path: '/en/roles', as: 'owner' },

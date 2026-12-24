@@ -326,8 +326,10 @@ describe('MonthCalendar, adding an event on a day', () => {
   });
 });
 
+const TODAY = { year: 2026, month: 10, day: 10 };
+
 describe('EventList', () => {
-  it('groups occurrences under day headings in chronological order', async () => {
+  it('groups what is coming by week, in chronological order', async () => {
     const html = await renderToHtml(
       <EventList
         occurrences={[
@@ -344,9 +346,14 @@ describe('EventList', () => {
         ]}
         categories={categories}
         timeZone={PARIS}
+        today={TODAY}
       />,
     );
     expect(html.indexOf('samedi 10 octobre')).toBeLessThan(html.indexOf('lundi 12 octobre'));
+    // the 10th is the Saturday of this week, the 12th the Monday of the next one
+    expect(html).toMatch(
+      /<h2[^>]*>this<\/h2>[\s\S]*Premier[\s\S]*<h2[^>]*>next<\/h2>[\s\S]*Second/,
+    );
     expect(html.indexOf('Premier')).toBeLessThan(html.indexOf('Second'));
     expect(html).toContain('20:00 – 22:00');
   });
@@ -359,6 +366,7 @@ describe('EventList', () => {
         ]}
         categories={categories}
         timeZone={PARIS}
+        today={TODAY}
       />,
     );
     expect(html.match(/>WEI</g)).toHaveLength(1);
@@ -381,6 +389,7 @@ describe('EventList', () => {
         ]}
         categories={categories}
         timeZone={PARIS}
+        today={TODAY}
       />,
     );
     expect(html).toContain('Gymnase');

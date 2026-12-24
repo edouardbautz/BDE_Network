@@ -5,6 +5,7 @@ import {
   dayKey,
   gridRange,
   groupByLocalDay,
+  groupByWeek,
   monthKey,
   parseDayKey,
   parseMonthKey,
@@ -142,5 +143,49 @@ describe('groupByLocalDay', () => {
     );
     expect([...groups.keys()].sort()).toEqual(['2026-10-09', '2026-10-10', '2026-10-11']);
     expect(groups.get('2026-10-10')?.map((o) => o.eventId)).toEqual(['a', 'wei', 'b']);
+  });
+});
+
+describe('groupByWeek', () => {
+  const TODAY = { year: 2026, month: 12, day: 24 }; // a Thursday
+  const at = (id: string, start: string) => occurrence(id, start, start);
+  const weeks = (...occurrences: OccurrenceView[]) =>
+    groupByWeek(occurrences, TODAY, PARIS).map((week) => [
+      week.distance,
+      dayKey(week.monday),
+      week.occurrences.map((one) => one.key).join(' '),
+    ]);
+
+  it('is a week from Monday to Sunday, in order, over the end of a year', () => {
+    expect(
+      weeks(
+        at('january', '2027-01-04T10:00:00Z'),
+        at('sunday', '2026-12-27T10:00:00Z'),
+        at('monday', '2026-12-28T10:00:00Z'),
+        at('today', '2026-12-24T10:00:00Z'),
+      ),
+    ).toEqual([
+      [0, '2026-12-21', 'today sunday'],
+      [1, '2026-12-28', 'monday'],
+      [2, '2027-01-04', 'january'],
+    ]);
+  });
+
+  it('follows the clock of the BDE, not UTC', () => {
+    // 23:30 UTC on Sunday is 00:30 on Monday in Paris
+    expect(weeks(at('late', '2026-12-27T23:30:00Z'))).toEqual([[1, '2026-12-28', 'late']]);
+  });
+
+  it('keeps with this week what began before it and is still going on', () => {
+    expect(weeks(at('camp', '2026-12-18T10:00:00Z'))).toEqual([[0, '2026-12-21', 'camp']]);
+  });
+
+  it('counts weeks across a change of clock', () => {
+    const [week] = groupByWeek(
+      [at('after', '2026-10-26T08:00:00Z')],
+      { year: 2026, month: 10, day: 19 },
+      PARIS,
+    );
+    expect(week?.distance).toBe(1);
   });
 });

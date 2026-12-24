@@ -18,7 +18,7 @@ import type { Step } from '@/lib/home/steps';
 import { cn } from '@/lib/utils';
 
 const LOOK: Record<Step['id'], { icon: LucideIcon; href: string }> = {
-  identity: { icon: Palette, href: '/settings' },
+  identity: { icon: Palette, href: '/settings?section=identity' },
   role: { icon: ShieldPlus, href: '/roles/new' },
   member: { icon: UserCheck, href: '/members' },
   channel: { icon: MessagesSquare, href: '/notifications' },

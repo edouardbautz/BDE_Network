@@ -228,7 +228,7 @@ for (const size of SIZES) {
 
     test('"To publish on the intra": title, the whole row and "View details"', async ({ as }) => {
       const owner = await as('owner');
-      await owner.goto('/en/settings');
+      await owner.goto('/en/settings?section=events');
       const toggle = owner.getByRole('switch', { name: 'Publish events on the 42 intra' });
       await expect(toggle).toBeVisible();
       await atRest(owner);
@@ -247,7 +247,7 @@ for (const size of SIZES) {
         await checkRows(page, '/en/events/intra', { details: true, actions: [] });
       } finally {
         if (!wasOn) {
-          await owner.goto('/en/settings');
+          await owner.goto('/en/settings?section=events');
           const back = owner.getByRole('switch', { name: 'Publish events on the 42 intra' });
           await expect(back).toBeVisible();
           await atRest(owner);

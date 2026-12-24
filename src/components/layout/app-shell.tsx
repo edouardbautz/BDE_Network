@@ -1,55 +1,34 @@
 'use client';
 
-import type { ComponentProps, ReactNode } from 'react';
-import { useState } from 'react';
-import {
-  Bell,
-  CalendarDays,
-  ClipboardCheck,
-  Ellipsis,
-  House,
-  Plus,
-  ScrollText,
-  Send,
-  Settings,
-  ShieldCheck,
-  Users,
-} from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Bell, CalendarDays, House, Plus, Send, Settings, ShieldCheck, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Link, usePathname } from '@/i18n/navigation';
 import { initialsOf } from '@/lib/initials';
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui/sheet';
+import { Counter } from './counter';
 import { ShellContext } from './shell-context';
 
-export interface NavItem {
-  id:
-    | 'dashboard'
-    | 'events'
-    | 'eventsReview'
-    | 'eventsIntra'
-    | 'members'
-    | 'roles'
-    | 'notifications'
-    | 'auditLog'
-    | 'settings';
+/** A page of a section, shown as a tab under its title. */
+export interface NavTab {
   href: string;
-  /** The full name of the page. */
   label: string;
-  /** What the rail and the tab bar print under the icon: one short word. */
-  shortLabel: string;
-  /** A counter shown on the entry (the proposals waiting for a validator); nothing when 0 or absent. */
+  /** How many things wait there; nothing when 0 or absent. */
   badge?: number;
   /** What a screen reader says for the counter ("3 proposals to validate"), since the number alone is not enough. */
   badgeLabel?: string;
 }
 
-/** What the Create button of the tab bar offers: a thing a person can start from anywhere. */
+export interface NavItem extends NavTab {
+  id: 'dashboard' | 'events' | 'eventsIntra' | 'members' | 'roles' | 'notifications' | 'settings';
+  /** What the rail and the tab bar print under the icon: one short word (`label` is the full name of the page). */
+  shortLabel: string;
+  /** The pages of the section, when it has several. */
+  tabs?: NavTab[];
+  /** Pages of another address that belong to the entry (the history is a line of the settings). */
+  also?: readonly string[];
+}
+
+/** What the round button of the tab bar opens: the one thing a person can start from anywhere. */
 export interface CreateAction {
   href: string;
   label: string;
@@ -58,17 +37,12 @@ export interface CreateAction {
 const NAV_ICONS: Record<NavItem['id'], typeof House> = {
   dashboard: House,
   events: CalendarDays,
-  eventsReview: ClipboardCheck,
   eventsIntra: Send,
   members: Users,
   roles: ShieldCheck,
   notifications: Bell,
-  auditLog: ScrollText,
   settings: Settings,
 };
-
-/** The entries the tab bar keeps in view, in this order; everything else is behind "More". */
-const TAB_IDS: readonly NavItem['id'][] = ['dashboard', 'events', 'members'];
 
 interface AppShellProps {
   bdeName: string;
@@ -76,17 +50,13 @@ interface AppShellProps {
   /** The logo is the platform's default mark: the rail shows the initials of the BDE on the accent instead. */
   defaultLogo: boolean;
   navItems: NavItem[];
-  createActions: CreateAction[];
+  /** Null for somebody who can create nothing: no button. */
+  createAction: CreateAction | null;
   /** The account menu: an avatar at the foot of the rail, and (as `userMenuMobile`) in the header of a page on a phone. */
   userMenu: ReactNode;
   userMenuMobile: ReactNode;
-  /** The account part of the "More" sheet (profile, theme, language, sign out). */
-  moreFooter: ReactNode;
   footer: ReactNode;
   navLabel: string;
-  navDescription: string;
-  moreLabel: string;
-  createLabel: string;
   /** The skip link, first stop of the keyboard: "Skip to the content". */
   skipLabel: string;
   children: ReactNode;
@@ -115,30 +85,13 @@ function Logo({
   );
 }
 
-/** The longest address that matches is the active entry: `/events/review` does not light up "Events" too. */
-function useActiveHref(items: readonly NavItem[]): string | undefined {
+/** The entry of the page on screen: its own address, one under it, or one of a page that belongs to it. */
+function useActiveItem(items: readonly NavItem[]): NavItem | undefined {
   const pathname = usePathname();
-  return items
-    .filter((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))
-    .map((item) => item.href)
-    .sort((a, b) => b.length - a.length)[0];
-}
-
-function Counter({ item, className }: { item: NavItem; className?: string }) {
-  if (item.badge === undefined || item.badge <= 0) return null;
-  return (
-    <>
-      <span
-        aria-hidden="true"
-        className={cn(
-          'bg-accent-fill text-accent-on accent-edge text-micro tabular flex h-4.5 min-w-4.5 items-center justify-center rounded-pill px-1 font-extrabold',
-          className,
-        )}
-      >
-        {item.badge}
-      </span>
-      <span className="sr-only">{item.badgeLabel}</span>
-    </>
+  return items.find((item) =>
+    [item.href, ...(item.tabs ?? []).map((tab) => tab.href), ...(item.also ?? [])].some(
+      (href) => pathname === href || pathname.startsWith(`${href}/`),
+    ),
   );
 }
 
@@ -149,13 +102,13 @@ function Rail({
 }: {
   items: NavItem[];
   label: string;
-  active: string | undefined;
+  active: NavItem | undefined;
 }) {
   return (
     <nav aria-label={label} className="flex flex-col items-center gap-1.5">
       {items.map((item) => {
         const Icon = NAV_ICONS[item.id];
-        const isActive = item.href === active;
+        const isActive = item === active;
         return (
           <Link
             key={item.href}
@@ -184,7 +137,11 @@ function Rail({
               {item.shortLabel}
             </span>
             {/* After the name in the page, over the corner of the icon on the screen: the name comes first for a screen reader. */}
-            <Counter item={item} className="absolute top-1.5 left-1/2 ml-2" />
+            <Counter
+              badge={item.badge}
+              badgeLabel={item.badgeLabel}
+              className="absolute top-1.5 left-1/2 ml-2"
+            />
           </Link>
         );
       })}
@@ -192,89 +149,23 @@ function Rail({
   );
 }
 
-/** A row of a bottom sheet: an icon tile, a name. */
-function SheetRow({
-  href,
-  icon: Icon,
-  children,
-  onNavigate,
-}: {
-  href: string;
-  icon: typeof House;
-  children: ReactNode;
-  onNavigate: () => void;
-}) {
-  return (
-    <Link
-      href={href}
-      onClick={onNavigate}
-      className="text-body-strong hover:bg-surface-2 flex min-h-12 items-center gap-3 rounded-lg px-2 focus-visible:outline-offset-1"
-    >
-      <span className="bg-accent-soft text-accent-ink flex size-9 shrink-0 items-center justify-center rounded-sm">
-        <Icon aria-hidden="true" className="size-5" />
-      </span>
-      {children}
-    </Link>
-  );
-}
-
-/** A sheet that rises from the bottom of a phone (spec 5.10): corners of 28, a handle, no close button (Escape, the veil). */
-function BottomSheet({
-  title,
-  description,
-  children,
-  ...props
-}: {
-  title: string;
-  description: string;
-  children: ReactNode;
-} & ComponentProps<typeof SheetContent>) {
-  return (
-    <SheetContent
-      side="bottom"
-      showCloseButton={false}
-      className="bg-surface elev-3 gap-0 rounded-t-dialog border-0 px-5 pt-2 pb-[calc(var(--space-8)+env(safe-area-inset-bottom))]"
-      {...props}
-    >
-      <div aria-hidden="true" className="bg-line mx-auto mb-4 h-1 w-9 shrink-0 rounded-pill" />
-      <SheetTitle className="text-title-2 mb-1">{title}</SheetTitle>
-      <SheetDescription className="sr-only">{description}</SheetDescription>
-      {children}
-    </SheetContent>
-  );
-}
-
+/** The bar of a phone: every entry of the menu (there are four at most), and the round button that creates between them. */
 function TabBar({
   items,
   label,
   active,
-  createActions,
-  createLabel,
-  moreLabel,
-  moreFooter,
-  navDescription,
+  createAction,
 }: {
   items: NavItem[];
   label: string;
-  active: string | undefined;
-  createActions: CreateAction[];
-  createLabel: string;
-  moreLabel: string;
-  moreFooter: ReactNode;
-  navDescription: string;
+  active: NavItem | undefined;
+  createAction: CreateAction | null;
 }) {
-  const [createOpen, setCreateOpen] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
-
-  const tabs = TAB_IDS.flatMap((id) => items.filter((item) => item.id === id));
-  const behindMore = items.filter((item) => !TAB_IDS.includes(item.id));
-  const middle = Math.min(2, tabs.length);
-  const before = tabs.slice(0, middle);
-  const after = tabs.slice(middle);
+  const middle = Math.min(2, items.length);
 
   const tab = (item: NavItem) => {
     const Icon = NAV_ICONS[item.id];
-    const isActive = item.href === active;
+    const isActive = item === active;
     return (
       <Link
         key={item.href}
@@ -287,7 +178,11 @@ function TabBar({
       >
         <Icon aria-hidden="true" strokeWidth={isActive ? 2.4 : 2} className="size-6" />
         <span className="text-micro whitespace-nowrap">{item.shortLabel}</span>
-        <Counter item={item} className="absolute top-1.5 left-1/2 ml-2" />
+        <Counter
+          badge={item.badge}
+          badgeLabel={item.badgeLabel}
+          className="absolute top-1.5 left-1/2 ml-2"
+        />
       </Link>
     );
   };
@@ -298,61 +193,17 @@ function TabBar({
         aria-label={label}
         className="bg-surface elev-2 grid h-(--tabbar-height) auto-cols-fr grid-flow-col items-center rounded-pill px-1"
       >
-        {before.map(tab)}
-
-        {createActions.length > 0 && (
-          <Sheet open={createOpen} onOpenChange={setCreateOpen}>
-            <SheetTrigger
-              aria-label={createLabel}
-              className="bg-accent-fill text-accent-on accent-edge mx-auto flex size-13.5 items-center justify-center rounded-pill active:bg-accent-fill-pressed focus-visible:outline-offset-3"
-            >
-              <Plus aria-hidden="true" className="size-7" />
-            </SheetTrigger>
-            <BottomSheet title={createLabel} description={navDescription}>
-              <div className="mt-2 flex flex-col">
-                {createActions.map((action) => (
-                  <SheetRow
-                    key={action.href}
-                    href={action.href}
-                    icon={CalendarDays}
-                    onNavigate={() => setCreateOpen(false)}
-                  >
-                    {action.label}
-                  </SheetRow>
-                ))}
-              </div>
-            </BottomSheet>
-          </Sheet>
-        )}
-
-        {after.map(tab)}
-
-        <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
-          <SheetTrigger
-            className={cn(
-              'text-muted-foreground flex h-14.5 flex-col items-center justify-center gap-0.5 rounded-pill focus-visible:outline-offset-1',
-            )}
+        {items.slice(0, middle).map(tab)}
+        {createAction && (
+          <Link
+            href={createAction.href}
+            className="bg-accent-fill text-accent-on accent-edge mx-auto flex size-13.5 items-center justify-center rounded-pill active:bg-accent-fill-pressed focus-visible:outline-offset-3"
           >
-            <Ellipsis aria-hidden="true" className="size-6" />
-            <span className="text-micro">{moreLabel}</span>
-          </SheetTrigger>
-          <BottomSheet title={moreLabel} description={navDescription}>
-            <div className="mt-2 flex flex-col">
-              {behindMore.map((item) => (
-                <SheetRow
-                  key={item.href}
-                  href={item.href}
-                  icon={NAV_ICONS[item.id]}
-                  onNavigate={() => setMoreOpen(false)}
-                >
-                  {item.label}
-                  <Counter item={item} />
-                </SheetRow>
-              ))}
-            </div>
-            {moreFooter}
-          </BottomSheet>
-        </Sheet>
+            <Plus aria-hidden="true" className="size-7" />
+            <span className="sr-only">{createAction.label}</span>
+          </Link>
+        )}
+        {items.slice(middle).map(tab)}
       </nav>
     </div>
   );
@@ -363,22 +214,23 @@ export function AppShell({
   logoPath,
   defaultLogo,
   navItems,
-  createActions,
+  createAction,
   userMenu,
   userMenuMobile,
-  moreFooter,
   footer,
   navLabel,
-  navDescription,
-  moreLabel,
-  createLabel,
   skipLabel,
   children,
 }: AppShellProps) {
-  const active = useActiveHref(navItems);
+  const active = useActiveItem(navItems);
 
   return (
-    <ShellContext.Provider value={{ userMenu: userMenuMobile }}>
+    <ShellContext.Provider
+      value={{
+        userMenu: userMenuMobile,
+        sections: active?.tabs ? { label: active.label, tabs: active.tabs } : null,
+      }}
+    >
       <div className="bg-bg min-h-screen">
         <a
           href="#main-content"
@@ -405,16 +257,7 @@ export function AppShell({
           {footer}
         </div>
 
-        <TabBar
-          items={navItems}
-          label={navLabel}
-          active={active}
-          createActions={createActions}
-          createLabel={createLabel}
-          moreLabel={moreLabel}
-          moreFooter={moreFooter}
-          navDescription={navDescription}
-        />
+        <TabBar items={navItems} label={navLabel} active={active} createAction={createAction} />
       </div>
     </ShellContext.Provider>
   );

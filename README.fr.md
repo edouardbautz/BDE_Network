@@ -20,7 +20,7 @@ partagé entre deux instances.
 - **Connexion avec 42 uniquement.** Aucun mot de passe à gérer. Les nouveaux membres attendent une approbation : le
   bureau les approuve et choisit leur rôle. La connexion peut être limitée à certains campus.
 - **Installation dans le navigateur.** Une commande, puis une page vous guide pas à pas et vérifie vos réponses auprès
-  de 42. Aucun fichier à modifier, puis une page **Paramètres** pour les propriétaires.
+  de 42. Aucun fichier à modifier, puis une page **Réglages** pour les propriétaires.
 - **Rôles et droits personnalisés.** Chaque BDE crée ses rôles (Président, Trésorier…) et coche ce que chacun peut
   faire. Personne ne peut donner un droit qu'il n'a pas : le serveur l'empêche, et c'est testé.
 - **Événements.** Un calendrier mensuel et une liste, des catégories en couleur, des événements qui se répètent, des
@@ -35,10 +35,10 @@ partagé entre deux instances.
 - **Simple à exploiter.** Docker seulement, migrations appliquées au démarrage, scripts de sauvegarde et de
   restauration, une vérification de santé, et un guide de mise à jour.
 
-|                                                    |                                                     |
-| -------------------------------------------------- | --------------------------------------------------- |
-| ![L'accueil](docs/images/fr/dashboard.webp)        | ![L'installateur](docs/images/fr/installer.webp)    |
-| ![La gestion des rôles](docs/images/fr/roles.webp) | ![La page Paramètres](docs/images/fr/settings.webp) |
+|                                                    |                                                   |
+| -------------------------------------------------- | ------------------------------------------------- |
+| ![L'accueil](docs/images/fr/dashboard.webp)        | ![L'installateur](docs/images/fr/installer.webp)  |
+| ![La gestion des rôles](docs/images/fr/roles.webp) | ![La page Réglages](docs/images/fr/settings.webp) |
 
 <img src="docs/images/fr/mobile.webp" alt="Sur un téléphone" width="260">
 

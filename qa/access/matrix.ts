@@ -44,6 +44,17 @@ const notFound: Expect = { kind: 'notFound' };
 const redirect = (to: string): Expect => ({ kind: 'redirect', to });
 const status = (...codes: number[]): Expect => ({ kind: 'status', codes });
 
+/** The subjects of the settings, written down here on their own: `lib/settings/sections.ts` is what is checked. */
+const SETTINGS_SECTIONS = [
+  'identity',
+  'events',
+  'owners',
+  'campuses',
+  'connection',
+  'features',
+  'backups',
+];
+
 const at = (path: string) => `/${LOCALE}${path}`;
 
 /** What the layout of the application does before any page: a visitor (or a removed member) signs in, a pending account waits. */
@@ -429,6 +440,17 @@ export const PAGES: readonly RouteSpec[] = [
       {
         label: 'the settings',
         path: at('/settings'),
+        expect: (who) => inApp(who, () => (isOwner(who) ? ok : denied)),
+      },
+      // each subject is an address of its own: the list hiding a line would protect nothing
+      ...SETTINGS_SECTIONS.map((section) => ({
+        label: `the settings, "${section}"`,
+        path: at(`/settings?section=${section}`),
+        expect: (who: PersonaKey) => inApp(who, () => (isOwner(who) ? ok : denied)),
+      })),
+      {
+        label: 'the settings, a subject that does not exist',
+        path: at('/settings?section=nothing'),
         expect: (who) => inApp(who, () => (isOwner(who) ? ok : denied)),
       },
     ],

@@ -105,7 +105,7 @@ else
   echo "  La base est sauvegardée, mais sans les clés ses secrets chiffrés ne seront pas lisibles sur un autre serveur." >&2
 fi
 
-# Le logo envoyé depuis la page Paramètres (volume « uploads »), s'il y en a un : il va dans l'archive de la base,
+# Le logo envoyé depuis la page Réglages (volume « uploads »), s'il y en a un : il va dans l'archive de la base,
 # car il ne contient rien de secret. Sans logo envoyé, rien à sauvegarder.
 echo "Sauvegarde du logo (volume « uploads »)..."
 CONTENT="database.sql info.txt"

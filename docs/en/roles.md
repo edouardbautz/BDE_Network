@@ -9,11 +9,11 @@ one may do. Each member has **one role**, which you change in a menu of the **Me
 
 ## The three situations of an account
 
-| Situation   | What it means                                                                                                                                                       |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Owner**   | Has **every right**, including the history and Settings. Set only in **Settings**, Owners section, by another owner. Never changed from the Members or Roles pages. |
-| **Member**  | An approved account. Its rights are exactly those of its role.                                                                                                      |
-| **Pending** | Has just signed in and waits to be approved. Can only see the waiting page.                                                                                         |
+| Situation   | What it means                                                                                                                                                    |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Owner**   | Has **every right**, including the history and Settings. Set only in **Settings**, Owners line, by another owner. Never changed from the Members or Roles pages. |
+| **Member**  | An approved account. Its rights are exactly those of its role.                                                                                                   |
+| **Pending** | Has just signed in and waits to be approved. Can only see the waiting page.                                                                                      |
 
 "Owner" and "Pending" are not roles: they can be neither edited nor given. **The history and Settings are for
 owners only**, whatever the roles: a right a role could have would let its holder name themselves owner.

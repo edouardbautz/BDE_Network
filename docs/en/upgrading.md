@@ -15,7 +15,7 @@ commands (see [New versions](configuration.md#new-versions)).
 ## Before you start
 
 1. **Read the [CHANGELOG](../../CHANGELOG.md)**: it says what changes and what you need to know.
-2. **Note the current version**, to be able to go back to it (it is also at the top of the **Settings** page):
+2. **Note the current version**, to be able to go back to it (it is also at the bottom of the **Settings** page):
 
    ```text
    git describe --tags --always

@@ -6,7 +6,7 @@ The platform can notify the BDE by **email**, through a **Discord** channel, thr
 all, and **each type of notification can go through several of them at once** (for example Discord and email).
 **Discord is the easiest to set up.**
 
-Everything is set on one page, **Notifications** (the bell of the menu): [link a channel](#linking-a-channel), [choose the BDE's
+Everything is set on one page, **Notifications** (a line of the **Settings** for an owner, an entry of the menu for somebody who only holds that right): [link a channel](#linking-a-channel), [choose the BDE's
 style](#the-bdes-style) and, if you want, [where each notification goes](#one-notification-several-channels) and [what it
 says](#customising-the-messages). The installer asks for the channels too, at step 7.
 
@@ -94,7 +94,7 @@ several on to send it to several places. **No button on: nothing is sent.**
 A configuration written before version 1.5.0, with **one channel per notification**, is read as it was meant. Nothing is lost, and nothing
 changes until you save (see [Configuration](configuration.md#notifications-1)).
 
-Texts are written in the language of the messages chosen in **Settings**, Your BDE section.
+Texts are written in the language of the messages chosen in **Settings**, Name, logo and colour line.
 
 ### Saving
 
@@ -363,7 +363,7 @@ Discord **fetches the image itself**: it must therefore be public and in a forma
 | **Advised size**     | A square of 512 × 512 pixels (128 at least), under 2 MB.                              |
 | **Shape**            | Discord shows it **round**: keep the essentials in the center, away from the corners. |
 
-To set your BDE's logo: **Settings** → **Logo**. The platform picks the image like this:
+To set your BDE's logo: **Settings** → **Name, logo and colour**. The platform picks the image like this:
 
 1. the logo you uploaded in Settings, if there is one;
 2. otherwise, the logo that ships with the platform (a neutral "BDE" monogram).
@@ -372,7 +372,7 @@ If Discord cannot fetch the image, **the message still goes out**, under the BDE
 broken image. This happens when:
 
 - the address of the platform is not set, or not public (`localhost`, a private network: Discord cannot see them).
-  Set it in **Settings**, Address of the platform section;
+  Set it in **Settings**, Address and sign-in with 42 line;
 - the server does not answer, or does not serve the file as an image.
 
 The platform checks the image (a quick request, remembered for ten minutes) before sending, so as not to show a broken

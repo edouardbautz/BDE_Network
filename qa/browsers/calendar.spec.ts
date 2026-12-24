@@ -19,10 +19,7 @@ test.describe('the calendar', () => {
     await expect(heading).not.toHaveText(current);
     await page.getByRole('button', { name: 'Mois précédent' }).click();
     await expect(heading).toHaveText(current);
-    await page
-      .getByRole('navigation', { name: 'Affichage' })
-      .getByRole('link', { name: 'Liste' })
-      .click();
+    await page.getByRole('link', { name: 'Voir la liste' }).click();
     await expect(page).toHaveURL(/view=list/);
   });
 

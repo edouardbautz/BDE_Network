@@ -287,7 +287,7 @@ async function chooseLanguage(name) {
 
 // Publishing the events on the intra is a setting of the platform: turned on and off with the switch of the settings page.
 async function setIntraPublication(on) {
-  await goto('/settings');
+  await goto('/settings?section=events');
   const selector = '[role="switch"][aria-labelledby="settings-events-intra-title"]';
   await during('the switch of the intra on the settings page', page.waitForSelector(selector));
   if ((await page.$eval(selector, (el) => el.ariaChecked === 'true')) === on) return;
@@ -547,7 +547,7 @@ const SCENARIOS = [
     name: 'settings: save the identity (the menu follows)',
     async run({ id }) {
       const name = `BDE ${id}`;
-      await goto('/settings');
+      await goto('/settings?section=identity');
       const original = await page.$eval('#setup-name', (el) => el.value);
       try {
         await page.$eval('#setup-name', (el) => (el.value = ''));
@@ -563,7 +563,7 @@ const SCENARIOS = [
           'identity',
         );
       } finally {
-        await goto('/settings');
+        await goto('/settings?section=identity');
         await page.$eval('#setup-name', (el) => (el.value = ''));
         await page.type('#setup-name', original);
         await click('Enregistrer', '[data-save-bar]');
@@ -575,7 +575,7 @@ const SCENARIOS = [
     name: 'settings: add then remove an owner',
     async run({ id }) {
       const login = process.env.OWNER_CANDIDATE ?? `own${id}`.slice(0, 20);
-      await goto('/settings');
+      await goto('/settings?section=owners');
       try {
         await page.type('#settings-owner-login', login);
         await click('Ajouter', 'section[aria-labelledby="settings-owners"]');
@@ -611,7 +611,7 @@ const SCENARIOS = [
   {
     name: 'settings: upload a logo, then go back to the default one',
     async run() {
-      await goto('/settings');
+      await goto('/settings?section=identity');
       const input = await page.waitForSelector('#settings-logo-file');
       await input.uploadFile(logoFile);
       await click('Enregistrer', '[data-save-bar]');
@@ -636,7 +636,7 @@ const SCENARIOS = [
   {
     name: 'settings: turn the events module off and on (the menu follows)',
     async run() {
-      await goto('/settings');
+      await goto('/settings?section=features');
       const events = () =>
         page.$eval(
           '[role="switch"][aria-labelledby="setup-events-title"]',
@@ -661,7 +661,7 @@ const SCENARIOS = [
         );
       await toggle();
       const off = await expectPage(wasOn ? withoutEntry : withEntry, undefined, 'modules-first');
-      await goto('/settings');
+      await goto('/settings?section=features');
       await toggle();
       const on = await expectPage(wasOn ? withEntry : withoutEntry, undefined, 'modules-back');
       return off === 'ok' ? on : off;
@@ -672,7 +672,7 @@ const SCENARIOS = [
     async run() {
       // The platform is started with RELEASES_API_URL pointing at the stand-in, which publishes a version newer than
       // any real one (MOCK_LATEST_RELEASE): the notice is there until an owner turns it off.
-      await goto('/settings');
+      await goto('/settings?section=features');
       const banner = () => Boolean(document.querySelector('#update-banner'));
       const noBanner = () => !document.querySelector('#update-banner');
       const first = await expectPage(banner, undefined, 'updates-shown');
@@ -692,7 +692,7 @@ const SCENARIOS = [
         await goto('/dashboard');
         await sleep(2500);
         if (!(await page.evaluate(noBanner))) return 'FAILED';
-        await goto('/settings');
+        await goto('/settings?section=features');
         await toggleAndSave();
         return await expectPage(banner, undefined, 'updates-on');
       } finally {
@@ -741,7 +741,7 @@ const SCENARIOS = [
   {
     name: 'settings: back up now',
     async run() {
-      await goto('/settings');
+      await goto('/settings?section=backups');
       const made = () => document.body.innerText.includes('La sauvegarde a été faite et vérifiée.');
       if (await page.evaluate(made)) return 'FAILED'; // the notice must come from this click, not from an old address
       await clickAndLoad('Sauvegarder maintenant');

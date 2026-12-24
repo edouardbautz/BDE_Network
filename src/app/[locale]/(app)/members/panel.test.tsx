@@ -12,6 +12,7 @@ import { renderToHtml } from '@/test/render-server';
 
 vi.mock('@/lib/auth/session', () => ({ getEffectiveSession: vi.fn() }));
 vi.mock('@/i18n/navigation', () => ({
+  usePathname: () => '/',
   redirect: vi.fn(),
   useRouter: () => ({ push: vi.fn() }),
   Link: ({ href, children }: { href: string; children?: ReactNode }) => (
@@ -207,15 +208,6 @@ describe('members panel — what each viewer is offered', () => {
 
     expect(optionOf(rowOf(page, 'mem-1'), 'role-admin')?.disabled).toBe(false);
     expect(optionOf(rowOf(page, 'mem-1'), 'role-treasurer')?.disabled).toBe(false);
-  });
-
-  it('offers the roles page only to a viewer who may manage roles', async () => {
-    expect((await renderAs(secretary())).querySelector('a[href="/roles"]')).toBeNull();
-    expect(
-      (await renderAs(memberWith(['members.manage', 'roles.manage']))).querySelector(
-        'a[href="/roles"]',
-      ),
-    ).not.toBeNull();
   });
 
   it('proposes the default role first for a request when the viewer may give it, else another they may', async () => {

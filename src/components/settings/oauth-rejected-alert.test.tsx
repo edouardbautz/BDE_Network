@@ -19,7 +19,10 @@ describe('OAuthRejectedAlert', () => {
     render(await OAuthRejectedAlert({ withLink: true }));
     expect(screen.getByRole('alert')).toHaveTextContent('title');
     expect(screen.getByRole('alert')).toHaveTextContent('body');
-    expect(screen.getByRole('link', { name: 'cta' })).toHaveAttribute('href', '/settings');
+    expect(screen.getByRole('link', { name: 'cta' })).toHaveAttribute(
+      'href',
+      '/settings?section=connection',
+    );
   });
 
   it('has no link on the settings page itself', async () => {

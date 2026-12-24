@@ -55,7 +55,7 @@ their account is **pending**: a board member approves it and picks its role.
 
 ### How does someone become an owner?
 
-An owner adds the person's 42 login in **Settings**, Owners section. A role, even "All rights", never makes someone an
+An owner adds the person's 42 login in **Settings**, Owners line. A role, even "All rights", never makes someone an
 owner. See [Roles and rights](roles.md).
 
 ### What is the difference between an owner and Admin?
@@ -79,12 +79,12 @@ link stops working at once. If a BDE calendar link is active, the platform offer
 
 ### How do I change the BDE's name, color or logo?
 
-In **Settings**: the **Your BDE** section for the name and color, the **Logo** section for the logo. It is immediate.
+In **Settings**: the **Name, logo and colour** line. It is immediate.
 
 ### How do I change the language?
 
 Each person picks the interface language in the menu of their account (their round picture, at the foot of the menu). The language of the
-**messages sent** (email, Discord, Slack) is the same for the whole BDE: **Your BDE** section of Settings.
+**messages sent** (email, Discord, Slack) is the same for the whole BDE: **Name, logo and colour** line of Settings.
 
 ## Events and calendars
 
@@ -194,7 +194,7 @@ Back up, then two commands: `git pull` and `docker compose up -d`. See [Upgradin
 
 ### What if the 42 application's key expires?
 
-An owner creates a new one on the intra and pastes it in **Settings**, 42 application section. If nobody can sign in
+An owner creates a new one on the intra and pastes it in **Settings**, Address and sign-in with 42 line. If nobody can sign in
 any more, there is a rescue: see [Troubleshooting](troubleshooting.md#when-signing-in).
 
 ### Why `localhost` and not `127.0.0.1` or `0.0.0.0`?

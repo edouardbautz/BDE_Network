@@ -103,7 +103,7 @@
       "isDefault": "Le rôle par défaut ne peut pas être supprimé. Choisissez d'abord un autre rôle par défaut.",
       "roleInUse": "Ce rôle est encore attribué à des membres.",
       "targetIsSelf": "Vous ne pouvez pas faire cela sur votre propre compte.",
-      "targetIsOwner": "Les propriétaires se gèrent dans Paramètres, pas ici.",
+      "targetIsOwner": "Les propriétaires se gèrent dans Réglages, pas ici.",
       "targetNotMember": "Ce compte n'est pas un membre approuvé.",
       "targetNotPending": "Cette demande a déjà été traitée.",
       "noDefaultRole": "Aucun rôle par défaut n'est défini.",
@@ -134,7 +134,7 @@
     "oauthRejected": {
       "title": "Connexion avec 42 momentanément impossible",
       "description": "42 refuse l'identifiant ou la clé secrète de l'application de ce BDE (clé expirée ou régénérée ?). Réessayer ne servira à rien : prévenez un propriétaire du BDE.",
-      "operator": "Pour un propriétaire : vérifiez la clé sur https://profile.intra.42.fr/oauth/applications, puis mettez-la à jour dans Paramètres, section Application 42 (il faut être encore connecté). Si plus personne ne peut se connecter, la personne qui gère le serveur peut ajouter FORTYTWO_CLIENT_SECRET=<la nouvelle clé> et BDE_REIMPORT=settings dans le fichier .env, lancer docker compose up -d, puis retirer ces deux lignes."
+      "operator": "Pour un propriétaire : vérifiez la clé sur https://profile.intra.42.fr/oauth/applications, puis mettez-la à jour dans Réglages, ligne Adresse et connexion avec 42 (il faut être encore connecté). Si plus personne ne peut se connecter, la personne qui gère le serveur peut ajouter FORTYTWO_CLIENT_SECRET=<la nouvelle clé> et BDE_REIMPORT=settings dans le fichier .env, lancer docker compose up -d, puis retirer ces deux lignes."
     },
     "firstTime": "Première visite ? Connectez-vous : votre demande part à un responsable du BDE, qui l'approuve."
   },
@@ -159,40 +159,39 @@
     "dashboard": "Accueil",
     "members": "Membres",
     "roles": "Rôles",
-    "auditLog": "Historique",
     "privacy": "Confidentialité",
-    "openMenu": "Ouvrir le menu de navigation",
     "menuTitle": "Navigation",
-    "menuDescription": "Liens de navigation principaux de la plateforme du bureau.",
     "events": "Événements",
     "profile": "Mon profil",
     "skipToContent": "Aller au contenu",
-    "settings": "Paramètres",
-    "eventsReview": "À valider",
+    "settings": "Réglages",
     "eventsReviewCount": "{count, plural, one {# proposition à valider} other {# propositions à valider}}",
-    "more": "Plus",
-    "create": "Créer",
     "rail": {
       "dashboard": "Accueil",
       "events": "Événements",
-      "eventsReview": "À valider",
       "members": "Membres",
       "roles": "Rôles",
-      "auditLog": "Historique",
-      "settings": "Paramètres",
+      "settings": "Réglages",
       "notifications": "Notifications",
       "eventsIntra": "Intra"
     },
     "notifications": "Notifications",
     "eventsIntra": "À publier sur l'intra",
-    "eventsIntraCount": "{count, plural, =0 {Rien à publier sur l'intra} one {# demande à traiter pour l'intra} other {# demandes à traiter pour l'intra}}"
+    "eventsIntraCount": "{count, plural, =0 {Rien à publier sur l'intra} one {# demande à traiter pour l'intra} other {# demandes à traiter pour l'intra}}",
+    "tabs": {
+      "calendar": "Agenda",
+      "eventsReview": "À valider",
+      "eventsIntra": "Intra",
+      "members": "Personnes"
+    },
+    "membersCount": "{count, plural, one {# personne demande l'accès} other {# personnes demandent l'accès}}"
   },
   "dashboard": {
     "title": "Accueil",
     "welcome": "Bienvenue, {name}.",
     "empty": {
       "title": "Rien n'est encore activé",
-      "description": "Les événements (calendrier du bureau, rappels, lien pour son propre agenda) sont disponibles mais pas activés. Un propriétaire peut les activer dans Paramètres, section Fonctionnalités.",
+      "description": "Les événements (calendrier du bureau, rappels, lien pour son propre agenda) sont disponibles mais pas activés. Un propriétaire peut les activer dans Réglages, ligne Fonctionnalités et versions.",
       "cta": "Gérer les membres"
     },
     "greeting": "Bonjour {name}",
@@ -329,7 +328,6 @@
     "empty": "Aucun membre pour l'instant.",
     "pendingEmpty": "Personne n'attend. Donnez l'adresse de la plateforme aux membres du BDE : à leur première connexion, leur demande arrive ici.",
     "pendingCount": "{count, plural, one {# demande} other {# demandes}}",
-    "manageRoles": "Gérer les rôles",
     "roleOf": "Rôle de {name}",
     "roleToGive": "Rôle à donner à {name}",
     "roleChanged": "Le rôle de {name} a été modifié.",
@@ -338,7 +336,7 @@
     "removed": "{name} a été retiré du BDE.",
     "removeWarning": "Son compte est supprimé définitivement. La personne pourra redemander l'accès en se reconnectant.",
     "removeConfirm": "Retirer définitivement",
-    "ownerNote": "Géré dans Paramètres",
+    "ownerNote": "Géré dans Réglages",
     "locked": {
       "self": "C'est votre compte.",
       "above": "Son rôle donne des droits que vous n'avez pas."
@@ -741,7 +739,6 @@
       "authorValidated": "votre proposition a été validée."
     },
     "title": "Événements",
-    "subtitle": "Tous les événements du BDE, mois par mois ou en liste.",
     "new": "Nouvel événement",
     "propose": "Proposer un événement",
     "recurring": "Événement qui se répète",
@@ -751,9 +748,9 @@
       "PROPOSED": "En attente de validation"
     },
     "views": {
-      "label": "Affichage",
-      "calendar": "Calendrier",
-      "list": "Liste"
+      "calendar": "Voir le mois",
+      "list": "Voir la liste",
+      "subscribe": "Dans mon agenda"
     },
     "calendar": {
       "caption": "Calendrier mensuel des événements",
@@ -775,7 +772,9 @@
       "allAssignees": "Tous les membres",
       "allSchoolYears": "Toutes les années",
       "apply": "Filtrer",
-      "reset": "Effacer les filtres"
+      "reset": "Effacer les filtres",
+      "open": "Filtrer",
+      "openActive": "{count, plural, one {# filtre} other {# filtres}}"
     },
     "empty": {
       "title": "Aucun événement à venir",
@@ -1228,7 +1227,12 @@
         "busy": "Quelqu'un d'autre modifiait cet événement au même moment : rien n'a été enregistré. Vous pouvez réessayer."
       }
     },
-    "viewDetails": "Voir les détails"
+    "viewDetails": "Voir les détails",
+    "weeks": {
+      "this": "Cette semaine",
+      "next": "La semaine prochaine",
+      "of": "Semaine du {date}"
+    }
   },
   "profile": {
     "title": "Mon profil",
@@ -1306,7 +1310,7 @@
         },
         "intra_publish": {
           "label": "Publier sur l'intra",
-          "description": "Pour le staff de l'école : voir les événements à annoncer sur l'intra 42, recopier leurs informations et dire que c'est fait. Ne donne accès à rien d'autre. Ne sert que si la publication sur l'intra est activée (Paramètres, Événements)."
+          "description": "Pour le staff de l'école : voir les événements à annoncer sur l'intra 42, recopier leurs informations et dire que c'est fait. Ne donne accès à rien d'autre. Ne sert que si la publication sur l'intra est activée (Réglages, Événements)."
         },
         "intra_view": {
           "label": "Suivre les publications sur l'intra",
@@ -1701,8 +1705,8 @@
     }
   },
   "settings": {
-    "title": "Paramètres",
-    "subtitle": "Les réglages de la plateforme, réservés aux propriétaires. Ce que vous enregistrez s'applique tout de suite, et apparaît dans l'historique.",
+    "title": "Réglages",
+    "subtitle": "Tout fonctionne. Ouvrez une ligne pour la changer.",
     "saved": "Enregistré",
     "since": "Plateforme installée le {date}.",
     "readOnly": {
@@ -1812,7 +1816,7 @@
     "oauthRejected": {
       "title": "42 refuse l'application de ce BDE",
       "body": "Plus personne ne peut se connecter : l'identifiant ou la clé secrète de l'application 42 ont été refusés (clé expirée ou régénérée ?). Vérifiez la clé sur https://profile.intra.42.fr/oauth/applications, puis enregistrez-la dans la section « Application 42 » ci-dessous.",
-      "cta": "Ouvrir les paramètres"
+      "cta": "Ouvrir les réglages"
     },
     "secrets": {
       "lostTitle": "Les secrets enregistrés ne peuvent plus être lus",
@@ -1822,7 +1826,7 @@
     },
     "owners": {
       "title": "Propriétaires",
-      "description": "Les propriétaires ont tous les droits : membres, rôles, paramètres, historique. Ajouter ou retirer un propriétaire prend effet immédiatement.",
+      "description": "Les propriétaires ont tous les droits : membres, rôles, réglages, historique. Ajouter ou retirer un propriétaire prend effet immédiatement.",
       "you": "vous",
       "cannotRemoveSelf": "Vous ne pouvez pas vous retirer vous-même : demandez à un autre propriétaire.",
       "loginLabel": "Ajouter un propriétaire (login 42)",
@@ -1832,7 +1836,7 @@
       "listTitle": "Propriétaires actuels",
       "remove": "Retirer {login}",
       "addTitle": "Ajouter {login} comme propriétaire ?",
-      "addBody": "Cette personne aura tous les droits sur la plateforme, dès maintenant : membres, rôles, paramètres et historique.",
+      "addBody": "Cette personne aura tous les droits sur la plateforme, dès maintenant : membres, rôles, réglages et historique.",
       "addBodyUnverified": "42 n'a pas pu confirmer que ce login existe. Vérifiez l'orthographe : un login erroné ne pourrait jamais se connecter, et vous croiriez que quelqu'un a tous les droits. Cette personne aura tous les droits dès maintenant.",
       "addConfirm": "Ajouter comme propriétaire",
       "removeTitle": "Retirer {login} des propriétaires ?",
@@ -1897,10 +1901,40 @@
       "remove": "Retirer {channel}",
       "keep": "Garder {channel}"
     },
-    "notifications": {
-      "title": "Notifications",
-      "text": "Canaux, style et messages se règlent maintenant au même endroit.",
-      "open": "Ouvrir Notifications"
+    "subtitleAttention": "Quelque chose demande votre attention, voyez ci-dessous.",
+    "subtitleReadOnly": "Les réglages viennent des fichiers du serveur : rien ne se change ici.",
+    "list": {
+      "ok": "En ordre",
+      "attention": "À voir",
+      "groups": {
+        "bde": "Le BDE",
+        "people": "Les personnes",
+        "platform": "La plateforme"
+      },
+      "lines": {
+        "identity": "Nom, logo et couleur",
+        "events": "Événements",
+        "notifications": "Notifications",
+        "owners": "Propriétaires",
+        "campuses": "Campus acceptés",
+        "history": "Historique",
+        "backups": "Sauvegardes",
+        "connection": "Adresse et connexion avec 42",
+        "features": "Fonctionnalités et versions"
+      },
+      "states": {
+        "events": "{count, plural, one {# catégorie} other {# catégories}} · rappel la veille à {hour} h",
+        "eventsOff": "Désactivés",
+        "notifications": "{channels} · {count, plural, =0 {aucune notification active} one {# notification active} other {# notifications actives}}",
+        "notificationsNone": "Personne ne reçoit de message pour l'instant",
+        "campusesAll": "Tous les campus de 42",
+        "history": "Qui a fait quoi, et quand",
+        "backups": "La dernière : {date}, vérifiée",
+        "backupsNone": "La première est faite cette nuit à 3 h",
+        "addressNone": "Aucune adresse enregistrée",
+        "features": "Version {version}",
+        "featuresNoVersion": "Les événements, les nouvelles versions"
+      }
     }
   },
   "updates": {
@@ -2235,7 +2269,7 @@
     },
     "test": {
       "sending": "Envoi…",
-      "notConfigured": "{channel} n'est pas configuré : un propriétaire peut le faire dans les paramètres.",
+      "notConfigured": "{channel} n'est pas configuré : un propriétaire peut le faire dans les réglages.",
       "rateLimited": "Un test vient de partir. Réessayer dans {seconds} s.",
       "failed": "Le test n'a pas pu être envoyé : {detail}",
       "invalid": "Le modèle contient une erreur : corriger avant de tester.",

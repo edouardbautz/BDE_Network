@@ -10,14 +10,14 @@ la page **Membres**.
 
 ## Les trois situations d'un compte
 
-| Situation        | Ce que cela veut dire                                                                                                                                                                                                |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Propriétaire** | A **tous les droits**, y compris l'historique et les Paramètres. Se définit uniquement dans **Paramètres**, section Propriétaires, par un autre propriétaire. Ne se change jamais depuis les pages Membres ou Rôles. |
-| **Membre**       | Compte approuvé. Ses droits sont exactement ceux de son rôle.                                                                                                                                                        |
-| **En attente**   | Vient de se connecter et attend d'être approuvé. N'a accès qu'à la page d'attente.                                                                                                                                   |
+| Situation        | Ce que cela veut dire                                                                                                                                                                                          |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Propriétaire** | A **tous les droits**, y compris l'historique et les Réglages. Se définit uniquement dans **Réglages**, ligne Propriétaires, par un autre propriétaire. Ne se change jamais depuis les pages Membres ou Rôles. |
+| **Membre**       | Compte approuvé. Ses droits sont exactement ceux de son rôle.                                                                                                                                                  |
+| **En attente**   | Vient de se connecter et attend d'être approuvé. N'a accès qu'à la page d'attente.                                                                                                                             |
 
 « Propriétaire » et « En attente » ne sont pas des rôles : on ne peut ni les modifier ni les donner.
-**L'historique et les Paramètres sont réservés aux propriétaires**, quels que soient les rôles : un droit
+**L'historique et les Réglages sont réservés aux propriétaires**, quels que soient les rôles : un droit
 qu'un rôle pourrait avoir permettrait à son titulaire de se nommer propriétaire.
 
 ## Les deux rôles créés à l'installation
@@ -78,7 +78,7 @@ Les **événements** ont leurs propres droits, à la place de « Gérer » :
 **Publier sur l'intra** est le droit du staff de l'école, qui publie les événements du BDE sur l'intra 42. Il n'inclut **rien**, exprès :
 un rôle qui n'a que ce droit voit la page des demandes, et ni le calendrier, ni les membres, ni les réglages. Ajoutez « Consulter les
 événements » au rôle si le staff veut aussi le calendrier. Ces trois droits ne servent qu'une fois qu'un propriétaire a activé **Publier
-les événements sur l'intra 42** (Paramètres, Événements).
+les événements sur l'intra 42** (Réglages, Événements).
 
 Une équipe qui organise des événements sans avoir le droit de les publier reçoit **Proposer des événements** ; le
 bureau, qui décide, reçoit **Valider les événements**. Voir
@@ -104,7 +104,7 @@ donner, modifier ou retirer que ce que l'on possède.**
    ni la retirer du BDE. Il peut en revanche déplacer ou retirer un collègue qui a exactement les mêmes droits que
    lui : tout est dans l'historique.
 6. **Un propriétaire ne peut être ni modifié ni retiré** depuis les pages Membres et Rôles. Seul un propriétaire peut
-   en ajouter ou en retirer un, dans Paramètres (avec confirmation, historique, jamais lui-même, et en gardant
+   en ajouter ou en retirer un, dans Réglages (avec confirmation, historique, jamais lui-même, et en gardant
    toujours au moins un propriétaire).
 7. **Un rôle encore donné ne peut pas être supprimé.**
 8. Les droits sont **relus dans la base à chaque action** : retirer un droit à un rôle prend effet tout de suite,

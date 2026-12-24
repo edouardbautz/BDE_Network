@@ -49,7 +49,7 @@ then typed by hand, and the credentials are not tested.
 ### "Signing in with 42 is temporarily impossible" on the sign-in page
 
 42 refuses the BDE application's UID or secret: the secret has expired or been regenerated. A signed-in owner sees
-an alert banner and updates the key in **Settings**, 42 application section. The current key is at
+an alert banner and updates the key in **Settings**, Address and sign-in with 42 line. The current key is at
 <https://profile.intra.42.fr/oauth/applications>.
 
 If nobody can sign in, the person who runs the server can put the key back without being signed in:
@@ -79,8 +79,8 @@ registered, or you are not on that address. Check in this order.
    to sign in on one address and coming back on another cannot work.
 2. **The 42 application's redirect URL** is exactly the registered address followed by
    `/api/auth/callback/42-school`, for example `http://localhost:3000/api/auth/callback/42-school`. It is set at
-   <https://profile.intra.42.fr/oauth/applications>. An owner reads the registered address in **Settings**, Address
-   of the platform section.
+   <https://profile.intra.42.fr/oauth/applications>. An owner reads the registered address in **Settings**, line
+   Address and sign-in with 42.
 3. **The registered address is the right one.** If it is wrong and nobody can sign in to fix it, the person who runs
    the server can put it back without being signed in:
 
@@ -105,7 +105,7 @@ the platform sends: the intra's message shows the address it received. Look for 
 ### "Sign-in denied" after authorizing on the intra
 
 - _"Your 42 campus (…) isn't allowed to access this platform"_: the person's campus is not in the allowed campuses.
-  An owner adds it in **Settings**, Campuses section (an empty list allows every campus). The name is written as on
+  An owner adds it in **Settings**, Accepted campuses line (an empty list allows every campus). The name is written as on
   the intra (`Nice`, `Paris`…); case does not matter.
 - _"Your 42 profile is incomplete"_: the 42 account has no visible login, email or campus. It is fixed on the intra,
   not here.

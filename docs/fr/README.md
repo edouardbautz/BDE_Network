@@ -22,7 +22,7 @@ Cette documentation est écrite en français et en anglais. Les deux versions di
 
 1. [Installation](installation.md) : quelques commandes, puis tout se fait dans le navigateur.
 2. [Déploiement](deployment.md) : un serveur, un nom de domaine, HTTPS et sauvegardes.
-3. [Configuration](configuration.md) : la page Paramètres et la référence de chaque réglage.
+3. [Configuration](configuration.md) : la page Réglages et la référence de chaque réglage.
 4. [Mettre à jour](upgrading.md) : sauvegarde, commande, vérification, retour arrière.
 5. [Sauvegardes automatiques](backups.md) : chaque nuit, vérifiées, restaurées en une commande.
 6. [Problèmes fréquents](troubleshooting.md) : ce que l'on voit, pourquoi, que faire.
