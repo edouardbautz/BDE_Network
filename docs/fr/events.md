@@ -65,6 +65,23 @@ refusé s'ils en tapent l'adresse.
   peuvent seulement proposer choisissent entre un brouillon et **en attente de validation**, voir
   [plus bas](#proposer-et-valider-des-événements).
 
+### Étape par étape, ou tout sur une page
+
+Le formulaire d'un nouvel événement avance **étape par étape** :
+
+1. **Quoi et quand** : le titre, la catégorie, les dates, le lieu et la description.
+2. **Répétition, responsables** : rien d'obligatoire, un événement simple passe tout droit.
+3. **Pour l'intra** : seulement si la plateforme publie sur l'intra (voir [Les champs de l'intra](#les-champs-de-lintra)).
+
+![Le formulaire d'un nouvel événement à sa première étape](../images/fr/event-steps.webp)
+
+**Continuer** vérifie l'étape et passe à la suivante. Le nom d'une étape déjà faite, ou **Retour**, y ramène sans rien perdre. La
+dernière étape résume l'événement et dit ce que fait le bouton : **Créer et confirmer** si vous validez les événements, **Envoyer
+la proposition** si vous proposez. **Garder en brouillon** est là à chaque étape, dès que la première est remplie.
+
+Vous créez souvent des événements ? **Tout afficher**, au-dessus du formulaire, met tout sur une page. Votre choix est retenu avec
+votre compte, sur tous vos appareils ; **Étape par étape** revient en arrière. Un événement qui existe se modifie toujours sur une page.
+
 ### Dupliquer un événement
 
 Pour refaire le même événement, ouvrez-le et appuyez sur **Dupliquer**. Le formulaire d'un nouvel événement s'ouvre, rempli avec son
@@ -132,6 +149,9 @@ copie dans le formulaire d'événement de l'intra, sous les mêmes noms. Les sep
 - **Dernier moment pour se désinscrire**, en heures avant le début.
 - **Mots-clés** : au moins un, ajoutés avec Entrée ou une virgule.
 
+Pour un nouvel événement, ils sont **remplis comme la dernière fois** (votre dernier événement qui les a) : vérifiez-les. Un
+brouillon gardé avant cette étape peut s'en passer : ils sont demandés quand vous le modifiez.
+
 Ils appartiennent à **toute la série** : sur une série, ils sont enregistrés avec « celui-ci et les suivants » (modifier une seule
 date ne les touche pas). Les événements écrits **avant** ce bloc continuent de fonctionner : le formulaire demande les champs à leur
 prochaine modification, et **aucun événement n'est confirmé sans eux** : confirmer depuis la page de l'événement ou depuis « À valider » affiche
@@ -158,8 +178,7 @@ Un événement passe par trois statuts :
 
 ### Proposer
 
-- Dans le formulaire de quelqu'un qui peut seulement proposer, le statut est **En attente de validation** (présélectionné)
-  ou **Brouillon**. Il n'y a aucun moyen de confirmer : le serveur le refuse même si la requête est falsifiée.
+- Le formulaire de quelqu'un qui peut seulement proposer se termine par **Envoyer la proposition**, ou **Garder en brouillon**. Il n'y a aucun moyen de confirmer : le serveur le refuse même si la requête est falsifiée.
 - Sur la page d'un brouillon, **Envoyer la proposition**. Sur la page d'une proposition, **Retirer la proposition**
   (elle repasse en brouillon).
 - Un proposeur modifie et supprime **ses propres événements tant qu'ils ne sont pas confirmés** : un brouillon, une

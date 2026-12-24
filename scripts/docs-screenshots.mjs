@@ -354,6 +354,16 @@ async function shootLanguage(browser, lang) {
     await save('series-dialog.webp');
     log('series-dialog.webp');
 
+    // The form of a new event, step by step: the first step.
+    await page.setViewport({ width: 1280, height: 900 });
+    await open('/events/new');
+    await page.waitForSelector('[aria-current="step"]');
+    await page.type('#title', lang === 'fr' ? 'Soirée jeux' : 'Board games night');
+    await page.type('#location', lang === 'fr' ? 'Foyer' : 'Lounge');
+    await page.evaluate(() => document.activeElement?.blur());
+    await page.screenshot({ path: join(out, 'event-steps.webp'), type: 'webp', quality: 86 });
+    log('event-steps.webp');
+
     // The description of an event: the bar of formatting buttons, and the preview beside the field.
     await page.setViewport({ width: 1280, height: 900 });
     await open('/events/new');

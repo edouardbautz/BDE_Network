@@ -290,6 +290,14 @@ other cell says what it is (`data-label`). No table scrolls sideways on a phone.
 
 A list of things to pick from (the notifications of the editor) **never scrolls sideways**, at any width: a row of links in a box with `overflow-x: auto` hid its last entries behind a scroll bar that nobody saw. Under 640 px each entry is a line of its own (`flex-col`, 44 px high at least, whole: name, channels, badge); from 640 px the entries wrap onto the next line (`flex-wrap`); from 1024 px they are a column beside the editor. The entry on screen carries `aria-current="page"` and the `accent-soft` ground. The sections of such a list are told apart by a heading in `body-strong` capitals in the ink colour (not the muted caption), and a `line` border with room above each section but the first. `qa/browsers/notification-list.spec.ts` measures it (no box that scrolls, no link outside the list, no cut text, 44 px, one line each on a phone) on a phone, a tablet and a computer, light and dark, in the three engines. The only boxes that still scroll sideways are the ones where it is the content's nature: a table (`ScrollableTable`, reachable by keyboard) and a code block of a description.
 
+### A form in steps
+
+`FormSteps` (`components/events/form-steps.tsx`): a bar of 4 px per step, in the accent up to the one on screen, its number and name under it. A step already done is a button; one ahead is text. The heading for screen readers
+says "Step 2 of 3" and takes the focus when the step changes. Buttons: the way back and the draft are ghosts on the left, the main button is on the right, full width on a phone. Used where a form is met rarely by most people; those who
+meet it every week can have it on one page, and that is remembered.
+
+A short list of choices with a colour (the categories) is a row of pills of 44 px over radio buttons: the colour is a dot, the chosen one takes the soft accent.
+
 ### Long values
 
 A value a member or the 42 intra gives has no length we choose: an identifier (`u-s4t2ud-…`, 70 characters), a login, an e-mail address, a calendar link, a masked address, the title of an event can all be 150 characters **with no space**, and the browser has nowhere to break such a word. The rule is one declaration in the base layer of `globals.css`: `overflow-wrap: anywhere` on `body`, inherited by everything. It is `anywhere`, not `break-word` (`break-words` in Tailwind): both break the long word when its line is full, but only `anywhere` also counts the possible breaks in the _minimum_ width of a box, so a grid column (`1fr`) or a flex item no longer grows to the width of the word and pushes out of its card (the summary of the installer did, with the UID of 42). Consequences, held by `qa/browsers/long-values.spec.ts`:
