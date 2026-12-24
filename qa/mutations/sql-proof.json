@@ -72,8 +72,15 @@
   [
     "sql proof: the fields a file of actions reads are not found",
     "qa/access/discover.ts",
-    "].sort();\n    for (const match of source.matchAll(/^export async function (\\w+)/gm))\n      found[`${owner}.${match[1]}`] = fields;",
-    "].sort();\n    for (const match of source.matchAll(/^export async function (\\w+)/gm))\n      found[`${owner}.${match[1]}`] = [];",
+    "const fields = fieldsRead(source);",
+    "const fields: string[] = fieldsRead(source).slice(0, 0);",
+    ["qa/security/sql-coverage.test.ts"]
+  ],
+  [
+    "sql: a field read through a helper is not attacked",
+    "qa/access/discover.ts",
+    "[...direct, ...named]",
+    "[...direct]",
     ["qa/security/sql-coverage.test.ts"]
   ]
 ]

@@ -5,6 +5,7 @@ import {
   discoverActionFields,
   discoverActionParameters,
   discoverExportedActions,
+  fieldsRead,
 } from '../access/discover';
 import { NO_TEXT, TEXT_ARGUMENTS, attackSurface } from './sql-args';
 
@@ -61,6 +62,17 @@ describe('the sql suite attacks every server action that is given something', ()
         `${action}: the arguments of TEXT_ARGUMENTS hold nothing to attack`,
       ).toBe(true);
     }
+  });
+
+  it('finds a field read through a helper, which the scan attacks and the suite had missed', () => {
+    const source = `
+      const text = (name: string) => String(formData.get(name) ?? '');
+      const other = (name: string) => name.trim();
+      return { title: text('title'), day: other('day'), who: formData.getAll('who') };`;
+    expect(fieldsRead(source)).toEqual(['title', 'who']);
+    expect(discoverActionFields()['events.createEvent']).toContain('intraLater');
+    const create = CASES.find((item) => item.action === 'events.createEvent');
+    expect(attackSurface(create!, context).leaves.map((leaf) => leaf.name)).toContain('intraLater');
   });
 
   it('finds the fields an action reads from a form, which the form of the matrix may not hold', () => {

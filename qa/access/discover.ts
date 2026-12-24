@@ -93,6 +93,23 @@ export function discoverActionParameters(root = process.cwd()): Record<string, n
  * action: a field is read by a helper of the file the action calls, so every action of a file that takes a form is given all of the file's fields (more than it
  * reads, never fewer). A field read from a form that is not named `formData`, `form` or `data` is not found.
  */
+export function fieldsRead(source: string): string[] {
+  const direct = source.matchAll(
+    /\b(?:formData|form|data)\.(?:get|getAll|has)\(\s*['"]([\w.-]+)['"]/g,
+  );
+  // `const text = (name: string) => String(formData.get(name) ?? '')`: what it is called with is a field too (the scan found `intraLater` that way)
+  const helpers = [
+    ...source.matchAll(
+      /\bconst (\w+) = \((\w+)(?:: string)?\)(?:: \w+)? =>[^;]*?\b(?:formData|form|data)\.(?:get|getAll|has)\(\s*\2\s*\)/g,
+    ),
+  ];
+  const named = helpers.flatMap(([, helper]) => [
+    ...source.matchAll(new RegExp(`\\b${helper}\\(\\s*['"]([\\w.-]+)['"]`, 'g')),
+  ]);
+  return [...new Set([...direct, ...named].map((match) => match[1] as string))].sort();
+}
+
+/** The fields of every action, by its name. */
 export function discoverActionFields(root = process.cwd()): Record<string, string[]> {
   const found: Record<string, string[]> = {};
   for (const path of files(join(root, 'src')).filter(isSource)) {
@@ -100,13 +117,7 @@ export function discoverActionFields(root = process.cwd()): Record<string, strin
     if (!startsWithUseServer(source)) continue;
     const file = basename(path).replace(/\.tsx?$/, '');
     const owner = file === 'actions' ? basename(dirname(path)) : file.replace(/-actions$/, '');
-    const fields = [
-      ...new Set(
-        [
-          ...source.matchAll(/\b(?:formData|form|data)\.(?:get|getAll|has)\(\s*['"]([\w.-]+)['"]/g),
-        ].map((match) => match[1] as string),
-      ),
-    ].sort();
+    const fields = fieldsRead(source);
     for (const match of source.matchAll(/^export async function (\w+)/gm))
       found[`${owner}.${match[1]}`] = fields;
   }
