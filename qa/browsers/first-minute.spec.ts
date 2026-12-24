@@ -107,7 +107,8 @@ test.describe('the first minute', () => {
       await atRest(page);
       const own = page.getByRole('region', { name: 'My proposals' });
       await expect(own.getByText(/The room is missing\./)).toBeInViewport();
-      await own.getByRole('link', { name: /^Correct / }).click();
+      // (a journey of another file may have left a proposal of its own to correct: this one is found by its address)
+      await own.locator(`a[href$="/events/${id}/edit"]`).click();
       await expect(page).toHaveURL(new RegExp(`/en/events/${id}/edit$`));
       await atRest(page);
     } finally {
