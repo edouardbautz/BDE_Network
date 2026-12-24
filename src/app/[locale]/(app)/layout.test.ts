@@ -34,6 +34,14 @@ vi.mock('next-intl/server', () => ({
 vi.mock('@/lib/events/queries', () => ({
   waitingProposals: vi.fn(async () => ({ count: 0, oldest: null })),
 }));
+// The events are turned on here, whatever the configuration file of the folder says.
+vi.mock('@/config', async (importOriginal) => {
+  const { getConfig, ...rest } = await importOriginal<typeof import('@/config')>();
+  return {
+    ...rest,
+    getConfig: () => ({ ...getConfig(), modules: { enabled: ['events'] } }),
+  };
+});
 vi.mock('@/lib/home/queries', () => ({ listAccessRequests: vi.fn(async () => []) }));
 // The platform of these tests does not publish on the intra, unless a test says so.
 vi.mock('@/lib/events/intra-queries', () => ({ countIntraToDo: vi.fn(async () => 0) }));

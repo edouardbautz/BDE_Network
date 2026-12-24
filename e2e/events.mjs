@@ -149,6 +149,15 @@ async function run(screen, lang) {
 
   // Nothing chosen: the screen decides (the calendar on a computer, the list on a phone).
   await page.goto(`${base}/${lang}/events`, { waitUntil: 'networkidle0' });
+  // One button, to the other view: a computer already shows the month, so it offers the list first.
+  if (screen === 'computer') {
+    await clickAndWait(
+      tab(words.list),
+      () => location.search.includes('view=list'),
+      'the list did not appear',
+    );
+    await settled(page);
+  }
   // The view is asked for in the address, so that the month buttons are there on a phone too.
   await clickAndWait(
     tab(words.calendar),
