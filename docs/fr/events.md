@@ -149,8 +149,9 @@ copie dans le formulaire d'événement de l'intra, sous les mêmes noms. Les sep
 - **Dernier moment pour se désinscrire**, en heures avant le début.
 - **Mots-clés** : au moins un, ajoutés avec Entrée ou une virgule.
 
-Pour un nouvel événement, ils sont **remplis comme la dernière fois** (votre dernier événement qui les a) : vérifiez-les. Un
-brouillon gardé avant cette étape peut s'en passer : ils sont demandés quand vous le modifiez.
+Pour un nouvel événement, ce qui change rarement est repris de votre dernier événement : l'organisateur, le public, le genre et le
+délai de désinscription. Ces champs sont marqués **Prérempli** : vérifiez-les, la marque disparaît dès que vous en changez un. Le nombre
+de personnes, la liste d'attente et les mots-clés dépendent de l'événement : ils sont toujours à remplir. Un brouillon gardé avant cette étape peut s'en passer : ils sont demandés quand vous le modifiez.
 
 Ils appartiennent à **toute la série** : sur une série, ils sont enregistrés avec « celui-ci et les suivants » (modifier une seule
 date ne les touche pas). Les événements écrits **avant** ce bloc continuent de fonctionner : le formulaire demande les champs à leur

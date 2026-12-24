@@ -25,6 +25,13 @@ it('reads the choice of the account, and what this person said last time for the
     where: { authorLogin: 'alice', intraAudience: { not: null } },
     orderBy: { createdAt: 'desc' },
   });
+  // only what stays the same from one event to the next
+  expect(mocks.event.mock.calls[0]?.[0].select).toEqual({
+    intraOrganizerLogin: true,
+    intraAudience: true,
+    intraKind: true,
+    intraUnsubscribeHours: true,
+  });
 });
 
 it('does not look for it while the platform does not publish on the intra', async () => {

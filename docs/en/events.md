@@ -143,7 +143,9 @@ When the platform **publishes the events on the intra** (an owner turns it on in
 - **Last moment to unsubscribe**, in hours before the start.
 - **Keywords**: at least one, added with Enter or a comma.
 
-For a new event, they are **filled in as last time** (your last event that has them): check them. A draft kept before this step can
+For a new event, what rarely changes comes from your last event: the organizer, who it is for, the kind and the last moment to
+unsubscribe. These fields are marked **Prefilled**: check them, the mark goes away as soon as you change one. The number of people, the
+waiting list and the keywords depend on the event: they are always yours to fill in. A draft kept before this step can
 do without them: they are asked when you edit it.
 
 They belong to **the whole series**: on a series, they are saved with "this date and the following" (editing a single date

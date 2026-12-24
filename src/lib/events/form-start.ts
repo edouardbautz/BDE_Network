@@ -1,15 +1,13 @@
 import { prisma } from '@/lib/prisma';
-import type { IntraColumns } from './intra';
+import type { IntraColumns, IntraKeptField } from './intra';
 
-const INTRA_COLUMNS = {
+/** Only what stays the same from one event to the next (`INTRA_KEPT_FIELDS`). */
+const KEPT_COLUMNS = {
   intraOrganizerLogin: true,
   intraAudience: true,
-  intraMaxPeople: true,
-  intraWaitingList: true,
   intraKind: true,
   intraUnsubscribeHours: true,
-  intraKeywords: true,
-} as const;
+} as const satisfies Record<IntraKeptField, true>;
 
 /**
  * How the form of a new event starts for this person: in steps or on one page (their choice), and what they said for the intra the
@@ -18,14 +16,14 @@ const INTRA_COLUMNS = {
 export async function formStartOf(
   user: { id: string; login: string },
   intra: boolean,
-): Promise<{ showAll: boolean; lastIntra: IntraColumns | null }> {
+): Promise<{ showAll: boolean; lastIntra: Pick<IntraColumns, IntraKeptField> | null }> {
   const [account, lastIntra] = await Promise.all([
     prisma.user.findUnique({ where: { id: user.id }, select: { eventFormShowAll: true } }),
     intra
       ? prisma.event.findFirst({
           where: { authorLogin: user.login, intraAudience: { not: null } },
           orderBy: { createdAt: 'desc' },
-          select: INTRA_COLUMNS,
+          select: KEPT_COLUMNS,
         })
       : null,
   ]);

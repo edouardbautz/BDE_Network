@@ -964,7 +964,8 @@
         "keywordsPlaceholder": "Add a keyword",
         "keywordsHelp": "Enter or comma to add; {max} at most.",
         "keywordRemove": "Remove the keyword {word}",
-        "descriptionPrefilled": "The school's staff copies this information on the 42 intra. It is filled in as last time: check it."
+        "descriptionPrefilled": "The school's staff copies this information on the 42 intra. The fields marked “Prefilled” come from your last event: check them, and fill in the others.",
+        "prefilled": "Prefilled"
       },
       "submit": {
         "DRAFT": "Save the draft",
