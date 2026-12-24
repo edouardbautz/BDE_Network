@@ -49,7 +49,7 @@ import { addWorktree, removeWorktree } from '../worktree.mjs';
  * the old version with the copy the platform made by itself. What the old version says about its own data (its calendar feeds,
  * its roles, the rows of its tables) is the reference the new one is held to: no date moved, no right lost, nothing missing.
  *
- *   tsx qa/upgrade/run.ts --from 1.0.0|1.1.0|1.2.0|1.3.0|1.4.0|1.5.0|1.6.0 [--report report.json]
+ *   tsx qa/upgrade/run.ts --from 1.0.0|1.1.0|1.2.0|1.3.0|1.4.0|1.5.0|1.6.0|1.6.1 [--report report.json]
  *
  * The image of the version under test is built before (`docker build -t bde-network:local .`, the name of
  * `docker-compose.build.yml`); the old ones come from their tag (1.0.0 was never published: it is built from its folder, as its
@@ -61,7 +61,7 @@ const flag = (name: string): string | undefined => {
   return index === -1 ? undefined : process.argv[index + 1];
 };
 
-const VERSIONS = ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.5.0', '1.6.0'] as const;
+const VERSIONS = ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.5.0', '1.6.0', '1.6.1'] as const;
 
 /**
  * From 1.3.0 on the schema has the proposal circuit and the repeat rules: the old version holds the data of `fixture-proposals.ts`
@@ -70,13 +70,17 @@ const VERSIONS = ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.5.0', '1.6.0']
  * to 1.6.1), and it makes no copy: the way back is then the operator's own backup.
  */
 const holdsProposals = (from: (typeof VERSIONS)[number]) =>
-  from === '1.3.0' || from === '1.4.0' || from === '1.5.0' || from === '1.6.0';
+  VERSIONS.indexOf(from) >= VERSIONS.indexOf('1.3.0');
 
 /**
  * From 1.6.0 on the platform backs itself up every night: the old version is a server that has lived (`server.ts`): its own keys, a logo,
  * nights that went by, everybody's Discord and Slack ids (1.6.0 already asks them).
  */
-const hasNights = (from: (typeof VERSIONS)[number]) => from === '1.6.0';
+const hasNights = (from: (typeof VERSIONS)[number]) =>
+  VERSIONS.indexOf(from) >= VERSIONS.indexOf('1.6.0');
+
+/** 1.6.0 wrote the keys of the platform in its archives; 1.6.1 no longer does, and the update has nothing to take out of them. */
+const archivesHoldKeys = (from: (typeof VERSIONS)[number]) => from === '1.6.0';
 
 interface Facts {
   counts: Record<string, number>;
@@ -270,9 +274,12 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
         oldArchives.push(readArchive(stack, name));
       }
       check(
-        'the archives of the old version carry the keys of the platform in clear (what the update must take out)',
-        oldArchives.every((archive) => 'secrets.tar' in archive.members) &&
-          oldArchives.every((archive) => 'logo.tar' in archive.members),
+        archivesHoldKeys(from)
+          ? 'the archives of the old version carry the keys of the platform in clear (what the update must take out)'
+          : 'the archives of the old version hold no key',
+        oldArchives.every(
+          (archive) => 'secrets.tar' in archive.members === archivesHoldKeys(from),
+        ) && oldArchives.every((archive) => 'logo.tar' in archive.members),
         oldArchives
           .map((archive) => `${archive.name}: ${Object.keys(archive.members).join(' ')}`)
           .join('; '),
@@ -453,16 +460,18 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
     if (nights) {
       const names = oldArchives.map((archive) => archive.name);
       // The loop looks a minute after the start and says it when it is done; nobody did anything.
-      const said = await eventually(() =>
-        /2 sauvegarde\(s\) gardée\(s\) réécrite\(s\) sans les clés/.test(stack.logs(200))
-          ? true
-          : undefined,
-      );
-      check(
-        'the platform says it rewrote the two archives without its keys, by itself',
-        said === true,
-        said ? '' : stack.logs(30).slice(-500),
-      );
+      if (archivesHoldKeys(from)) {
+        const said = await eventually(() =>
+          /2 sauvegarde\(s\) gardée\(s\) réécrite\(s\) sans les clés/.test(stack.logs(200))
+            ? true
+            : undefined,
+        );
+        check(
+          'the platform says it rewrote the two archives without its keys, by itself',
+          said === true,
+          said ? '' : stack.logs(30).slice(-500),
+        );
+      }
       check(
         'no archive is lost and none appears',
         archivesOf(stack).join() === names.join(),

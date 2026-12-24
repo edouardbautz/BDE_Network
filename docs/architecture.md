@@ -1219,7 +1219,10 @@ server with nothing, that **has been read again** before it is trusted, and that
     driven by files needs it too: **the published image holds the template `bde.config.yml`**, not an owner's file, and
     the `release.yml` build checks it (`votre-login-42` in the image). The messages that tell a files-driven operator
     to rebuild name that command (`src/config/rebuild.ts`, the pages of `docker/startup-problems.mjs`).
-  - **A release is a tag `vX.Y.Z` on main**, nothing else. `check` (the four places agree, the tag is an ancestor of
+  - **A release is a tag `vX.Y.Z` on main**, nothing else, but for one case: a correction of a version already out while main holds what comes next is
+    made on `release/X.Y.x`, a branch started from the tag it corrects, by a pull request to that branch, with the corrections alone (1.6.2 was the first). The
+    workflow accepts a tag on main or on the branch of its own line. Main then takes the version, the compose default and the CHANGELOG section: people update with
+    `git pull` on main, so it is main's `docker-compose.yml` that gives them the image. `check` (the four places agree, the tag is an ancestor of
     main) → `build` (each architecture built **natively**, amd64 on `ubuntu-latest` and arm64 on `ubuntu-24.04-arm`, no
     emulation; pushed **by digest, with no tag**, then `e2e/safe-update.sh` runs against that digest on that
     architecture) → `publish` (only when both passed: `imagetools create` makes `X.Y.Z`, `X.Y` and, without a suffix,

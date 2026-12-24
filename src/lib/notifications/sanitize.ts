@@ -26,10 +26,15 @@ export function neutralizeForDiscord(text: string): string {
  * member could therefore show "Ticket office" and lead anywhere, inside a card that carries the BDE's name and logo (audit of v1.6.0).
  * A zero-width space between `]` and `(` ends the link and leaves the text readable. It is applied to **what members typed**, before
  * the card is built (the links the platform writes itself, the title's address and the buttons, are added after and stay): every string of
- * the facts it is given, however deep, the dates and everything else being left as they are.
+ * the facts it is given, however deep, the dates and everything else being left as they are. A text that ends with `]` or starts with `(`
+ * is closed on that side too: in a template, `{title}({place})` puts two of them side by side, and the pair made the link.
  */
 export function defuseDiscordLinks<T>(value: T): T {
-  if (typeof value === 'string') return value.replace(/\]\(/g, `]${ZERO_WIDTH_SPACE}(`) as T;
+  if (typeof value === 'string') {
+    return value
+      .replace(/\](?=\(|$)/g, `]${ZERO_WIDTH_SPACE}`)
+      .replace(/^\(/, `${ZERO_WIDTH_SPACE}(`) as T;
+  }
   if (Array.isArray(value)) return value.map((item) => defuseDiscordLinks(item)) as T;
   if (
     value !== null &&
