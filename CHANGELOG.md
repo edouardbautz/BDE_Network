@@ -33,15 +33,19 @@ All notable changes to this project are written here, in English. Format based o
 - **Lighter pages.** Every page carried all the texts of the interface; each now carries those of its own forms and buttons only. The compressed page of the home goes from 48 to 15 KiB, an event from 47 to 13, the list of events from 71 to 38. The counters of the menu and of the home page are read in one request to the database, and nothing on screen changes.
 - **Pages that start sooner on a phone.** The windows that ask for a confirmation and the menus are fetched once the page is there, or at once when somebody goes for them, and three pages no longer load a library they did not use: 40 to 80 KiB less of scripts on every page, a fifth of the total. They open, look and are named as before.
 
-### Security
-
-- **What a member types stays text in the message above a Discord card too.** When a BDE put the title or the place of an event in that message, a title could make a link that says one thing and goes to another, as it could in the card before 1.6.1. Two texts put side by side could also spell `@everyone` again; Discord was told not to follow it, unless the same message already called everybody.
-- **A description could hold the platform up.** A heading followed by thousands of spaces in the description of an event kept the server busy for about eight seconds each time somebody opened that event, and nobody was answered meanwhile. Anybody who may propose an event could write one; version 1.6.1 is concerned. A heading is now read in one pass and looks the same.
-
 ### Fixed
 
 - **Bold and italic together** (`***text***`, or a bold word inside an italic sentence) are drawn as both, in the description of an event: a star was left over. A number typed after an empty line no longer starts the list at 1 again, and an address that holds brackets is no longer cut.
 - **A passing message no longer covers the Save button** of the bar of unsaved changes: it slid in front of it when it came, and stayed on it at the end of the page.
+
+## [1.6.2] - 2026-12-24
+
+A security update of 1.6.1, with these two corrections and nothing else. It does not change the database.
+
+### Security
+
+- **A description could hold the platform up.** A heading followed by thousands of spaces in the description of an event kept the server busy for about eight seconds each time the event was opened, for everybody: anybody who may propose an event could do it. Such a line is now read in one pass, and ordinary descriptions read exactly as before.
+- **What a member types stays text in the message above a Discord card too.** When a BDE put the title or the place of an event in that message, a title could make a link that says one thing and goes to another, and two texts side by side could spell `@everyone` again; Discord was told not to follow it, unless the same message already called everybody. The cards themselves were already protected, but for two texts side by side, now closed too.
 
 ## [1.6.1] - 2026-12-23
 
@@ -1126,7 +1130,8 @@ Initial version (never tagged): the platform's foundation.
 - Docker Compose (production and development with hot reload), Dockerfile.
 - GitHub Actions CI (lint, format, typecheck, build, test) on ubuntu-latest and windows-latest.
 
-[Unreleased]: https://github.com/edouardbautz/BDE_Network/compare/v1.6.1...HEAD
+[Unreleased]: https://github.com/edouardbautz/BDE_Network/compare/v1.6.2...HEAD
+[1.6.2]: https://github.com/edouardbautz/BDE_Network/compare/v1.6.1...v1.6.2
 [1.6.1]: https://github.com/edouardbautz/BDE_Network/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/edouardbautz/BDE_Network/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/edouardbautz/BDE_Network/compare/v1.4.0...v1.5.0

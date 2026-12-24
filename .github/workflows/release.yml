@@ -1,6 +1,7 @@
 name: release
 
-# Publishing a version = pushing a tag `vX.Y.Z` on a commit of main (docs/architecture.md, "Releases").
+# Publishing a version = pushing a tag `vX.Y.Z` on a commit of main, or of `release/X.Y.x` for a correction of a version already out while
+# main holds what comes next (docs/architecture.md, "Releases").
 #
 #   check    the tag, package.json, docker-compose.yml and CHANGELOG.md agree (scripts/release.mjs)
 #   build    the image, built natively for amd64 and for arm64 (no emulation), then STARTED on a real PostgreSQL
@@ -58,15 +59,20 @@ jobs:
           fi
           node scripts/release.mjs check "$tag"
 
-      # Branch protection keeps main clean; this keeps a tag pushed on a side branch from publishing.
-      - name: The tag is on main
+      # Branch protection keeps main clean; this keeps a tag pushed on a side branch from publishing. A correction of a version already out
+      # (v1.6.2) may also come from the branch of its line (release/1.6.x), and from no other.
+      - name: The tag is on main, or on the branch of its line
         if: github.ref_type == 'tag'
         run: |
-          git fetch origin main
-          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || {
-            echo "The tag $GITHUB_REF_NAME is not on main: nothing is published."
-            exit 1
-          }
+          line="release/$(echo "${GITHUB_REF_NAME#v}" | cut -d. -f1,2).x"
+          for branch in main "$line"; do
+            if git fetch origin "refs/heads/$branch" && git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD; then
+              echo "$GITHUB_REF_NAME is on $branch."
+              exit 0
+            fi
+          done
+          echo "The tag $GITHUB_REF_NAME is neither on main nor on $line: nothing is published."
+          exit 1
 
   build:
     name: image (${{ matrix.arch }})

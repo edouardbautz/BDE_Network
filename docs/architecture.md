@@ -1277,7 +1277,10 @@ server with nothing, that **has been read again** before it is trusted, and that
     driven by files needs it too: **the published image holds the template `bde.config.yml`**, not an owner's file, and
     the `release.yml` build checks it (`votre-login-42` in the image). The messages that tell a files-driven operator
     to rebuild name that command (`src/config/rebuild.ts`, the pages of `docker/startup-problems.mjs`).
-  - **A release is a tag `vX.Y.Z` on main**, nothing else. `check` (the four places agree, the tag is an ancestor of
+  - **A release is a tag `vX.Y.Z` on main**, nothing else, but for one case: a correction of a version already out while main holds what comes next is
+    made on `release/X.Y.x`, a branch started from the tag it corrects, by a pull request to that branch, with the corrections alone (1.6.2 was the first). The
+    workflow accepts a tag on main or on the branch of its own line. Main then takes the version, the compose default and the CHANGELOG section: people update with
+    `git pull` on main, so it is main's `docker-compose.yml` that gives them the image. `check` (the four places agree, the tag is an ancestor of
     main) → `build` (each architecture built **natively**, amd64 on `ubuntu-latest` and arm64 on `ubuntu-24.04-arm`, no
     emulation; pushed **by digest, with no tag**, then `e2e/safe-update.sh` runs against that digest on that
     architecture) → `publish` (only when both passed: `imagetools create` makes `X.Y.Z`, `X.Y` and, without a suffix,
@@ -1959,7 +1962,7 @@ checks`), only that exact message, a known behaviour of Next.js's client in Safa
     reminder loop with a tick that fails for months (phase 10, with the virtual clock), a disk that is full (the logo's folder), and the
     supervisor's own handling of a database that is absent at start (`e2e/safe-update.sh` plays it).
 - **Updates** (`qa/upgrade/`, the `upgrade` job of `qa.yml`, one job per version to leave; `npx tsx qa/upgrade/run.ts --from
-1.0.0|1.1.0|1.2.0|1.3.0|1.4.0|1.5.0|1.6.0|1.6.1`, after `docker build -t bde-network:local .`). The guide of upgrading played for real, the way an operator does
+1.0.0|1.1.0|1.2.0|1.3.0|1.4.0|1.5.0|1.6.0|1.6.1|1.6.2`, after `docker build -t bde-network:local .`). The guide of upgrading played for real, the way an operator does
   it: a folder of the project at the old version (a **worktree of its tag**, moved to the version under test with `git checkout`, as
   `git pull` does), its `.env` and `bde.config.yml`, a Docker Compose project whose volumes stay through the update. 1.1.0 and
   1.2.0, 1.3.0 and 1.4.0 come from the registry; **1.0.0 was never published as an image and is built from its folder**, as its compose file says.
@@ -2008,7 +2011,7 @@ checks`), only that exact message, a known behaviour of Next.js's client in Safa
     and back), the owner sends a new logo to the read-only container, the backup of the next night has no key and is read again; a rewritten archive is
     restored by `restore.sh --auto` with nothing lost; and, back on 1.6.0, its own `restore.sh` still restores one. **There is no migration between 1.6.0 and
     1.6.1**, so the platform makes no copy before the update (the suite asks for a copy exactly when there is a migration) and the way back is the backup the operator made.
-  - **From 1.6.1** (`fixture-templates.ts`): the same server, whose archives hold no key (the update must leave them alone, to the byte), of a BDE that **had customised its
+  - **From 1.6.1 and 1.6.2** (`fixture-templates.ts`): the same server, whose archives hold no key (the update must leave them alone, to the byte), of a BDE that **had customised its
     notifications**: the same look written on five of them, a title written twice, a sentence with a mention on Discord only, the subject of an e-mail. After the update, the look
     is the style of the BDE, what was written twice is written once, what Discord said stays on Discord, the six old templates are in the history, the audit log has one entry and
     the page says it was carried over; an archive of a night on 1.6.1, restored, is converted again in the same way; and, on the way back, the six templates are word for word those of

@@ -59,7 +59,7 @@ import { addWorktree, removeWorktree } from '../worktree.mjs';
  * the old version with the copy the platform made by itself. What the old version says about its own data (its calendar feeds,
  * its roles, the rows of its tables) is the reference the new one is held to: no date moved, no right lost, nothing missing.
  *
- *   tsx qa/upgrade/run.ts --from 1.0.0|1.1.0|1.2.0|1.3.0|1.4.0|1.5.0|1.6.0|1.6.1 [--report report.json]
+ *   tsx qa/upgrade/run.ts --from 1.0.0|1.1.0|1.2.0|1.3.0|1.4.0|1.5.0|1.6.0|1.6.1|1.6.2 [--report report.json]
  *
  * The image of the version under test is built before (`docker build -t bde-network:local .`, the name of
  * `docker-compose.build.yml`); the old ones come from their tag (1.0.0 was never published: it is built from its folder, as its
@@ -71,7 +71,17 @@ const flag = (name: string): string | undefined => {
   return index === -1 ? undefined : process.argv[index + 1];
 };
 
-const VERSIONS = ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.5.0', '1.6.0', '1.6.1'] as const;
+const VERSIONS = [
+  '1.0.0',
+  '1.1.0',
+  '1.2.0',
+  '1.3.0',
+  '1.4.0',
+  '1.5.0',
+  '1.6.0',
+  '1.6.1',
+  '1.6.2',
+] as const;
 
 /**
  * From 1.3.0 on the schema has the proposal circuit and the repeat rules: the old version holds the data of `fixture-proposals.ts`
@@ -92,8 +102,9 @@ const hasNights = (from: (typeof VERSIONS)[number]) =>
 /** 1.6.0 wrote the keys of the platform in its archives; 1.6.1 no longer does, and the update has nothing to take out of them. */
 const archivesHoldKeys = (from: (typeof VERSIONS)[number]) => from === '1.6.0';
 
-/** The BDE that comes from 1.6.1 had customised its notifications (`fixture-templates.ts`): the update makes a style of what they repeat. */
-const hasTemplates = (from: (typeof VERSIONS)[number]) => from === '1.6.1';
+/** The BDE that comes from 1.6.1 or 1.6.2 (the same but for two corrections) had customised its notifications (`fixture-templates.ts`): the update makes a style of what they repeat. */
+const hasTemplates = (from: (typeof VERSIONS)[number]) =>
+  VERSIONS.indexOf(from) >= VERSIONS.indexOf('1.6.1');
 
 interface Facts {
   counts: Record<string, number>;
