@@ -2,8 +2,8 @@
   [
     "mentions: what a variable stands for is not defused",
     "src/lib/notifications/templates/mentions.ts",
-    "parts.push({ text: defuse(values[match[4]] ?? ''), cuttable: true });",
-    "parts.push({ text: values[match[4]] ?? '', cuttable: true });",
+    "write(defuse(platform === 'discord' ? defuseDiscordLinks(value) : value))",
+    "parts.push({ text: value, cuttable: true })",
     [
       "src/lib/notifications/templates/mentions.test.ts",
       "src/lib/notifications/templates/reach.test.ts"
@@ -12,8 +12,8 @@
   [
     "mentions: a mention only typed as text is not defused",
     "src/lib/notifications/templates/mentions.ts",
-    "if (index > last) parts.push({ text: defuse(source.slice(last, index)), cuttable: true });",
-    "if (index > last) parts.push({ text: source.slice(last, index), cuttable: true });",
+    "write(defuse(source.slice(last, index)))",
+    "parts.push({ text: source.slice(last, index), cuttable: true })",
     [
       "src/lib/notifications/templates/mentions.test.ts",
       "src/lib/notifications/templates/reach.test.ts"

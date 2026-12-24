@@ -31,6 +31,10 @@ All notable changes to this project are written here, in English. Format based o
 - **The guides follow the new Notifications page**, in French and in English: the setup in five minutes, the style, who can do what, and what becomes of messages customised before. The screenshots are taken again.
 - **The update from 1.6.1 is played by the update suite**, by a BDE that had customised its messages, with the way back.
 
+### Security
+
+- **What a member types stays text in the message above a Discord card too.** When a BDE put the title or the place of an event in that message, a title could make a link that says one thing and goes to another, as it could in the card before 1.6.1. Two texts put side by side could also spell `@everyone` again; Discord was told not to follow it, unless the same message already called everybody.
+
 ### Fixed
 
 - **Bold and italic together** (`***text***`, or a bold word inside an italic sentence) are drawn as both, in the description of an event: a star was left over. A number typed after an empty line no longer starts the list at 1 again, and an address that holds brackets is no longer cut.
