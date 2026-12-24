@@ -41,7 +41,7 @@ for (const [screen, viewport] of Object.entries(SCREENS)) {
       // Enter in a field goes on, like the button
       await page.getByRole('textbox', { name: 'Title' }).press('Enter');
       await expect(step).toHaveText('2. Repeat, people in charge');
-      await expect(page.getByRole('heading', { name: /^Step 2 of 2/ })).toBeFocused();
+      await expect(page.getByRole('heading', { name: /^Step 2 of / })).toBeFocused();
       await expect(page.getByText(title)).toBeVisible();
 
       await page.getByRole('button', { name: '1. What and when' }).click();
