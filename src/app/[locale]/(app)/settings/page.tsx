@@ -62,6 +62,7 @@ export default async function SettingsPage({
       <ClientMessages
         of={[
           'profile.calendar.copied',
+          'profile.calendar.copy',
           'saveBar',
           'secretField',
           'settings.backups.download',
@@ -122,7 +123,7 @@ export default async function SettingsPage({
   const attention = rejected || secretsStatus === 'lost' || backupsNeedAttention(backups);
 
   return (
-    <ClientMessages of={['updates.banner', 'profile.calendar.copied']}>
+    <ClientMessages of={['updates.banner', 'profile.calendar.copied', 'profile.calendar.copy']}>
       <PageHeader title={t('title')} />
       <p className="text-body text-muted-foreground -mt-2 mb-4 max-w-[68ch] sm:-mt-3 sm:mb-5">
         {t(!editable ? 'subtitleReadOnly' : attention ? 'subtitleAttention' : 'subtitle')}

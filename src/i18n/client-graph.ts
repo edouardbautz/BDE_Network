@@ -65,8 +65,7 @@ const join2 = (...parts: string[]) => parts.filter(Boolean).join('.');
  * translator that goes elsewhere than in a call (given to a function), or is called with something computed, may ask for all of its
  * namespace, so the whole of it is needed.
  */
-function readsOf(file: string, exists: (path: string) => boolean): string[] {
-  const source = read(file);
+export function readsOf(source: string, exists: (path: string) => boolean): string[] {
   const found: string[] = [];
   const bound = [
     ...source.matchAll(/(?:const|let)\s+(\w+)\s*=\s*useTranslations\(\s*([^)]*?)\s*\)(?!\()/g),
@@ -80,9 +79,10 @@ function readsOf(file: string, exists: (path: string) => boolean): string[] {
     for (const [, argument] of all) found.push(namespaceOf(argument!));
   for (const [, name, argument] of bound) {
     const namespace = namespaceOf(argument!);
+    // looked at ahead (`?=`), not taken: two calls on one line are two uses
     const uses = [
       ...source.matchAll(
-        new RegExp(`(?<![\\w.'"\`-])${name}\\b(?!\\s*=[^=>]|:|')([\\s\\S]{0,160})`, 'g'),
+        new RegExp(`(?<![\\w.'"\`-])${name}\\b(?!\\s*=[^=>]|:|')(?=([\\s\\S]{0,160}))`, 'g'),
       ),
     ];
     for (const [, after] of uses) {
@@ -123,7 +123,7 @@ export function clientReads(
     if (seen.has(key)) return;
     seen.add(key);
     if (client) {
-      for (const path of readsOf(file, exists)) paths.set(path, file);
+      for (const path of readsOf(read(file), exists)) paths.set(path, file);
     } else {
       for (const [, list] of read(file).matchAll(/<ClientMessages\s+of=\{\[([^\]]*)\]\}/g))
         for (const [, name] of list!.matchAll(/'([^']+)'/g)) given.add(name!);

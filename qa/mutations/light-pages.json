@@ -9,8 +9,8 @@
   [
     "words: a page gives words nobody reads",
     "src/app/[locale]/(app)/events/shared-calendar/page.tsx",
-    "of={['profile.calendar.copied']}",
-    "of={['profile.calendar.copied', 'setup']}",
+    "of={['profile.calendar.copied', 'profile.calendar.copy']}",
+    "of={['profile.calendar.copied', 'profile.calendar.copy', 'setup']}",
     ["src/i18n/browser-messages.test.ts"]
   ],
   [
@@ -68,5 +68,19 @@
     "authorLogin: login, ",
     "",
     ["src/lib/events/form-start.test.ts"]
+  ],
+  [
+    "words: the reader takes two calls on one line for one",
+    "src/i18n/client-graph.ts",
+    "(?=([\\\\s\\\\S]{0,160}))",
+    "([\\\\s\\\\S]{0,160})",
+    ["src/i18n/browser-messages.test.ts"]
+  ],
+  [
+    "words: the button Copy has none",
+    "src/app/[locale]/(app)/profile/page.tsx",
+    "'profile.calendar.copied', 'profile.calendar.copy'",
+    "'profile.calendar.copied'",
+    ["src/i18n/browser-messages.test.ts"]
   ]
 ]

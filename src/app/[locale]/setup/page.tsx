@@ -57,7 +57,15 @@ export default async function SetupPage({ params }: { params: Promise<{ locale: 
       <Card className="w-full max-w-xl">
         <CardContent className="flex flex-col gap-6">
           {session ? (
-            <ClientMessages of={['setup', 'profile.calendar.copied', 'saveBar', 'secretField']}>
+            <ClientMessages
+              of={[
+                'setup',
+                'profile.calendar.copied',
+                'profile.calendar.copy',
+                'saveBar',
+                'secretField',
+              ]}
+            >
               <SetupWizard
                 initial={toView(session.draft, { addressUrl: await requestOrigin() })}
                 locale={locale}

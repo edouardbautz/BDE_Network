@@ -205,7 +205,9 @@ export default async function DashboardPage() {
 
         {/* Only an owner can update the platform, and only an owner is told (the route says 404 to anybody else). */}
         {canManageSettings(session.user) && (
-          <ClientMessages of={['updates.banner', 'profile.calendar.copied']}>
+          <ClientMessages
+            of={['updates.banner', 'profile.calendar.copied', 'profile.calendar.copy']}
+          >
             <UpdateBanner enabled={config.updates.check} />
           </ClientMessages>
         )}

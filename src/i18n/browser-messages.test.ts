@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import en from '../../messages/en.json';
 import fr from '../../messages/fr.json';
 import { pickMessages, SHELL_MESSAGES } from './browser-messages';
-import { clientReads, routeFiles } from './client-graph';
+import { clientReads, readsOf, routeFiles } from './client-graph';
 
 const at = (messages: object, path: string): unknown =>
   path
@@ -58,6 +58,22 @@ describe('every route gives its components the words they ask for', () => {
         name,
       ).toBe(true);
     }
+  });
+
+  it.each<[string, string, string[]]>([
+    ['two calls on one line', "{copied ? t('copied') : t('copy')}", ['a.copied', 'a.copy']],
+    ['a choice inside the call', "t(open ? 'hide' : 'show')", ['a.hide', 'a.show']],
+    [
+      'a call with values, and a rich one',
+      "t('one', { n }); t.rich('two', {})",
+      ['a.one', 'a.two'],
+    ],
+    ['a key made of a variable', 't(`errors.${code}`)', ['a.errors']],
+    ['a key that is a variable', 't(key)', ['a']],
+    ['a translator handed over', 'problems(issues, t)', ['a']],
+    ['a choice between something else', "t(open ? key : 'show')", ['a']],
+  ])('reads %s', (_name, use, expected) => {
+    expect(readsOf(`const t = useTranslations('a');\n${use};`, () => true)).toEqual(expected);
   });
 
   it('can see what is missing (the reader is not blind)', () => {

@@ -88,7 +88,7 @@ export default async function SharedCalendarPage({
               <CardDescription>{t('active.description')}</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
-              <ClientMessages of={['profile.calendar.copied']}>
+              <ClientMessages of={['profile.calendar.copied', 'profile.calendar.copy']}>
                 <CopyField id="bde-feed-url" value={feedUrl} label={t('active.linkLabel')} />
               </ClientMessages>
 
