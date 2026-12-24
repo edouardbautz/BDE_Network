@@ -61,5 +61,26 @@
     "if (spell(range.token) !== spell(token)) continue;",
     "",
     ["src/lib/notifications/templates/mention-choice.test.ts"]
+  ],
+  [
+    "mentions: a title makes a link above a Discord card",
+    "src/lib/notifications/templates/mentions.ts",
+    "platform === 'discord' ? defuseDiscordLinks(value) : value",
+    "value",
+    ["src/lib/notifications/templates/mentions-attacks.test.ts"]
+  ],
+  [
+    "mentions: two harmless texts side by side spell a mention",
+    "src/lib/notifications/templates/mentions.ts",
+    "neutralizeForDiscord(joined) === joined ? text : ZERO_WIDTH_SPACE + text",
+    "text",
+    ["src/lib/notifications/templates/mentions-attacks.test.ts"]
+  ],
+  [
+    "mentions: two texts side by side make a link",
+    "src/lib/notifications/sanitize.ts",
+    ".replace(/^\\(/, `${ZERO_WIDTH_SPACE}(`)",
+    "",
+    ["src/lib/notifications/sanitize.test.ts"]
   ]
 ]
