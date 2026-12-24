@@ -142,8 +142,8 @@
   [
     "the count of proposals",
     "src/lib/events/queries.ts",
-    "prisma.event.count({ where: { status: 'PROPOSED' } })",
-    "prisma.event.count({ where: {} })",
+    "    where: { status: 'PROPOSED' },\n    _count: true",
+    "    where: {},\n    _count: true",
     ["src/lib/events/queries.test.ts"]
   ],
   [
