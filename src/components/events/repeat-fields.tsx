@@ -174,8 +174,9 @@ export function RepeatFields({
       formatLocalInput(planned.startsAt, timeZone),
       formatLocalInput(planned.endsAt, timeZone),
     );
-    // The button goes away with the notice: the focus goes back to where the date is typed.
-    document.getElementById('startsAt')?.focus();
+    // The button goes away with the notice: the focus goes back to where the date is typed, or to the rule when the date is in another step.
+    const typed = document.getElementById('startsAt');
+    (typed?.closest('[hidden]') ? document.getElementById('repeat') : typed)?.focus();
   };
   const problem: RepeatErrorCode | null =
     plan && !plan.ok ? (Object.values(plan.errors)[0] ?? null) : null;

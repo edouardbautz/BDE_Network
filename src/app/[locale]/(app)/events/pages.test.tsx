@@ -84,6 +84,10 @@ vi.mock('@/lib/events/queries', () => ({
   listProposals: vi.fn(async () => []),
   listAssignableMembers: vi.fn(async () => [{ login: 'alice', name: 'Alice A' }]),
 }));
+vi.mock('@/lib/events/form-start', () => ({
+  formStartOf: async () => ({ showAll: true, lastIntra: null }),
+}));
+vi.mock('./new/actions', () => ({ saveEventFormView: vi.fn() }));
 vi.mock('./actions', () => ({
   createEvent: vi.fn(),
   updateEvent: Object.assign(vi.fn(), { bind: vi.fn(() => vi.fn()) }),
@@ -582,7 +586,7 @@ describe('duplicating an event', () => {
     expect(html).toContain('value="Soirée de rentrée"');
     expect(html).toContain('value="Salle B"');
     expect(html).toContain('Venez nombreux');
-    expect(html).toContain('<option value="sport" selected="">');
+    expect(html).toContain('checked="" value="sport"');
     expect(html).toContain('<option value="DRAFT" selected="">');
     expect(html).toMatch(/name="assignees"[^>]*checked=""[^>]*value="alice"/);
     expect(html).toMatch(/name="startsAt"[^>]*value=""/);

@@ -7,6 +7,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { redirect } from '@/i18n/navigation';
 import { getEventsAccess } from '@/lib/events/access';
 import { getCategories } from '@/lib/events/categories';
+import { formStartOf } from '@/lib/events/form-start';
 import { copiedFields, dateToCopy, sourceIdOf } from '@/lib/events/duplicate';
 import { formatDateTimeRange } from '@/lib/events/format';
 import { rawIntraOf } from '@/lib/events/intra';
@@ -18,6 +19,7 @@ import { draftVisibility, reviewActorOf, statusChoices } from '@/lib/events/revi
 import { cancelHrefFor, defaultEventTimes, requestedEventDay } from '@/lib/events/defaults';
 import type { RawSearchParams } from '@/lib/events/search-params';
 import { createEvent } from '../actions';
+import { saveEventFormView } from './actions';
 import { PageHeader } from '@/components/layout/page-header';
 import { pageTitle } from '@/lib/page-title';
 
@@ -46,11 +48,14 @@ export default async function NewEventPage({
     redirect({ href: '/events', locale: await getLocale() });
   }
 
-  const [t, raw, locale, members] = await Promise.all([
+  const intra = intraPublicationEnabled();
+  const { user } = access.session;
+  const [t, raw, locale, members, { showAll, lastIntra }] = await Promise.all([
     getTranslations('events'),
     searchParams,
     getLocale(),
     listAssignableMembers(),
+    formStartOf(user, intra),
   ]);
   const day = requestedEventDay(raw.date);
   const timeZone = getConfig().bde.timezone;
@@ -95,7 +100,7 @@ export default async function NewEventPage({
           ...NO_REPEAT,
           status,
           assigneeLogins: [],
-          ...rawIntraOf(source, access.session.user.login),
+          ...rawIntraOf(source ?? lastIntra, user.login),
           ...(copied
             ? copiedFields(copied, {
                 categoryKeys: categories.map((category) => category.key),
@@ -108,9 +113,11 @@ export default async function NewEventPage({
             ? { id: source.id, durationMs: copied.end.getTime() - copied.start.getTime() }
             : undefined
         }
-        intra={intraPublicationEnabled()}
+        intra={intra}
+        intraPrefilled={!source && lastIntra !== null}
+        view={{ showAll, save: saveEventFormView }}
         statusChoices={choices}
-        categories={categories.map(({ key, label }) => ({ key, label }))}
+        categories={categories.map(({ key, label, color }) => ({ key, label, color }))}
         members={members}
         timeZone={timeZone}
         cancelHref={

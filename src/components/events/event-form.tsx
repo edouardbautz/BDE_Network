@@ -3,13 +3,15 @@
 import {
   useActionState,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ComponentProps,
   type FormEvent,
   type ReactNode,
 } from 'react';
-import { useTranslations } from 'next-intl';
+import { LayoutList, ListOrdered } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -28,15 +30,26 @@ import {
   type EventFormField,
   type RawEventInput,
 } from '@/lib/events/input';
-import { endAfter } from '@/lib/events/time';
+import { formatDateTimeRange } from '@/lib/events/format';
+import {
+  errorsUpTo,
+  finalStatus,
+  firstStepWithError,
+  stepsFor,
+  type FormStep,
+} from '@/lib/events/form-steps';
+import { endAfter, fromLocalDateTime, parseLocalInput } from '@/lib/events/time';
+import { cn } from '@/lib/utils';
 import { DescriptionField } from './description-field';
 import { NativeSelect } from './field-styles';
 import { IntraFields } from './intra-fields';
+import { FormSteps } from './form-steps';
 import { RepeatFields } from './repeat-fields';
 
 export interface FormCategory {
   key: string;
   label: string;
+  color?: string | null;
 }
 
 export interface FormMember {
@@ -76,6 +89,11 @@ interface EventFormProps {
   duplicate?: { id: string; durationMs: number };
   /** The platform publishes the events on the intra: the form asks for the fields of the intra's form. */
   intra: boolean;
+  /** The fields of the intra start from what this person said for their last event. */
+  intraPrefilled?: boolean;
+  /** A new event is asked in steps, unless the person likes everything on one page: their choice, and how it is kept. Absent when
+   * editing, where somebody comes to change one thing and has to find it. */
+  view?: { showAll: boolean; save: (showAll: boolean) => Promise<void> };
 }
 
 function readRawInput(form: HTMLFormElement): RawEventInput {
@@ -99,6 +117,7 @@ function readRawInput(form: HTMLFormElement): RawEventInput {
     recurrenceUntil: text('recurrenceUntil'),
     repeatCount: text('repeatCount'),
     assigneeLogins: data.getAll('assignees').map(String),
+    intraLater: text('intraLater'),
     intraOrganizerLogin: text('intraOrganizerLogin'),
     intraAudience: text('intraAudience'),
     intraMaxPeople: text('intraMaxPeople'),
@@ -132,6 +151,82 @@ function FieldLabel({
   );
 }
 
+/** The date and time typed, as one sentence, or nothing while one of them is not a date. */
+function whenOf(startsAt: string, endsAt: string, timeZone: string, locale: string): string {
+  const [start, end] = [parseLocalInput(startsAt), parseLocalInput(endsAt)];
+  if (!start || !end) return '';
+  return formatDateTimeRange(
+    fromLocalDateTime(start, timeZone),
+    fromLocalDateTime(end, timeZone),
+    locale,
+    timeZone,
+  );
+}
+
+function lengthOf(values: RawEventInput, timeZone: string): number | null {
+  const [start, end] = [parseLocalInput(values.startsAt), parseLocalInput(values.endsAt)];
+  if (!start || !end) return null;
+  const length =
+    fromLocalDateTime(end, timeZone).getTime() - fromLocalDateTime(start, timeZone).getTime();
+  return length > 0 ? length : null;
+}
+
+/** The categories as pills, each with its colour: radio buttons underneath, so the keyboard and a screen reader get the group. */
+function CategoryChoice({
+  legend,
+  categories,
+  value,
+  error,
+}: {
+  legend: string;
+  categories: readonly FormCategory[];
+  value: string;
+  error: string | null;
+}) {
+  return (
+    <fieldset
+      className="flex flex-col gap-1.5 sm:col-span-2"
+      aria-describedby={error ? 'categoryKey-error' : undefined}
+    >
+      <legend className="mb-1.5 text-body-strong">
+        {legend}
+        <span aria-hidden className="text-muted-foreground">
+          {' '}
+          *
+        </span>
+      </legend>
+      <div className="flex flex-wrap gap-2">
+        {categories.map((category, index) => (
+          <label key={category.key} className="max-w-full cursor-pointer">
+            <input
+              type="radio"
+              name="categoryKey"
+              value={category.key}
+              defaultChecked={value === category.key}
+              required={index === 0}
+              aria-invalid={error && index === 0 ? true : undefined}
+              className="peer sr-only"
+            />
+            <span className="bg-surface-2 hover:bg-surface-3 text-body-strong peer-checked:bg-accent-soft peer-checked:text-accent-ink inline-flex min-h-11 max-w-full items-center gap-2 rounded-pill px-4 peer-focus-visible:outline-3 peer-focus-visible:outline-solid peer-focus-visible:outline-accent-ink peer-focus-visible:outline-offset-2">
+              <span
+                aria-hidden="true"
+                className={cn('size-2 shrink-0 rounded-pill', !category.color && 'bg-muted')}
+                style={category.color ? { backgroundColor: category.color } : undefined}
+              />
+              <span className="truncate">{category.label}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+      {error && (
+        <p id="categoryKey-error" className="text-destructive text-small">
+          {error}
+        </p>
+      )}
+    </fieldset>
+  );
+}
+
 export function EventForm({
   action,
   initial,
@@ -144,15 +239,23 @@ export function EventForm({
   series,
   duplicate,
   intra,
+  intraPrefilled = false,
+  view,
 }: EventFormProps) {
   const t = useTranslations('events');
+  const locale = useLocale();
   const formRef = useRef<HTMLFormElement>(null);
   const [state, formAction, isPending] = useActionState(action, {});
   const values = state.values ?? initial;
   // The first date and the end typed: the repeat choices are worded from them.
   const [startsAt, setStartsAt] = useState(values.startsAt);
   const [endsAt, setEndsAt] = useState(values.endsAt);
-  const [endFollows, setEndFollows] = useState(duplicate !== undefined);
+  // A new event keeps its length when its start moves, until somebody types an end of their own.
+  const [endFollows, setEndFollows] = useState(!isEditing);
+  const duration = useMemo(
+    () => duplicate?.durationMs ?? lengthOf(initial, timeZone),
+    [duplicate, initial, timeZone],
+  );
   // A new event: the button says what the choice above does (keep a draft, send a proposal, confirm).
   const [status, setStatus] = useState(values.status as EventStatus);
   const submitLabel = isEditing ? t('form.save') : t(`form.submit.${status}`);
@@ -164,22 +267,92 @@ export function EventForm({
   const scopeInput = useRef<HTMLInputElement>(null);
   const scopeChosen = useRef(false);
 
-  const validate = (form: HTMLFormElement): EventFormErrors => {
+  // In steps: every field is in the page all along (what is typed is never lost), and only the step on screen is shown.
+  const steps = stepsFor(intra);
+  const [stepped, setStepped] = useState(view !== undefined && !view.showAll);
+  const [step, setStep] = useState<FormStep>('what');
+  const [reached, setReached] = useState<FormStep>('what');
+  const last = steps[steps.length - 1] ?? 'what';
+  const position = steps.indexOf(step);
+  const final = finalStatus(statusChoices);
+  const statusInput = useRef<HTMLInputElement>(null);
+  const intraLaterInput = useRef<HTMLInputElement>(null);
+  const asDraft = useRef(false);
+  const intraTouched = useRef(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [typed, setTyped] = useState({ title: '', location: '' });
+
+  // The server refused: back to the step that holds the first thing to correct.
+  const [seen, setSeen] = useState(state);
+  if (seen !== state) {
+    setSeen(state);
+    const wrong = firstStepWithError(state.errors ?? {});
+    if (wrong) {
+      setStep(wrong);
+      setAttempt((count) => count + 1);
+    }
+  }
+
+  const validate = (form: HTMLFormElement, withIntra = intra): EventFormErrors => {
     const result = parseEventInput(readRawInput(form), {
       timeZone,
       categoryKeys: categories.map((category) => category.key),
-      intra,
+      intra: withIntra,
+      draftWithoutIntra: !isEditing,
     });
     return result.ok ? {} : result.errors;
   };
 
+  const refuse = (errors: EventFormErrors) => {
+    setClientErrors(errors);
+    setAttempt((count) => count + 1);
+  };
+
+  const showStep = (next: FormStep) => {
+    const form = formRef.current;
+    if (form) {
+      const { title, location } = readRawInput(form);
+      setTyped({ title: title.trim(), location: location.trim() });
+    }
+    setClientErrors(null);
+    setStep(next);
+    if (steps.indexOf(next) > steps.indexOf(reached)) setReached(next);
+  };
+
+  /** "Continue", or Enter in a field: on to the next step once this one is right. */
+  const goOn = (form: HTMLFormElement) => {
+    // without the intra's fields while their step is ahead: a rule that is only checked once the rest is right must be told here
+    const errors = errorsUpTo(validate(form, intra && step === 'intra'), step);
+    if (Object.keys(errors).length > 0) refuse(errors);
+    else showStep(steps[position + 1] ?? last);
+  };
+
   // Same rules as the server (which re-checks everything): stop here if invalid.
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
-    const errors = validate(event.currentTarget);
+    const form = event.currentTarget;
+    if (stepped) {
+      const draft = asDraft.current;
+      asDraft.current = false;
+      if (!draft && step !== last) {
+        event.preventDefault();
+        goOn(form);
+        return;
+      }
+      if (statusInput.current) statusInput.current.value = draft ? 'DRAFT' : final;
+      // A draft kept before the intra's step, or on it with nothing changed and something missing, leaves these fields for later.
+      if (intraLaterInput.current) {
+        intraLaterInput.current.value = '';
+        const missing = Object.keys(validate(form)).some((name) => name.startsWith('intra'));
+        const later = draft && intra && (reached !== 'intra' || (missing && !intraTouched.current));
+        intraLaterInput.current.value = later ? '1' : '';
+      }
+    }
+    const errors = validate(form);
     if (Object.keys(errors).length > 0) {
       event.preventDefault();
-      setClientErrors(errors);
-      setAttempt((count) => count + 1);
+      const wrong = stepped ? firstStepWithError(errors) : null;
+      if (wrong) setStep(wrong);
+      refuse(errors);
     } else {
       setClientErrors(null);
       if (series && !scopeChosen.current) {
@@ -188,6 +361,20 @@ export function EventForm({
       }
       scopeChosen.current = false;
     }
+  };
+
+  const keepDraft = () => {
+    asDraft.current = true;
+    formRef.current?.requestSubmit();
+  };
+
+  const changeView = () => {
+    const showAll = stepped;
+    setStepped(!showAll);
+    setClientErrors(null);
+    setStep('what');
+    // Kept for the next time; the page follows at once, and a choice that could not be kept is asked again, no more.
+    void view?.save(showAll).catch(() => undefined);
   };
 
   const saveFor = (scope: string) => {
@@ -202,6 +389,15 @@ export function EventForm({
       formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
     }
   }, [attempt]);
+
+  // Another step: the page starts again from its title, for the eye and for a screen reader.
+  const shown = useRef(step);
+  useEffect(() => {
+    if (shown.current === step) return;
+    shown.current = step;
+    if (formRef.current?.querySelector('[aria-invalid="true"]')) return;
+    heading.current?.focus();
+  }, [step]);
 
   const errors = clientErrors ?? state.errors ?? {};
 
@@ -235,7 +431,13 @@ export function EventForm({
       action={formAction}
       onSubmit={onSubmit}
       // Once a first attempt failed, keep the messages in step with what is typed.
-      onChange={(event) => clientErrors && setClientErrors(validate(event.currentTarget))}
+      onChange={(event) => {
+        const target = event.target as Partial<HTMLInputElement>;
+        if (target.name?.startsWith('intra')) intraTouched.current = true;
+        if (!clientErrors) return;
+        const errors = validate(event.currentTarget, stepped ? intra && step === 'intra' : intra);
+        setClientErrors(stepped ? errorsUpTo(errors, step) : errors);
+      }}
       className="flex flex-col gap-6"
       noValidate
     >
@@ -254,205 +456,275 @@ export function EventForm({
         </Alert>
       )}
 
-      <p className="text-muted-foreground text-small">{t('form.requiredLegend')}</p>
+      {view && (
+        <div className="-mb-2 flex justify-end">
+          <Button type="button" variant="ghost" size="sm" onClick={changeView}>
+            {stepped ? <LayoutList aria-hidden /> : <ListOrdered aria-hidden />}
+            {t(stepped ? 'form.steps.showAll' : 'form.steps.inSteps')}
+          </Button>
+        </div>
+      )}
 
       <Card>
-        <CardContent className="grid gap-5 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5 sm:col-span-2">
-            <FieldLabel htmlFor="title" required>
-              {t('form.title')}
-            </FieldLabel>
-            <Input
-              id="title"
-              name="title"
-              defaultValue={values.title}
-              maxLength={TITLE_MAX_LENGTH}
-              {...field('title', true)}
+        <CardContent className="flex flex-col gap-6">
+          {stepped ? (
+            <>
+              <FormSteps
+                steps={steps.map((key) => ({ key, label: t(`form.steps.${key}`) }))}
+                current={step}
+                onBack={showStep}
+                progress={t('form.steps.progress', { step: position + 1, total: steps.length })}
+                headingRef={heading}
+              />
+              <input ref={statusInput} type="hidden" name="status" defaultValue={final} />
+              {intra && <input ref={intraLaterInput} type="hidden" name="intraLater" />}
+            </>
+          ) : null}
+          <p className="text-muted-foreground text-small">{t('form.requiredLegend')}</p>
+
+          <div hidden={stepped && step !== 'what'} className="grid gap-5 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5 sm:col-span-2">
+              <FieldLabel htmlFor="title" required>
+                {t('form.title')}
+              </FieldLabel>
+              <Input
+                id="title"
+                name="title"
+                defaultValue={values.title}
+                maxLength={TITLE_MAX_LENGTH}
+                {...field('title', true)}
+              />
+              {fieldError('title')}
+            </div>
+
+            <CategoryChoice
+              legend={t('form.category')}
+              categories={categories}
+              value={values.categoryKey}
+              error={error('categoryKey')}
             />
-            {fieldError('title')}
-          </div>
 
-          <div className="flex flex-col gap-1.5">
-            <FieldLabel htmlFor="categoryKey" required>
-              {t('form.category')}
-            </FieldLabel>
-            <NativeSelect
-              id="categoryKey"
-              name="categoryKey"
-              defaultValue={values.categoryKey}
-              {...field('categoryKey', true)}
-            >
-              {categories.map((category) => (
-                <option key={category.key} value={category.key}>
-                  {category.label}
-                </option>
-              ))}
-            </NativeSelect>
-            {fieldError('categoryKey')}
-          </div>
+            <div className="flex flex-col gap-1.5">
+              <FieldLabel htmlFor="startsAt" required>
+                {t('form.startsAt')}
+              </FieldLabel>
+              <Input
+                id="startsAt"
+                name="startsAt"
+                type="datetime-local"
+                value={startsAt}
+                onChange={(event) => {
+                  setStartsAt(event.target.value);
+                  if (endFollows && duration !== null) {
+                    setEndsAt(endAfter(event.target.value, duration, timeZone));
+                  }
+                }}
+                {...field('startsAt', true)}
+              />
+              {fieldError('startsAt')}
+            </div>
 
-          <div className="flex flex-col gap-1.5">
-            <FieldLabel htmlFor="status">{t('form.status')}</FieldLabel>
-            <NativeSelect
-              id="status"
-              name="status"
-              value={status}
-              onChange={(event) => setStatus(event.target.value as EventStatus)}
-              {...field('status')}
-            >
-              {statusChoices.map((choice) => (
-                <option key={choice} value={choice}>
-                  {t(`form.statusOptions.${choice}`)}
-                </option>
-              ))}
-            </NativeSelect>
-            <p className="text-muted-foreground text-small">
-              {statusChoices.includes('CONFIRMED')
-                ? t('form.statusHelp')
-                : t('form.statusHelpProposer')}
+            <div className="flex flex-col gap-1.5">
+              <FieldLabel htmlFor="endsAt" required>
+                {t('form.endsAt')}
+              </FieldLabel>
+              <Input
+                id="endsAt"
+                name="endsAt"
+                type="datetime-local"
+                value={endsAt}
+                onChange={(event) => {
+                  setEndsAt(event.target.value);
+                  setEndFollows(false);
+                }}
+                {...field('endsAt', true)}
+              />
+              {fieldError('endsAt')}
+            </div>
+            <p className="text-muted-foreground text-small sm:col-span-2">
+              {t('form.timeZoneHelp', { timeZone })}
             </p>
-            {fieldError('status')}
+
+            <div className="flex flex-col gap-1.5 sm:col-span-2">
+              <FieldLabel htmlFor="location" required>
+                {t('form.location')}
+              </FieldLabel>
+              <Input
+                id="location"
+                name="location"
+                defaultValue={values.location}
+                maxLength={LOCATION_MAX_LENGTH}
+                {...field('location', true)}
+              />
+              {fieldError('location')}
+            </div>
+
+            <div className="flex flex-col gap-1.5 sm:col-span-2">
+              <FieldLabel htmlFor="description" required>
+                {t('form.description')}
+              </FieldLabel>
+              <DescriptionField
+                defaultValue={values.description}
+                maxLength={DESCRIPTION_MAX_LENGTH}
+                {...field('description', true)}
+              />
+              {fieldError('description')}
+            </div>
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <FieldLabel htmlFor="startsAt" required>
-              {t('form.startsAt')}
-            </FieldLabel>
-            <Input
-              id="startsAt"
-              name="startsAt"
-              type="datetime-local"
-              value={startsAt}
-              onChange={(event) => {
-                setStartsAt(event.target.value);
-                if (duplicate && endFollows) {
-                  setEndsAt(endAfter(event.target.value, duplicate.durationMs, timeZone));
-                }
+          <div hidden={stepped && step !== 'more'} className="grid gap-5 sm:grid-cols-2">
+            <RepeatFields
+              values={values}
+              startsAt={startsAt}
+              endsAt={endsAt}
+              timeZone={timeZone}
+              onStartChange={(start, end) => {
+                setStartsAt(start);
+                setEndsAt(end);
               }}
-              {...field('startsAt', true)}
+              error={error}
             />
-            {fieldError('startsAt')}
+            {isEditing && values.repeat !== 'NONE' && (
+              <p className="text-muted-foreground text-small sm:col-span-2">
+                {t('form.seriesHelp')}
+              </p>
+            )}
+
+            <fieldset className="flex flex-col gap-2 sm:col-span-2">
+              <legend className="mb-1.5 text-body-strong">
+                {t('form.inCharge')}{' '}
+                <span className="text-muted-foreground font-normal">({t('form.optional')})</span>
+              </legend>
+              <p className="text-muted-foreground text-small">{t('form.inChargeHelp')}</p>
+              <ul className="grid max-h-56 gap-1 overflow-y-auto rounded-lg bg-surface-2 p-2 sm:grid-cols-2">
+                {members.map((member) => (
+                  <li key={member.login}>
+                    <label className="hover:bg-surface-3 flex min-h-10 cursor-pointer items-center gap-3 rounded-sm px-2 py-1.5 text-body">
+                      <input
+                        type="checkbox"
+                        name="assignees"
+                        value={member.login}
+                        defaultChecked={values.assigneeLogins.includes(member.login)}
+                      />
+                      <span className="truncate" title={member.name}>
+                        {member.name}
+                      </span>
+                      <span
+                        className="text-muted-foreground truncate text-small"
+                        title={member.login}
+                      >
+                        {member.login}
+                      </span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </fieldset>
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <FieldLabel htmlFor="endsAt" required>
-              {t('form.endsAt')}
-            </FieldLabel>
-            <Input
-              id="endsAt"
-              name="endsAt"
-              type="datetime-local"
-              value={endsAt}
-              onChange={(event) => {
-                setEndsAt(event.target.value);
-                setEndFollows(false);
-              }}
-              {...field('endsAt', true)}
-            />
-            {fieldError('endsAt')}
-          </div>
-          <p className="text-muted-foreground text-small sm:col-span-2">
-            {t('form.timeZoneHelp', { timeZone })}
-          </p>
-
-          <RepeatFields
-            values={values}
-            startsAt={startsAt}
-            endsAt={endsAt}
-            timeZone={timeZone}
-            onStartChange={(start, end) => {
-              setStartsAt(start);
-              setEndsAt(end);
-            }}
-            error={error}
-          />
-          {isEditing && values.repeat !== 'NONE' && (
-            <p className="text-muted-foreground text-small sm:col-span-2">{t('form.seriesHelp')}</p>
+          {intra && (
+            <div hidden={stepped && step !== 'intra'}>
+              <IntraFields
+                values={values}
+                error={error}
+                onChange={() => {
+                  intraTouched.current = true;
+                  if (clientErrors && formRef.current) setClientErrors(validate(formRef.current));
+                }}
+                legacy={isEditing && initial.intraAudience === ''}
+                inSeries={!!series}
+                prefilled={intraPrefilled}
+              />
+            </div>
           )}
 
-          <div className="flex flex-col gap-1.5 sm:col-span-2">
-            <FieldLabel htmlFor="location" required>
-              {t('form.location')}
-            </FieldLabel>
-            <Input
-              id="location"
-              name="location"
-              defaultValue={values.location}
-              maxLength={LOCATION_MAX_LENGTH}
-              {...field('location', true)}
-            />
-            {fieldError('location')}
-          </div>
+          {stepped ? (
+            step === last && (
+              <div className="flex flex-col gap-1 rounded-lg bg-surface-2 p-4">
+                <p className="text-body-strong">{typed.title}</p>
+                <p className="text-muted-foreground text-small">
+                  {[whenOf(startsAt, endsAt, timeZone, locale), typed.location]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
+                <p className="text-body">
+                  {t(
+                    `form.steps.then.${final === 'CONFIRMED' && intra ? 'CONFIRMED_INTRA' : final}`,
+                  )}
+                </p>
+              </div>
+            )
+          ) : (
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5 sm:col-span-2">
+                <FieldLabel htmlFor="status">{t('form.status')}</FieldLabel>
+                <NativeSelect
+                  id="status"
+                  name="status"
+                  value={status}
+                  onChange={(event) => setStatus(event.target.value as EventStatus)}
+                  {...field('status')}
+                >
+                  {statusChoices.map((choice) => (
+                    <option key={choice} value={choice}>
+                      {t(`form.statusOptions.${choice}`)}
+                    </option>
+                  ))}
+                </NativeSelect>
+                <p className="text-muted-foreground text-small">
+                  {statusChoices.includes('CONFIRMED')
+                    ? t('form.statusHelp')
+                    : t('form.statusHelpProposer')}
+                </p>
+                {fieldError('status')}
+              </div>
+            </div>
+          )}
 
-          <div className="flex flex-col gap-1.5 sm:col-span-2">
-            <FieldLabel htmlFor="description" required>
-              {t('form.description')}
-            </FieldLabel>
-            <DescriptionField
-              defaultValue={values.description}
-              maxLength={DESCRIPTION_MAX_LENGTH}
-              {...field('description', true)}
-            />
-            {fieldError('description')}
-          </div>
-
-          <fieldset className="flex flex-col gap-2 sm:col-span-2">
-            <legend className="mb-1.5 text-body-strong">
-              {t('form.inCharge')}{' '}
-              <span className="text-muted-foreground font-normal">({t('form.optional')})</span>
-            </legend>
-            <p className="text-muted-foreground text-small">{t('form.inChargeHelp')}</p>
-            <ul className="grid max-h-56 gap-1 overflow-y-auto rounded-lg bg-surface-2 p-2 sm:grid-cols-2">
-              {members.map((member) => (
-                <li key={member.login}>
-                  <label className="hover:bg-surface-3 flex min-h-10 cursor-pointer items-center gap-3 rounded-sm px-2 py-1.5 text-body">
-                    <input
-                      type="checkbox"
-                      name="assignees"
-                      value={member.login}
-                      defaultChecked={values.assigneeLogins.includes(member.login)}
-                    />
-                    <span className="truncate" title={member.name}>
-                      {member.name}
-                    </span>
-                    <span
-                      className="text-muted-foreground truncate text-small"
-                      title={member.login}
-                    >
-                      {member.login}
-                    </span>
-                  </label>
-                </li>
-              ))}
-            </ul>
-          </fieldset>
+          {stepped && (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-1">
+                {position > 0 ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => showStep(steps[position - 1] ?? 'what')}
+                  >
+                    {t('form.steps.back')}
+                  </Button>
+                ) : (
+                  <Button variant="ghost" render={<Link href={cancelHref} />}>
+                    {t('form.cancel')}
+                  </Button>
+                )}
+                {final !== 'DRAFT' && (
+                  <Button type="button" variant="ghost" disabled={isPending} onClick={keepDraft}>
+                    {t('form.steps.keepDraft')}
+                  </Button>
+                )}
+              </div>
+              <Button type="submit" disabled={isPending} className="max-sm:w-full">
+                {isPending
+                  ? t('form.saving')
+                  : step === last
+                    ? t(`form.submit.${final}`)
+                    : t('form.steps.next')}
+              </Button>
+            </div>
+          )}
         </CardContent>
       </Card>
 
-      {intra && (
-        <Card>
-          <CardContent>
-            <IntraFields
-              values={values}
-              error={error}
-              onChange={() =>
-                clientErrors && formRef.current && setClientErrors(validate(formRef.current))
-              }
-              legacy={isEditing && initial.intraAudience === ''}
-              inSeries={!!series}
-            />
-          </CardContent>
-        </Card>
+      {!stepped && (
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="submit" disabled={isPending}>
+            {isPending ? t('form.saving') : submitLabel}
+          </Button>
+          <Button variant="ghost" render={<Link href={cancelHref} />}>
+            {t('form.cancel')}
+          </Button>
+        </div>
       )}
-
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={isPending}>
-          {isPending ? t('form.saving') : submitLabel}
-        </Button>
-        <Button variant="ghost" render={<Link href={cancelHref} />}>
-          {t('form.cancel')}
-        </Button>
-      </div>
 
       {series && (
         <ConfirmDialog

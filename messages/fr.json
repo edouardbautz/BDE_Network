@@ -942,7 +942,7 @@
       "intra": {
         "title": "Informations pour l'intra 42",
         "description": "Le staff de l'école les recopie pour annoncer l'événement sur l'intra.",
-        "legacy": "Cet événement a été créé avant que ces informations soient demandées. Complétez-les pour pouvoir le confirmer.",
+        "legacy": "Ces informations manquent encore. Complétez-les pour pouvoir confirmer l'événement.",
         "seriesHint": "Ces informations valent pour toutes les dates : elles sont enregistrées avec « celui-ci et les suivants ».",
         "organizer": "Login de l'organisateur",
         "organizerHelp": "Prérempli avec le login de l'auteur, modifiable.",
@@ -963,7 +963,8 @@
         "keywords": "Mots-clés",
         "keywordsPlaceholder": "Ajouter un mot-clé",
         "keywordsHelp": "Entrée ou virgule pour ajouter ; {max} au plus.",
-        "keywordRemove": "Retirer le mot-clé {word}"
+        "keywordRemove": "Retirer le mot-clé {word}",
+        "descriptionPrefilled": "Le staff de l'école recopie ces informations sur l'intra 42. Elles sont remplies comme la dernière fois : vérifiez-les."
       },
       "submit": {
         "DRAFT": "Enregistrer le brouillon",
@@ -974,6 +975,23 @@
         "DRAFT": "Brouillon : pas encore visible des membres",
         "PROPOSED": "Proposition : à faire valider",
         "CONFIRMED": "Confirmé : visible de tous les membres"
+      },
+      "steps": {
+        "showAll": "Tout afficher",
+        "inSteps": "Étape par étape",
+        "what": "Quoi et quand",
+        "more": "Répétition, responsables",
+        "intra": "Pour l'intra",
+        "progress": "Étape {step} sur {total}",
+        "next": "Continuer",
+        "back": "Retour",
+        "keepDraft": "Garder en brouillon",
+        "then": {
+          "CONFIRMED": "Quand vous confirmez, tous les membres le voient.",
+          "CONFIRMED_INTRA": "Quand vous confirmez, tous les membres le voient et le staff reçoit la demande.",
+          "PROPOSED": "Quand vous l'envoyez, les personnes qui valident les événements le lisent et vous répondent.",
+          "DRAFT": "Un brouillon n'est visible que du bureau."
+        }
       }
     },
     "dashboard": {

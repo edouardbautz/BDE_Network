@@ -100,6 +100,7 @@ function readRawInput(formData: FormData): RawEventInput {
     recurrenceUntil: text('recurrenceUntil'),
     repeatCount: text('repeatCount'),
     assigneeLogins: formData.getAll('assignees').map(String),
+    intraLater: text('intraLater'),
     intraOrganizerLogin: text('intraOrganizerLogin'),
     intraAudience: text('intraAudience'),
     intraMaxPeople: text('intraMaxPeople'),
@@ -320,7 +321,7 @@ export async function createEvent(
   const access = await requireEventsProposer();
   const raw = readRawInput(formData);
 
-  const parsed = parseEventInput(raw, formConfig());
+  const parsed = parseEventInput(raw, { ...formConfig(), draftWithoutIntra: true });
   if (!parsed.ok) {
     return { errors: parsed.errors, values: raw };
   }

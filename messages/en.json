@@ -942,7 +942,7 @@
       "intra": {
         "title": "Information for the 42 intra",
         "description": "The school's staff copies them to announce the event on the intra.",
-        "legacy": "This event was created before this information was asked for. Fill it in to be able to confirm the event.",
+        "legacy": "This information is still missing. Fill it in to be able to confirm the event.",
         "seriesHint": "This information applies to every date: it is saved with \"this one and the following\".",
         "organizer": "Organizer's login",
         "organizerHelp": "Filled in with the author's login, editable.",
@@ -963,7 +963,8 @@
         "keywords": "Keywords",
         "keywordsPlaceholder": "Add a keyword",
         "keywordsHelp": "Enter or comma to add; {max} at most.",
-        "keywordRemove": "Remove the keyword {word}"
+        "keywordRemove": "Remove the keyword {word}",
+        "descriptionPrefilled": "The school's staff copies this information on the 42 intra. It is filled in as last time: check it."
       },
       "submit": {
         "DRAFT": "Save the draft",
@@ -974,6 +975,23 @@
         "DRAFT": "Draft: not visible to members yet",
         "PROPOSED": "Proposal: waits for validation",
         "CONFIRMED": "Confirmed: visible to every member"
+      },
+      "steps": {
+        "showAll": "Show everything",
+        "inSteps": "Step by step",
+        "what": "What and when",
+        "more": "Repeat, people in charge",
+        "intra": "For the intra",
+        "progress": "Step {step} of {total}",
+        "next": "Continue",
+        "back": "Back",
+        "keepDraft": "Keep as a draft",
+        "then": {
+          "CONFIRMED": "When you confirm, every member sees it.",
+          "CONFIRMED_INTRA": "When you confirm, every member sees it and the staff receives the request.",
+          "PROPOSED": "When you send it, the people who validate events read it and answer you.",
+          "DRAFT": "Only the board sees a draft."
+        }
       }
     },
     "dashboard": {

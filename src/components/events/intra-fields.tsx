@@ -220,6 +220,7 @@ export function IntraFields({
   onChange,
   legacy,
   inSeries,
+  prefilled = false,
 }: {
   values: RawIntra;
   error: (field: IntraField) => string | null;
@@ -227,6 +228,8 @@ export function IntraFields({
   /** An event written before these fields: they are asked at this edit, and before it can be confirmed. */
   legacy: boolean;
   inSeries: boolean;
+  /** A new event that starts from what the same person said last time. */
+  prefilled?: boolean;
 }) {
   const t = useTranslations('events.form.intra');
   const kinds = groupedKinds();
@@ -247,7 +250,9 @@ export function IntraFields({
           <h2 id="intra-title" className="text-card-title">
             {t('title')}
           </h2>
-          <p className="text-muted-foreground text-small">{t('description')}</p>
+          <p className="text-muted-foreground text-small">
+            {t(prefilled ? 'descriptionPrefilled' : 'description')}
+          </p>
         </div>
       </div>
 

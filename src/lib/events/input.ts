@@ -54,6 +54,8 @@ export interface RawEventInput extends RawRepeat, RawIntra {
   endsAt: string;
   status: string;
   assigneeLogins: string[];
+  /** '1': a draft kept before the step of the intra was filled in. Its fields are then left empty, and asked before it is confirmed. */
+  intraLater?: string;
 }
 
 export interface EventData {
@@ -119,7 +121,13 @@ function fieldSchema(categoryKeys: readonly string[]) {
  */
 export function parseEventInput(
   raw: RawEventInput,
-  options: { timeZone: string; categoryKeys: readonly string[]; intra?: boolean },
+  options: {
+    timeZone: string;
+    categoryKeys: readonly string[];
+    intra?: boolean;
+    /** A new event: a draft may leave the intra's fields for later. */
+    draftWithoutIntra?: boolean;
+  },
 ): ParsedEventInput {
   const errors: EventFormErrors = {};
 
@@ -140,8 +148,10 @@ export function parseEventInput(
     errors.endsAt = 'endBeforeStart';
   }
 
-  // The intra's fields are required, all of them, once the platform publishes on the intra.
-  const parsedIntra = options.intra ? parseIntra(raw) : null;
+  // The intra's fields are required, all of them, once the platform publishes on the intra. Only a new draft can leave them for later:
+  // it cannot be proposed nor confirmed without them (`setEventStatus`).
+  const later = options.draftWithoutIntra && raw.status === 'DRAFT' && raw.intraLater === '1';
+  const parsedIntra = options.intra && !later ? parseIntra(raw) : null;
   if (parsedIntra && !parsedIntra.ok) Object.assign(errors, parsedIntra.errors);
 
   const parsedRepeat = parseRepeatInput(raw, startLocal);
