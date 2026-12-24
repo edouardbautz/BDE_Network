@@ -2,8 +2,8 @@
   [
     "mentions: what a variable stands for is not defused",
     "src/lib/notifications/templates/mentions.ts",
-    "parts.push({ text: defuse(values[match[4]] ?? ''), cuttable: true });",
-    "parts.push({ text: values[match[4]] ?? '', cuttable: true });",
+    "write(defuse(platform === 'discord' ? defuseDiscordLinks(value) : value))",
+    "parts.push({ text: value, cuttable: true })",
     [
       "src/lib/notifications/templates/mentions.test.ts",
       "src/lib/notifications/templates/reach.test.ts"
@@ -12,8 +12,8 @@
   [
     "mentions: a mention only typed as text is not defused",
     "src/lib/notifications/templates/mentions.ts",
-    "if (index > last) parts.push({ text: defuse(source.slice(last, index)), cuttable: true });",
-    "if (index > last) parts.push({ text: source.slice(last, index), cuttable: true });",
+    "write(defuse(source.slice(last, index)))",
+    "parts.push({ text: source.slice(last, index), cuttable: true })",
     [
       "src/lib/notifications/templates/mentions.test.ts",
       "src/lib/notifications/templates/reach.test.ts"
@@ -146,5 +146,40 @@
     "where: { updatedById: userId },",
     "where: {},",
     ["src/app/api/me/export/route.test.ts"]
+  ],
+  [
+    "mentions: a title makes a link above a Discord card",
+    "src/lib/notifications/templates/mentions.ts",
+    "platform === 'discord' ? defuseDiscordLinks(value) : value",
+    "value",
+    ["src/lib/notifications/templates/mentions-attacks.test.ts"]
+  ],
+  [
+    "mentions: two harmless texts side by side spell a mention",
+    "src/lib/notifications/templates/mentions.ts",
+    "neutralizeForDiscord(joined) === joined ? text : ZERO_WIDTH_SPACE + text",
+    "text",
+    ["src/lib/notifications/templates/mentions-attacks.test.ts"]
+  ],
+  [
+    "mentions: two texts side by side make a link",
+    "src/lib/notifications/sanitize.ts",
+    ".replace(/^\\(/, `${ZERO_WIDTH_SPACE}(`)",
+    "",
+    ["src/lib/notifications/sanitize.test.ts"]
+  ],
+  [
+    "markdown: a heading followed by spaces holds the server up",
+    "src/lib/markdown.ts",
+    "const HEADING = /^(#{1,6})\\s+(.*)$/;",
+    "const HEADING = /^(#{1,6})\\s+(.*?)\\s*#*\\s*$/;",
+    ["src/lib/markdown.test.ts"]
+  ],
+  [
+    "markdown: the marks that close a heading are shown",
+    "src/lib/markdown.ts",
+    "while (text[end - 1] === '#') end -= 1;",
+    "",
+    ["src/lib/markdown.test.ts"]
   ]
 ]

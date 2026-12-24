@@ -36,7 +36,8 @@ const encrypt = async (data: Buffer, passphrase: string, chunk = 64 * 1024) =>
 const PASS = 'a passphrase of the owner';
 const hasOpenssl = spawnSync('openssl', ['version']).status === 0;
 
-describe('the encryption of a downloaded backup', () => {
+// Some of these start openssl, and a machine of the CI under Windows took sixteen seconds to start it once (one second as a rule).
+describe('the encryption of a downloaded backup', { timeout: 60_000 }, () => {
   let dir: string;
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), 'bde-encrypt-'));

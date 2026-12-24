@@ -89,6 +89,41 @@ describe('parseMarkdown', () => {
     expect(blocks[6]).toEqual({ type: 'code', text: 'code **brut**' });
   });
 
+  it.each([
+    ['a heading and spaces', '# a', ' ', 'x'],
+    ['a heading and marks', '# a', ' #', 'x'],
+    ['a rule and spaces', '---', ' ', 'x'],
+    ['an item and spaces', '- a', ' ', 'x'],
+    ['a quote and spaces', '> # a', ' ', 'x'],
+    ['a fence and spaces', '```', ' ', '`'],
+    ['empty lines in a list', '- a', '\n', '- b'],
+  ])('is not held up by a long line: %s', (_name, before, run, after) => {
+    const start = performance.now();
+    parseMarkdown(before + run.repeat(4900 / run.length) + after);
+    expect(performance.now() - start).toBeLessThan(500);
+  });
+
+  it('reads a heading as it always did, whatever closes it', () => {
+    const before = /^(#{1,6})\s+(.*?)\s*#*\s*$/;
+    const marks = ['#', ' ', 'a', '\u00a0', '# ', ' #'];
+    let seed = 7;
+    const next = (max: number) => (seed = (seed * 48271) % 2147483647) % max;
+    for (let round = 0; round < 3000; round += 1) {
+      const line = `#${Array.from({ length: next(9) }, () => marks[next(marks.length)]).join('')}`;
+      const expected = before.exec(line);
+      const [block] = parseMarkdown(line);
+      if (!expected) expect(block?.type, JSON.stringify(line)).not.toBe('heading');
+      else {
+        const text = expected[2]!;
+        expect(block, JSON.stringify(line)).toEqual({
+          type: 'heading',
+          level: expected[1]!.length,
+          children: text === '' ? [] : [{ type: 'text', text }],
+        });
+      }
+    }
+  });
+
   it('keeps the line breaks of a paragraph (what the description always showed)', () => {
     const [paragraph] = parseMarkdown('un\ndeux\ntrois');
     expect(paragraph).toMatchObject({ type: 'paragraph' });
