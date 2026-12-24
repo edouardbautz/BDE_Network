@@ -1,14 +1,14 @@
 [
   [
     "home: everybody reads what a validator can do",
-    "src/lib/home-intro.ts",
+    "src/lib/home/intro.ts",
     "if (facts.canValidate) return 'validator';",
     "if (facts.canView) return 'validator';",
     ["src/app/[locale]/(app)/dashboard/page.test.tsx"]
   ],
   [
     "home: somebody with a page of the menu is told their role opens none",
-    "src/lib/home-intro.ts",
+    "src/lib/home/intro.ts",
     "return facts.hasOtherPages ? 'menu' : 'nothing';",
     "return 'nothing';",
     ["src/app/[locale]/(app)/dashboard/page.test.tsx"]

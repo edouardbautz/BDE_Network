@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
@@ -13,8 +13,18 @@ const mocks = vi.hoisted(() => ({
   updatesCheck: true,
   eventsAccess: vi.fn(),
   upcoming: vi.fn(),
-  waiting: 0,
-  validator: false,
+  waiting: { count: 0, oldest: null as Date | null },
+  requests: [] as string[],
+  proposals: [] as { title: string }[],
+  account: { hidden: false, hasCalendarLink: true },
+  owner: {
+    hasIdentity: true,
+    hasRole: true,
+    hasMember: true,
+    hasChannel: true,
+    hasEvent: true as boolean | null,
+  },
+  linked: true,
   intra: null as null | { canPublish: boolean; canRequest: boolean },
   toDo: 0,
 }));
@@ -57,14 +67,47 @@ vi.mock('@/components/settings/oauth-rejected-alert', () => ({
 vi.mock('@/lib/events/access', () => ({
   getEventsAccess: () => mocks.eventsAccess(),
   getIntraAccess: async () => mocks.intra,
-  canValidateEvents: () => mocks.validator,
+  isEventsModuleEnabled: () => true,
 }));
 vi.mock('@/lib/events/categories', () => ({ getCategories: () => [] }));
 vi.mock('@/lib/events/queries', () => ({
   listUpcomingOccurrences: (...args: unknown[]) => mocks.upcoming(...args),
-  countProposals: async () => mocks.waiting,
+  waitingProposals: async () => mocks.waiting,
+  listOwnProposals: async () => mocks.proposals,
 }));
 vi.mock('@/lib/events/intra-queries', () => ({ countIntraToDo: async () => mocks.toDo }));
+vi.mock('@/lib/home/queries', () => ({
+  accountSteps: async () => mocks.account,
+  ownerFacts: async () => mocks.owner,
+  hasLinkedChannel: () => mocks.linked,
+  listAccessRequests: async () => mocks.requests,
+}));
+vi.mock('./actions', () => ({ hideHomeSteps: vi.fn() }));
+vi.mock('@/components/dashboard/to-do-card', () => ({
+  ToDoCard: ({
+    items,
+  }: {
+    items: { id: string; href: string; title: string; detail: string }[];
+  }) => (
+    <ul aria-label="to do">
+      {items.map((item) => (
+        <li key={item.id}>
+          {item.id} {item.href} {item.title} {item.detail}
+        </li>
+      ))}
+    </ul>
+  ),
+}));
+vi.mock('@/components/dashboard/proposals-card', () => ({
+  ProposalsCard: ({ proposals }: { proposals: { title: string }[] }) => (
+    <section>own proposals: {proposals.map((p) => p.title).join(', ')}</section>
+  ),
+}));
+vi.mock('@/components/dashboard/steps-card', () => ({
+  StepsCard: ({ steps }: { steps: { id: string; done: boolean }[] }) => (
+    <section>steps: {steps.map((s) => `${s.id}${s.done ? '+' : '-'}`).join(' ')}</section>
+  ),
+}));
 vi.mock('@/components/dashboard/intra-to-do-card', () => ({
   IntraToDoCard: ({ count }: { count: number }) => <section>on the intra: {count}</section>,
 }));
@@ -108,13 +151,14 @@ vi.mock('@/lib/account-label', () => ({ accountLabel: () => 'label' }));
 const { default: DashboardPage } = await import('./page');
 
 const user = (status: 'OWNER' | 'MEMBER') => ({
+  requiredIds: [] as string[],
   user: {
     login: 'alice',
     name: 'Alice',
     campus: 'Nice',
     image: null,
     status,
-    permissions: status === 'OWNER' ? [] : ['members.manage'],
+    permissions: ['members.manage'],
     holdsAll: status === 'OWNER',
   },
 });
@@ -125,8 +169,18 @@ beforeEach(() => {
   mocks.updatesCheck = true;
   mocks.eventsAccess.mockResolvedValue(null);
   mocks.upcoming.mockResolvedValue([]);
-  mocks.waiting = 0;
-  mocks.validator = false;
+  mocks.waiting = { count: 0, oldest: null };
+  mocks.requests = [];
+  mocks.proposals = [];
+  mocks.account = { hidden: false, hasCalendarLink: true };
+  Object.assign(mocks.owner, {
+    hasIdentity: true,
+    hasRole: true,
+    hasMember: true,
+    hasChannel: true,
+    hasEvent: true,
+  });
+  mocks.linked = true;
   mocks.intra = null;
   mocks.toDo = 0;
 });
@@ -186,7 +240,10 @@ const occurrence = (title: string, id: string) => ({
 
 describe('DashboardPage, its content', () => {
   it('greets by first name, above the date', async () => {
-    mocks.session.mockResolvedValue({ user: { ...user('MEMBER').user, name: 'Alice Martin' } });
+    mocks.session.mockResolvedValue({
+      requiredIds: [],
+      user: { ...user('MEMBER').user, name: 'Alice Martin' },
+    });
     render(await DashboardPage());
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       'greeting {"name":"Alice"}',
@@ -216,32 +273,25 @@ describe('DashboardPage, its content', () => {
 
   it('puts the one main action in the header, for whoever may create an event', async () => {
     mocks.session.mockResolvedValue(user('MEMBER'));
-    mocks.eventsAccess.mockResolvedValue({ canCreate: true });
+    mocks.eventsAccess.mockResolvedValue({ canCreate: true, canValidate: true });
     render(await DashboardPage());
     expect(screen.getByRole('link', { name: 'new' })).toHaveAttribute('href', '/events/new');
+    cleanup();
+    // somebody who only proposes is told so by the button
+    mocks.eventsAccess.mockResolvedValue({ canCreate: true, canValidate: false });
+    render(await DashboardPage());
+    expect(screen.getByRole('link', { name: 'propose' })).toHaveAttribute('href', '/events/new');
     cleanup();
     mocks.eventsAccess.mockResolvedValue({ canCreate: false });
     render(await DashboardPage());
     expect(screen.queryByRole('link', { name: 'new' })).toBeNull();
   });
 
-  it('offers the shortcuts the person has the right to, and counts the proposals that wait', async () => {
+  it('has the account card only for whoever sees no event: the menu has the profile of the others', async () => {
     mocks.session.mockResolvedValue(user('MEMBER'));
     mocks.eventsAccess.mockResolvedValue({ canCreate: false });
-    mocks.validator = true;
-    mocks.waiting = 4;
     render(await DashboardPage());
-    const shortcuts = screen.getByRole('region', { name: 'shortcuts.title' });
-    expect(within(shortcuts).getByRole('link', { name: 'rail.events' })).toHaveAttribute(
-      'href',
-      '/events',
-    );
-    expect(within(shortcuts).getByRole('link', { name: /rail.eventsReview/ })).toHaveTextContent(
-      '4',
-    );
-    expect(within(shortcuts).getByRole('link', { name: 'rail.members' })).toBeInTheDocument();
-    // not an owner: no settings
-    expect(within(shortcuts).queryByRole('link', { name: 'rail.settings' })).toBeNull();
+    expect(screen.queryByText(/^account:/)).toBeNull();
   });
 
   it('shows the account with the role it is held under', async () => {
@@ -252,7 +302,10 @@ describe('DashboardPage, its content', () => {
 });
 
 describe('DashboardPage, the sentence that says what one can do here', () => {
-  const member = (permissions: string[]) => ({ user: { ...user('MEMBER').user, permissions } });
+  const member = (permissions: string[]) => ({
+    requiredIds: [],
+    user: { ...user('MEMBER').user, permissions },
+  });
 
   it('follows the rights of the person', async () => {
     const seen = async () => {
@@ -298,5 +351,96 @@ describe('DashboardPage, the sentence that says what one can do here', () => {
     mocks.intra = { canPublish: true, canRequest: true };
     render(await DashboardPage());
     expect(screen.queryByText(/on the intra/)).toBeNull();
+  });
+});
+
+describe('DashboardPage, what waits for an answer', () => {
+  const items = () => screen.getAllByRole('listitem').map((item) => item.textContent);
+
+  it('gathers the proposals, the access requests and the intra for whoever answers them, and counts them in the sentence', async () => {
+    mocks.session.mockResolvedValue(user('OWNER'));
+    mocks.eventsAccess.mockResolvedValue({ canCreate: true, canValidate: true });
+    mocks.intra = { canPublish: true, canRequest: true };
+    mocks.toDo = 2;
+    mocks.waiting = { count: 3, oldest: new Date(Date.now() - 2 * 86_400_000) };
+    mocks.requests = ['Priya', 'Noé', 'Zoé'];
+    render(await DashboardPage());
+    expect(items()).toEqual([
+      'proposals /events/review toDo.proposals.title {"count":3} toDo.proposals.detail {"count":3,"days":2}',
+      'access /members toDo.access.title {"count":3} toDo.access.detail {"names":"Priya, Noé","others":1}',
+      'intra /events/intra toDo.intra.title {"count":2} toDo.intra.detail',
+    ]);
+    expect(screen.getByText('intro.waiting {"count":3}')).toBeInTheDocument();
+  });
+
+  it('tells nobody what they cannot answer', async () => {
+    mocks.session.mockResolvedValue({
+      requiredIds: [],
+      user: { ...user('MEMBER').user, permissions: [] },
+    });
+    mocks.eventsAccess.mockResolvedValue({ canCreate: true, canValidate: false });
+    mocks.waiting = { count: 3, oldest: null };
+    mocks.requests = ['Priya'];
+    mocks.toDo = 2;
+    render(await DashboardPage());
+    expect(screen.queryByRole('list', { name: 'to do' })).toBeNull();
+    expect(screen.getByText('intro.proposer')).toBeInTheDocument();
+  });
+
+  it('shows somebody who proposes where their proposals stand, and not to a validator', async () => {
+    mocks.session.mockResolvedValue(user('MEMBER'));
+    mocks.proposals = [{ title: 'Tournoi' }];
+    mocks.eventsAccess.mockResolvedValue({ canCreate: true, canValidate: false });
+    render(await DashboardPage());
+    expect(screen.getByText('own proposals: Tournoi')).toBeInTheDocument();
+    cleanup();
+    mocks.eventsAccess.mockResolvedValue({ canCreate: true, canValidate: true });
+    render(await DashboardPage());
+    expect(screen.queryByText(/own proposals/)).toBeNull();
+  });
+});
+
+describe('DashboardPage, the first steps', () => {
+  const steps = () => screen.queryByText(/^steps:/)?.textContent;
+
+  it('are those of the owner until the last one is done, with a word on the messages nobody receives', async () => {
+    mocks.session.mockResolvedValue(user('OWNER'));
+    mocks.eventsAccess.mockResolvedValue({ canCreate: true, canValidate: true });
+    mocks.owner.hasChannel = false;
+    mocks.linked = false;
+    render(await DashboardPage());
+    expect(steps()).toBe('steps: identity+ role+ member+ channel- event+');
+    expect(screen.getByRole('listitem')).toHaveTextContent('channel /notifications');
+    // advice is not something that waits for an answer
+    expect(screen.getByText('intro.owner')).toBeInTheDocument();
+    cleanup();
+    mocks.owner.hasChannel = true;
+    mocks.linked = true;
+    render(await DashboardPage());
+    expect(steps()).toBeUndefined();
+  });
+
+  it('are those of a member until they opened their calendar link', async () => {
+    mocks.session.mockResolvedValue({ ...user('MEMBER'), requiredIds: ['discord'] });
+    mocks.eventsAccess.mockResolvedValue({ canCreate: false, canValidate: false });
+    mocks.account.hasCalendarLink = false;
+    render(await DashboardPage());
+    expect(steps()).toBe('steps: approved+ ids+ calendar-');
+    expect(screen.getByText('intro.newcomer')).toBeInTheDocument();
+    cleanup();
+    mocks.account.hasCalendarLink = true;
+    render(await DashboardPage());
+    expect(steps()).toBeUndefined();
+    expect(screen.getByText('intro.reader')).toBeInTheDocument();
+  });
+
+  it('stay hidden for whoever hid them, the word on the messages too', async () => {
+    mocks.session.mockResolvedValue(user('OWNER'));
+    mocks.owner.hasChannel = false;
+    mocks.linked = false;
+    mocks.account.hidden = true;
+    render(await DashboardPage());
+    expect(steps()).toBeUndefined();
+    expect(screen.queryByRole('list', { name: 'to do' })).toBeNull();
   });
 });

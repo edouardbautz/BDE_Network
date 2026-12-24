@@ -83,6 +83,9 @@ model User {
   /// Deleted with the row, so a removed member loses feed access immediately.
   calendarToken String? @unique
 
+  /// The person hid the first steps of their home page ("Getting started").
+  homeStepsHidden Boolean @default(false)
+
   @@index([status])
   @@index([roleId])
 }

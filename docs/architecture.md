@@ -112,6 +112,8 @@ src/
     roles/                 escalation rules (guards), input validation, transactional operations, `execute`
     settings/              the platform's settings in the database: runtime cache, sealing (AES-GCM), store + import,
                            `update.ts` (changing them from the settings page), owners, access (OWNER-only)
+    home/                  the home page: its sentence (intro.ts), the first steps and when each is done (steps.ts, pure), what is read for them (queries.ts).
+                           A step is never recorded, it is read from what the platform knows; only "Hide" is stored (`User.homeStepsHidden`)
     roles/view.ts          what pages need to show the right choices (actor from a session, role facts) — display only
     branding/              the uploaded logo: what is accepted (image.ts), where it lives (storage.ts)
     backups/               the nightly backups: retention and schedule (pure), the run, the check by reading it again, the status file, the encryption of a download (see "Automatic backups")
@@ -1562,7 +1564,9 @@ scenario passed alone and on a developer's computer (a faster server cuts fewer 
 hid in `events.mjs`, whose waits ignored their timeout and so lasted their whole 15 seconds. `watchNetwork(page)` counts the
 requests of the document on screen from the browser's own events, a new document forgets those of the one it replaces, and a
 wait that times out says what the page still had on its way (`network.describe()`; the query is left out, it may hold a token).
-`network.test.ts` plays the browser's events, mutation-checked (`qa/mutations/e2e-network.json`). Found with the stress
+**`waitUntil: 'networkidle0'` has the same kind of hole**, on the browser's side: with the processor slowed down twenty times, Chrome raised
+no `networkIdle` for three loads in ten, with nothing left on its way. `e2e/actions.mjs` waits
+for `load`, then for `network.rests()` (`loaded`). `network.test.ts` plays the browser's events, mutation-checked (`qa/mutations/e2e-network.json`). Found with the stress
 workflow and the evidence it keeps: the log of the platform when a script fails, and the notes of each failed scenario.
 
 The Playwright journeys have their own stress workflow, **`.github/workflows/browsers-stress.yml`** (Actions → browsers stress → Run
@@ -1893,7 +1897,7 @@ checks`), only that exact message, a known behaviour of Next.js's client in Safa
     says why, never a retry. **The HTML of a long page is not one number**: the server compresses it in more or fewer pieces as it streams it, so thirty answers of the same
     code weighed 75.0 to 76.5 KiB for the proposals and 91.2 to 95.7 for the members (the short pages do not move). The weight is therefore the median of the runs, and a limit
     stands above what was seen: 78 for the proposals (74 to 76.5 over seven runs of the CI), whose 76 was inside the spread and failed one run in seven;
-    then 80, because the texts of the interface travel with every page and the buttons of the description added theirs (78.5 measured).
+    then 80, because the texts of the interface travel with every page and the buttons of the description added theirs (78.5 measured). The home page went from 2 statements to 3 for a member: the third reads their own row (are the first steps hidden, is there a calendar link).
 - **Resilience** (`qa/resilience/`, the `resilience` job of `qa.yml`; `npx tsx qa/resilience/run.ts [--only database,app,webhook]` on a
   platform made by `sh qa/platform.sh up --webhook https://qa-hang:8443/hook --now 2026-10-16T12:00:00Z`). What happens to the platform when what it stands
   on goes away. The suites stop, freeze and kill the platform's containers (Docker only, started without a shell, every wait has a

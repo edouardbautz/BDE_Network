@@ -41,6 +41,8 @@ const SHOTS: Shot[] = [
   { name: 'pending', who: 'pending', path: '/en/pending' },
   { name: 'not-found', who: 'anonymous', path: '/en/does/not/exist' },
   { name: 'dashboard', who: 'member', path: '/en/dashboard', full: true },
+  { name: 'dashboard-proposer', who: 'proposer', path: '/en/dashboard', full: true },
+  { name: 'dashboard-owner', who: 'owner', path: '/en/dashboard', full: true },
   {
     name: 'calendar',
     who: 'member',

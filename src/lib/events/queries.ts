@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { getConfig } from '@/config';
 import type { Prisma } from '@/generated/prisma/client';
 import { APPROVED_STATUSES } from '@/lib/permissions';
@@ -10,6 +11,7 @@ import {
   type EventRecord,
   type OccurrenceView,
 } from './occurrences';
+import { resolveOccurrences } from './series';
 
 const DAY_MS = 86_400_000;
 
@@ -125,9 +127,73 @@ export async function listProposals() {
   });
 }
 
-/** How many proposals wait: the counter of the menu. */
-export function countProposals(): Promise<number> {
-  return prisma.event.count({ where: { status: 'PROPOSED' } });
+/** How many proposals wait, and since when the oldest does: the counter of the menu and the home page (one statement for both, `cache`). */
+export const waitingProposals = cache(async (): Promise<{ count: number; oldest: Date | null }> => {
+  const waiting = await prisma.event.aggregate({
+    where: { status: 'PROPOSED' },
+    _count: true,
+    _min: { proposedAt: true },
+  });
+  return { count: waiting._count, oldest: waiting._min.proposedAt };
+});
+
+export type ProposalState = 'refused' | 'waiting' | 'approved';
+
+export interface OwnProposal {
+  id: string;
+  title: string;
+  state: ProposalState;
+  /** The date to look at: the next one, or the first when all have passed. Null when every date was cancelled. */
+  start: Date | null;
+  proposedAt: Date | null;
+  refusalComment: string | null;
+  refusedByLogin: string | null;
+}
+
+const OWN_PROPOSALS_LIMIT = 5;
+const STATE_ORDER: readonly ProposalState[] = ['refused', 'waiting', 'approved'];
+
+/** Where the proposals of a person stand: what was refused (theirs to correct) first, then what waits, then what was approved and is
+ * still to come. The login comes from a checked session (Prisma drops an undefined filter). */
+export async function listOwnProposals(login: string, now: Date): Promise<OwnProposal[]> {
+  const events = await prisma.event.findMany({
+    where: {
+      authorLogin: login,
+      OR: [
+        { status: 'PROPOSED' },
+        { status: 'DRAFT', refusedAt: { not: null } },
+        {
+          status: 'CONFIRMED',
+          proposedAt: { not: null },
+          OR: [{ endsAt: { gte: now } }, { recurrenceUntil: { gte: now } }],
+        },
+      ],
+    },
+    include: eventInclude,
+    orderBy: { proposedAt: 'desc' },
+  });
+  const timeZone = getConfig().bde.timezone;
+  return events
+    .map((event): OwnProposal => {
+      const dates = resolveOccurrences(event, timeZone).filter((date) => !date.cancelled);
+      const date = dates.find((one) => one.end >= now) ?? dates[0];
+      return {
+        id: event.id,
+        title: event.title,
+        state:
+          event.status === 'PROPOSED'
+            ? 'waiting'
+            : event.status === 'CONFIRMED'
+              ? 'approved'
+              : 'refused',
+        start: date?.start ?? null,
+        proposedAt: event.proposedAt,
+        refusalComment: event.refusalComment,
+        refusedByLogin: event.refusedByLogin,
+      };
+    })
+    .sort((a, b) => STATE_ORDER.indexOf(a.state) - STATE_ORDER.indexOf(b.state))
+    .slice(0, OWN_PROPOSALS_LIMIT);
 }
 
 export interface FilterOptions {

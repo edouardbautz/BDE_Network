@@ -33,6 +33,7 @@ export async function UpcomingList({
   timeZone,
   canCreate,
   canValidate = false,
+  narrow = false,
   className,
 }: {
   occurrences: readonly OccurrenceView[];
@@ -40,6 +41,8 @@ export async function UpcomingList({
   timeZone: string;
   canCreate: boolean;
   canValidate?: boolean;
+  /** In the narrow column of a computer: the title takes the room of the category. */
+  narrow?: boolean;
   className?: string;
 }) {
   const [locale, t, tEvents] = await Promise.all([
@@ -69,7 +72,7 @@ export async function UpcomingList({
           action={
             canCreate ? (
               <Link href="/events/new" className={pillButton({ size: 'md' })}>
-                {tEvents('new')}
+                {tEvents(canValidate ? 'new' : 'propose')}
               </Link>
             ) : undefined
           }
@@ -96,7 +99,7 @@ export async function UpcomingList({
                       : ` · ${tEvents(`status.${occurrence.status}`)}`}
                   </span>
                 </span>
-                <span className="hidden min-w-0 sm:block">
+                <span className={cn('hidden min-w-0 sm:block', narrow && 'lg:hidden')}>
                   <CategoryBadge category={resolveCategory(occurrence.categoryKey, categories)} />
                 </span>
               </Link>

@@ -625,6 +625,14 @@ export const CASES: readonly ActionCase[] = [
     },
   },
   {
+    action: 'dashboard.hideHomeSteps',
+    label: 'hide the first steps of one’s own home page',
+    effect: ['User'],
+    allowed: (who) => !['anonymous', 'deleted', 'pending'].includes(who),
+    strictThrow: true,
+    args: () => [],
+  },
+  {
     action: 'profile.regenerateMyCalendarToken',
     label: 'regenerate one’s own feed link',
     effect: ['User'],

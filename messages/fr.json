@@ -203,9 +203,6 @@
       "label": "Prochain événement",
       "view": "Voir l'événement"
     },
-    "shortcuts": {
-      "title": "Raccourcis"
-    },
     "account": {
       "profile": "Mon profil"
     },
@@ -217,7 +214,9 @@
       "staff": "Le BDE vous confie l'annonce de ses événements sur l'intra 42.",
       "members": "Vous pouvez approuver les nouveaux membres et choisir leur rôle.",
       "nothing": "Votre rôle n'ouvre aucune page pour l'instant. Demandez à un responsable du BDE de vous en donner un autre.",
-      "menu": "Ouvrez une page du menu : il ne montre que ce que vous pouvez faire."
+      "menu": "Ouvrez une page du menu : il ne montre que ce que vous pouvez faire.",
+      "waiting": "{count, plural, one {Une chose attend} other {# choses attendent}} votre réponse.",
+      "newcomer": "Vous voyez ici ce que le BDE prépare."
     },
     "staff": {
       "toDo": "{count, plural, one {# événement à annoncer sur l'intra} other {# événements à annoncer sur l'intra}}",
@@ -225,6 +224,92 @@
       "done": "Tout est à jour sur l'intra",
       "doneHint": "Le prochain événement confirmé par le BDE arrivera ici.",
       "open": "Voir les événements à annoncer"
+    },
+    "toDo": {
+      "title": "À faire",
+      "proposals": {
+        "title": "{count, plural, one {# événement proposé} other {# événements proposés}}",
+        "detail": "{count, plural, one {Il attend} other {Le plus ancien attend}} {days, plural, =0 {depuis aujourd'hui} =1 {depuis hier} other {depuis # jours}}.",
+        "action": "Valider"
+      },
+      "access": {
+        "title": "{count, plural, one {# personne demande l'accès} other {# personnes demandent l'accès}}",
+        "detail": "{names}{others, plural, =0 {} one { et # autre} other { et # autres}}",
+        "action": "Approuver"
+      },
+      "intra": {
+        "title": "{count, plural, one {# événement à annoncer sur l'intra} other {# événements à annoncer sur l'intra}}",
+        "detail": "Recopiez ses informations sur l'intra, puis dites que c'est fait.",
+        "action": "Annoncer"
+      },
+      "channel": {
+        "title": "Personne ne reçoit de message",
+        "detail": "Ni Discord, ni Slack, ni l'e-mail n'est relié.",
+        "action": "Relier"
+      }
+    },
+    "steps": {
+      "title": "Pour bien démarrer",
+      "hide": "Masquer",
+      "progress": "{done} sur {total}",
+      "doneLabel": "fait",
+      "identity": {
+        "done": "Logo ou couleur choisis",
+        "toDo": "Choisir le logo et la couleur",
+        "hint": "Pour que chacun reconnaisse son BDE.",
+        "action": "Choisir"
+      },
+      "role": {
+        "done": "Premier rôle créé",
+        "toDo": "Créer un premier rôle",
+        "hint": "Il dit ce qu'un groupe de membres peut faire.",
+        "action": "Créer"
+      },
+      "member": {
+        "done": "Premier membre approuvé",
+        "toDo": "Approuver un premier membre",
+        "hint": "Donnez l'adresse de la plateforme : les demandes arrivent dans Membres.",
+        "action": "Voir"
+      },
+      "channel": {
+        "done": "Messages reliés",
+        "toDo": "Relier Discord ou Slack",
+        "hint": "Ou l'e-mail. Deux minutes.",
+        "action": "Relier"
+      },
+      "event": {
+        "done": "Premier événement créé",
+        "toDo": "Créer un premier événement",
+        "hint": "Un brouillon suffit pour essayer.",
+        "action": "Créer"
+      },
+      "approved": {
+        "done": "Compte approuvé",
+        "toDo": "Faire approuver son compte",
+        "hint": "Un responsable du BDE le fait.",
+        "action": "Voir"
+      },
+      "ids": {
+        "done": "Identifiant donné : le BDE peut vous mentionner",
+        "toDo": "Donner son identifiant",
+        "hint": "Pour être mentionné dans les messages.",
+        "action": "Donner"
+      },
+      "calendar": {
+        "done": "Lien d'agenda ouvert",
+        "toDo": "Avoir les événements dans mon téléphone",
+        "hint": "Google, Apple ou Outlook.",
+        "action": "Ajouter"
+      }
+    },
+    "proposals": {
+      "title": "Mes propositions",
+      "waiting": "En attente",
+      "approved": "Validée",
+      "correct": "Corriger",
+      "sent": "envoyée {when}",
+      "approvedDetail": "visible par tous",
+      "refusedDetail": "« {comment} » · {login}"
     }
   },
   "members": {
@@ -658,6 +743,7 @@
     "title": "Événements",
     "subtitle": "Tous les événements du BDE, mois par mois ou en liste.",
     "new": "Nouvel événement",
+    "propose": "Proposer un événement",
     "recurring": "Événement qui se répète",
     "status": {
       "DRAFT": "Brouillon",

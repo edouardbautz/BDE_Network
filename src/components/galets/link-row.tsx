@@ -35,6 +35,23 @@ export function RowLink({ className, ...props }: ComponentProps<typeof Link>) {
   return <Link data-row-link="" className={cn(rowLinkLayer, className)} {...props} />;
 }
 
+/** The action of the row as a button (« Approve »), when it goes where the title goes: a picture of one, like "View details". */
+export function RowAction({
+  label,
+  variant = 'primary',
+  className,
+}: {
+  label: string;
+  variant?: 'primary' | 'secondary';
+  className?: string;
+}) {
+  return (
+    <span aria-hidden="true" className={cn(pillButton({ variant, size: 'sm' }), className)}>
+      {label}
+    </span>
+  );
+}
+
 /** "View details", as a button: a picture of one (the link under it does the work), the same on a computer and on a phone. */
 export function RowDetails({ label, className }: { label: string; className?: string }) {
   return (

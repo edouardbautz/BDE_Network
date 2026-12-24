@@ -66,7 +66,7 @@ export default async function EventsPage({
   const createButton = access.canCreate ? (
     <Button size="lg" render={<Link href="/events/new" />}>
       <Plus data-icon="inline-start" />
-      {t('new')}
+      {t(access.canValidate ? 'new' : 'propose')}
     </Button>
   ) : null;
 
