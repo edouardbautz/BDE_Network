@@ -964,7 +964,8 @@
         "keywordsPlaceholder": "Ajouter un mot-clé",
         "keywordsHelp": "Entrée ou virgule pour ajouter ; {max} au plus.",
         "keywordRemove": "Retirer le mot-clé {word}",
-        "descriptionPrefilled": "Le staff de l'école recopie ces informations sur l'intra 42. Elles sont remplies comme la dernière fois : vérifiez-les."
+        "descriptionPrefilled": "Le staff de l'école recopie ces informations sur l'intra 42. Les champs marqués « Prérempli » viennent de votre dernier événement : vérifiez-les, et remplissez les autres.",
+        "prefilled": "Prérempli"
       },
       "submit": {
         "DRAFT": "Enregistrer le brouillon",

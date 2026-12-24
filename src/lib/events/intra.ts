@@ -245,6 +245,30 @@ export function rawIntraOf(row: Partial<IntraColumns> | null, authorLogin: strin
   };
 }
 
+/** What stays the same from one event to the next. The number of people, the waiting list and the keywords are each event's own. */
+export const INTRA_KEPT_FIELDS = [
+  'intraOrganizerLogin',
+  'intraAudience',
+  'intraKind',
+  'intraUnsubscribeHours',
+] as const satisfies readonly IntraField[];
+export type IntraKeptField = (typeof INTRA_KEPT_FIELDS)[number];
+
+/** A new event that starts from the person's last one: the fields that are kept, the others left empty to be answered. */
+export function rawIntraFromLast(
+  last: Pick<IntraColumns, IntraKeptField>,
+  authorLogin: string,
+): RawIntra {
+  const { intraOrganizerLogin, intraAudience, intraKind, intraUnsubscribeHours } = last;
+  return {
+    ...rawIntraOf(null, authorLogin),
+    intraOrganizerLogin: intraOrganizerLogin ?? authorLogin,
+    intraAudience: intraAudience ?? '',
+    intraKind: intraKind ?? '',
+    intraUnsubscribeHours: intraUnsubscribeHours === null ? '' : String(intraUnsubscribeHours),
+  };
+}
+
 /** The kinds as the form's select groups them: `Meet/meet_up` is "meet_up" in the group "Meet"; one with no slash stands alone. */
 export function groupedKinds(): {
   group: string | null;

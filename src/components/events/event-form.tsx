@@ -89,7 +89,7 @@ interface EventFormProps {
   duplicate?: { id: string; durationMs: number };
   /** The platform publishes the events on the intra: the form asks for the fields of the intra's form. */
   intra: boolean;
-  /** The fields of the intra start from what this person said for their last event. */
+  /** Some fields of the intra start from what this person said for their last event, and say so. */
   intraPrefilled?: boolean;
   /** A new event is asked in steps, unless the person likes everything on one page: their choice, and how it is kept. Absent when
    * editing, where somebody comes to change one thing and has to find it. */

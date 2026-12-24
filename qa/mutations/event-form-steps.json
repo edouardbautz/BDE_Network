@@ -61,5 +61,26 @@
     "const access = await requireEventsProposer();",
     "const access = await requireEventsProposer().catch(() => ({ session: { user: { id: 'u1' } } }));",
     ["src/app/[locale]/(app)/events/new/actions.test.ts"]
+  ],
+  [
+    "intra: the number of people of the last event is carried over",
+    "src/lib/events/intra.ts",
+    "    ...rawIntraOf(null, authorLogin),",
+    "    ...rawIntraOf(last, authorLogin),",
+    ["src/lib/events/intra.test.ts"]
+  ],
+  [
+    "intra: a field that was changed still says it was prefilled",
+    "src/components/events/intra-fields.tsx",
+    "current.filter((field) => field !== name)",
+    "current",
+    ["src/components/events/event-form.test.tsx"]
+  ],
+  [
+    "intra: a first event says its fields were prefilled",
+    "src/components/events/intra-fields.tsx",
+    "prefilled ? INTRA_KEPT_FIELDS.filter((name) => values[name] !== '') : []",
+    "INTRA_KEPT_FIELDS.filter((name) => values[name] !== '')",
+    ["src/components/events/event-form.test.tsx"]
   ]
 ]

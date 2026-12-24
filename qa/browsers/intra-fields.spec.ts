@@ -77,14 +77,19 @@ test.describe('the intra fields', () => {
         'qa-owner',
       );
 
-      // Filled in as in this person's last event: emptied here, to see what is asked of somebody who has none.
-      const remove = page.getByRole('button', { name: /^Remove the keyword / });
-      await expect(remove.first()).toBeVisible();
-      for (let left = await remove.count(); left > 0; left -= 1) {
-        await remove.first().click();
-        await expect(remove).toHaveCount(left - 1);
-      }
-      await page.getByRole('spinbutton', { name: /^Maximum number of people/ }).fill('');
+      // From this person's last event: only what stays the same, each field saying so until it is changed.
+      const people = page.getByRole('spinbutton', { name: /^Maximum number of people/ });
+      const hours = page.getByRole('spinbutton', { name: /^Last moment to unsubscribe/ });
+      await expect(people).toHaveValue('');
+      await expect(page.getByRole('radio', { name: 'Yes', exact: true })).not.toBeChecked();
+      await expect(page.getByRole('radio', { name: 'No', exact: true })).not.toBeChecked();
+      await expect(page.getByRole('button', { name: /^Remove the keyword / })).toHaveCount(0);
+      await expect(hours).not.toHaveValue('');
+      const marks = page.getByText('Prefilled', { exact: true });
+      await expect(marks).toHaveCount(4);
+      await expect(hours).toHaveAccessibleDescription(/Prefilled/);
+      await hours.fill('7');
+      await expect(marks).toHaveCount(3);
 
       // Nothing is sent while the intra fields are missing: each says what is wrong.
       await fillBasics(page, title, aDayAhead(60));

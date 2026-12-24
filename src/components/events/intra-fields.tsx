@@ -4,11 +4,13 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Send, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
   INTRA_AUDIENCES,
+  INTRA_KEPT_FIELDS,
   INTRA_KEYWORDS_LIMIT,
   INTRA_KEYWORD_MAX_LENGTH,
   INTRA_LOGIN_MAX_LENGTH,
@@ -20,6 +22,17 @@ import {
 import { cn } from '@/lib/utils';
 import { NativeSelect } from './field-styles';
 
+/** Beside the name of a field: it was filled in from the last event. A screen reader hears it with the field (its description), or with the
+ * name of the group for a choice, whose legend holds it. */
+function Prefilled({ name }: { name: string }) {
+  const t = useTranslations('events.form.intra');
+  return <Badge id={`${name}-prefilled`}>{t('prefilled')}</Badge>;
+}
+
+const describedBy = (name: string, error: string | null, prefilled: boolean) =>
+  [error && `${name}-error`, prefilled && `${name}-prefilled`].filter(Boolean).join(' ') ||
+  undefined;
+
 /** A choice among a few, drawn as pills: radio buttons underneath, so the keyboard and a screen reader get the group. */
 function Choices({
   name,
@@ -27,24 +40,28 @@ function Choices({
   options,
   value,
   error,
+  prefilled = false,
 }: {
   name: IntraField;
   legend: string;
   options: readonly { value: string; label: string }[];
   value: string;
   error: string | null;
+  prefilled?: boolean;
 }) {
   return (
-    <fieldset
-      className="flex flex-col gap-1.5"
-      aria-describedby={error ? `${name}-error` : undefined}
-    >
+    <fieldset className="flex flex-col gap-1.5" aria-describedby={describedBy(name, error, false)}>
       <legend className="mb-1.5 text-body-strong">
         {legend}
         <span aria-hidden className="text-muted-foreground">
           {' '}
           *
         </span>
+        {prefilled && (
+          <span className="ml-2 inline-flex align-middle">
+            <Prefilled name={name} />
+          </span>
+        )}
       </legend>
       <div className="flex flex-wrap gap-2">
         {options.map((option, index) => (
@@ -182,22 +199,27 @@ function Labelled({
   label,
   error,
   hint,
+  prefilled = false,
   children,
 }: {
   htmlFor: string;
   label: string;
   error: string | null;
   hint?: string;
+  prefilled?: boolean;
   children: ReactNode;
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <Label htmlFor={htmlFor}>
-        {label}
-        <span aria-hidden className="text-muted-foreground -ml-1">
-          *
-        </span>
-      </Label>
+      <div className="flex flex-wrap items-center gap-x-2">
+        <Label htmlFor={htmlFor}>
+          {label}
+          <span aria-hidden className="text-muted-foreground -ml-1">
+            *
+          </span>
+        </Label>
+        {prefilled && <Prefilled name={htmlFor} />}
+      </div>
       {children}
       {hint && !error && <p className="text-muted-foreground text-small">{hint}</p>}
       {error && (
@@ -234,14 +256,30 @@ export function IntraFields({
   const t = useTranslations('events.form.intra');
   const kinds = groupedKinds();
   const errorOf = (name: IntraField) => error(name);
+  // What came from the last event, until the person changes it: then it is their answer.
+  const [kept, setKept] = useState<readonly IntraField[]>(() =>
+    prefilled ? INTRA_KEPT_FIELDS.filter((name) => values[name] !== '') : [],
+  );
+  const isKept = (name: IntraField) => kept.includes(name);
   const props = (name: IntraField) => ({
     'aria-required': true as const,
     'aria-invalid': errorOf(name) ? (true as const) : undefined,
-    'aria-describedby': errorOf(name) ? `${name}-error` : undefined,
+    'aria-describedby': describedBy(name, errorOf(name), isKept(name)),
   });
 
   return (
-    <section aria-labelledby="intra-title" className="flex flex-col gap-5 sm:col-span-2">
+    <section
+      aria-labelledby="intra-title"
+      className="flex flex-col gap-5 sm:col-span-2"
+      onChange={(event) => {
+        const { name } = event.target as Partial<HTMLInputElement>;
+        setKept((current) =>
+          current.some((field) => field === name)
+            ? current.filter((field) => field !== name)
+            : current,
+        );
+      }}
+    >
       <div className="flex items-start gap-3">
         <div className="bg-accent-soft text-accent-ink flex size-9 shrink-0 items-center justify-center rounded-sm">
           <Send className="size-4" aria-hidden="true" />
@@ -268,7 +306,8 @@ export function IntraFields({
           htmlFor="intraOrganizerLogin"
           label={t('organizer')}
           error={errorOf('intraOrganizerLogin')}
-          hint={t('organizerHelp')}
+          hint={prefilled ? undefined : t('organizerHelp')}
+          prefilled={isKept('intraOrganizerLogin')}
         >
           <Input
             id="intraOrganizerLogin"
@@ -288,6 +327,7 @@ export function IntraFields({
           options={INTRA_AUDIENCES.map((value) => ({ value, label: t(`audiences.${value}`) }))}
           value={values.intraAudience}
           error={errorOf('intraAudience')}
+          prefilled={isKept('intraAudience')}
         />
 
         <Labelled htmlFor="intraMaxPeople" label={t('maxPeople')} error={errorOf('intraMaxPeople')}>
@@ -313,7 +353,12 @@ export function IntraFields({
           error={errorOf('intraWaitingList')}
         />
 
-        <Labelled htmlFor="intraKind" label={t('kind')} error={errorOf('intraKind')}>
+        <Labelled
+          htmlFor="intraKind"
+          label={t('kind')}
+          error={errorOf('intraKind')}
+          prefilled={isKept('intraKind')}
+        >
           <NativeSelect
             id="intraKind"
             name="intraKind"
@@ -346,6 +391,7 @@ export function IntraFields({
           label={t('unsubscribe')}
           error={errorOf('intraUnsubscribeHours')}
           hint={t('unsubscribeHelp')}
+          prefilled={isKept('intraUnsubscribeHours')}
         >
           <Input
             id="intraUnsubscribeHours"

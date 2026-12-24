@@ -366,6 +366,61 @@ describe('EventForm — the intra fields', () => {
   });
 });
 
+describe('EventForm — what is prefilled for the intra', () => {
+  const kept = {
+    ...complete,
+    intraOrganizerLogin: 'bob',
+    intraAudience: 'BOTH',
+    intraKind: 'Meet/meet_up',
+    intraUnsubscribeHours: '24',
+  };
+  const open = (intraPrefilled: boolean) =>
+    render(
+      <EventForm
+        action={action}
+        initial={kept}
+        categories={categories}
+        members={members}
+        timeZone="Europe/Paris"
+        cancelHref="/events"
+        statusChoices={['DRAFT', 'CONFIRMED']}
+        isEditing={false}
+        intra
+        intraPrefilled={intraPrefilled}
+      />,
+    );
+  const marks = () =>
+    [...document.querySelectorAll('[id$="-prefilled"]')].map((mark) => mark.id).sort();
+
+  it('marks each field that comes from the last event, and only those, for the eye and a screen reader', () => {
+    open(true);
+    expect(screen.getByText('descriptionPrefilled')).toBeInTheDocument();
+    expect(marks()).toEqual([
+      'intraAudience-prefilled',
+      'intraKind-prefilled',
+      'intraOrganizerLogin-prefilled',
+      'intraUnsubscribeHours-prefilled',
+    ]);
+    expect(document.getElementById('intraKind')).toHaveAccessibleDescription('prefilled');
+    expect(document.getElementById('intraMaxPeople')).not.toHaveAccessibleDescription();
+  });
+
+  it('takes the mark off a field once the person changes it', () => {
+    open(true);
+    fireEvent.change(document.getElementById('intraKind') as HTMLElement, {
+      target: { value: 'Association' },
+    });
+    fireEvent.click(document.querySelector('input[name="intraAudience"]') as HTMLElement);
+    expect(marks()).toEqual(['intraOrganizerLogin-prefilled', 'intraUnsubscribeHours-prefilled']);
+  });
+
+  it('marks nothing on a first event', () => {
+    open(false);
+    expect(screen.getByText('description')).toBeInTheDocument();
+    expect(marks()).toEqual([]);
+  });
+});
+
 describe('EventForm — the button says what the choice does', () => {
   const button = (name: string) => screen.getByRole('button', { name });
   const choose = (status: string) =>

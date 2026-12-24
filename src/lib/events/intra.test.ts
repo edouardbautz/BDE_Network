@@ -7,6 +7,7 @@ import {
   intraOf,
   normalizeKeywords,
   parseIntra,
+  rawIntraFromLast,
   rawIntraOf,
   sameIntra,
   type RawIntra,
@@ -160,5 +161,28 @@ describe('keywords and kinds for the form', () => {
       { value: 'Meet/meet_up', label: 'meet_up' },
       { value: 'Meet/event', label: 'event' },
     ]);
+  });
+});
+
+describe('a new event that starts from the last one', () => {
+  const last = {
+    intraOrganizerLogin: 'bob',
+    intraAudience: 'BOTH' as const,
+    intraKind: 'Meet/meet_up',
+    intraUnsubscribeHours: 0,
+  };
+
+  it('keeps what stays the same, and leaves to answer what is of each event', () => {
+    // a whole row is given on purpose: what is not kept must not come through
+    const row = { ...last, intraMaxPeople: 60, intraWaitingList: true, intraKeywords: ['bde'] };
+    expect(rawIntraFromLast(row, 'alice')).toEqual({
+      intraOrganizerLogin: 'bob',
+      intraAudience: 'BOTH',
+      intraKind: 'Meet/meet_up',
+      intraUnsubscribeHours: '0',
+      intraMaxPeople: '',
+      intraWaitingList: '',
+      intraKeywords: [],
+    });
   });
 });

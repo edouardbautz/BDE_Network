@@ -10,7 +10,7 @@ import { getCategories } from '@/lib/events/categories';
 import { formStartOf } from '@/lib/events/form-start';
 import { copiedFields, dateToCopy, sourceIdOf } from '@/lib/events/duplicate';
 import { formatDateTimeRange } from '@/lib/events/format';
-import { rawIntraOf } from '@/lib/events/intra';
+import { rawIntraFromLast, rawIntraOf } from '@/lib/events/intra';
 import { intraPublicationEnabled } from '@/lib/events/intra-config';
 import { getVisibleEvent, listAssignableMembers } from '@/lib/events/queries';
 import { isRepeating } from '@/lib/events/repeat';
@@ -100,7 +100,9 @@ export default async function NewEventPage({
           ...NO_REPEAT,
           status,
           assigneeLogins: [],
-          ...rawIntraOf(source ?? lastIntra, user.login),
+          ...(!source && lastIntra
+            ? rawIntraFromLast(lastIntra, user.login)
+            : rawIntraOf(source, user.login)),
           ...(copied
             ? copiedFields(copied, {
                 categoryKeys: categories.map((category) => category.key),
