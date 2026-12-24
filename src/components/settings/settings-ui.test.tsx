@@ -52,6 +52,7 @@ vi.mock('@/app/[locale]/(app)/settings/actions', () => ({
   saveUpdates: mocks.saveUpdates,
 }));
 
+const { FORM_SECTIONS } = await import('@/lib/settings/sections');
 const { SettingsPanels } = await import('./settings-panels');
 
 const view = (patch: Partial<DraftView> = {}): DraftView => ({
@@ -81,6 +82,7 @@ const view = (patch: Partial<DraftView> = {}): DraftView => ({
   ...patch,
 });
 
+/** Every subject at once: the page shows one, the forms and their bar are the same. */
 const extras = (patch: Partial<SettingsExtras> = {}): SettingsExtras => ({
   logo: { path: '/logo.svg', custom: false },
   updates: { check: true },
@@ -98,7 +100,12 @@ const extras = (patch: Partial<SettingsExtras> = {}): SettingsExtras => ({
 function renderPanels(patch: Partial<DraftView> = {}, extra: Partial<SettingsExtras> = {}) {
   return render(
     <NextIntlClientProvider locale="fr" messages={fr}>
-      <SettingsPanels view={view(patch)} extras={extras(extra)} actorLogin="alice" />
+      <SettingsPanels
+        sections={FORM_SECTIONS}
+        view={view(patch)}
+        extras={extras(extra)}
+        actorLogin="alice"
+      />
     </NextIntlClientProvider>,
   );
 }
@@ -142,7 +149,6 @@ describe('the sections', () => {
       'Propriétaires',
       'Fonctionnalités',
       'Événements',
-      'Notifications',
     ]) {
       expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
     }

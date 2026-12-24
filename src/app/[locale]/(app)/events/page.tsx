@@ -116,9 +116,6 @@ export default async function EventsPage({
           </>
         }
       />
-      <p className="text-body text-muted-foreground -mt-2 mb-4 max-w-[68ch] sm:-mt-3 sm:mb-5">
-        {t('subtitle')}
-      </p>
       <div className="flex flex-col gap-3 sm:gap-4">
         <EventNoticeAlert notice={readEventNotice(raw.notice)} />
 
@@ -182,11 +179,12 @@ export default async function EventsPage({
                 </CardContent>
               </Card>
             ) : (
-              <Card>
-                <CardContent>
-                  <EventList occurrences={upcoming} categories={categories} timeZone={timeZone} />
-                </CardContent>
-              </Card>
+              <EventList
+                occurrences={upcoming}
+                categories={categories}
+                timeZone={timeZone}
+                today={today}
+              />
             )}
           </div>
         )}

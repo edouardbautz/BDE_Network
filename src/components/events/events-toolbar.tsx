@@ -1,4 +1,12 @@
-import { CalendarDays, ChevronLeft, ChevronRight, List } from 'lucide-react';
+import {
+  CalendarDays,
+  CalendarPlus,
+  ChevronLeft,
+  ChevronRight,
+  List,
+  SlidersHorizontal,
+} from 'lucide-react';
+import { pillButton } from '@/components/galets/styles';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -10,6 +18,9 @@ import { formatMonthTitle } from '@/lib/events/format';
 import type { FilterOptions } from '@/lib/events/queries';
 import { eventsLinkQuery, type EventsQuery } from '@/lib/events/search-params';
 import { NativeSelect } from './field-styles';
+
+/** The buttons stand on the page, not on a card: the ground of a card, and 44 px under a finger. */
+const plain = 'bg-surface elev-1 max-sm:h-11';
 
 interface EventsToolbarProps {
   query: EventsQuery;
@@ -28,7 +39,8 @@ export async function EventsToolbar({
   currentMonth,
 }: EventsToolbarProps) {
   const [locale, t] = await Promise.all([getLocale(), getTranslations('events')]);
-  const hasFilters = Object.values(query.filters).some(Boolean);
+  const active = Object.values(query.filters).filter(Boolean).length;
+  const hasFilters = active > 0;
   const activeView = query.view;
 
   const viewLink = (view: 'calendar' | 'list') => ({
@@ -40,40 +52,27 @@ export async function EventsToolbar({
     query: eventsLinkQuery(query, { view: 'calendar', month }),
   });
 
-  const tab = (view: 'calendar' | 'list', Icon: typeof List, label: string) => {
-    // With no explicit choice nothing is "selected": the layout adapts to the screen.
-    const selected = activeView === view;
+  /** The other way of looking at the events. With no choice made the layout follows the screen, and so does what this offers. */
+  const switchTo = (view: 'calendar' | 'list', className?: string) => {
+    const Icon = view === 'calendar' ? CalendarDays : List;
     return (
       <Link
         href={viewLink(view)}
-        aria-current={selected ? 'page' : undefined}
-        className={cn(
-          'text-small inline-flex h-9 items-center gap-1.5 rounded-pill px-4 max-sm:h-11',
-          'transition-[background-color,box-shadow] duration-(--dur-base) ease-(--ease-standard)',
-          selected ? 'bg-surface elev-1 text-ink font-bold' : 'text-muted-foreground',
-        )}
+        className={cn(pillButton({ variant: 'secondary', size: 'md' }), plain, className)}
       >
         <Icon className="size-4" aria-hidden />
-        {label}
+        {t(`views.${view}`)}
       </Link>
     );
   };
 
   return (
     <div className="flex flex-col gap-3 sm:gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav
-          aria-label={t('views.label')}
-          className="bg-surface-2 flex items-center gap-1 rounded-pill p-1"
-        >
-          {tab('calendar', CalendarDays, t('views.calendar'))}
-          {tab('list', List, t('views.list'))}
-        </nav>
-
+      <div className="flex flex-wrap items-center gap-2">
         {showMonthNav && (
           <div
             className={cn(
-              'items-center gap-1',
+              'mr-auto items-center gap-1 max-sm:w-full',
               activeView === undefined ? 'hidden md:flex' : 'flex',
             )}
           >
@@ -112,94 +111,124 @@ export async function EventsToolbar({
             </Button>
           </div>
         )}
-      </div>
-
-      <form
-        method="get"
-        className="bg-surface elev-1 grid grid-cols-1 gap-4 rounded-xl p-4 sm:grid-cols-2 sm:rounded-2xl sm:p-5 lg:grid-cols-[repeat(3,1fr)_auto]"
-      >
-        {activeView && <input type="hidden" name="view" value={activeView} />}
-        {activeView !== 'list' && showMonthNav && (
-          <input
-            type="hidden"
-            name="month"
-            value={`${currentMonth.year}-${String(currentMonth.month).padStart(2, '0')}`}
-          />
+        {activeView === undefined ? (
+          <>
+            {switchTo('list', 'max-md:hidden')}
+            {switchTo('calendar', 'md:hidden')}
+          </>
+        ) : (
+          switchTo(activeView === 'list' ? 'calendar' : 'list')
         )}
-
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="filter-category">{t('filters.category')}</Label>
-          <NativeSelect
-            id="filter-category"
-            name="category"
-            defaultValue={query.filters.categoryKey ?? ''}
+        <Link
+          href="/profile#calendar"
+          className={cn(pillButton({ variant: 'secondary', size: 'md' }), plain, 'max-sm:hidden')}
+        >
+          <CalendarPlus className="size-4" aria-hidden />
+          {t('views.subscribe')}
+        </Link>
+        {/* The filters are folded: most people never use them. Open while one is on, so that nobody wonders where the events went. */}
+        <details open={hasFilters} className="group/filters open:basis-full">
+          <summary
+            className={cn(
+              pillButton({ variant: 'secondary', size: 'md' }),
+              plain,
+              'w-fit cursor-pointer list-none [&::-webkit-details-marker]:hidden',
+            )}
           >
-            <option value="">{t('filters.allCategories')}</option>
-            {categories.map((category) => (
-              <option key={category.key} value={category.key}>
-                {category.label}
-              </option>
-            ))}
-          </NativeSelect>
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="filter-assignee">{t('filters.assignee')}</Label>
-          <NativeSelect
-            id="filter-assignee"
-            name="assignee"
-            defaultValue={query.filters.assigneeLogin ?? ''}
+            <SlidersHorizontal className="size-4" aria-hidden />
+            {hasFilters ? t('filters.openActive', { count: active }) : t('filters.open')}
+          </summary>
+          <form
+            method="get"
+            className="bg-surface elev-1 mt-2 grid grid-cols-1 gap-4 rounded-xl p-4 sm:grid-cols-2 sm:rounded-2xl sm:p-5 lg:grid-cols-[repeat(3,1fr)_auto]"
           >
-            <option value="">{t('filters.allAssignees')}</option>
-            {options.assignees.map((member) => (
-              <option key={member.login} value={member.login}>
-                {member.name}
-              </option>
-            ))}
-          </NativeSelect>
-        </div>
+            {activeView && <input type="hidden" name="view" value={activeView} />}
+            {activeView !== 'list' && showMonthNav && (
+              <input
+                type="hidden"
+                name="month"
+                value={`${currentMonth.year}-${String(currentMonth.month).padStart(2, '0')}`}
+              />
+            )}
 
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="filter-school-year">{t('filters.schoolYear')}</Label>
-          <NativeSelect
-            id="filter-school-year"
-            name="schoolYear"
-            defaultValue={query.filters.schoolYear ?? ''}
-          >
-            <option value="">{t('filters.allSchoolYears')}</option>
-            {options.schoolYears.map((year) => (
-              <option key={year} value={year}>
-                {year}
-              </option>
-            ))}
-          </NativeSelect>
-        </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="filter-category">{t('filters.category')}</Label>
+              <NativeSelect
+                id="filter-category"
+                name="category"
+                defaultValue={query.filters.categoryKey ?? ''}
+              >
+                <option value="">{t('filters.allCategories')}</option>
+                {categories.map((category) => (
+                  <option key={category.key} value={category.key}>
+                    {category.label}
+                  </option>
+                ))}
+              </NativeSelect>
+            </div>
 
-        <div className="flex items-end gap-2">
-          <Button type="submit" variant="secondary" size="lg">
-            {t('filters.apply')}
-          </Button>
-          {hasFilters && (
-            <Button
-              variant="ghost"
-              size="lg"
-              render={
-                <Link
-                  href={{
-                    pathname: '/events',
-                    query: eventsLinkQuery(
-                      { filters: {} },
-                      { view: activeView, month: activeView === 'list' ? undefined : query.month },
-                    ),
-                  }}
-                />
-              }
-            >
-              {t('filters.reset')}
-            </Button>
-          )}
-        </div>
-      </form>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="filter-assignee">{t('filters.assignee')}</Label>
+              <NativeSelect
+                id="filter-assignee"
+                name="assignee"
+                defaultValue={query.filters.assigneeLogin ?? ''}
+              >
+                <option value="">{t('filters.allAssignees')}</option>
+                {options.assignees.map((member) => (
+                  <option key={member.login} value={member.login}>
+                    {member.name}
+                  </option>
+                ))}
+              </NativeSelect>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="filter-school-year">{t('filters.schoolYear')}</Label>
+              <NativeSelect
+                id="filter-school-year"
+                name="schoolYear"
+                defaultValue={query.filters.schoolYear ?? ''}
+              >
+                <option value="">{t('filters.allSchoolYears')}</option>
+                {options.schoolYears.map((year) => (
+                  <option key={year} value={year}>
+                    {year}
+                  </option>
+                ))}
+              </NativeSelect>
+            </div>
+
+            <div className="flex items-end gap-2">
+              <Button type="submit" variant="secondary" size="lg">
+                {t('filters.apply')}
+              </Button>
+              {hasFilters && (
+                <Button
+                  variant="ghost"
+                  size="lg"
+                  render={
+                    <Link
+                      href={{
+                        pathname: '/events',
+                        query: eventsLinkQuery(
+                          { filters: {} },
+                          {
+                            view: activeView,
+                            month: activeView === 'list' ? undefined : query.month,
+                          },
+                        ),
+                      }}
+                    />
+                  }
+                >
+                  {t('filters.reset')}
+                </Button>
+              )}
+            </div>
+          </form>
+        </details>
+      </div>
     </div>
   );
 }

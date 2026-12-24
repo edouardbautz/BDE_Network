@@ -54,10 +54,16 @@ export default async function NotificationsPage({
   const data = await loadHomeData();
   const owner = manager && isSettingsEditable() ? channelsOf(manager) : null;
   if (!editor) {
-    const t = await getTranslations('templates');
+    const [t, tSettings] = await Promise.all([
+      getTranslations('templates'),
+      getTranslations('settings'),
+    ]);
     return (
       <>
-        <PageHeader title={t('page.title')} />
+        <PageHeader
+          title={t('page.title')}
+          back={{ href: '/settings', label: tSettings('title') }}
+        />
         {owner && <ChannelsOnly data={data} owner={owner} />}
       </>
     );
@@ -87,6 +93,7 @@ export default async function NotificationsPage({
     <NotificationsHome
       data={data}
       owner={owner}
+      backToSettings={manager !== null}
       myEmail={myEmail}
       staffRoom={
         events?.intraPublication && (

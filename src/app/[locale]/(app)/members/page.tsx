@@ -5,7 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import { getConfig } from '@/config';
 import { getEffectiveSession } from '@/lib/auth/session';
 import { prisma } from '@/lib/prisma';
-import { can, holdsAllOf, MEMBERS_MANAGE, ROLES_MANAGE } from '@/lib/permissions';
+import { can, holdsAllOf, MEMBERS_MANAGE } from '@/lib/permissions';
 import { accountLabel } from '@/lib/account-label';
 import { initialsOf } from '@/lib/initials';
 import { Link, redirect } from '@/i18n/navigation';
@@ -124,16 +124,7 @@ export default async function MembersPage({
 
   return (
     <>
-      <PageHeader
-        title={t('title')}
-        actions={
-          can(session.user, ROLES_MANAGE) ? (
-            <Button variant="secondary" size="lg" render={<Link href="/roles" />}>
-              {t('manageRoles')}
-            </Button>
-          ) : undefined
-        }
-      />
+      <PageHeader title={t('title')} />
       <div className="flex flex-col gap-3 sm:gap-4">
         {offerFeedRegeneration && (
           <Alert>

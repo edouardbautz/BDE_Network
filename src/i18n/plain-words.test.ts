@@ -67,15 +67,17 @@ describe('a page has one name', () => {
       const pages = {
         dashboard: all.dashboard.title,
         events: all.events.title,
-        eventsReview: all.events.review.title,
         members: all.members.title,
         roles: all.roles.page.title,
         notifications: all.templates.page.title,
-        auditLog: all.auditLog.title,
         settings: all.settings.title,
       };
       expect(Object.fromEntries(Object.keys(pages).map((id) => [id, all.nav.rail[id as keyof typeof pages]]))).toEqual(pages); // prettier-ignore
       expect(Object.fromEntries(Object.keys(pages).map((id) => [id, all.nav[id as keyof typeof pages]]))).toEqual(pages); // prettier-ignore
+      // The pages that are a tab, or a line of the settings, carry the name of their page there too.
+      expect(all.nav.tabs.eventsReview).toBe(all.events.review.title);
+      expect(all.settings.list.lines.history).toBe(all.auditLog.title);
+      expect(all.settings.list.lines.notifications).toBe(all.templates.page.title);
       // The page of the intra keeps a longer title: it says what is done there.
       expect(all.nav.eventsIntra).toBe(all.events.intra.list.title);
     });

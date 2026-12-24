@@ -12,6 +12,7 @@ vi.mock('@/lib/auth/session', async () => {
   return { getEffectiveSession: vi.fn(async () => effectiveFor('ADMIN', 'admin', 'admin-1')) };
 });
 vi.mock('@/i18n/navigation', () => ({
+  usePathname: () => '/',
   redirect: vi.fn(),
   Link: ({ href, children }: { href: string; children?: ReactNode }) => (
     <a href={href}>{children}</a>

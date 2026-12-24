@@ -29,6 +29,7 @@ vi.mock('next-intl', () => ({
   useLocale: () => 'fr',
 }));
 vi.mock('@/i18n/navigation', () => ({
+  usePathname: () => '/',
   Link: ({
     href,
     children,

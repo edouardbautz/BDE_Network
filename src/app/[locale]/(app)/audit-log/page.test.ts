@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Session } from 'next-auth';
+import type { ReactNode } from 'react';
 import { renderToHtml } from '@/test/render-server';
 import { sessionFor, type AccountKind } from '@/test/session-fixtures';
 
@@ -19,6 +20,8 @@ const { RedirectSignal } = vi.hoisted(() => {
 
 vi.mock('@/lib/auth', () => ({ auth: vi.fn() }));
 vi.mock('@/i18n/navigation', () => ({
+  usePathname: () => '/',
+  Link: ({ children }: { children?: ReactNode }) => children,
   redirect: vi.fn((opts: { href: string }) => {
     throw new RedirectSignal(opts.href);
   }),

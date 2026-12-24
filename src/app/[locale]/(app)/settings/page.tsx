@@ -5,6 +5,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { BackupsSection } from '@/components/settings/backups-section';
 import { OAuthRejectedAlert } from '@/components/settings/oauth-rejected-alert';
 import { UpdateBanner } from '@/components/updates/update-banner';
+import { SettingsList } from '@/components/settings/settings-list';
 import { SettingsPanels } from '@/components/settings/settings-panels';
 import { getConfig } from '@/config';
 import { channelsFor } from '@/config/schema';
@@ -17,22 +18,27 @@ import { PageHeader } from '@/components/layout/page-header';
 import { pageTitle } from '@/lib/page-title';
 import { getSettingsOwner, isSettingsEditable } from '@/lib/settings/access';
 import { getRuntimeSettings } from '@/lib/settings/runtime';
+import { backupsNeedAttention, settingsStates } from '@/lib/settings/overview';
+import { readSection } from '@/lib/settings/sections';
 import { settingsExtras, settingsView } from '@/lib/settings/view';
 import { runningVersion } from '@/lib/updates/version';
 
 export const dynamic = 'force-dynamic';
 export const generateMetadata = pageTitle('settings', 'title');
 
-/** The settings of the platform: owners only (a simulated role in development does not count). */
+/**
+ * The settings of the platform: owners only (a simulated role in development does not count). A short list first, each line of which opens
+ * its subject on this same page (`?section=`); an address that names none is the list.
+ */
 export default async function SettingsPage({
   params,
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ backup?: string | string[] }>;
+  searchParams: Promise<{ section?: string | string[]; backup?: string | string[] }>;
 }) {
   const { locale } = await params;
-  const { backup } = await searchParams;
+  const { section: rawSection, backup } = await searchParams;
   const session = await getSettingsOwner();
   if (!session) {
     redirect({ href: '/dashboard', locale });
@@ -44,47 +50,66 @@ export default async function SettingsPage({
   const secretsStatus = getRuntimeSettings()?.secretsStatus ?? 'ok';
   // Written into the image when it is built (docker/start.mjs hands it over); absent in development.
   const version = runningVersion();
+  const updates = editable && <UpdateBanner enabled={getConfig().updates.check} />;
+  const rejected = editable && (await checkFortyTwoCredentials()) === 'rejected';
+  const asked = readSection(rawSection);
+  // Read only, the backups are the one subject that can still be opened: the others are forms with nothing to write to.
+  const section = editable || asked === 'backups' ? asked : null;
+
+  if (section) {
+    return (
+      <>
+        <PageHeader
+          title={t(`list.lines.${section}`)}
+          back={{ href: '/settings', label: t('title') }}
+        />
+        <div className="flex max-w-3xl flex-col gap-3 sm:gap-4">
+          {section === 'features' && updates}
+          {section === 'connection' && rejected && <OAuthRejectedAlert />}
+          {section === 'backups' ? (
+            <BackupsSection
+              overview={await readOverview(backupDir(), new Date())}
+              notice={readBackupNotice(backup)}
+              locale={locale}
+              timeZone={getConfig().bde.timezone}
+              told={
+                channelsFor(getConfig(), 'backupFailed').length > 0 ||
+                channelsFor(getConfig(), 'backupStale').length > 0
+              }
+            />
+          ) : (
+            <SettingsPanels
+              sections={[section]}
+              view={settingsView()}
+              extras={await settingsExtras()}
+              actorLogin={session.user.login}
+            />
+          )}
+        </div>
+      </>
+    );
+  }
+
   const installation = editable
     ? await prisma.platformSettings.findUnique({
         where: { id: 'platform' },
         select: { installedAt: true },
       })
     : null;
+  const backups = await readOverview(backupDir(), new Date());
+  const states = await settingsStates({ locale, backups, rejected, version });
+  const attention = rejected || secretsStatus === 'lost' || backupsNeedAttention(backups);
 
   return (
     <>
       <PageHeader title={t('title')} />
-      <div className="-mt-2 mb-4 flex max-w-[68ch] flex-col gap-1 sm:-mt-3 sm:mb-5">
-        <p className="text-body text-muted-foreground">{t('subtitle')}</p>
-        {installation && (
-          <p className="text-small text-muted-foreground">
-            {t('since', {
-              date: new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(
-                installation.installedAt,
-              ),
-            })}
-          </p>
-        )}
-        {version && <p className="text-small text-muted-foreground">{t('version', { version })}</p>}
-      </div>
+      <p className="text-body text-muted-foreground -mt-2 mb-4 max-w-[68ch] sm:-mt-3 sm:mb-5">
+        {t(!editable ? 'subtitleReadOnly' : attention ? 'subtitleAttention' : 'subtitle')}
+      </p>
 
       <div className="flex max-w-3xl flex-col gap-3 sm:gap-4">
-        {editable && <UpdateBanner enabled={getConfig().updates.check} />}
-
-        {/* The backups: the keys are not in the database, and a backup that holds both is the one thing to keep safe, so it is always in view. */}
-        <BackupsSection
-          overview={await readOverview(backupDir(), new Date())}
-          notice={readBackupNotice(backup)}
-          locale={locale}
-          timeZone={getConfig().bde.timezone}
-          told={
-            channelsFor(getConfig(), 'backupFailed').length > 0 ||
-            channelsFor(getConfig(), 'backupStale').length > 0
-          }
-        />
-
-        {editable && (await checkFortyTwoCredentials()) === 'rejected' && <OAuthRejectedAlert />}
-
+        {updates}
+        {rejected && <OAuthRejectedAlert withLink />}
         {secretsStatus === 'lost' && (
           <Alert variant="destructive">
             <ShieldAlert aria-hidden="true" />
@@ -99,20 +124,38 @@ export default async function SettingsPage({
             <AlertDescription>{t('secrets.resealedBody')}</AlertDescription>
           </Alert>
         )}
-
-        {editable ? (
-          <SettingsPanels
-            view={settingsView()}
-            extras={await settingsExtras()}
-            actorLogin={session.user.login}
-          />
-        ) : (
+        {!editable && (
           <Alert>
             <FileWarning aria-hidden="true" />
             <AlertTitle>{t('readOnly.title')}</AlertTitle>
             <AlertDescription>{t('readOnly.body')}</AlertDescription>
           </Alert>
         )}
+
+        <SettingsList
+          states={
+            editable
+              ? states
+              : {
+                  notifications: states.notifications,
+                  history: states.history,
+                  backups: states.backups,
+                }
+          }
+        />
+
+        <div className="text-small text-muted-foreground flex flex-col gap-1 px-1">
+          {installation && (
+            <p>
+              {t('since', {
+                date: new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(
+                  installation.installedAt,
+                ),
+              })}
+            </p>
+          )}
+          {version && <p>{t('version', { version })}</p>}
+        </div>
       </div>
     </>
   );

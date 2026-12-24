@@ -57,7 +57,7 @@ export default async function ReviewPage({
 
   return (
     <>
-      <PageHeader title={t('review.title')} back={{ href: '/events', label: t('title') }} />
+      <PageHeader title={t('review.title')} />
       <p className="text-body text-muted-foreground -mt-2 mb-4 max-w-[68ch] sm:-mt-3 sm:mb-5">
         {t('review.subtitle')}
       </p>

@@ -23,6 +23,7 @@ vi.mock('next-intl/server', () => ({
 }));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('@/i18n/navigation', () => ({
+  usePathname: () => '/',
   redirect: vi.fn((options: { href: string }) => {
     throw new RedirectSignal(options.href);
   }),

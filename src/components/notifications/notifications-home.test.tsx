@@ -22,7 +22,12 @@ vi.mock('@/app/[locale]/(app)/settings/actions', () => settings);
 vi.mock('@/app/[locale]/(app)/profile/actions', () => profile);
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/components/layout/page-header', () => ({
-  PageHeader: ({ title }: { title: string }) => <h1>{title}</h1>,
+  PageHeader: ({ title, back }: { title: string; back?: { href: string; label: string } }) => (
+    <>
+      {back && <a href={back.href}>{back.label}</a>}
+      <h1>{title}</h1>
+    </>
+  ),
 }));
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ href, ...rest }: { href: { pathname: string; query: { type: string } } }) => (
@@ -62,7 +67,7 @@ const OWNER: OwnerChannels = {
 const open = (data = dataWith(), owner: OwnerChannels | null = OWNER) =>
   render(
     <NextIntlClientProvider locale="fr" messages={fr} timeZone="Europe/Paris">
-      <NotificationsHome data={data} owner={owner} myEmail />
+      <NotificationsHome data={data} owner={owner} backToSettings={owner !== null} myEmail />
     </NextIntlClientProvider>,
   );
 
@@ -321,5 +326,15 @@ describe('what became of the templates written before the style', () => {
     fireEvent.click(screen.getByRole('button', { name: "J'ai compris" }));
     expect(actions.acknowledgeConversion).toHaveBeenCalledTimes(1);
     expect(screen.queryByText('Vos réglages ont été repris')).toBeNull();
+  });
+});
+
+describe('the way back', () => {
+  it('is to the settings, of which the page is a line, for an owner only', () => {
+    open();
+    expect(screen.getByRole('link', { name: 'Réglages' })).toHaveAttribute('href', '/settings');
+    cleanup();
+    open(dataWith(), null);
+    expect(screen.queryByRole('link', { name: 'Réglages' })).toBeNull();
   });
 });

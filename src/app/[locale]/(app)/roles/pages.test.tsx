@@ -25,6 +25,7 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('@/lib/auth/session', () => ({ getEffectiveSession: vi.fn() }));
 vi.mock('@/i18n/navigation', () => ({
+  usePathname: () => '/',
   redirect: vi.fn((options: { href: string }) => {
     throw new RedirectSignal(options.href);
   }),

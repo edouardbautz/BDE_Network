@@ -6,14 +6,14 @@
 #
 # Usage : ./scripts/restore.sh backups/bde-backup-AAAA-MM-JJ_HH-MM-SS.tar.gz [--secrets backups/bde-secrets-....tar.gz] [--yes]
 #         ./scripts/restore.sh --auto [bde-auto-AAAA-MM-JJ_HH-MM-SSZ.tar.gz] [--yes]
-#         ./scripts/restore.sh bde-auto-....tar.gz.enc                         (fichier téléchargé depuis Paramètres : phrase de passe demandée)
+#         ./scripts/restore.sh bde-auto-....tar.gz.enc                         (fichier téléchargé depuis Réglages : phrase de passe demandée)
 #         ./scripts/restore.sh --pre-update [pre-update_AAAAMMJJTHHMMSSZ_vX.Y.Z.sql.gz] [--yes]
 #         ./scripts/restore.sh backups/bde-backup-....tar.gz --no-start        (pour revenir à une version précédente)
 #   --auto     restaure une des sauvegardes que la plateforme fait TOUTE SEULE chaque nuit (dossier backups/auto de l'hôte,
 #              ou BDE_BACKUP_DIR), la plus récente si vous n'en nommez pas. Elle contient la base et le logo, PAS les clés (elles ne
 #              restent jamais en clair sur le serveur). Sur le serveur d'origine, les clés du volume « secrets » sont conservées ;
-#              sur un serveur neuf, les secrets (clé 42, SMTP, webhooks) se ressaisissent dans Paramètres, et chacun se reconnecte.
-#   fichier .enc  une sauvegarde téléchargée depuis la page Paramètres est chiffrée avec une phrase de passe que le propriétaire a
+#              sur un serveur neuf, les secrets (clé 42, SMTP, webhooks) se ressaisissent dans Réglages, et chacun se reconnecte.
+#   fichier .enc  une sauvegarde téléchargée depuis la page Réglages est chiffrée avec une phrase de passe que le propriétaire a
 #              choisie. Elle est demandée ici (ou lue dans la variable BDE_BACKUP_PASSPHRASE). Ce fichier contient aussi les clés
 #              de la plateforme (chiffrées par la phrase de passe) : c'est lui qui restaure TOUT sur un serveur neuf, sans rien
 #              ressaisir. Perdue, la phrase de passe ne se retrouve pas : le fichier est alors inutilisable.
@@ -208,7 +208,7 @@ else
     AVAILABLE="$(docker compose run --rm --no-deps -T --entrypoint ls app -1 /auto-backups 2>/dev/null | grep '^bde-auto-.*\.tar\.gz$' | sort || true)"
     if [ -z "$AVAILABLE" ]; then
       echo "Aucune sauvegarde automatique dans le dossier des sauvegardes (backups/auto, ou BDE_BACKUP_DIR)." >&2
-      echo "(Pour un fichier téléchargé depuis Paramètres, donnez son chemin.)" >&2
+      echo "(Pour un fichier téléchargé depuis Réglages, donnez son chemin.)" >&2
       exit 1
     fi
     if [ -z "$AUTO_NAME" ]; then
@@ -236,7 +236,7 @@ else
   fi
   case "$FILE" in
     *.enc)
-      # Chiffrée par la page Paramètres : OpenSSL standard (AES-256-CBC, PBKDF2-SHA256, 600 000 itérations), déchiffrée dans
+      # Chiffrée par la page Réglages : OpenSSL standard (AES-256-CBC, PBKDF2-SHA256, 600 000 itérations), déchiffrée dans
       # l'image de l'application, qui a openssl : le serveur n'a besoin que de Docker.
       if [ -z "${BDE_BACKUP_PASSPHRASE:-}" ]; then
         if [ ! -t 0 ]; then
@@ -396,13 +396,13 @@ if [ -f "$WORK/uploads.tar" ]; then
   echo "    (Cette sauvegarde contient un ancien dossier de fichiers envoyés, que l'application n'utilise plus : ignoré.)"
 fi
 
-# Le logo envoyé depuis la page Paramètres : remplacé par celui de la sauvegarde. Un échec n'arrête pas la
-# restauration (la base est déjà restaurée) : le logo se renvoie depuis Paramètres.
+# Le logo envoyé depuis la page Réglages : remplacé par celui de la sauvegarde. Un échec n'arrête pas la
+# restauration (la base est déjà restaurée) : le logo se renvoie depuis Réglages.
 if [ -f "$WORK/logo.tar" ]; then
   echo "    Restauration du logo (volume « uploads »)..."
   if ! docker compose run --rm --no-deps -T --entrypoint sh app -c 'rm -f /uploads/logo-* && tar -xf - -C /uploads' <"$WORK/logo.tar" >"$WORK/logo.log" 2>&1; then
     cat "$WORK/logo.log" >&2
-    echo "    Le logo n'a pas pu être restauré : renvoyez-le depuis la page Paramètres." >&2
+    echo "    Le logo n'a pas pu être restauré : renvoyez-le depuis la page Réglages." >&2
   fi
 fi
 
@@ -424,7 +424,7 @@ if [ -z "$SECRETS_FILE" ] && [ ! -f "$WORK/secrets.tar" ]; then
   echo "Rappel : cette sauvegarde ne contient pas les clés (la plateforme n'en laisse jamais en clair sur le serveur)."
   echo "Sur le serveur d'origine, les clés du volume « secrets » n'ont pas changé : tout est lisible."
   echo "Sur un AUTRE serveur, les secrets chiffrés de la base (clé 42, SMTP, webhooks) ne sont pas lisibles : l'application"
-  echo "le dit dans ses journaux et sur la page Paramètres, et il faut les ressaisir ; chacun doit aussi se reconnecter."
-  echo "Pour tout restaurer sans rien ressaisir : téléchargez régulièrement une sauvegarde depuis Paramètres (elle porte les clés,"
+  echo "le dit dans ses journaux et sur la page Réglages, et il faut les ressaisir ; chacun doit aussi se reconnecter."
+  echo "Pour tout restaurer sans rien ressaisir : téléchargez régulièrement une sauvegarde depuis Réglages (elle porte les clés,"
   echo "chiffrées par votre phrase de passe), ou donnez --secrets <archive des clés> (scripts/backup.sh)."
 fi

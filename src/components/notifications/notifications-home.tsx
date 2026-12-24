@@ -63,17 +63,21 @@ const styleChanges = (before: NotificationStyle, after: NotificationStyle): numb
 export function NotificationsHome({
   data,
   owner,
+  backToSettings,
   myEmail,
   staffRoom,
 }: {
   data: HomeData;
   owner: OwnerChannels | null;
+  /** Whether the person came from the settings, of which this page is a line: an owner did, whoever only writes the words did not. */
+  backToSettings: boolean;
   /** Whether a test can be sent by e-mail to the person on the page. */
   myEmail: boolean;
   /** The room of the school's staff, for an owner of a platform that publishes on the intra. */
   staffRoom?: ReactNode;
 }) {
   const t = useTranslations('templates');
+  const tSettings = useTranslations('settings');
   const tHome = useTranslations('templates.home');
   const tCodes = useTranslations('templates.codes');
   const failureText = useFailureText();
@@ -227,7 +231,11 @@ export function NotificationsHome({
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <PageHeader title={t('page.title')} actions={!untouched && recommendButton} />
+        <PageHeader
+          title={t('page.title')}
+          back={backToSettings ? { href: '/settings', label: tSettings('title') } : undefined}
+          actions={!untouched && recommendButton}
+        />
         <p className="text-muted-foreground text-body -mt-3 max-w-[68ch]">{t('page.intro')}</p>
         {!untouched && <div className="mt-3 sm:hidden">{recommendButton}</div>}
       </div>

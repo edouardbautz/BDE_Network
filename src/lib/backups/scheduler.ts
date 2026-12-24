@@ -47,7 +47,7 @@ export function startBackupScheduler(): void {
         keysStripped = !done.busy;
         if (done.stripped.length > 0) {
           console.log(
-            `💾 Sauvegardes automatiques : ${done.stripped.length} sauvegarde(s) gardée(s) réécrite(s) sans les clés de la plateforme. Pour tout restaurer sans ressaisir vos secrets, téléchargez une sauvegarde depuis Paramètres.`,
+            `💾 Sauvegardes automatiques : ${done.stripped.length} sauvegarde(s) gardée(s) réécrite(s) sans les clés de la plateforme. Pour tout restaurer sans ressaisir vos secrets, téléchargez une sauvegarde depuis Réglages.`,
           );
         }
       }
@@ -63,7 +63,7 @@ export function startBackupScheduler(): void {
   void diagnoseFolder(backupDir()).then((folder) => {
     if (folder.problem) {
       console.warn(
-        `💾 Sauvegardes automatiques : le dossier des sauvegardes n'est pas utilisable. ${describeFolder(folder)}. Voir la page Paramètres et docs/fr/backups.md.`,
+        `💾 Sauvegardes automatiques : le dossier des sauvegardes n'est pas utilisable. ${describeFolder(folder)}. Voir la page Réglages et docs/fr/backups.md.`,
       );
     }
   });

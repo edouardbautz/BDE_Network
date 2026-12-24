@@ -1,6 +1,7 @@
 import { CalendarDays } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
+import { DateTile } from '@/components/galets/date-tile';
 import { EmptyState } from '@/components/galets/empty-state';
 import { cardLink, cardSurface, pillButton } from '@/components/galets/styles';
 import { CategoryBadge } from '@/components/events/category-badge';
@@ -8,23 +9,6 @@ import { resolveCategory, type CategoryView } from '@/lib/events/categories';
 import { formatTime } from '@/lib/events/format';
 import type { OccurrenceView } from '@/lib/events/occurrences';
 import { cn } from '@/lib/utils';
-
-/** The date tile of a row (spec 5.3): the weekday in small capitals, the day in large figures. */
-function DateTile({ date, locale, timeZone }: { date: Date; locale: string; timeZone: string }) {
-  const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone }).format(date);
-  const day = new Intl.DateTimeFormat(locale, { day: 'numeric', timeZone }).format(date);
-  return (
-    <div
-      aria-hidden="true"
-      className="bg-surface-2 flex h-12.5 w-12 shrink-0 flex-col items-center justify-center rounded-md"
-    >
-      <span className="text-micro text-muted-foreground font-bold uppercase">
-        {weekday.replace('.', '')}
-      </span>
-      <span className="text-title-3 tabular leading-none">{day}</span>
-    </div>
-  );
-}
 
 /** The next dates after the one the accent card shows (spec 5.3: a standard card, rows separated by a hairline). */
 export async function UpcomingList({

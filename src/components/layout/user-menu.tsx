@@ -15,7 +15,7 @@ import { LogOut, UserRound } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { initialsOf } from '@/lib/initials';
 import { cn } from '@/lib/utils';
-import { AccountPreferenceGroups, PreferenceControls } from './account-preferences';
+import { AccountPreferenceGroups } from './account-preferences';
 
 interface UserMenuProps {
   name: string;
@@ -88,35 +88,5 @@ export async function UserMenu({ name, login, image, roleLabel, placement }: Use
         </form>
       </DropdownMenuContent>
     </DropdownMenu>
-  );
-}
-
-/** The account part of the "More" sheet of a phone: the same choices as the menu, laid out as rows. */
-export async function AccountSheetContent() {
-  const t = await getTranslations();
-  return (
-    <div className="border-line mt-3 flex flex-col gap-1 border-t pt-3">
-      <Link
-        href="/profile"
-        className="text-body-strong hover:bg-surface-2 flex min-h-12 items-center gap-3 rounded-lg px-2 focus-visible:outline-offset-1"
-      >
-        <span className="bg-accent-soft text-accent-ink flex size-9 shrink-0 items-center justify-center rounded-sm">
-          <UserRound aria-hidden="true" className="size-5" />
-        </span>
-        {t('nav.profile')}
-      </Link>
-      <PreferenceControls />
-      <form action={signOutAction}>
-        <button
-          type="submit"
-          className="text-body-strong hover:bg-surface-2 flex min-h-12 w-full items-center gap-3 rounded-lg px-2 focus-visible:outline-offset-1"
-        >
-          <span className="bg-surface-2 text-ink flex size-9 shrink-0 items-center justify-center rounded-sm">
-            <LogOut aria-hidden="true" className="size-5" />
-          </span>
-          {t('auth.logout')}
-        </button>
-      </form>
-    </div>
   );
 }

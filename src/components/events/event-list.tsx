@@ -1,11 +1,14 @@
 import { MapPin, Repeat, Users } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Badge } from '@/components/ui/badge';
+import { DateTile } from '@/components/galets/date-tile';
 import { linkRow, RowLink } from '@/components/galets/link-row';
-import { groupByLocalDay, parseDayKey } from '@/lib/events/calendar';
+import { groupByWeek } from '@/lib/events/calendar';
 import { resolveCategory, type CategoryView } from '@/lib/events/categories';
-import { formatDayHeading, formatTimeRange } from '@/lib/events/format';
+import { formatDayMonth, formatTimeRange, formatWeekdayDayMonth } from '@/lib/events/format';
 import type { OccurrenceView } from '@/lib/events/occurrences';
+import type { LocalDate } from '@/lib/events/time';
+import { cardSurface } from '@/components/galets/styles';
 import { cn } from '@/lib/utils';
 import { CategoryBadge } from './category-badge';
 
@@ -15,8 +18,8 @@ interface EventRowsProps {
   timeZone: string;
 }
 
-/** One event line: time, title (link to the detail page), category, place, people. Its separator is the hairline of the list. */
-export async function EventRow({
+/** One event line: its day, title (link to the detail page), time, place, category, people. Its separator is the hairline of the list. */
+async function EventRow({
   occurrence,
   categories,
   timeZone,
@@ -26,11 +29,9 @@ export async function EventRow({
 
   return (
     <li className="border-line border-t first:border-t-0">
-      <div className={cn(linkRow, 'flex flex-col gap-1 py-3 sm:flex-row sm:gap-4')}>
-        <p className="text-small text-muted-foreground tabular w-full shrink-0 sm:w-44">
-          {formatTimeRange(occurrence.start, occurrence.end, locale, timeZone)}
-        </p>
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+      <div className={cn(linkRow, 'flex items-start gap-3 py-3')}>
+        <DateTile date={occurrence.start} locale={locale} timeZone={timeZone} />
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <RowLink
               href={{
@@ -51,7 +52,12 @@ export async function EventRow({
             )}
           </div>
           <div className="text-small text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1">
-            <CategoryBadge category={category} />
+            <span className="tabular">
+              <span className="sr-only">
+                {formatWeekdayDayMonth(occurrence.start, locale, timeZone)}{' '}
+              </span>
+              {formatTimeRange(occurrence.start, occurrence.end, locale, timeZone)}
+            </span>
             {occurrence.location && (
               <span className="inline-flex items-center gap-1">
                 <MapPin className="size-3.5" aria-hidden />
@@ -64,6 +70,7 @@ export async function EventRow({
                 {occurrence.assignees.map((a) => a.name).join(', ')}
               </span>
             )}
+            <CategoryBadge category={category} />
           </div>
         </div>
       </div>
@@ -71,32 +78,33 @@ export async function EventRow({
   );
 }
 
-/** Occurrences grouped under a heading per local day, in chronological order. */
-export async function EventList({ occurrences, categories, timeZone }: EventRowsProps) {
-  const locale = await getLocale();
-  // Group by the day each occurrence starts, so a late event is listed once.
-  const byDay = groupByLocalDay(occurrences, timeZone);
-  const seen = new Set<string>();
-  const days = [...byDay.keys()].sort();
+/** What is coming, week by week, a card for each: this week, the next one, then the weeks by their Monday. */
+export async function EventList({
+  occurrences,
+  categories,
+  timeZone,
+  today,
+}: EventRowsProps & { today: LocalDate }) {
+  const [locale, t] = await Promise.all([getLocale(), getTranslations('events.weeks')]);
 
   return (
-    <div className="flex flex-col gap-5">
-      {days.map((key) => {
-        const dayOccurrences = (byDay.get(key) ?? []).filter((o) => !seen.has(o.key));
-        dayOccurrences.forEach((o) => seen.add(o.key));
-        const day = parseDayKey(key);
-        if (!day || dayOccurrences.length === 0) return null;
-
+    <div className="flex flex-col gap-3 sm:gap-4">
+      {groupByWeek(occurrences, today, timeZone).map(({ monday, distance, occurrences: own }) => {
+        const id = `week-${distance}`;
+        const date = new Date(Date.UTC(monday.year, monday.month - 1, monday.day));
         return (
-          <section key={key} aria-labelledby={`day-${key}`}>
-            <h2
-              id={`day-${key}`}
-              className="text-small text-muted-foreground font-bold first-letter:uppercase"
-            >
-              {formatDayHeading(day, locale)}
+          <section key={id} aria-labelledby={id} className={cardSurface}>
+            <h2 id={id} className="text-card-title text-ink">
+              {distance === 0
+                ? t('this')
+                : distance === 1
+                  ? t('next')
+                  : t('of', {
+                      date: formatDayMonth(date, locale, 'UTC', monday.year !== today.year),
+                    })}
             </h2>
-            <ul className="mt-1">
-              {dayOccurrences.map((occurrence) => (
+            <ul className="mt-1.5">
+              {own.map((occurrence) => (
                 <EventRow
                   key={occurrence.key}
                   occurrence={occurrence}

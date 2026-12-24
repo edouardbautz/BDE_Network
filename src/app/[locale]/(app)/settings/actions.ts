@@ -489,7 +489,7 @@ function currentValues() {
 
 /**
  * "Back up now": the same backup as the nightly one, made while the owner waits (seconds for a BDE), then the page is loaded again
- * with what came of it in `?backup=` (a closed list, `lib/backups/notice.ts`): the list and the last backup are the real ones, not a guess
+ * with what came of it in `?section=backups&backup=` (a closed list, `lib/backups/notice.ts`): the list and the last backup are the real ones, not a guess
  * of the browser (rule 2 of "Navigation": the action answers the address to load).
  */
 export async function runBackupNow(): Promise<ActionTarget> {
@@ -497,7 +497,7 @@ export async function runBackupNow(): Promise<ActionTarget> {
   const backup = await backupNow({ login: session.user.login, id: session.user.id });
   return {
     href: getPathname({
-      href: { pathname: '/settings', query: { backup } },
+      href: { pathname: '/settings', query: { section: 'backups', backup } },
       locale: await getLocale(),
     }),
   };
