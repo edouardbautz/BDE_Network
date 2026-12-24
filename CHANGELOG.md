@@ -13,7 +13,7 @@ A security update of 1.6.1, with these two corrections and nothing else. It does
 ### Security
 
 - **A description could hold the platform up.** A heading followed by thousands of spaces in the description of an event kept the server busy for about eight seconds each time the event was opened, for everybody: anybody who may propose an event could do it. Such a line is now read in one pass, and ordinary descriptions read exactly as before.
-- **What a member types stays text in the message above a Discord card too.** When a BDE put the title or the place of an event in that message, a title could make a link that says one thing and goes to another, and two texts side by side could spell a mention again (which pinged nobody). The cards themselves were already protected, but for two texts side by side, now closed too.
+- **What a member types stays text in the message above a Discord card too.** When a BDE put the title or the place of an event in that message, a title could make a link that says one thing and goes to another, and two texts side by side could spell `@everyone` again; Discord was told not to follow it, unless the same message already called everybody. The cards themselves were already protected, but for two texts side by side, now closed too.
 
 ## [1.6.1] - 2026-12-23
 
