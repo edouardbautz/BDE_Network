@@ -7,7 +7,7 @@ import { prisma } from '@/lib/prisma';
  * display, so nothing is written to the history, and the page on screen already follows it: there is nothing to load again. */
 export async function saveEventFormView(showAll: boolean): Promise<void> {
   const access = await requireEventsProposer();
-  if (typeof showAll !== 'boolean') throw new Error('Invalid value');
+  if (typeof showAll !== 'boolean') throw new Error('Invalid view');
   await prisma.user.update({
     where: { id: access.session.user.id },
     data: { eventFormShowAll: showAll },

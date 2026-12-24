@@ -20,7 +20,7 @@ it.each([true, false])('keeps the choice (%s) on the account of the session', as
 });
 
 it('is refused to somebody who cannot create events, and to what is not a yes or a no', async () => {
-  await expect(saveEventFormView('yes' as unknown as boolean)).rejects.toThrow('Invalid value');
+  await expect(saveEventFormView('yes' as unknown as boolean)).rejects.toThrow('Invalid view');
   mocks.access.mockRejectedValue(new Error('Forbidden'));
   await expect(saveEventFormView(true)).rejects.toThrow('Forbidden');
   expect(mocks.update).not.toHaveBeenCalled();
