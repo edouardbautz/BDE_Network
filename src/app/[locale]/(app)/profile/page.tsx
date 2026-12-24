@@ -91,7 +91,7 @@ export default async function ProfilePage() {
         )}
 
         {feedUrl && (
-          <Card className="max-w-3xl">
+          <Card id="calendar" className="max-w-3xl scroll-mt-16">
             <CardHeader>
               <CardTitle>{t('calendar.title')}</CardTitle>
               <CardDescription>{t('calendar.description')}</CardDescription>

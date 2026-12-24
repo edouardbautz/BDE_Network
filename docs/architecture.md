@@ -112,6 +112,8 @@ src/
     roles/                 escalation rules (guards), input validation, transactional operations, `execute`
     settings/              the platform's settings in the database: runtime cache, sealing (AES-GCM), store + import,
                            `update.ts` (changing them from the settings page), owners, access (OWNER-only)
+    home/                  the home page: its sentence (intro.ts), the first steps and when each is done (steps.ts, pure), what is read for them (queries.ts).
+                           A step is never recorded, it is read from what the platform knows; only "Hide" is stored (`User.homeStepsHidden`)
     roles/view.ts          what pages need to show the right choices (actor from a session, role facts) — display only
     branding/              the uploaded logo: what is accepted (image.ts), where it lives (storage.ts)
     backups/               the nightly backups: retention and schedule (pure), the run, the check by reading it again, the status file, the encryption of a download (see "Automatic backups")

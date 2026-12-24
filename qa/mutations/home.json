@@ -1,0 +1,65 @@
+[
+  [
+    "home: a member who only proposes is told how many proposals wait for an answer",
+    "src/app/[locale]/(app)/dashboard/page.tsx",
+    "canValidate ? waitingProposals() : null",
+    "waitingProposals()",
+    ["src/app/[locale]/(app)/dashboard/page.test.tsx"]
+  ],
+  [
+    "home: the names of the people who ask for access are shown to anybody",
+    "src/app/[locale]/(app)/dashboard/page.tsx",
+    "canManageMembers ? listAccessRequests() : []",
+    "listAccessRequests()",
+    ["src/app/[locale]/(app)/dashboard/page.test.tsx"]
+  ],
+  [
+    "home: hiding the first steps does nothing",
+    "src/app/[locale]/(app)/dashboard/page.tsx",
+    "!account || account.hidden",
+    "!account",
+    ["src/app/[locale]/(app)/dashboard/page.test.tsx"]
+  ],
+  [
+    "home: advice is counted as something that waits for an answer",
+    "src/app/[locale]/(app)/dashboard/page.tsx",
+    "answers > 0",
+    "toDo.length > 0",
+    ["src/app/[locale]/(app)/dashboard/page.test.tsx"]
+  ],
+  [
+    "steps: the list stays when everything is done",
+    "src/lib/home/steps.ts",
+    "steps.every((step) => step.done) ? [] : steps",
+    "steps",
+    ["src/lib/home/steps.test.ts"]
+  ],
+  [
+    "steps: the roles every platform starts with count as a first role",
+    "src/lib/home/queries.ts",
+    "where: { id: { notIn: FIRST_ROLE_IDS } }",
+    "where: {}",
+    ["src/lib/home/queries.test.ts"]
+  ],
+  [
+    "own proposals: those of everybody",
+    "src/lib/events/queries.ts",
+    "      authorLogin: login,\n",
+    "",
+    ["src/lib/events/queries.test.ts"]
+  ],
+  [
+    "own proposals: the refused one is not the first",
+    "src/lib/events/queries.ts",
+    "['refused', 'waiting', 'approved']",
+    "['waiting', 'approved', 'refused']",
+    ["src/lib/events/queries.test.ts"]
+  ],
+  [
+    "hide: an account that waits for approval may call it",
+    "src/app/[locale]/(app)/dashboard/actions.ts",
+    "|| !isApproved(session.user.status)",
+    "",
+    ["src/app/[locale]/(app)/dashboard/actions.test.ts"]
+  ]
+]

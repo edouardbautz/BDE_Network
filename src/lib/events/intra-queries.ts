@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { prisma } from '@/lib/prisma';
 import { eventInclude } from './include';
 
@@ -36,10 +37,10 @@ export async function getIntraRequest(eventId: string) {
   return prisma.intraRequest.findUnique({ where: { eventId }, include: requestInclude });
 }
 
-/** What waits for the staff (a first publication, or an update): the counter of the menu. */
-export function countIntraToDo(): Promise<number> {
-  return prisma.intraRequest.count({ where: { status: { in: ['PENDING', 'OUTDATED'] } } });
-}
+/** What waits for the staff (a first publication, or an update): the counter of the menu and the home page (one statement for both). */
+export const countIntraToDo = cache((): Promise<number> =>
+  prisma.intraRequest.count({ where: { status: { in: ['PENDING', 'OUTDATED'] } } }),
+);
 
 /** Where the publication of an event stands, for its own page. */
 export async function getIntraRequestOfEvent(eventId: string) {

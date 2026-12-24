@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/config', () => ({ getConfig: vi.fn(() => ({ bde: { timezone: 'Europe/Paris' } })) }));
 vi.mock('@/lib/prisma', () => ({
   prisma: {
-    event: { findMany: vi.fn(), findUnique: vi.fn(), count: vi.fn() },
+    event: { findMany: vi.fn(), findUnique: vi.fn(), aggregate: vi.fn() },
     user: { findMany: vi.fn() },
   },
 }));
@@ -204,12 +204,84 @@ describe('the proposals waiting for a validator', () => {
   });
 
   it('are counted for the menu by the same rule', async () => {
-    const { countProposals } = await import('./queries');
-    vi.mocked(prisma.event.count).mockResolvedValue(3);
-    expect(await countProposals()).toBe(3);
-    expect(vi.mocked(prisma.event.count).mock.calls[0]?.[0]).toEqual({
-      where: { status: 'PROPOSED' },
+    const { waitingProposals } = await import('./queries');
+    const oldest = new Date('2026-10-01T10:00:00Z');
+    vi.mocked(prisma.event.aggregate).mockResolvedValue({
+      _count: 3,
+      _min: { proposedAt: oldest },
+    } as never);
+    expect(await waitingProposals()).toEqual({ count: 3, oldest });
+    expect(vi.mocked(prisma.event.aggregate).mock.calls[0]?.[0]?.where).toEqual({
+      status: 'PROPOSED',
     });
+  });
+});
+
+describe('the proposals of one person', () => {
+  const event = (id: string, own: Record<string, unknown>) => ({
+    id,
+    title: id,
+    status: 'PROPOSED',
+    startsAt: new Date('2026-11-05T18:00:00Z'),
+    endsAt: new Date('2026-11-05T20:00:00Z'),
+    repeat: null,
+    recurrenceUntil: null,
+    assignees: [],
+    cancellations: [],
+    occurrences: [],
+    proposedAt: new Date('2026-10-20T10:00:00Z'),
+    refusalComment: null,
+    refusedByLogin: null,
+    ...own,
+  });
+  const now = new Date('2026-10-22T10:00:00Z');
+
+  it('are theirs only, and say what to correct first, then what waits, then what was approved', async () => {
+    const { listOwnProposals } = await import('./queries');
+    vi.mocked(prisma.event.findMany).mockResolvedValue([
+      event('approved', { status: 'CONFIRMED' }),
+      event('waiting', {}),
+      event('refused', { status: 'DRAFT', refusalComment: 'No room', refusedByLogin: 'bob' }),
+    ] as never);
+    const own = await listOwnProposals('dave', now);
+    expect(own.map((one) => [one.id, one.state])).toEqual([
+      ['refused', 'refused'],
+      ['waiting', 'waiting'],
+      ['approved', 'approved'],
+    ]);
+    expect(own[0]).toMatchObject({ refusalComment: 'No room', refusedByLogin: 'bob' });
+
+    const where = vi.mocked(prisma.event.findMany).mock.calls[0]?.[0]?.where;
+    expect(where?.authorLogin).toBe('dave');
+    // a draft that was never refused is not a proposal, nor is an event that is over
+    expect(JSON.stringify(where)).toContain('{"status":"DRAFT","refusedAt":{"not":null}}');
+    expect(JSON.stringify(where)).toContain('{"endsAt":{"gte":');
+  });
+
+  it('show the next date of a series, not the first one, long past', async () => {
+    const { listOwnProposals } = await import('./queries');
+    vi.mocked(prisma.event.findMany).mockResolvedValue([
+      event('weekly', {
+        status: 'CONFIRMED',
+        startsAt: new Date('2026-10-01T18:00:00Z'),
+        endsAt: new Date('2026-10-01T20:00:00Z'),
+        repeat: { freq: 'WEEKLY', interval: 1 },
+        recurrenceUntil: new Date('2026-12-31T20:00:00Z'),
+      }),
+    ] as never);
+    const [weekly] = await listOwnProposals('dave', now);
+    expect(weekly?.start?.toISOString()).toBe('2026-10-22T18:00:00.000Z');
+  });
+
+  it('are cut at five, whatever the number of approved ones', async () => {
+    const { listOwnProposals } = await import('./queries');
+    vi.mocked(prisma.event.findMany).mockResolvedValue([
+      ...Array.from({ length: 8 }, (_, index) => event(`a${index}`, { status: 'CONFIRMED' })),
+      event('waiting', {}),
+    ] as never);
+    const own = await listOwnProposals('dave', now);
+    expect(own).toHaveLength(5);
+    expect(own[0]?.id).toBe('waiting');
   });
 });
 

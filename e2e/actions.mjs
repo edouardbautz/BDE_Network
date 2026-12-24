@@ -2,7 +2,7 @@
 // covers: roles.createRole, roles.updateRole, roles.deleteRole, roles.setDefaultRole
 // covers: settings.saveIdentity, settings.saveLogo, settings.removeLogo, settings.saveModules, settings.checkOwner, settings.saveUpdates
 // covers: settings.addOwner, settings.removeOwner, settings.runBackupNow
-// covers: profile.regenerateMyCalendarToken
+// covers: profile.regenerateMyCalendarToken, dashboard.hideHomeSteps
 // covers: notifications.saveNotificationsPage, notifications.saveNotification, notifications.acknowledgeConversion
 // covers: notifications.restoreVersion, notifications.addMention, notifications.removeMention
 // covers: shared-calendar.enableSharedCalendar, shared-calendar.regenerateSharedCalendar, shared-calendar.disableSharedCalendar
@@ -691,6 +691,22 @@ const SCENARIOS = [
           `UPDATE "PlatformSettings" SET config = jsonb_set(config, '{updates,check}', 'true'::jsonb, true) WHERE id = 'platform'`,
         );
       }
+    },
+  },
+  {
+    name: 'profile: hide the first steps of the home page',
+    async run() {
+      // the platform of this script posts nowhere, or its owner has a step left: the events of the scenarios are not a logo
+      sql(`UPDATE "User" SET "homeStepsHidden" = false WHERE login = '${OWNER}'`);
+      await goto('/dashboard');
+      const shown = () => Boolean(document.querySelector('#steps-title'));
+      if (!(await page.evaluate(shown))) return 'FAILED';
+      await clickAndLoad('Masquer');
+      return await expectPage(
+        () => Boolean(document.querySelector('h1')) && !document.querySelector('#steps-title'),
+        undefined,
+        'home-steps',
+      );
     },
   },
   {

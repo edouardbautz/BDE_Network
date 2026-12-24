@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { OccurrenceView } from '@/lib/events/occurrences';
 
@@ -22,6 +23,9 @@ vi.mock('@/i18n/navigation', () => ({
 
 const { UpcomingList } = await import('./upcoming-list');
 const { NextEventCard } = await import('./next-event-card');
+const { ToDoCard } = await import('./to-do-card');
+const { ProposalsCard } = await import('./proposals-card');
+const { StepsCard } = await import('./steps-card');
 const { IntraToDoCard } = await import('./intra-to-do-card');
 
 afterEach(cleanup);
@@ -58,7 +62,7 @@ describe('the next events, when there is none', () => {
   it('offers the next step to whoever can take it, in the words of their right', async () => {
     await list([], { canCreate: true, canValidate: false });
     expect(screen.getByText(/^Proposez le premier/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Nouvel événement' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Proposer un événement' })).toBeInTheDocument();
     cleanup();
     await list([], { canCreate: true, canValidate: true });
     expect(screen.getByText(/^Créez le premier/)).toBeInTheDocument();
@@ -97,5 +101,84 @@ describe('what the staff of the school finds', () => {
     cleanup();
     render(await IntraToDoCard({ count: 0 }));
     expect(screen.getByText("Tout est à jour sur l'intra")).toBeInTheDocument();
+  });
+});
+
+describe('what waits for an answer', () => {
+  it('is one link per line, the button being a picture of the same one', async () => {
+    render(
+      await ToDoCard({
+        items: [{ id: 'access', href: '/members', title: '2 personnes', detail: 'Priya, Noé' }],
+      }),
+    );
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(screen.getByRole('link', { name: '2 personnes' })).toHaveAttribute('href', '/members');
+    expect(screen.getByText('Approuver')).toHaveAttribute('aria-hidden', 'true');
+  });
+});
+
+describe('where one stands with a proposal', () => {
+  const now = new Date('2026-10-20T10:00:00Z');
+  const proposal = {
+    id: 'a',
+    title: 'Atelier crêpes',
+    start: new Date('2026-10-23T16:00:00Z'),
+    proposedAt: new Date('2026-10-19T10:00:00Z'),
+    refusalComment: null,
+    refusedByLogin: null,
+  };
+  const show = async (own: Record<string, unknown>) =>
+    render(
+      await ProposalsCard({
+        proposals: [{ ...proposal, ...own } as never],
+        now,
+        timeZone: 'Europe/Paris',
+      }),
+    );
+
+  it('says that it waits, and since when', async () => {
+    await show({ state: 'waiting' });
+    expect(screen.getByText('En attente')).toBeInTheDocument();
+    expect(screen.getByText(/ven\. 23 oct\. · envoyée hier/)).toBeInTheDocument();
+    expect(screen.queryByText('Corriger')).toBeNull();
+  });
+
+  it('gives the reason of a refusal and the way to correct it', async () => {
+    await show({ state: 'refused', refusalComment: 'Il manque le lieu.', refusedByLogin: 'bob' });
+    expect(screen.getByText('« Il manque le lieu. » · bob')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Corriger\s+Atelier crêpes$/ })).toHaveAttribute(
+      'href',
+      '/events/a/edit',
+    );
+  });
+
+  it('says that an approved one is seen by everybody', async () => {
+    await show({ state: 'approved' });
+    expect(screen.getByText('Validée')).toBeInTheDocument();
+    expect(screen.getByText(/visible par tous/)).toBeInTheDocument();
+  });
+});
+
+describe('the first steps', () => {
+  it('say how far one is, tick what is done, and lead to what is left', async () => {
+    const card = await StepsCard({
+      steps: [
+        { id: 'approved', done: true },
+        { id: 'calendar', done: false },
+      ],
+      hide: async () => ({ href: '/fr/dashboard' }),
+    });
+    render(
+      <NextIntlClientProvider locale="fr" messages={{}}>
+        {card}
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByText('1 sur 2')).toBeInTheDocument();
+    // done is a word, not only a colour
+    expect(screen.getByText('Compte approuvé')).toHaveTextContent('(fait)');
+    expect(
+      screen.getByRole('link', { name: 'Avoir les événements dans mon téléphone' }),
+    ).toHaveAttribute('href', '/profile#calendar');
+    expect(screen.getByRole('button', { name: 'Masquer' })).toBeEnabled();
   });
 });

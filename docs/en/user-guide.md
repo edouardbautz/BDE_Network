@@ -23,7 +23,11 @@ it entered one, and its button **See if it is approved** lets you in as soon as 
 
 ## Once your account is approved
 
-You land on the **home page**: one sentence says what your role lets you do, then come the next event, the ones after it, shortcuts and your account.
+You land on the **home page**: it starts with what concerns you, then come the next event and the ones after it.
+
+- **Getting started**, when you arrive: a few steps that tick themselves (for a member, the last one puts the BDE's events in their phone; for an owner, the logo, a first role, a first member, the messages, a first event). The list goes away with the last step, or with **Hide**, on all your devices.
+- **To do**, if you answer requests: the events to validate, the people who ask for access, the events to announce on the intra. A line opens the page where you answer.
+- **My proposals**, if you propose events: what waits, what was validated, and what was refused, with the reason and a **Correct** button.
 
 ![The home page](../images/en/dashboard.webp)
 

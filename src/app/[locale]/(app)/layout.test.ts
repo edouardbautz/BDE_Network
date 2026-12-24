@@ -30,7 +30,9 @@ vi.mock('next-intl/server', () => ({
       values?.count === undefined ? key : `${key}:${values.count}`,
   ),
 }));
-vi.mock('@/lib/events/queries', () => ({ countProposals: vi.fn(async () => 0) }));
+vi.mock('@/lib/events/queries', () => ({
+  waitingProposals: vi.fn(async () => ({ count: 0, oldest: null })),
+}));
 // The platform of these tests does not publish on the intra, unless a test says so.
 vi.mock('@/lib/events/intra-queries', () => ({ countIntraToDo: vi.fn(async () => 0) }));
 vi.mock('@/lib/events/access', async (importOriginal) => ({
@@ -41,7 +43,7 @@ vi.mock('@/lib/events/access', async (importOriginal) => ({
 const { auth } = await import('@/lib/auth');
 const { redirect } = await import('@/i18n/navigation');
 const { isDatabaseReachable } = await import('@/lib/health');
-const { countProposals } = await import('@/lib/events/queries');
+const { waitingProposals } = await import('@/lib/events/queries');
 const { countIntraToDo } = await import('@/lib/events/intra-queries');
 const { getIntraAccess } = await import('@/lib/events/access');
 const { default: AppLayout } = await import('./layout');
@@ -126,7 +128,7 @@ describe('(app) layout — the entry that counts the proposals to validate', () 
   };
 
   it('is offered to somebody who can validate events, with how many wait', async () => {
-    vi.mocked(countProposals).mockResolvedValue(3);
+    vi.mocked(waitingProposals).mockResolvedValue({ count: 3, oldest: null });
     mockAuth.mockResolvedValue(memberWith(['events.validate']));
     expect(await entry()).toMatchObject({
       href: '/events/review',
@@ -149,9 +151,9 @@ describe('(app) layout — the entry that counts the proposals to validate', () 
     ['of another module', ['members.manage']],
   ])('is not offered to a member %s, and nothing is counted', async (_label, permissions) => {
     mockAuth.mockResolvedValue(memberWith(permissions));
-    vi.mocked(countProposals).mockClear();
+    vi.mocked(waitingProposals).mockClear();
     expect(await entry()).toBeUndefined();
-    expect(countProposals).not.toHaveBeenCalled();
+    expect(waitingProposals).not.toHaveBeenCalled();
   });
 });
 
@@ -229,7 +231,7 @@ describe('(app) layout — an id the BDE needs is missing', () => {
       // the gate, not the shell: nothing of the page, the menu or the data is drawn
       expect(result.type.name).toBe('MentionIdsGate');
       expect(redirect).not.toHaveBeenCalled();
-      expect(countProposals).not.toHaveBeenCalled();
+      expect(waitingProposals).not.toHaveBeenCalled();
       expect(countIntraToDo).not.toHaveBeenCalled();
     },
   );
@@ -244,7 +246,7 @@ describe('(app) layout — an id the BDE needs is missing', () => {
     expect(result.props.gate.type.name).toBe('MentionIdsGate');
     expect(result.props.notice.type.name).toBe('OwnerIdsNotice');
     expect(redirect).not.toHaveBeenCalled();
-    expect(countProposals).not.toHaveBeenCalled();
+    expect(waitingProposals).not.toHaveBeenCalled();
     expect(countIntraToDo).not.toHaveBeenCalled();
   });
 

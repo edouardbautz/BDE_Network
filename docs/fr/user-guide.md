@@ -25,7 +25,11 @@ a indiqué une, et son bouton **Voir si c'est approuvé** vous fait entrer dès 
 
 ## Une fois votre compte approuvé
 
-Vous arrivez à l'**accueil** : une phrase dit ce que votre rôle vous permet de faire, puis viennent le prochain événement, ceux qui suivent, des raccourcis et votre compte.
+Vous arrivez à l'**accueil** : il commence par ce qui vous concerne, puis viennent le prochain événement et ceux qui suivent.
+
+- **Pour bien démarrer**, à votre arrivée : quelques étapes qui se cochent seules (pour un membre, la dernière met les événements du BDE dans son téléphone ; pour un propriétaire, le logo, un premier rôle, un premier membre, les messages, un premier événement). La liste disparaît avec la dernière étape, ou avec **Masquer**, sur tous vos appareils.
+- **À faire**, si vous répondez à des demandes : les événements à valider, les personnes qui demandent l'accès, les événements à annoncer sur l'intra. Une ligne ouvre la page où l'on répond.
+- **Mes propositions**, si vous proposez des événements : ce qui attend, ce qui est validé, et ce qui a été refusé, avec la raison et un bouton **Corriger**.
 
 ![L'accueil](../images/fr/dashboard.webp)
 

@@ -8,7 +8,7 @@ import {
   getIntraAccess,
 } from '@/lib/events/access';
 import { countIntraToDo } from '@/lib/events/intra-queries';
-import { countProposals } from '@/lib/events/queries';
+import { waitingProposals } from '@/lib/events/queries';
 import { isDatabaseReachable } from '@/lib/health';
 import {
   can,
@@ -96,7 +96,7 @@ export default async function AppLayout({
   // Whoever can validate sees what waits for them, counted, in the menu. The permission exists only while the
   // events module is enabled.
   if (canValidateEvents(session.user)) {
-    const waiting = await countProposals();
+    const { count: waiting } = await waitingProposals();
     navItems.push({
       id: 'eventsReview',
       href: '/events/review',
@@ -158,8 +158,13 @@ export default async function AppLayout({
 
   // What the Create button of a phone offers: only what this person may start.
   const createActions: CreateAction[] = [];
-  if ((await getEventsAccess())?.canCreate) {
-    createActions.push({ href: '/events/new', label: (await getTranslations('events'))('new') });
+  const eventsAccess = await getEventsAccess();
+  if (eventsAccess?.canCreate) {
+    const tEvents = await getTranslations('events');
+    createActions.push({
+      href: '/events/new',
+      label: tEvents(eventsAccess.canValidate ? 'new' : 'propose'),
+    });
   }
 
   const account = {
