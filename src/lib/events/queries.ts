@@ -1,4 +1,3 @@
-import { cache } from 'react';
 import { getConfig } from '@/config';
 import type { Prisma } from '@/generated/prisma/client';
 import { APPROVED_STATUSES } from '@/lib/permissions';
@@ -126,16 +125,6 @@ export async function listProposals() {
     orderBy: [{ proposedAt: 'asc' }, { startsAt: 'asc' }],
   });
 }
-
-/** How many proposals wait, and since when the oldest does: the counter of the menu and the home page (one statement for both, `cache`). */
-export const waitingProposals = cache(async (): Promise<{ count: number; oldest: Date | null }> => {
-  const waiting = await prisma.event.aggregate({
-    where: { status: 'PROPOSED' },
-    _count: true,
-    _min: { proposedAt: true },
-  });
-  return { count: waiting._count, oldest: waiting._min.proposedAt };
-});
 
 export type ProposalState = 'refused' | 'waiting' | 'approved';
 

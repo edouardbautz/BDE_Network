@@ -85,7 +85,7 @@ vi.mock('@/lib/events/queries', () => ({
   listAssignableMembers: vi.fn(async () => [{ login: 'alice', name: 'Alice A' }]),
 }));
 vi.mock('@/lib/events/form-start', () => ({
-  formStartOf: async () => ({ showAll: true, lastIntra: null }),
+  lastIntraOf: async () => null,
 }));
 vi.mock('./new/actions', () => ({ saveEventFormView: vi.fn() }));
 vi.mock('./actions', () => ({
@@ -117,7 +117,8 @@ function accessFor(permissions: string[], login = 'bob'): Access {
     canPropose,
     canValidate,
     canCreate: canPropose || canValidate,
-    session: { user: { login, permissions } },
+    // the whole form at once (the steps have their own tests)
+    session: { user: { login, permissions, eventFormShowAll: true } },
   } as unknown as Access;
 }
 

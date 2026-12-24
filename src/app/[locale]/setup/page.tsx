@@ -8,6 +8,7 @@ import { SetupWizard } from '@/components/setup/wizard';
 import { toView } from '@/lib/setup/draft';
 import { isSetupMode } from '@/lib/setup/guard';
 import { getSetupSession, requestOrigin } from '@/lib/setup/session';
+import { ClientMessages } from '@/i18n/client-messages';
 
 export const dynamic = 'force-dynamic';
 
@@ -56,19 +57,23 @@ export default async function SetupPage({ params }: { params: Promise<{ locale: 
       <Card className="w-full max-w-xl">
         <CardContent className="flex flex-col gap-6">
           {session ? (
-            <SetupWizard
-              initial={toView(session.draft, { addressUrl: await requestOrigin() })}
-              locale={locale}
-              brand={brand}
-              switcher={switcher}
-            />
+            <ClientMessages of={['setup', 'profile.calendar.copied', 'saveBar', 'secretField']}>
+              <SetupWizard
+                initial={toView(session.draft, { addressUrl: await requestOrigin() })}
+                locale={locale}
+                brand={brand}
+                switcher={switcher}
+              />
+            </ClientMessages>
           ) : (
             <>
               <header className="flex items-center justify-between gap-4">
                 {brand}
                 {switcher}
               </header>
-              <CodeForm />
+              <ClientMessages of={['setup.code', 'setup.errors']}>
+                <CodeForm />
+              </ClientMessages>
             </>
           )}
         </CardContent>

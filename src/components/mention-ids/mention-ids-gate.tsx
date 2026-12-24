@@ -3,6 +3,7 @@ import type { EffectiveSession } from '@/lib/auth/session';
 import { PageHeaderSkeleton } from '@/components/layout/page-header-skeleton';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MentionIdsWindow } from './mention-ids-window';
+import { ClientMessages } from '@/i18n/client-messages';
 
 /**
  * What an approved account sees while an id the BDE needs is missing: blocks of skeleton, and the window that asks for the id. The server draws **only
@@ -18,19 +19,21 @@ export function MentionIdsGate({ session }: { session: EffectiveSession }) {
       <PageHeaderSkeleton />
       <Skeleton className="h-40 w-full rounded-xl" />
       <Skeleton className="h-64 w-full rounded-xl" />
-      <MentionIdsWindow
-        missing={session.missingIds}
-        required={session.requiredIds}
-        initial={{
-          discordUserId: session.user.discordUserId ?? '',
-          slackUserId: session.user.slackUserId ?? '',
-        }}
-        settingsLink={session.ownerEscape}
-        signOutAction={async () => {
-          'use server';
-          await signOut({ redirectTo: '/' });
-        }}
-      />
+      <ClientMessages of={['mentionIds']}>
+        <MentionIdsWindow
+          missing={session.missingIds}
+          required={session.requiredIds}
+          initial={{
+            discordUserId: session.user.discordUserId ?? '',
+            slackUserId: session.user.slackUserId ?? '',
+          }}
+          settingsLink={session.ownerEscape}
+          signOutAction={async () => {
+            'use server';
+            await signOut({ redirectTo: '/' });
+          }}
+        />
+      </ClientMessages>
     </div>
   );
 }

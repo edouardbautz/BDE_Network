@@ -23,6 +23,10 @@ declare module 'next-auth' {
       /** How the person is mentioned on Discord and Slack (see `lib/mention-ids`); null when they have not given it. */
       discordUserId: string | null;
       slackUserId: string | null;
+      /** The person's own choices of display, and whether they have a calendar link (never the link): read with the account, on every page. */
+      homeStepsHidden: boolean;
+      eventFormShowAll: boolean;
+      hasCalendarLink: boolean;
     } & DefaultSession['user'];
   }
 }

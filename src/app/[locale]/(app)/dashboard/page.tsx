@@ -19,8 +19,7 @@ import { requireApprovedSession } from '@/lib/auth/require-session';
 import { getEventsAccess, getIntraAccess, isEventsModuleEnabled } from '@/lib/events/access';
 import { getCategories } from '@/lib/events/categories';
 import { formatShortDate } from '@/lib/events/format';
-import { countIntraToDo } from '@/lib/events/intra-queries';
-import { listOwnProposals, listUpcomingOccurrences, waitingProposals } from '@/lib/events/queries';
+import { listOwnProposals, listUpcomingOccurrences } from '@/lib/events/queries';
 import { daysFromToday } from '@/lib/events/relative';
 import { draftVisibility } from '@/lib/events/review';
 import {
@@ -34,10 +33,12 @@ import { Link } from '@/i18n/navigation';
 import { pageTitle } from '@/lib/page-title';
 import { initialsOf } from '@/lib/initials';
 import { introFor } from '@/lib/home/intro';
-import { accountSteps, hasLinkedChannel, listAccessRequests, ownerFacts } from '@/lib/home/queries';
+import { firstAccessRequests, hasLinkedChannel, ownerFacts } from '@/lib/home/queries';
+import { waitingFor } from '@/lib/home/waiting';
 import { memberSteps, ownerSteps, stepsLeft, type Step } from '@/lib/home/steps';
 import { cn } from '@/lib/utils';
 import { hideHomeSteps } from './actions';
+import { ClientMessages } from '@/i18n/client-messages';
 
 export const dynamic = 'force-dynamic';
 export const generateMetadata = pageTitle('dashboard', 'title');
@@ -82,26 +83,25 @@ export default async function DashboardPage() {
   const intraAccess = await getIntraAccess();
 
   // One's first steps: an owner sets the BDE up, a member joins it. Whoever sees neither the settings nor the events has none.
-  const account = isOwner || eventsAccess ? await accountSteps(session.user.id) : null;
+  const { homeStepsHidden, hasCalendarLink } = session.user;
   const steps: readonly Step[] =
-    !account || account.hidden
+    homeStepsHidden || !(isOwner || eventsAccess)
       ? []
       : stepsLeft<Step>(
           isOwner
             ? ownerSteps(await ownerFacts(isEventsModuleEnabled()))
             : memberSteps({
                 idsAsked: session.requiredIds.length > 0,
-                hasCalendarLink: account.hasCalendarLink,
+                hasCalendarLink,
               }),
         );
 
   // What waits for an answer. The staff, who sees no calendar, has its requests as its whole page (below).
-  const [waiting, requests, toPublish, proposals] = await Promise.all([
-    canValidate ? waitingProposals() : null,
-    canManageMembers ? listAccessRequests() : [],
-    intraAccess?.canPublish ? countIntraToDo() : 0,
+  const [{ proposals: waiting, requests, intra }, proposals] = await Promise.all([
+    waitingFor(canValidate, canManageMembers, intraAccess?.canPublish ?? false),
     canPropose && !canValidate ? listOwnProposals(session.user.login, now) : [],
   ]);
+  const toPublish = intra ?? 0;
   const toDo: ToDo[] = [];
   if (waiting && waiting.count > 0) {
     const days = waiting.oldest ? -daysFromToday(waiting.oldest, now, timeZone) : 0;
@@ -112,15 +112,15 @@ export default async function DashboardPage() {
       detail: t('toDo.proposals.detail', { count: waiting.count, days: Math.max(0, days) }),
     });
   }
-  if (requests.length > 0) {
-    const named = requests.slice(0, NAMES_SHOWN);
+  if (requests) {
+    const named = await firstAccessRequests(NAMES_SHOWN);
     toDo.push({
       id: 'access',
       href: '/members',
-      title: t('toDo.access.title', { count: requests.length }),
+      title: t('toDo.access.title', { count: requests }),
       detail: t('toDo.access.detail', {
         names: named.join(', '),
-        others: requests.length - named.length,
+        others: requests - named.length,
       }),
     });
   }
@@ -204,7 +204,11 @@ export default async function DashboardPage() {
         {oauthRejected && <OAuthRejectedAlert withLink />}
 
         {/* Only an owner can update the platform, and only an owner is told (the route says 404 to anybody else). */}
-        {canManageSettings(session.user) && <UpdateBanner enabled={config.updates.check} />}
+        {canManageSettings(session.user) && (
+          <ClientMessages of={['updates.banner', 'profile.calendar.copied']}>
+            <UpdateBanner enabled={config.updates.check} />
+          </ClientMessages>
+        )}
 
         <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-12">
           {/* The wide column: what the person has to do or waits for, the one accent moment, then what comes next. */}

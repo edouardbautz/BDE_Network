@@ -16,6 +16,7 @@ import { isChannelConfigured } from '@/lib/notifications/templates/test-send';
 import { pageTitle } from '@/lib/page-title';
 import { getSettingsOwner, isSettingsEditable } from '@/lib/settings/access';
 import { settingsExtras, settingsView } from '@/lib/settings/view';
+import { ClientMessages } from '@/i18n/client-messages';
 
 export const dynamic = 'force-dynamic';
 export const generateMetadata = pageTitle('templates', 'page.title');
@@ -64,7 +65,20 @@ export default async function NotificationsPage({
           title={t('page.title')}
           back={{ href: '/settings', label: tSettings('title') }}
         />
-        {owner && <ChannelsOnly data={data} owner={owner} />}
+        {owner && (
+          <ClientMessages
+            of={[
+              'mentionIds.errors',
+              'secretField',
+              'setup.errors',
+              'setup.notifications',
+              'templates.channels',
+              'templates.home',
+            ]}
+          >
+            <ChannelsOnly data={data} owner={owner} />
+          </ClientMessages>
+        )}
       </>
     );
   }
@@ -75,38 +89,55 @@ export default async function NotificationsPage({
   const myEmail = Boolean(editor.user.email);
   if (type) {
     return (
-      <NotificationEditor
-        key={type}
-        data={await loadEditorData(type)}
-        notice={readNotice(query.notice)}
-        testable={{
-          discord: isChannelConfigured('discord'),
-          slack: isChannelConfigured('slack'),
-          email: isChannelConfigured('email') && myEmail,
-        }}
-      />
+      <ClientMessages of={['saveBar', 'templates']}>
+        <NotificationEditor
+          key={type}
+          data={await loadEditorData(type)}
+          notice={readNotice(query.notice)}
+          testable={{
+            discord: isChannelConfigured('discord'),
+            slack: isChannelConfigured('slack'),
+            email: isChannelConfigured('email') && myEmail,
+          }}
+        />
+      </ClientMessages>
     );
   }
 
   const events = owner ? (await settingsExtras()).events : null;
   return (
-    <NotificationsHome
-      data={data}
-      owner={owner}
-      backToSettings={manager !== null}
-      myEmail={myEmail}
-      staffRoom={
-        events?.intraPublication && (
-          <Card>
-            <CardContent>
-              <StaffChannelSection
-                key={JSON.stringify(events.staffChannel)}
-                settings={events.staffChannel}
-              />
-            </CardContent>
-          </Card>
-        )
-      }
-    />
+    <ClientMessages
+      of={[
+        'mentionIds.errors',
+        'saveBar',
+        'secretField',
+        'settings.saved',
+        'settings.staffChannel',
+        'settings.title',
+        'setup.errors',
+        'setup.nav',
+        'setup.notifications',
+        'templates',
+      ]}
+    >
+      <NotificationsHome
+        data={data}
+        owner={owner}
+        backToSettings={manager !== null}
+        myEmail={myEmail}
+        staffRoom={
+          events?.intraPublication && (
+            <Card>
+              <CardContent>
+                <StaffChannelSection
+                  key={JSON.stringify(events.staffChannel)}
+                  settings={events.staffChannel}
+                />
+              </CardContent>
+            </Card>
+          )
+        }
+      />
+    </ClientMessages>
   );
 }

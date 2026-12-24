@@ -22,6 +22,7 @@ import { backupsNeedAttention, settingsStates } from '@/lib/settings/overview';
 import { readSection } from '@/lib/settings/sections';
 import { settingsExtras, settingsView } from '@/lib/settings/view';
 import { runningVersion } from '@/lib/updates/version';
+import { ClientMessages } from '@/i18n/client-messages';
 
 export const dynamic = 'force-dynamic';
 export const generateMetadata = pageTitle('settings', 'title');
@@ -58,7 +59,27 @@ export default async function SettingsPage({
 
   if (section) {
     return (
-      <>
+      <ClientMessages
+        of={[
+          'profile.calendar.copied',
+          'saveBar',
+          'secretField',
+          'settings.backups.download',
+          'settings.events',
+          'settings.logo',
+          'settings.owners',
+          'settings.saved',
+          'settings.updates',
+          'setup.address',
+          'setup.campuses',
+          'setup.errors',
+          'setup.fortyTwo',
+          'setup.identity',
+          'setup.modules',
+          'setup.nav',
+          'updates.banner',
+        ]}
+      >
         <PageHeader
           title={t(`list.lines.${section}`)}
           back={{ href: '/settings', label: t('title') }}
@@ -86,7 +107,7 @@ export default async function SettingsPage({
             />
           )}
         </div>
-      </>
+      </ClientMessages>
     );
   }
 
@@ -101,7 +122,7 @@ export default async function SettingsPage({
   const attention = rejected || secretsStatus === 'lost' || backupsNeedAttention(backups);
 
   return (
-    <>
+    <ClientMessages of={['updates.banner', 'profile.calendar.copied']}>
       <PageHeader title={t('title')} />
       <p className="text-body text-muted-foreground -mt-2 mb-4 max-w-[68ch] sm:-mt-3 sm:mb-5">
         {t(!editable ? 'subtitleReadOnly' : attention ? 'subtitleAttention' : 'subtitle')}
@@ -157,6 +178,6 @@ export default async function SettingsPage({
           {version && <p>{t('version', { version })}</p>}
         </div>
       </div>
-    </>
+    </ClientMessages>
   );
 }

@@ -7,10 +7,8 @@ import {
   getEventsAccess,
   getIntraAccess,
 } from '@/lib/events/access';
-import { countIntraToDo } from '@/lib/events/intra-queries';
-import { waitingProposals } from '@/lib/events/queries';
 import { isDatabaseReachable } from '@/lib/health';
-import { listAccessRequests } from '@/lib/home/queries';
+import { waitingFor } from '@/lib/home/waiting';
 import { buildNavItems } from '@/lib/navigation';
 import {
   can,
@@ -90,17 +88,17 @@ export default async function AppLayout({
   const [eventsAccess, intraAccess] = await Promise.all([getEventsAccess(), getIntraAccess()]);
 
   // What waits is counted only for whoever can answer it: nobody else is told a number, and nothing is asked of the database for them.
-  const [proposals, intra, requests] = await Promise.all([
-    canValidateEvents(user) ? waitingProposals() : null,
-    intraAccess?.canPublish ? countIntraToDo() : 0,
-    can(user, MEMBERS_MANAGE) ? listAccessRequests() : null,
-  ]);
+  const waiting = await waitingFor(
+    canValidateEvents(user),
+    can(user, MEMBERS_MANAGE),
+    intraAccess?.canPublish ?? false,
+  );
   const navItems = buildNavItems(
     {
       events: canViewEvents(user),
-      proposals: proposals && proposals.count,
-      intra: intraAccess ? intra : null,
-      requests: requests && requests.length,
+      proposals: waiting.proposals && waiting.proposals.count,
+      intra: intraAccess ? (waiting.intra ?? 0) : null,
+      requests: waiting.requests,
       roles: can(user, ROLES_MANAGE),
       notifications: can(user, NOTIFICATIONS_TEMPLATES),
       settings: canManageSettings(user),

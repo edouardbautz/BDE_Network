@@ -1,0 +1,72 @@
+[
+  [
+    "words: the form of an event is not given the words of its repetition",
+    "src/app/[locale]/(app)/events/new/page.tsx",
+    "'events.form', 'events.repeat', ",
+    "'events.form', ",
+    ["src/i18n/browser-messages.test.ts"]
+  ],
+  [
+    "words: a page gives words nobody reads",
+    "src/app/[locale]/(app)/events/shared-calendar/page.tsx",
+    "of={['profile.calendar.copied']}",
+    "of={['profile.calendar.copied', 'setup']}",
+    ["src/i18n/browser-messages.test.ts"]
+  ],
+  [
+    "words: the error page has no words",
+    "src/i18n/browser-messages.ts",
+    "  'errorPages',\n",
+    "",
+    ["src/i18n/browser-messages.test.ts"]
+  ],
+  [
+    "words: the whole catalog travels again",
+    "src/app/[locale]/layout.tsx",
+    "pickMessages(await getMessages(), SHELL_MESSAGES)",
+    "await getMessages()",
+    ["src/i18n/browser-messages.test.ts"]
+  ],
+  [
+    "words: a provider inside a page forgets the words of the shell",
+    "src/i18n/client-messages.tsx",
+    "[...SHELL_MESSAGES, ...of]",
+    "of",
+    ["src/i18n/client-messages.test.tsx"]
+  ],
+  [
+    "counters: somebody who answers nothing costs a statement",
+    "src/lib/home/waiting.ts",
+    "if (!proposals && !requests && !intra)",
+    "if (false)",
+    ["src/lib/home/waiting.test.ts"]
+  ],
+  [
+    "counters: the proposals are told to somebody who only answers requests",
+    "src/lib/home/waiting.ts",
+    "proposals: proposals\n",
+    "proposals: true\n",
+    ["src/lib/home/waiting.test.ts"]
+  ],
+  [
+    "counters: the menu asks for the proposals whatever the right",
+    "src/app/[locale]/(app)/layout.tsx",
+    "    canValidateEvents(user),\n    can(",
+    "    true,\n    can(",
+    ["src/app/[locale]/(app)/layout.test.ts"]
+  ],
+  [
+    "session: the calendar link travels with the session",
+    "src/lib/auth/callbacks.ts",
+    "session.user.hasCalendarLink = dbUser.calendarToken !== null",
+    "session.user.hasCalendarLink = dbUser.calendarToken as never",
+    ["src/lib/auth/callbacks.test.ts"]
+  ],
+  [
+    "form: the last answers for the intra are those of anybody",
+    "src/lib/events/form-start.ts",
+    "authorLogin: login, ",
+    "",
+    ["src/lib/events/form-start.test.ts"]
+  ]
+]

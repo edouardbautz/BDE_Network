@@ -31,9 +31,6 @@ vi.mock('next-intl/server', () => ({
       values?.count === undefined ? key : `${key}:${values.count}`,
   ),
 }));
-vi.mock('@/lib/events/queries', () => ({
-  waitingProposals: vi.fn(async () => ({ count: 0, oldest: null })),
-}));
 // The events are turned on here, whatever the configuration file of the folder says.
 vi.mock('@/config', async (importOriginal) => {
   const { getConfig, ...rest } = await importOriginal<typeof import('@/config')>();
@@ -42,9 +39,16 @@ vi.mock('@/config', async (importOriginal) => {
     getConfig: () => ({ ...getConfig(), modules: { enabled: ['events'] } }),
   };
 });
-vi.mock('@/lib/home/queries', () => ({ listAccessRequests: vi.fn(async () => []) }));
+const counts = vi.hoisted(() => ({ proposals: 0, requests: 0, intra: 0 }));
+// Like the real one: what is not asked for is null.
+vi.mock('@/lib/home/waiting', () => ({
+  waitingFor: vi.fn(async (proposals: boolean, requests: boolean, intra: boolean) => ({
+    proposals: proposals ? { count: counts.proposals, oldest: null } : null,
+    requests: requests ? counts.requests : null,
+    intra: intra ? counts.intra : null,
+  })),
+}));
 // The platform of these tests does not publish on the intra, unless a test says so.
-vi.mock('@/lib/events/intra-queries', () => ({ countIntraToDo: vi.fn(async () => 0) }));
 vi.mock('@/lib/events/access', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/events/access')>()),
   getIntraAccess: vi.fn(async () => null),
@@ -53,9 +57,7 @@ vi.mock('@/lib/events/access', async (importOriginal) => ({
 const { auth } = await import('@/lib/auth');
 const { redirect } = await import('@/i18n/navigation');
 const { isDatabaseReachable } = await import('@/lib/health');
-const { waitingProposals } = await import('@/lib/events/queries');
-const { listAccessRequests } = await import('@/lib/home/queries');
-const { countIntraToDo } = await import('@/lib/events/intra-queries');
+const { waitingFor } = await import('@/lib/home/waiting');
 const { getIntraAccess } = await import('@/lib/events/access');
 const { default: AppLayout } = await import('./layout');
 const { memberWith } = await import('@/test/session-fixtures');
@@ -71,6 +73,7 @@ function callLayout() {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  Object.assign(counts, { proposals: 0, requests: 0, intra: 0 });
 });
 
 describe('(app) layout — the shared gate for /dashboard, /members, /audit-log', () => {
@@ -141,7 +144,7 @@ const offered = async (href: string) => {
 
 describe('(app) layout — the counter of the people asking for access', () => {
   it('is for whoever answers them', async () => {
-    vi.mocked(listAccessRequests).mockResolvedValue([{}, {}] as never);
+    counts.requests = 2;
     mockAuth.mockResolvedValue(memberWith(['members.manage']));
     expect(await offered('/members')).toMatchObject({ badge: 2, badgeLabel: 'membersCount:2' });
   });
@@ -149,7 +152,7 @@ describe('(app) layout — the counter of the people asking for access', () => {
   it('is not read for the others', async () => {
     mockAuth.mockResolvedValue(memberWith(['events.view', 'roles.manage']));
     expect(await offered('/members')).toBeUndefined();
-    expect(listAccessRequests).not.toHaveBeenCalled();
+    expect(waitingFor).toHaveBeenCalledWith(false, false, false);
   });
 });
 
@@ -170,7 +173,7 @@ describe('(app) layout — the entry that counts the proposals to validate', () 
   const entry = () => offered('/events/review');
 
   it('is offered to somebody who can validate events, with how many wait', async () => {
-    vi.mocked(waitingProposals).mockResolvedValue({ count: 3, oldest: null });
+    counts.proposals = 3;
     mockAuth.mockResolvedValue(memberWith(['events.validate']));
     expect(await entry()).toMatchObject({
       href: '/events/review',
@@ -193,9 +196,8 @@ describe('(app) layout — the entry that counts the proposals to validate', () 
     ['of another module', ['members.manage']],
   ])('is not offered to a member %s, and nothing is counted', async (_label, permissions) => {
     mockAuth.mockResolvedValue(memberWith(permissions));
-    vi.mocked(waitingProposals).mockClear();
     expect(await entry()).toBeUndefined();
-    expect(waitingProposals).not.toHaveBeenCalled();
+    expect(waitingFor).toHaveBeenCalledWith(false, permissions.includes('members.manage'), false);
   });
 });
 
@@ -207,7 +209,7 @@ describe('(app) layout — the entry that counts what the staff has to publish o
   it('is offered to the staff, with how many requests wait', async () => {
     mockAuth.mockResolvedValue(memberWith(['events.intra_publish']));
     vi.mocked(getIntraAccess).mockResolvedValue(access(true));
-    vi.mocked(countIntraToDo).mockResolvedValue(4);
+    counts.intra = 4;
     expect(await entry()).toMatchObject({
       href: '/events/intra',
       badge: 4,
@@ -218,17 +220,15 @@ describe('(app) layout — the entry that counts what the staff has to publish o
   it('is offered to somebody who only follows, with no count and no query for one', async () => {
     mockAuth.mockResolvedValue(memberWith(['events.intra_view']));
     vi.mocked(getIntraAccess).mockResolvedValue(access(false));
-    vi.mocked(countIntraToDo).mockClear();
     expect(await entry()).toMatchObject({ href: '/events/intra', badge: 0 });
-    expect(countIntraToDo).not.toHaveBeenCalled();
+    expect(vi.mocked(waitingFor).mock.calls[0]?.[2]).toBe(false);
   });
 
   it('is not offered when the platform does not publish on the intra, or to somebody with no right to it', async () => {
     mockAuth.mockResolvedValue(sessionFor('OWNER'));
     vi.mocked(getIntraAccess).mockResolvedValue(null);
-    vi.mocked(countIntraToDo).mockClear();
     expect(await entry()).toBeUndefined();
-    expect(countIntraToDo).not.toHaveBeenCalled();
+    expect(vi.mocked(waitingFor).mock.calls[0]?.[2]).toBe(false);
   });
 
   it('does not make the staff see the calendar: the entry of the intra is there, the one of the events is not', async () => {
@@ -268,8 +268,7 @@ describe('(app) layout — an id the BDE needs is missing', () => {
       // the gate, not the shell: nothing of the page, the menu or the data is drawn
       expect(result.type.name).toBe('MentionIdsGate');
       expect(redirect).not.toHaveBeenCalled();
-      expect(waitingProposals).not.toHaveBeenCalled();
-      expect(countIntraToDo).not.toHaveBeenCalled();
+      expect(waitingFor).not.toHaveBeenCalled();
     },
   );
 
@@ -283,8 +282,7 @@ describe('(app) layout — an id the BDE needs is missing', () => {
     expect(result.props.gate.type.name).toBe('MentionIdsGate');
     expect(result.props.notice.type.name).toBe('OwnerIdsNotice');
     expect(redirect).not.toHaveBeenCalled();
-    expect(waitingProposals).not.toHaveBeenCalled();
-    expect(countIntraToDo).not.toHaveBeenCalled();
+    expect(waitingFor).not.toHaveBeenCalled();
   });
 
   it('sends an account that waits for approval to the step that asks it, before the waiting page', async () => {

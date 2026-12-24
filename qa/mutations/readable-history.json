@@ -26,12 +26,5 @@
     "entry.targetType === 'NotificationTemplate' ? words.notification(type) : undefined",
     "words.notification(type)",
     ["src/lib/audit-view.test.ts"]
-  ],
-  [
-    "history: its words travel with every page",
-    "src/i18n/browser-messages.ts",
-    "['auditLog']",
-    "[]",
-    ["src/i18n/browser-messages.test.ts"]
   ]
 ]

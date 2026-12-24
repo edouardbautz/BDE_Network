@@ -7,6 +7,7 @@ import { signOut } from '@/lib/auth';
 import { homeFor } from '@/lib/auth/home';
 import { getEffectiveSession } from '@/lib/auth/session';
 import { pageTitle } from '@/lib/page-title';
+import { ClientMessages } from '@/i18n/client-messages';
 
 export const dynamic = 'force-dynamic';
 export const generateMetadata = pageTitle('mentionIds', 'stepTitleShort');
@@ -58,32 +59,34 @@ export default async function IdentifiersPage({ params }: { params: Promise<{ lo
         <p className="text-muted-foreground text-body max-w-[56ch]">
           {t.rich('stepIntro', { b: (chunks) => <b className="text-ink">{chunks}</b> })}
         </p>
-        <MentionIdsForm
-          platforms={session.requiredIds}
-          initial={{
-            discordUserId: session.user.discordUserId ?? '',
-            slackUserId: session.user.slackUserId ?? '',
-          }}
-          submit={t('stepSubmit')}
-          mode="step"
-          idPrefix="step-id"
-          after={
-            <form
-              action={async () => {
-                'use server';
-                await signOut({ redirectTo: '/' });
-              }}
-              className="flex justify-center"
-            >
-              <button
-                type="submit"
-                className="text-muted-foreground text-body-strong min-h-11 rounded-xs px-3 underline underline-offset-3"
+        <ClientMessages of={['mentionIds']}>
+          <MentionIdsForm
+            platforms={session.requiredIds}
+            initial={{
+              discordUserId: session.user.discordUserId ?? '',
+              slackUserId: session.user.slackUserId ?? '',
+            }}
+            submit={t('stepSubmit')}
+            mode="step"
+            idPrefix="step-id"
+            after={
+              <form
+                action={async () => {
+                  'use server';
+                  await signOut({ redirectTo: '/' });
+                }}
+                className="flex justify-center"
               >
-                {t('logout')}
-              </button>
-            </form>
-          }
-        />
+                <button
+                  type="submit"
+                  className="text-muted-foreground text-body-strong min-h-11 rounded-xs px-3 underline underline-offset-3"
+                >
+                  {t('logout')}
+                </button>
+              </form>
+            }
+          />
+        </ClientMessages>
       </section>
     </main>
   );

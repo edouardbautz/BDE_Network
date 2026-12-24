@@ -171,5 +171,8 @@ export async function sessionCallback({
   session.user.image = officialPhotoUrl(dbUser.photoUrl);
   session.user.discordUserId = dbUser.discordUserId;
   session.user.slackUserId = dbUser.slackUserId;
+  session.user.homeStepsHidden = dbUser.homeStepsHidden;
+  session.user.eventFormShowAll = dbUser.eventFormShowAll;
+  session.user.hasCalendarLink = dbUser.calendarToken !== null;
   return session;
 }

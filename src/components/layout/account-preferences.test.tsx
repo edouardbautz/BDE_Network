@@ -18,7 +18,7 @@ const replace = vi.fn();
 vi.mock('next-themes', () => ({ useTheme: () => ({ theme: 'light', setTheme }) }));
 vi.mock('next-intl', () => ({
   useLocale: () => 'en',
-  useTranslations: () => (key: string) => key,
+  useTranslations: (namespace: string) => (key: string) => `${namespace}.${key}`,
 }));
 vi.mock('@/i18n/navigation', () => ({
   usePathname: () => '/dashboard',
