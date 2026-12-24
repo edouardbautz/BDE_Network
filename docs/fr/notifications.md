@@ -176,6 +176,8 @@ Les deux donnent un petit guide, avec des schémas, pour trouver l'identifiant (
 long sur téléphone, sur votre nom → _Copier l'identifiant de l'utilisateur_ ; Slack : votre profil → ⋮ → _Copier l'ID du membre_), et disent pourquoi : être
 mentionné dans les notifications du BDE. Un identifiant est vérifié (Discord : un nombre de 17 à 20 chiffres ; Slack : un U ou un W suivi de lettres et de
 chiffres) ; une mention comme `@everyone` est refusée. Il se modifie dans **Mon profil**, avec les mêmes règles (un identifiant obligatoire n'est jamais vidé).
+**Un identifiant déjà donné par un autre membre est refusé** : vérifiez-le et, s'il est bien le vôtre, contactez un propriétaire, qui trouve dans l'historique quel
+compte le porte. Si votre BDE avait déjà deux fois le même identifiant, personne n'est bloqué : les propriétaires voient de qui il s'agit sur la page Réglages.
 La copie de vos données que vous pouvez télécharger le contient, et il est supprimé avec le compte.
 
 ## Personnaliser les messages

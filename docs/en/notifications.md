@@ -172,7 +172,8 @@ window out of the browser leaves an empty page, and every action is refused unti
 Both give a short guide, with diagrams, to find the id (Discord: _Settings → Advanced → Developer mode_, then right-click, or long-press on a phone, your
 name → _Copy User ID_; Slack: your profile → ⋮ → _Copy member ID_), and say why: to be mentioned in the BDE's notifications. An id is checked (Discord: a
 number of 17 to 20 digits; Slack: a U or W followed by letters and digits); a mention such as `@everyone` is refused. It can be changed in **My profile**, with
-the same rules (an id that is required is never emptied). The copy of your data you can download holds it, and it is deleted with the account.
+the same rules (an id that is required is never emptied). **An id another member already gave is refused**: check it, and if it is really yours, contact an
+owner, who finds in the history whose account holds it. If your BDE already had the same id twice, nobody is locked out: the owners see who on the Settings page. The copy of your data you can download holds it, and it is deleted with the account.
 
 ## Customising the messages
 

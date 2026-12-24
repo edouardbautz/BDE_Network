@@ -492,7 +492,8 @@
         "migrate": "Converted the roles during an update"
       },
       "profile": {
-        "mention_ids": "Changed their Discord or Slack id"
+        "mention_ids": "Changed their Discord or Slack id",
+        "mention_id_taken": "Gave a Discord or Slack id that somebody else already uses"
       },
       "settings": {
         "identity": {
@@ -1954,6 +1955,12 @@
         "features": "Version {version}",
         "featuresNoVersion": "The events, the new versions"
       }
+    },
+    "duplicateIds": {
+      "title": "Some members gave the same id",
+      "discord": "Discord: {people}",
+      "slack": "Slack: {people}",
+      "body": "One is mentioned in place of the other. Ask them to check their id in My profile: this message goes away once they are different."
     }
   },
   "updates": {
@@ -2581,7 +2588,8 @@
     "errors": {
       "discord": "That is not a valid id: paste the long number (17 to 20 digits), not a name or a mention.",
       "slack": "That is not a valid id: paste the member ID (it starts with U or W), not a name or a mention.",
-      "required": "This id is required to continue."
+      "required": "This id is required to continue.",
+      "taken": "This id is already used by another member. Check it; if it is really yours, contact an owner."
     },
     "stepSubmit": "Continue",
     "gateSubmit": "Save",

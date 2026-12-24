@@ -127,6 +127,8 @@ describe('the encryption of a downloaded backup', () => {
       expect(decrypted.status, decrypted.stderr?.toString()).toBe(0);
       expect(Buffer.compare(decrypted.stdout, data)).toBe(0);
     },
+    // it starts a program, and a machine of the CI under Windows took sixteen seconds to do it once (one second as a rule)
+    60_000,
   );
 
   it.skipIf(!hasOpenssl)('opens what the real openssl wrote', async () => {

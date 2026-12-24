@@ -35,6 +35,7 @@ All notable changes to this project are written here, in English. Format based o
 
 ### Security
 
+- **A Discord or Slack id belongs to one member.** An id that another account already gave is refused, on the profile, at the first sign-in and in the window that asks for it: somebody else would have been mentioned in that person's place. The history says who holds it, for the owners. A platform that already has the same id twice locks nobody out; the Settings page tells the owners who they are.
 - **What a member types stays text in the message above a Discord card too.** When a BDE put the title or the place of an event in that message, a title could make a link that says one thing and goes to another, as it could in the card before 1.6.1. Two texts put side by side could also spell `@everyone` again; Discord was told not to follow it, unless the same message already called everybody.
 - **A description could hold the platform up.** A heading followed by thousands of spaces in the description of an event kept the server busy for about eight seconds each time somebody opened that event, and nobody was answered meanwhile. Anybody who may propose an event could write one; version 1.6.1 is concerned. A heading is now read in one pass and looks the same.
 

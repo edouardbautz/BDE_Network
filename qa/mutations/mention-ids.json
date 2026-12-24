@@ -176,5 +176,40 @@
     "const linking = owner ? formData.getAll('linking') : [];",
     "const linking = formData.getAll('linking');",
     ["src/app/[locale]/(app)/profile/actions.test.ts"]
+  ],
+  [
+    "ids: an id somebody else gave is taken all the same",
+    "src/app/[locale]/(app)/profile/actions.ts",
+    "if (refused.length > 0) return refused;",
+    "",
+    ["src/app/[locale]/(app)/profile/actions.test.ts"]
+  ],
+  [
+    "ids: somebody who already shares an id is locked out",
+    "src/app/[locale]/(app)/profile/actions.ts",
+    "      Object.fromEntries(changed.map(",
+    "      Object.fromEntries(about.map(",
+    ["src/app/[locale]/(app)/profile/actions.test.ts"]
+  ],
+  [
+    "ids: the account itself counts as somebody else",
+    "src/lib/mention-ids/taken.ts",
+    "value, id: { not: accountId } }",
+    "value, id: { not: '' } }",
+    ["src/app/[locale]/(app)/profile/actions.test.ts"]
+  ],
+  [
+    "ids: a refusal says nothing in the history",
+    "src/app/[locale]/(app)/profile/actions.ts",
+    "action: 'profile.mention_id_taken',",
+    "action: 'profile.mention_ids',",
+    ["src/app/[locale]/(app)/profile/actions.test.ts"]
+  ],
+  [
+    "ids: the owners are not told about the same ids",
+    "src/app/[locale]/(app)/settings/page.tsx",
+    "{duplicates.length > 0 && <DuplicateIdsAlert",
+    "{duplicates.length > 9 && <DuplicateIdsAlert",
+    ["src/app/[locale]/(app)/settings/page.test.tsx"]
   ]
 ]

@@ -492,7 +492,8 @@
         "migrate": "A converti les rôles lors d'une mise à jour"
       },
       "profile": {
-        "mention_ids": "A changé son identifiant Discord ou Slack"
+        "mention_ids": "A changé son identifiant Discord ou Slack",
+        "mention_id_taken": "A donné un identifiant Discord ou Slack déjà utilisé par quelqu'un d'autre"
       },
       "settings": {
         "identity": {
@@ -1954,6 +1955,12 @@
         "features": "Version {version}",
         "featuresNoVersion": "Les événements, les nouvelles versions"
       }
+    },
+    "duplicateIds": {
+      "title": "Des membres ont donné le même identifiant",
+      "discord": "Discord : {people}",
+      "slack": "Slack : {people}",
+      "body": "L'un est mentionné à la place de l'autre. Demandez-leur de vérifier leur identifiant dans Mon profil : ce message disparaît dès qu'ils sont différents."
     }
   },
   "updates": {
@@ -2581,7 +2588,8 @@
     "errors": {
       "discord": "Ce n’est pas un identifiant valable : collez le long nombre (17 à 20 chiffres), pas un nom ni une mention.",
       "slack": "Ce n’est pas un identifiant valable : collez l’ID du membre (il commence par U ou W), pas un nom ni une mention.",
-      "required": "Cet identifiant est obligatoire pour continuer."
+      "required": "Cet identifiant est obligatoire pour continuer.",
+      "taken": "Cet identifiant est déjà utilisé par un autre membre. Vérifiez-le ; s'il est bien le vôtre, contactez un propriétaire."
     },
     "stepSubmit": "Continuer",
     "gateSubmit": "Enregistrer",

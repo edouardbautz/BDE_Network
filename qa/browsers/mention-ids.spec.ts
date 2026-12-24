@@ -164,6 +164,58 @@ for (const size of SIZES) {
 }
 
 test.describe('the ids of the members, for everybody', () => {
+  test('are refused when another member already gave them, at the first sign-in, in the window and on the profile, and the owner is told about the old ones', async ({
+    as,
+  }) => {
+    const taken = /already used by another member.*contact an owner/;
+    try {
+      await configure(['slack']);
+      await sql(`UPDATE "User" SET "slackUserId" = $1 WHERE login = 'qa-validator'`, [SLACK_ID]);
+
+      const pending = await as('pending');
+      await pending.goto('/en/identifiers');
+      const step = pending.getByLabel('Your Slack id', { exact: true });
+      await step.fill(SLACK_ID);
+      await pending.getByRole('button', { name: 'Continue' }).click();
+      await expect(pending.getByText(taken)).toBeVisible();
+      await expect(step).toHaveValue(SLACK_ID);
+      expect(await idsOf('qa-pending')).toMatchObject({ slackUserId: null });
+      await step.fill('U04ABCD0001');
+      await expect(pending.getByText(taken)).toHaveCount(0);
+      await pending.getByRole('button', { name: 'Continue' }).click();
+      await expect(pending).toHaveURL(/\/en\/pending$/);
+
+      const member = await as('member');
+      await member.goto('/en/dashboard');
+      const field = member.getByLabel('Your Slack id', { exact: true });
+      await field.fill(SLACK_ID);
+      await member.getByRole('button', { name: 'Save' }).click();
+      await expect(windowOf(member).getByText(taken)).toBeVisible();
+      await field.fill('U04ABCD0002');
+      await member.getByRole('button', { name: 'Save' }).click();
+      await expect(windowOf(member)).toHaveCount(0);
+      await member.goto('/en/profile');
+      await atRest(member);
+      await member.getByLabel('Your Slack id', { exact: true }).fill(SLACK_ID);
+      await member.getByRole('button', { name: 'Save', exact: true }).click();
+      await expect(member.getByText(taken)).toBeVisible();
+      expect(await idsOf('qa-member')).toMatchObject({ slackUserId: 'U04ABCD0002' });
+
+      // the same id twice, from before it was refused: nobody is locked out, the owner is told who
+      await sql(`UPDATE "User" SET "slackUserId" = $1 WHERE login = 'qa-member'`, [SLACK_ID]);
+      await member.goto('/en/events');
+      await atRest(member);
+      await expect(windowOf(member)).toHaveCount(0);
+      const owner = await as('owner');
+      await owner.goto('/en/settings');
+      const notice = owner.getByRole('status').filter({ hasText: 'Some members gave the same id' });
+      await expect(notice).toContainText('qa-member');
+      await expect(notice).toContainText('qa-validator');
+    } finally {
+      await leaveAsFound();
+    }
+  });
+
   test('are asked of the owner who has just added the platform, who keeps the settings and nothing else, and can remove the channel', async ({
     as,
   }) => {
