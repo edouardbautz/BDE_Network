@@ -18,6 +18,7 @@ import { formatLocalDateInput, formatLocalInput, toLocalDateTime } from '@/lib/e
 import { updateEvent } from '../../actions';
 import { PageHeader } from '@/components/layout/page-header';
 import { pageTitle } from '@/lib/page-title';
+import { ClientMessages } from '@/i18n/client-messages';
 
 export const dynamic = 'force-dynamic';
 export const generateMetadata = pageTitle('events', 'form.editTitle');
@@ -92,46 +93,48 @@ export default async function EditEventPage({
         title={t('form.editTitle')}
         eyebrow={askScope ? formatLongDate(date.start, locale, timeZone) : undefined}
       />
-      <EventForm
-        action={updateEvent.bind(null, event.id)}
-        initial={{
-          title: date.title,
-          description: date.description ?? '',
-          location: date.location ?? '',
-          categoryKey: date.categoryKey,
-          startsAt: formatLocalInput(date.start, timeZone),
-          endsAt: formatLocalInput(date.end, timeZone),
-          ...rawRepeatOf(
-            rest,
-            first,
-            event.recurrenceUntil ? formatLocalDateInput(event.recurrenceUntil, timeZone) : '',
-          ),
-          status: date.status,
-          assigneeLogins: date.assignees.map((assignee) => assignee.login),
-          ...rawIntraOf(event, access.session.user.login),
-        }}
-        intra={intraPublicationEnabled()}
-        categories={[
-          ...categories.map(({ key, label, color }) => ({ key, label, color })),
-          ...(knownCategory ? [] : [{ key: date.categoryKey, label: date.categoryKey }]),
-        ]}
-        members={await listAssignableMembers()}
-        timeZone={timeZone}
-        cancelHref={back}
-        isEditing
-        statusChoices={statusChoices(actor, date.status)}
-        series={
-          askScope
-            ? {
-                occurrence: date.originalStart.getTime(),
-                isFirst: facts.isFirst,
-                total: facts.total,
-                following: facts.following,
-                edited: facts.edited,
-              }
-            : undefined
-        }
-      />
+      <ClientMessages of={['events.form', 'events.repeat', 'events.scope']}>
+        <EventForm
+          action={updateEvent.bind(null, event.id)}
+          initial={{
+            title: date.title,
+            description: date.description ?? '',
+            location: date.location ?? '',
+            categoryKey: date.categoryKey,
+            startsAt: formatLocalInput(date.start, timeZone),
+            endsAt: formatLocalInput(date.end, timeZone),
+            ...rawRepeatOf(
+              rest,
+              first,
+              event.recurrenceUntil ? formatLocalDateInput(event.recurrenceUntil, timeZone) : '',
+            ),
+            status: date.status,
+            assigneeLogins: date.assignees.map((assignee) => assignee.login),
+            ...rawIntraOf(event, access.session.user.login),
+          }}
+          intra={intraPublicationEnabled()}
+          categories={[
+            ...categories.map(({ key, label, color }) => ({ key, label, color })),
+            ...(knownCategory ? [] : [{ key: date.categoryKey, label: date.categoryKey }]),
+          ]}
+          members={await listAssignableMembers()}
+          timeZone={timeZone}
+          cancelHref={back}
+          isEditing
+          statusChoices={statusChoices(actor, date.status)}
+          series={
+            askScope
+              ? {
+                  occurrence: date.originalStart.getTime(),
+                  isFirst: facts.isFirst,
+                  total: facts.total,
+                  following: facts.following,
+                  edited: facts.edited,
+                }
+              : undefined
+          }
+        />
+      </ClientMessages>
     </>
   );
 }

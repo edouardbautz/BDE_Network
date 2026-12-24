@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { pageTitle } from '@/lib/page-title';
 import { UnavailableRetry } from '@/components/layout/unavailable-retry';
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
+import { ClientMessages } from '@/i18n/client-messages';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,7 +31,9 @@ export default async function UnavailablePage() {
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <p className="text-muted-foreground text-body">{t('autoRetry')}</p>
-          <UnavailableRetry />
+          <ClientMessages of={['unavailable']}>
+            <UnavailableRetry />
+          </ClientMessages>
           <p className="text-muted-foreground text-small">{t('help')}</p>
         </CardContent>
       </Card>

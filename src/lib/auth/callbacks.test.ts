@@ -153,6 +153,26 @@ describe('sessionCallback', () => {
     expect(result.user).toMatchObject({ status: 'PENDING', permissions: [], holdsAll: false });
   });
 
+  it('brings the choices of the account, and only whether it has a calendar link: never the link', async () => {
+    findUnique.mockResolvedValue({
+      ...dbUser,
+      homeStepsHidden: true,
+      eventFormShowAll: true,
+      calendarToken: 'the-link-is-a-secret',
+    } as never);
+    const result = await sessionCallback({ session: session(), token: { login: 'alice' } });
+    expect(result.user).toMatchObject({
+      homeStepsHidden: true,
+      eventFormShowAll: true,
+      hasCalendarLink: true,
+    });
+    expect(JSON.stringify(result)).not.toContain('the-link-is-a-secret');
+
+    findUnique.mockResolvedValue({ ...dbUser, calendarToken: null } as never);
+    const without = await sessionCallback({ session: session(), token: { login: 'alice' } });
+    expect(without.user.hasCalendarLink).toBe(false);
+  });
+
   it('ignores the permissions of a module that is not enabled', async () => {
     findUnique.mockResolvedValue({
       ...dbUser,

@@ -7,7 +7,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { redirect } from '@/i18n/navigation';
 import { getEventsAccess } from '@/lib/events/access';
 import { getCategories } from '@/lib/events/categories';
-import { formStartOf } from '@/lib/events/form-start';
+import { lastIntraOf } from '@/lib/events/form-start';
 import { copiedFields, dateToCopy, sourceIdOf } from '@/lib/events/duplicate';
 import { formatDateTimeRange } from '@/lib/events/format';
 import { rawIntraFromLast, rawIntraOf } from '@/lib/events/intra';
@@ -22,6 +22,7 @@ import { createEvent } from '../actions';
 import { saveEventFormView } from './actions';
 import { PageHeader } from '@/components/layout/page-header';
 import { pageTitle } from '@/lib/page-title';
+import { ClientMessages } from '@/i18n/client-messages';
 
 export const dynamic = 'force-dynamic';
 export const generateMetadata = pageTitle('events', 'form.createTitle');
@@ -50,12 +51,12 @@ export default async function NewEventPage({
 
   const intra = intraPublicationEnabled();
   const { user } = access.session;
-  const [t, raw, locale, members, { showAll, lastIntra }] = await Promise.all([
+  const [t, raw, locale, members, lastIntra] = await Promise.all([
     getTranslations('events'),
     searchParams,
     getLocale(),
     listAssignableMembers(),
-    formStartOf(user, intra),
+    intra ? lastIntraOf(user.login) : null,
   ]);
   const day = requestedEventDay(raw.date);
   const timeZone = getConfig().bde.timezone;
@@ -89,48 +90,53 @@ export default async function NewEventPage({
           </AlertDescription>
         </Alert>
       )}
-      <EventForm
-        action={createEvent}
-        initial={{
-          title: '',
-          description: '',
-          location: '',
-          categoryKey: categories[0]?.key ?? '',
-          ...defaultEventTimes(new Date(), timeZone, day),
-          ...NO_REPEAT,
-          status,
-          assigneeLogins: [],
-          ...(!source && lastIntra
-            ? rawIntraFromLast(lastIntra, user.login)
-            : rawIntraOf(source, user.login)),
-          ...(copied
-            ? copiedFields(copied, {
-                categoryKeys: categories.map((category) => category.key),
-                memberLogins: members.map((member) => member.login),
-              })
-            : {}),
-        }}
-        duplicate={
-          source && copied
-            ? { id: source.id, durationMs: copied.end.getTime() - copied.start.getTime() }
-            : undefined
-        }
-        intra={intra}
-        intraPrefilled={!source && lastIntra !== null}
-        view={{ showAll, save: saveEventFormView }}
-        statusChoices={choices}
-        categories={categories.map(({ key, label, color }) => ({ key, label, color }))}
-        members={members}
-        timeZone={timeZone}
-        cancelHref={
-          source && copied
-            ? isRepeating(source)
-              ? { pathname: `/events/${source.id}`, query: { occ: copied.originalStart.getTime() } }
-              : `/events/${source.id}`
-            : cancelHrefFor(day)
-        }
-        isEditing={false}
-      />
+      <ClientMessages of={['events.form', 'events.repeat', 'events.scope']}>
+        <EventForm
+          action={createEvent}
+          initial={{
+            title: '',
+            description: '',
+            location: '',
+            categoryKey: categories[0]?.key ?? '',
+            ...defaultEventTimes(new Date(), timeZone, day),
+            ...NO_REPEAT,
+            status,
+            assigneeLogins: [],
+            ...(!source && lastIntra
+              ? rawIntraFromLast(lastIntra, user.login)
+              : rawIntraOf(source, user.login)),
+            ...(copied
+              ? copiedFields(copied, {
+                  categoryKeys: categories.map((category) => category.key),
+                  memberLogins: members.map((member) => member.login),
+                })
+              : {}),
+          }}
+          duplicate={
+            source && copied
+              ? { id: source.id, durationMs: copied.end.getTime() - copied.start.getTime() }
+              : undefined
+          }
+          intra={intra}
+          intraPrefilled={!source && lastIntra !== null}
+          view={{ showAll: user.eventFormShowAll, save: saveEventFormView }}
+          statusChoices={choices}
+          categories={categories.map(({ key, label, color }) => ({ key, label, color }))}
+          members={members}
+          timeZone={timeZone}
+          cancelHref={
+            source && copied
+              ? isRepeating(source)
+                ? {
+                    pathname: `/events/${source.id}`,
+                    query: { occ: copied.originalStart.getTime() },
+                  }
+                : `/events/${source.id}`
+              : cancelHrefFor(day)
+          }
+          isEditing={false}
+        />
+      </ClientMessages>
     </>
   );
 }

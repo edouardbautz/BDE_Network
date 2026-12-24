@@ -14,6 +14,7 @@ import { regenerateMyCalendarToken } from './actions';
 import { PageHeader } from '@/components/layout/page-header';
 import { pageTitle } from '@/lib/page-title';
 import { initialsOf } from '@/lib/initials';
+import { ClientMessages } from '@/i18n/client-messages';
 
 export const dynamic = 'force-dynamic';
 export const generateMetadata = pageTitle('profile', 'title');
@@ -75,17 +76,19 @@ export default async function ProfilePage() {
               <CardDescription>{t('mentions.description')}</CardDescription>
             </CardHeader>
             <CardContent>
-              <MentionIdsForm
-                platforms={session.requiredIds}
-                initial={{
-                  discordUserId: mentionIds.discordUserId ?? '',
-                  slackUserId: mentionIds.slackUserId ?? '',
-                }}
-                submit={tIds('gateSubmit')}
-                mode="profile"
-                guidesOpen={false}
-                idPrefix="profile-id"
-              />
+              <ClientMessages of={['mentionIds']}>
+                <MentionIdsForm
+                  platforms={session.requiredIds}
+                  initial={{
+                    discordUserId: mentionIds.discordUserId ?? '',
+                    slackUserId: mentionIds.slackUserId ?? '',
+                  }}
+                  submit={tIds('gateSubmit')}
+                  mode="profile"
+                  guidesOpen={false}
+                  idPrefix="profile-id"
+                />
+              </ClientMessages>
             </CardContent>
           </Card>
         )}
@@ -97,7 +100,9 @@ export default async function ProfilePage() {
               <CardDescription>{t('calendar.description')}</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
-              <CopyField id="calendar-feed-url" value={feedUrl} label={t('calendar.linkLabel')} />
+              <ClientMessages of={['profile.calendar.copied', 'profile.calendar.copy']}>
+                <CopyField id="calendar-feed-url" value={feedUrl} label={t('calendar.linkLabel')} />
+              </ClientMessages>
 
               <ul className="text-muted-foreground list-disc space-y-1 pl-5 text-body">
                 <li>{t('calendar.google')}</li>

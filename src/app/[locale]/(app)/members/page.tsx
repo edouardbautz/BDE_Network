@@ -35,6 +35,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { ClientMessages } from '@/i18n/client-messages';
 
 export const dynamic = 'force-dynamic';
 export const generateMetadata = pageTitle('members', 'title');
@@ -123,7 +124,7 @@ export default async function MembersPage({
   const active = users.filter((user) => user.status !== 'PENDING');
 
   return (
-    <>
+    <ClientMessages of={['members', 'roles.errors']}>
       <PageHeader title={t('title')} />
       <div className="flex flex-col gap-3 sm:gap-4">
         {offerFeedRegeneration && (
@@ -293,6 +294,6 @@ export default async function MembersPage({
           </CardContent>
         </Card>
       </div>
-    </>
+    </ClientMessages>
   );
 }

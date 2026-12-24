@@ -9,13 +9,13 @@ vi.mock('@/lib/settings/runtime', () => ({ setting: (key: string) => mocks.setti
 vi.mock('@/lib/prisma', () => ({
   prisma: {
     role: { findFirst: vi.fn(async () => null) },
-    user: { findFirst: vi.fn(async () => null), findUniqueOrThrow: vi.fn() },
+    user: { findFirst: vi.fn(async () => null), findMany: vi.fn() },
     event: { findFirst: vi.fn(async () => null) },
   },
 }));
 
 const { prisma } = await import('@/lib/prisma');
-const { accountSteps, hasLinkedChannel, ownerFacts } = await import('./queries');
+const { firstAccessRequests, hasLinkedChannel, ownerFacts } = await import('./queries');
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -56,10 +56,12 @@ describe('how far an owner is', () => {
   );
 });
 
-it('never hands the calendar link of the account over, only whether there is one', async () => {
-  vi.mocked(prisma.user.findUniqueOrThrow).mockResolvedValue({
-    homeStepsHidden: false,
-    calendarToken: 'secret',
-  } as never);
-  expect(await accountSteps('u1')).toEqual({ hidden: false, hasCalendarLink: true });
+it('names the first people who ask for access, the oldest request first, and no more than asked', async () => {
+  vi.mocked(prisma.user.findMany).mockResolvedValue([{ fullName: 'Priya' }] as never);
+  expect(await firstAccessRequests(2)).toEqual(['Priya']);
+  expect(vi.mocked(prisma.user.findMany).mock.calls[0]?.[0]).toMatchObject({
+    where: { status: 'PENDING' },
+    orderBy: { createdAt: 'asc' },
+    take: 2,
+  });
 });

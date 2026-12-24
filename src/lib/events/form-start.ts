@@ -10,22 +10,13 @@ const KEPT_COLUMNS = {
 } as const satisfies Record<IntraKeptField, true>;
 
 /**
- * How the form of a new event starts for this person: in steps or on one page (their choice), and what they said for the intra the
- * last time they wrote an event, when the platform publishes there (their own events only: nobody is shown what another filled in).
+ * What this person said for the intra the last time they wrote an event, for the form of a new one (their own events only: nobody is
+ * shown what another filled in).
  */
-export async function formStartOf(
-  user: { id: string; login: string },
-  intra: boolean,
-): Promise<{ showAll: boolean; lastIntra: Pick<IntraColumns, IntraKeptField> | null }> {
-  const [account, lastIntra] = await Promise.all([
-    prisma.user.findUnique({ where: { id: user.id }, select: { eventFormShowAll: true } }),
-    intra
-      ? prisma.event.findFirst({
-          where: { authorLogin: user.login, intraAudience: { not: null } },
-          orderBy: { createdAt: 'desc' },
-          select: KEPT_COLUMNS,
-        })
-      : null,
-  ]);
-  return { showAll: account?.eventFormShowAll ?? false, lastIntra };
+export function lastIntraOf(login: string): Promise<Pick<IntraColumns, IntraKeptField> | null> {
+  return prisma.event.findFirst({
+    where: { authorLogin: login, intraAudience: { not: null } },
+    orderBy: { createdAt: 'desc' },
+    select: KEPT_COLUMNS,
+  });
 }

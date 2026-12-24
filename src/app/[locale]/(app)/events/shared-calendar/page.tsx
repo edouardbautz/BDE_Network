@@ -14,6 +14,7 @@ import { getBdeFeedToken } from '@/lib/events/export';
 import { getOrigin } from '@/lib/events/origin';
 import { disableSharedCalendar, enableSharedCalendar, regenerateSharedCalendar } from './actions';
 import { pageTitle } from '@/lib/page-title';
+import { ClientMessages } from '@/i18n/client-messages';
 
 export const dynamic = 'force-dynamic';
 export const generateMetadata = pageTitle('events', 'sharedCalendar.title');
@@ -87,7 +88,9 @@ export default async function SharedCalendarPage({
               <CardDescription>{t('active.description')}</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
-              <CopyField id="bde-feed-url" value={feedUrl} label={t('active.linkLabel')} />
+              <ClientMessages of={['profile.calendar.copied', 'profile.calendar.copy']}>
+                <CopyField id="bde-feed-url" value={feedUrl} label={t('active.linkLabel')} />
+              </ClientMessages>
 
               <ul className="text-muted-foreground list-disc space-y-1 pl-5 text-body">
                 <li>{t('active.confirmedOnly')}</li>

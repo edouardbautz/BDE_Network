@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils';
 import { updateRole } from '../actions';
 import { PageHeader } from '@/components/layout/page-header';
 import { pageTitle } from '@/lib/page-title';
+import { ClientMessages } from '@/i18n/client-messages';
 
 export const dynamic = 'force-dynamic';
 export const generateMetadata = pageTitle('roles', 'edit.title');
@@ -63,19 +64,21 @@ export default async function EditRolePage({
       </p>
       <div className="flex max-w-3xl flex-col gap-3 sm:gap-4">
         {refusal === null ? (
-          <RoleForm
-            action={updateRole.bind(null, role.id)}
-            initial={{
-              name: role.name,
-              description: role.description ?? '',
-              allPermissions: role.allPermissions,
-              permissions: [...granted],
-            }}
-            groups={groups}
-            canGrantAll={actor.set.all}
-            submitLabel={t('edit.submit')}
-            cancelHref="/roles"
-          />
+          <ClientMessages of={['roles.errors', 'roles.form']}>
+            <RoleForm
+              action={updateRole.bind(null, role.id)}
+              initial={{
+                name: role.name,
+                description: role.description ?? '',
+                allPermissions: role.allPermissions,
+                permissions: [...granted],
+              }}
+              groups={groups}
+              canGrantAll={actor.set.all}
+              submitLabel={t('edit.submit')}
+              cancelHref="/roles"
+            />
+          </ClientMessages>
         ) : (
           <>
             <Alert>

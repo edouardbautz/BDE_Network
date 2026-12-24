@@ -24,6 +24,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { ClientMessages } from '@/i18n/client-messages';
 
 export const dynamic = 'force-dynamic';
 export const generateMetadata = pageTitle('roles', 'page.title');
@@ -69,7 +70,7 @@ export default async function RolesPage({
   );
 
   return (
-    <>
+    <ClientMessages of={['roles.errors', 'roles.list']}>
       <PageHeader
         title={t('page.title')}
         actions={
@@ -164,6 +165,6 @@ export default async function RolesPage({
 
         <p className="text-small text-muted-foreground">{t('list.defaultNote')}</p>
       </div>
-    </>
+    </ClientMessages>
   );
 }

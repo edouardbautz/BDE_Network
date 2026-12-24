@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import '@testing-library/jest-dom/vitest';
 
 // `TZ=Pacific/Auckland npm run test` plays the tests in another time zone (CI does, see "Conventions" in docs/architecture.md). Node
@@ -13,3 +14,9 @@ if (typeof window !== 'undefined') {
     disconnect() {}
   };
 }
+
+// Gives the browser's components of a page their words (src/i18n/client-messages.tsx). The tests of the pages mock the translations and look at
+// what a page draws: here it is what it holds. `client-messages.test.tsx` tests the real one, `browser-messages.test.ts` what each page gives.
+vi.mock('@/i18n/client-messages', () => ({
+  ClientMessages: ({ children }: { children: unknown }) => children,
+}));

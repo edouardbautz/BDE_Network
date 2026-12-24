@@ -202,19 +202,6 @@ describe('the proposals waiting for a validator', () => {
     // the author's name is shown in the list
     expect(JSON.stringify(call?.include)).toContain('"author":{"select":{"fullName":true}}');
   });
-
-  it('are counted for the menu by the same rule', async () => {
-    const { waitingProposals } = await import('./queries');
-    const oldest = new Date('2026-10-01T10:00:00Z');
-    vi.mocked(prisma.event.aggregate).mockResolvedValue({
-      _count: 3,
-      _min: { proposedAt: oldest },
-    } as never);
-    expect(await waitingProposals()).toEqual({ count: 3, oldest });
-    expect(vi.mocked(prisma.event.aggregate).mock.calls[0]?.[0]?.where).toEqual({
-      status: 'PROPOSED',
-    });
-  });
 });
 
 describe('the proposals of one person', () => {

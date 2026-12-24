@@ -141,10 +141,10 @@
   ],
   [
     "the count of proposals",
-    "src/lib/events/queries.ts",
-    "    where: { status: 'PROPOSED' },\n    _count: true",
-    "    where: {},\n    _count: true",
-    ["src/lib/events/queries.test.ts"]
+    "src/lib/home/waiting.ts",
+    "FROM \"Event\" WHERE status = 'PROPOSED') END AS proposals",
+    "FROM \"Event\") END AS proposals",
+    ["src/test/migrations/waiting.test.ts"]
   ],
   [
     "members in charge: approved only",

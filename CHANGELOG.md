@@ -30,6 +30,7 @@ All notable changes to this project are written here, in English. Format based o
 - **Buttons say what they do.** A new event asks "What to do with this event?", each answer says who will see it, and the button follows: Save the draft, Send the proposal, Create and confirm. The staff presses "I published the event on the intra" and "I updated the intra" instead of the name of a state; a calendar link is replaced, not regenerated.
 - **The guides follow the new Notifications page**, in French and in English: the setup in five minutes, the style, who can do what, and what becomes of messages customised before. The screenshots are taken again.
 - **The update from 1.6.1 is played by the update suite**, by a BDE that had customised its messages, with the way back.
+- **Lighter pages.** Every page carried all the texts of the interface; each now carries those of its own forms and buttons only. The compressed page of the home goes from 48 to 15 KiB, an event from 47 to 13, the list of events from 71 to 38. The counters of the menu and of the home page are read in one request to the database, and nothing on screen changes.
 
 ### Security
 

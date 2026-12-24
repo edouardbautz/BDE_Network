@@ -2,22 +2,22 @@
   [
     "home: a member who only proposes is told how many proposals wait for an answer",
     "src/app/[locale]/(app)/dashboard/page.tsx",
-    "canValidate ? waitingProposals() : null",
-    "waitingProposals()",
+    "waitingFor(canValidate, ",
+    "waitingFor(true, ",
     ["src/app/[locale]/(app)/dashboard/page.test.tsx"]
   ],
   [
     "home: the names of the people who ask for access are shown to anybody",
     "src/app/[locale]/(app)/dashboard/page.tsx",
-    "canManageMembers ? listAccessRequests() : []",
-    "listAccessRequests()",
+    "waitingFor(canValidate, canManageMembers, ",
+    "waitingFor(canValidate, true, ",
     ["src/app/[locale]/(app)/dashboard/page.test.tsx"]
   ],
   [
     "home: hiding the first steps does nothing",
     "src/app/[locale]/(app)/dashboard/page.tsx",
-    "!account || account.hidden",
-    "!account",
+    "homeStepsHidden || !(isOwner || eventsAccess)",
+    "!(isOwner || eventsAccess)",
     ["src/app/[locale]/(app)/dashboard/page.test.tsx"]
   ],
   [

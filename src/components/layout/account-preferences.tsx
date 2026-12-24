@@ -35,25 +35,26 @@ function usePreferences() {
 
 /** Theme and language as two groups of choices at the foot of the account menu (spec 5.4). */
 export function AccountPreferenceGroups() {
-  const t = useTranslations();
+  const tTheme = useTranslations('theme');
+  const tLanguage = useTranslations('language');
   const preferences = usePreferences();
   return (
     <>
       <DropdownMenuGroup>
         <DropdownMenuLabel className="text-small text-muted-foreground">
-          {t('theme.label')}
+          {tTheme('label')}
         </DropdownMenuLabel>
         <DropdownMenuRadioGroup value={preferences.theme} onValueChange={preferences.setTheme}>
           {THEMES.map((theme) => (
             <DropdownMenuRadioItem key={theme} value={theme} closeOnClick>
-              {t(`theme.${theme}`)}
+              {tTheme(theme)}
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>
       </DropdownMenuGroup>
       <DropdownMenuGroup>
         <DropdownMenuLabel className="text-small text-muted-foreground">
-          {t('language.label')}
+          {tLanguage('label')}
         </DropdownMenuLabel>
         <DropdownMenuRadioGroup
           value={preferences.locale}

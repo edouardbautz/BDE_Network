@@ -51,7 +51,7 @@
   [
     "form: starts from what somebody else said for the intra",
     "src/lib/events/form-start.ts",
-    "authorLogin: user.login, intraAudience",
+    "authorLogin: login, intraAudience",
     "intraAudience",
     ["src/lib/events/form-start.test.ts"]
   ],

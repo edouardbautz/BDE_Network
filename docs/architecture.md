@@ -48,6 +48,11 @@ _using_ the deployed app (BDE members) are not necessarily technical — the UI 
   when its dependency is fixed). Never run `npm audit fix --force`: it proposes downgrading
   Prisma and next-auth. Dependabot batches updates weekly (`.github/dependabot.yml`).
 - **next-intl** for i18n: French default, English available, routes live under `src/app/[locale]/`.
+  **Each page carries its own words, and no others** (`i18n/browser-messages.ts`, `client-messages.tsx`; mutations `qa/mutations/light-pages.json`). The catalog (34 KiB compressed) used to be in every page.
+  The root layout gives the browser `SHELL_MESSAGES` (the menu of the account, the error page, the buttons of `ConfirmDialog`); a Server Component that draws a client component needing more puts it in
+  `<ClientMessages of={['events.form']}>` (a list of literals: the test reads it). A nested provider replaces the messages instead of adding to them, so it always contains the shell. **`browser-messages.test.ts` walks the
+  imports of every route** (`client-graph.ts`, what is fetched later included) and fails when a component of the browser reads words its page does not give, and when a page gives words nobody reads. A translator that is
+  handed to a function, or called with a computed key, needs its whole namespace: narrow the namespace of the hook rather than give a larger one.
 - **Zod v4** for `bde.config.yml` validation.
 - **Vitest** for unit tests, **GitHub Actions** (ubuntu + windows matrix) for CI.
 
@@ -186,7 +191,7 @@ meetings do not exist yet.
   when the account still exists.
   **The page says it in words** (`lib/audit-view.ts`): the row keeps its code (`member.approve`), the catalog has a sentence for each (`auditLog.actions`, at the place the code
   names), and `audit-view.test.ts` reads the source and fails for a code without one, or a sentence without a code. A code the catalog does not know is shown as it is. These words
-  are read by the server alone and are not sent to the browser with every page (`i18n/browser-messages.ts`: a namespace no client component reads can be listed there).
+  are read by the server alone and never sent to the browser (see "Each page carries its own words").
 
 **Convention for business entities** (`Event` is the reference implementation; finances and
 meetings will follow): give each one a `schoolYear: String` field (format `"2025-2026"`, September
@@ -882,7 +887,7 @@ recurrenceUntil IS NULL`**, a CHECK of the migration (`Event_repeat_has_an_end`)
   changing step or view loses nothing and the server receives what it always did. "Continue" shows only the errors of the steps already asked (`errorsUpTo`); a refusal of the server goes back to the first step that has one.
   What the last button does is `finalStatus(statusChoices)`, a choice of display: `canCreateWithStatus` still decides. `User.eventFormShowAll` keeps "Show everything" (`saveEventFormView`, the caller's own account); editing
   never has steps. **A new draft may leave the intra's fields for later** (`intraLater`, honoured by `parseEventInput` for `DRAFT` and with `draftWithoutIntra`, which only `createEvent` passes); nothing is proposed from the form or confirmed
-  without them. What stays the same from one event to the next (`INTRA_KEPT_FIELDS`: organizer, audience, kind, last moment to unsubscribe) starts from the person's **own** last event, never from somebody else's, and each of these fields is marked "Prefilled" until it is changed; the number of people, the waiting list and the keywords are never carried over (a copy of an event, which is asked for, keeps everything). The page of the form went from 2 statements to 3 (the choice of the person; a fourth where the platform publishes on the intra) and its HTML from 56 to 58 KiB (57 to 59 for the edition: the words of the steps). These words travel with every page: the list of the events, a long page whose weight moves, went from 71 to 73.
+  without them. What stays the same from one event to the next (`INTRA_KEPT_FIELDS`: organizer, audience, kind, last moment to unsubscribe) starts from the person's **own** last event, never from somebody else's, and each of these fields is marked "Prefilled" until it is changed; the number of people, the waiting list and the keywords are never carried over (a copy of an event, which is asked for, keeps everything). The page of the form sends 2 statements, a third where the platform publishes on the intra (the choice of the person comes with the session).
   A journey that is not about the steps asks for the whole form (`showWholeForm`, `e2e/whole-form.mjs`).
 - **Event input is validated by one pure Zod module** (`src/lib/events/input.ts`): required =
   title, description, location, category, start, end (+ how a series ends); only the assignees are
@@ -1912,7 +1917,7 @@ checks`), only that exact message, a known behaviour of Next.js's client in Safa
     says why, never a retry. **The HTML of a long page is not one number**: the server compresses it in more or fewer pieces as it streams it, so thirty answers of the same
     code weighed 75.0 to 76.5 KiB for the proposals and 91.2 to 95.7 for the members (the short pages do not move). The weight is therefore the median of the runs, and a limit
     stands above what was seen: 78 for the proposals (74 to 76.5 over seven runs of the CI), whose 76 was inside the spread and failed one run in seven;
-    then 80, because the texts of the interface travel with every page and the buttons of the description added theirs (78.5 measured). The home page went from 2 statements to 3 for a member: the third reads their own row (are the first steps hidden, is there a calendar link).
+    then 80. Those numbers held the catalog that every page carried; since each page carries its own words only (2026-12-24: 33 KiB less on each), the limits are 50 for the proposals and 70 for the members.
 - **Resilience** (`qa/resilience/`, the `resilience` job of `qa.yml`; `npx tsx qa/resilience/run.ts [--only database,app,webhook]` on a
   platform made by `sh qa/platform.sh up --webhook https://qa-hang:8443/hook --now 2026-10-16T12:00:00Z`). What happens to the platform when what it stands
   on goes away. The suites stop, freeze and kill the platform's containers (Docker only, started without a shell, every wait has a
@@ -2142,7 +2147,7 @@ specification): **`docs/design.md`**. Read it before touching layout or adding U
   and `requiredIds` from the account's REAL access and, when an id is missing, returns the session of a **PENDING account** (`accessFor` PENDING, `realStatus` kept, like the dev simulation). Every `can()`, `isApproved`, `canManageSettings`
   and every action built on `getEffectiveSession` then refuses with no line to remember, and nothing needed a change in the 18 files that use it. Only the pages that ask for the ids look at the list: the `(app)` layout draws **only** `MentionIdsGate` (skeleton
   blocks and `MentionIdsWindow`, never `children`) for an approved account, and sends an account that waits to `/identifiers` (the step, before `/pending`); `homeFor` is the one place that says where an account belongs and `requireApprovedSession` answers
-  `notFound()` (not a redirect: it would loop) for an approved account covered by the window. **The ids come with the session** (the row `jwt`/`session` already read: no extra statement; the profile page lost its own query), `saveMentionIds` is open to any
+  `notFound()` (not a redirect: it would loop) for an approved account covered by the window. **The ids come with the session** (the row `jwt`/`session` already read: no extra statement; so do the choices of display `homeStepsHidden` and `eventFormShowAll`, and whether there is a calendar link, never the link; the profile page lost its own query), `saveMentionIds` is open to any
   signed-in account (it is the way out), writes the account of the session only, refuses a blank or missing required id (`required`) and a malformed one (`invalid`, the strict formats of `members/mention-ids.ts`, `@everyone` and mentions refused), never
   touches a platform that is not asked, and writes `profile.mention_ids` in the same transaction (the platforms, never the ids). **The export of one's own data stays open to an account that is gated**: the right of access does not wait for more data
   to be given, and it is filtered on the account's id like any export. The window is an alert dialog that cannot be closed (`disablePointerDismissal`, `onOpenChange` ignored, no close button), the guides are schematic diagrams in the platform's tokens.
@@ -2177,7 +2182,7 @@ specification): **`docs/design.md`**. Read it before touching layout or adding U
 - **The menu** (`lib/navigation.ts`, `buildNavItems`, pure; `navigation.test.ts`). Four entries at most: Home, Events, Members, Settings. An entry stands for a section: its other pages are its `tabs`
   (`SectionTabs`, drawn by `PageHeader` under the title, only on the pages the tabs lead to), or addresses that light it up (`also`: the history and the notifications for Settings). A counter is on the tab and **added up on the entry**.
   Somebody who may open only one page of a section has that page as the entry, under its own name, so nobody loses a way to what they may do; the menu grants nothing, the pages check for themselves.
-  The count of the access requests is read with every page of somebody who manages members (one statement more, in the budgets). On a phone the bar holds the same entries and a "+" for whoever can create an event.
+  The counters (proposals, access requests, intra) are one statement for the menu and the home page (`lib/home/waiting.ts`, `waitingFor`, kept for the request; held on a real PostgreSQL by `src/test/migrations/waiting.test.ts`), and none for somebody who answers nothing.
 - **The frame** (`components/layout`): a rail of 96 px from 640 px, a floating tab bar under it, a `PageHeader` on each page (title, actions; a back link for a thing that
   belongs to a list). Nav items are keyed by `NavItem['id']` mapped to a Lucide icon in `NAV_ICONS`, with a short label (`nav.rail.*`): a new top-level module extends that type and
   table, it does not inline an icon in JSX, and **no entry is invented for something the platform does not have**.
