@@ -273,8 +273,8 @@
       },
       "channel": {
         "done": "Messages linked",
-        "toDo": "Link Discord, Slack or e-mail",
-        "hint": "Two minutes.",
+        "toDo": "Link Discord or Slack",
+        "hint": "Or e-mail. Two minutes.",
         "action": "Link"
       },
       "event": {
@@ -297,7 +297,7 @@
       },
       "calendar": {
         "done": "Calendar link opened",
-        "toDo": "Have the events in my phone",
+        "toDo": "Get the events on my phone",
         "hint": "Google, Apple or Outlook.",
         "action": "Add"
       }

@@ -208,16 +208,18 @@ export default async function DashboardPage() {
 
         <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-12">
           {/* The wide column: what the person has to do or waits for, the one accent moment, then what comes next. */}
-          <div className="flex min-w-0 flex-col gap-3 sm:gap-4 lg:col-span-8">
-            {toDo.length > 0 && <ToDoCard items={toDo} />}
-            {proposals.length > 0 && (
-              <ProposalsCard proposals={proposals} now={now} timeZone={timeZone} />
-            )}
-            {next && <NextEventCard occurrence={next} now={now} timeZone={timeZone} />}
-            {steps.length > 0 && upcomingList}
-            {/* The school's staff has no calendar here: what it came for is its whole home page. */}
-            {!eventsAccess && intraAccess?.canPublish && <IntraToDoCard count={toPublish} />}
-          </div>
+          {(eventsAccess || intraAccess?.canPublish || toDo.length > 0) && (
+            <div className="flex min-w-0 flex-col gap-3 sm:gap-4 lg:col-span-8">
+              {toDo.length > 0 && <ToDoCard items={toDo} />}
+              {proposals.length > 0 && (
+                <ProposalsCard proposals={proposals} now={now} timeZone={timeZone} />
+              )}
+              {next && <NextEventCard occurrence={next} now={now} timeZone={timeZone} />}
+              {steps.length > 0 && upcomingList}
+              {/* The school's staff has no calendar here: what it came for is its whole home page. */}
+              {!eventsAccess && intraAccess?.canPublish && <IntraToDoCard count={toPublish} />}
+            </div>
+          )}
 
           {/* The narrow column: the first steps, else the next dates. A phone shows a newcomer the steps first. */}
           <div

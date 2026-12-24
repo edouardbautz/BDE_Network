@@ -273,8 +273,8 @@
       },
       "channel": {
         "done": "Messages reliés",
-        "toDo": "Relier Discord, Slack ou l'e-mail",
-        "hint": "Deux minutes.",
+        "toDo": "Relier Discord ou Slack",
+        "hint": "Ou l'e-mail. Deux minutes.",
         "action": "Relier"
       },
       "event": {

@@ -47,9 +47,11 @@ export async function StepsCard({
         <h2 id="steps-title" className="text-card-title text-ink">
           {t('title')}
         </h2>
-        <ActionButton action={hide} variant="ghost">
-          {t('hide')}
-        </ActionButton>
+        <div className="-my-1 -mr-3">
+          <ActionButton action={hide} variant="ghost">
+            {t('hide')}
+          </ActionButton>
+        </div>
       </div>
       {/* The bar says what the line under it says: a picture. */}
       <div aria-hidden="true" className="bg-surface-2 mt-2 h-2 overflow-hidden rounded-pill">
