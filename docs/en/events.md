@@ -62,6 +62,23 @@ address.
   makes it visible to every member and triggers the confirmation notification. Those who can only propose choose
   between a draft and **awaiting validation**, see [below](#proposing-and-validating-events).
 
+### Step by step, or everything on one page
+
+The form of a new event goes **step by step**:
+
+1. **What and when**: the title, the category, the dates, the location and the description.
+2. **Repeat, people in charge**: nothing is required, a simple event goes straight through.
+3. **For the intra**: only when the platform publishes on the intra (see [The fields of the intra](#the-fields-of-the-intra)).
+
+![The form of a new event at its first step](../images/en/event-steps.webp)
+
+**Continue** checks the step and goes to the next one. The name of a step already done, or **Back**, returns to it and loses
+nothing. The last step sums the event up and says what the button does: **Create and confirm** if you validate events, **Send the
+proposal** if you propose them. **Keep as a draft** is there at every step, as soon as the first one is filled in.
+
+You create events often? **Show everything**, above the form, puts it all on one page. Your choice is kept with your account, on all
+your devices; **Step by step** goes back. An event that exists is always edited on one page.
+
 ### Duplicating an event
 
 To hold the same event again, open it and press **Duplicate**. The form of a new event opens, filled in with its title,
@@ -126,6 +143,9 @@ When the platform **publishes the events on the intra** (an owner turns it on in
 - **Last moment to unsubscribe**, in hours before the start.
 - **Keywords**: at least one, added with Enter or a comma.
 
+For a new event, they are **filled in as last time** (your last event that has them): check them. A draft kept before this step can
+do without them: they are asked when you edit it.
+
 They belong to **the whole series**: on a series, they are saved with "this date and the following" (editing a single date
 leaves them alone). Events written **before** this block keep working: the form asks for the fields at their next edit,
 and **no event is confirmed without them**: confirming from the event page or from "To validate" shows a message
@@ -152,7 +172,7 @@ An event goes through three statuses:
 
 ### Proposing
 
-- In the form of somebody who can only propose, the status is **Awaiting validation** (preselected) or **Draft**. There
+- The form of somebody who can only propose ends with **Send the proposal**, or **Keep as a draft**. There
   is no way to confirm: the server refuses it even if the request is forged.
 - On the page of a draft, **Send the proposal**. On the page of a proposal, **Withdraw the proposal** (it goes
   back to draft).

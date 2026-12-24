@@ -27,7 +27,7 @@
     "events-list": {
       "statements": 4,
       "scriptsKiB": 184,
-      "htmlKiB": 71
+      "htmlKiB": 73
     },
     "event": {
       "statements": 2,
@@ -40,14 +40,14 @@
       "htmlKiB": 49
     },
     "event-form": {
-      "statements": 2,
+      "statements": 3,
       "scriptsKiB": 255,
-      "htmlKiB": 56
+      "htmlKiB": 58
     },
     "event-edit": {
       "statements": 4,
       "scriptsKiB": 255,
-      "htmlKiB": 57
+      "htmlKiB": 59
     },
     "proposals": {
       "statements": 3,

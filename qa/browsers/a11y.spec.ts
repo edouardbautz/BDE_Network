@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { PAGES } from '../access/matrix';
 import { LOCALE } from '../access/model';
 import { PERSONAS, type PersonaKey } from '../personas';
+import { showSteps, showWholeForm } from './event-form';
 import { expect, test } from './fixtures';
 import { atRest } from './rest';
 
@@ -137,4 +138,29 @@ test.describe('accessibility (axe, WCAG 2.2 AA)', () => {
       expect.arrayContaining(['button-name', 'color-contrast', 'image-alt']),
     );
   });
+});
+
+test('the form of a new event passes at every step, and on one page', async ({ as }) => {
+  const page = await as('proposer');
+  await page.goto('/en/events/new');
+  await showSteps(page);
+  const check = async (what: string) => {
+    await atRest(page);
+    const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+    expect(
+      violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`),
+      what,
+    ).toEqual([]);
+  };
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await check('the first step with what is missing');
+  for (const name of ['Title', 'Location', 'Description']) {
+    await page.getByRole('textbox', { name }).fill('Something');
+  }
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.locator('[aria-current="step"]')).toHaveText(/^2\./);
+  await check('the second step');
+  await showWholeForm(page);
+  await check('everything on one page');
+  await showSteps(page);
 });

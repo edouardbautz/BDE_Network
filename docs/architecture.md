@@ -877,6 +877,13 @@ recurrenceUntil IS NULL`**, a CHECK of the migration (`Event_repeat_has_an_end`)
   from the button; a past day is kept, events are recorded after the fact). **Default time**: 18:00–20:00 on that day in
   `bde.timezone` (`defaultEventTimes`, the same wall-clock helpers as the form: DST days stay 18:00 local; the browser's
   time zone plays no part). Cancel returns to that day of the calendar (`cancelHrefFor`).
+- **The form in steps** (`lib/events/form-steps.ts`, `form-start.ts`, `components/events/event-form.tsx`, `form-steps.tsx`, `events/new/actions.ts`; mutations `qa/mutations/event-form-steps.json`, `qa/browsers/event-steps.spec.ts`).
+  A new event (or a copy) is asked in two steps, three when the platform publishes on the intra. **It is one form and one tree**: every field stays in the page and the steps that are not on screen are `hidden`, so
+  changing step or view loses nothing and the server receives what it always did. "Continue" shows only the errors of the steps already asked (`errorsUpTo`); a refusal of the server goes back to the first step that has one.
+  What the last button does is `finalStatus(statusChoices)`, a choice of display: `canCreateWithStatus` still decides. `User.eventFormShowAll` keeps "Show everything" (`saveEventFormView`, the caller's own account); editing
+  never has steps. **A new draft may leave the intra's fields for later** (`intraLater`, honoured by `parseEventInput` for `DRAFT` and with `draftWithoutIntra`, which only `createEvent` passes); nothing is proposed from the form or confirmed
+  without them. They start from the person's **own** last event, never from somebody else's. The page of the form went from 2 statements to 3 (the choice of the person; a fourth where the platform publishes on the intra) and its HTML from 56 to 58 KiB (57 to 59 for the edition: the words of the steps). These words travel with every page: the list of the events, a long page whose weight moves, went from 71 to 73.
+  A journey that is not about the steps asks for the whole form (`showWholeForm`, `e2e/whole-form.mjs`).
 - **Event input is validated by one pure Zod module** (`src/lib/events/input.ts`): required =
   title, description, location, category, start, end (+ how a series ends); only the assignees are
   optional. The form imports the very same `parseEventInput` to show errors before sending, and

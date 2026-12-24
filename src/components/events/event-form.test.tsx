@@ -93,7 +93,8 @@ describe('a copy of another event', () => {
     renderForm(complete);
     expect(document.querySelector('[name=duplicatedFrom]')).toBeNull();
     fireEvent.change(start(), { target: { value: '2026-11-07T20:00' } });
-    expect(end().value).toBe(complete.endsAt);
+    // nobody typed an end: the event keeps its length
+    expect(end().value).toBe('2026-11-07T23:00');
   });
 });
 
@@ -132,7 +133,6 @@ describe('EventForm — required fields', () => {
 
     for (const label of [
       'form.title',
-      'form.category',
       'form.startsAt',
       'form.endsAt',
       'form.location',
@@ -142,6 +142,9 @@ describe('EventForm — required fields', () => {
       expect(input).toBeRequired();
       expect(input).toHaveAttribute('aria-required', 'true');
     }
+    // the category is a group of choices: one of them is required, and the first is chosen from the start
+    expect(screen.getByRole('radio', { name: 'Soirée' })).toBeRequired();
+    expect(screen.getByRole('radio', { name: 'Soirée' })).toBeChecked();
     // 6 asterisks, decorative (hidden from assistive technology)
     const marks = screen.getAllByText('*', { selector: 'span' });
     expect(marks).toHaveLength(6);
@@ -181,7 +184,7 @@ describe('EventForm — validation before sending', () => {
       );
     }
     // the optional/valid ones are not flagged
-    expect(screen.getByLabelText(/form.category/)).not.toHaveAttribute('aria-invalid');
+    expect(screen.getByRole('radio', { name: 'Soirée' })).not.toHaveAttribute('aria-invalid');
   });
 
   it('moves the focus to the first field to fix', () => {
@@ -281,7 +284,7 @@ describe('EventForm — the intra fields', () => {
     ]) {
       expect(document.getElementById(id)).toHaveAttribute('aria-required', 'true');
     }
-    expect(screen.getAllByRole('radio')).toHaveLength(5);
+    expect(document.querySelectorAll('input[type=radio][name^=intra]')).toHaveLength(5);
   });
 
   it('refuses to submit without them and puts the focus on the first one that is missing', () => {
@@ -422,5 +425,172 @@ describe('EventForm — the description in Markdown', () => {
     });
     expect(preview.querySelector('script')).toBeNull();
     expect(preview.textContent).toContain('<script>x</script>');
+  });
+});
+
+describe('EventForm — in steps', () => {
+  const save = vi.fn(async () => undefined);
+  const start = (
+    initial: RawEventInput,
+    {
+      statusChoices = ['DRAFT', 'CONFIRMED'],
+      intra = false,
+      showAll = false,
+    }: {
+      statusChoices?: ComponentProps<typeof EventForm>['statusChoices'];
+      intra?: boolean;
+      showAll?: boolean;
+    } = {},
+  ) =>
+    render(
+      <EventForm
+        action={action}
+        initial={initial}
+        categories={categories}
+        members={members}
+        timeZone="Europe/Paris"
+        cancelHref="/events"
+        statusChoices={statusChoices}
+        isEditing={false}
+        intra={intra}
+        view={{ showAll, save }}
+      />,
+    );
+  const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+  const onScreen = (id: string) => !document.getElementById(id)?.closest('[hidden]');
+  const sent = () => (action.mock.calls[0] as unknown as [unknown, FormData])[1];
+  const current = () => document.querySelector('[aria-current="step"]')?.textContent;
+
+  beforeEach(() => save.mockClear());
+
+  it('asks one thing at a time, and says where one is', () => {
+    start(complete, { intra: true });
+    expect(current()).toBe('1. form.steps.what');
+    expect(document.querySelectorAll('ol li')).toHaveLength(3);
+    expect([onScreen('title'), onScreen('repeat'), onScreen('intraKind')]).toEqual([
+      true,
+      false,
+      false,
+    ]);
+    // the choice of a status is what the buttons do
+    expect(document.querySelector('select#status')).toBeNull();
+    press('form.steps.next');
+    expect(current()).toBe('2. form.steps.more');
+    expect(onScreen('title')).toBe(false);
+    expect(document.activeElement?.textContent).toContain('form.steps.progress');
+    press('form.steps.next');
+    expect(current()).toBe('3. form.steps.intra');
+    expect(action).not.toHaveBeenCalled();
+  });
+
+  it('has two steps when the platform does not publish on the intra', () => {
+    start(complete);
+    expect(document.querySelectorAll('ol li')).toHaveLength(2);
+    press('form.steps.next');
+    press('form.submit.CONFIRMED');
+    expect(action).toHaveBeenCalledTimes(1);
+    expect(sent().get('status')).toBe('CONFIRMED');
+  });
+
+  it('holds back a step that is not right, and says nothing of the steps to come', () => {
+    start({ ...complete, title: '' }, { intra: true });
+    press('form.steps.next');
+    expect(current()).toBe('1. form.steps.what');
+    expect(document.activeElement?.id).toBe('title');
+    expect(document.querySelectorAll('[aria-invalid="true"]')).toHaveLength(1);
+    type('form.title', 'Soirée');
+    expect(document.querySelectorAll('[aria-invalid="true"]')).toHaveLength(0);
+    press('form.steps.next');
+    expect(current()).toBe('2. form.steps.more');
+    expect(document.querySelectorAll('[aria-invalid="true"]')).toHaveLength(0);
+  });
+
+  it('tells in its own step what is wrong with a repetition', () => {
+    start(
+      { ...complete, repeat: 'DAILY', repeatEnd: 'until', recurrenceUntil: '2030-01-01' },
+      {
+        intra: true,
+      },
+    );
+    press('form.steps.next');
+    press('form.steps.next');
+    expect(current()).toBe('2. form.steps.more');
+    expect(document.querySelector('[aria-invalid="true"]')).not.toBeNull();
+  });
+
+  it('keeps what was typed when going back, with the button or with the name of the step', () => {
+    start(complete);
+    type('form.title', 'Autre titre');
+    press('form.steps.next');
+    expect(screen.getByText('Autre titre')).toBeInTheDocument();
+    press('1. form.steps.what');
+    expect(document.getElementById('title')).toHaveValue('Autre titre');
+    press('form.steps.next');
+    press('form.steps.back');
+    expect(current()).toBe('1. form.steps.what');
+  });
+
+  it('keeps a draft from the first step, with the fields of the intra left for later', () => {
+    start(complete, { intra: true });
+    press('form.steps.keepDraft');
+    expect(action).toHaveBeenCalledTimes(1);
+    expect(sent().get('status')).toBe('DRAFT');
+    expect(sent().get('intraLater')).toBe('1');
+  });
+
+  it('does not leave for later what somebody began to fill in for the intra', () => {
+    start(complete, { intra: true });
+    press('form.steps.next');
+    press('form.steps.next');
+    fireEvent.change(document.getElementById('intraMaxPeople') as HTMLElement, {
+      target: { value: '40' },
+    });
+    press('form.steps.keepDraft');
+    expect(action).not.toHaveBeenCalled();
+    expect(current()).toBe('3. form.steps.intra');
+  });
+
+  it('never confirms without the fields of the intra', () => {
+    start(complete, { intra: true });
+    press('form.steps.next');
+    press('form.steps.next');
+    press('form.submit.CONFIRMED');
+    expect(action).not.toHaveBeenCalled();
+    expect(document.querySelectorAll('[aria-invalid="true"]').length).toBeGreaterThan(0);
+  });
+
+  it('sends a proposal for somebody who proposes', () => {
+    start({ ...complete, status: 'PROPOSED' }, { statusChoices: ['DRAFT', 'PROPOSED'] });
+    press('form.steps.next');
+    expect(screen.getByText('form.steps.then.PROPOSED')).toBeInTheDocument();
+    press('form.submit.PROPOSED');
+    expect(sent().get('status')).toBe('PROPOSED');
+  });
+
+  it('shows everything at once for whoever asks, keeps what was typed, and keeps the choice', () => {
+    start(complete, { intra: true });
+    type('form.title', 'Autre titre');
+    press('form.steps.showAll');
+    expect(save).toHaveBeenCalledWith(true);
+    expect([onScreen('title'), onScreen('repeat'), onScreen('intraKind')]).toEqual([
+      true,
+      true,
+      true,
+    ]);
+    expect(document.getElementById('title')).toHaveValue('Autre titre');
+    expect(document.querySelector('select#status')).not.toBeNull();
+    press('form.steps.inSteps');
+    expect(save).toHaveBeenLastCalledWith(false);
+    expect(onScreen('repeat')).toBe(false);
+  });
+
+  it('opens on one page for whoever chose it, and always when editing', () => {
+    start(complete, { showAll: true });
+    expect(onScreen('repeat')).toBe(true);
+    expect(document.querySelector('ol[class] [aria-current]')).toBeNull();
+    cleanup();
+    renderForm(complete);
+    expect(onScreen('repeat')).toBe(true);
+    expect(screen.queryByRole('button', { name: 'form.steps.showAll' })).toBeNull();
   });
 });

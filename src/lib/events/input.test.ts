@@ -489,3 +489,22 @@ describe('the intra fields', () => {
     if (!result.ok) expect(result.errors.intraKind).toBe('invalid');
   });
 });
+
+describe('a draft kept before the step of the intra', () => {
+  const later = { ...options, intra: true, draftWithoutIntra: true };
+
+  it('is accepted, with none of these fields', () => {
+    const result = parseEventInput(raw({ intraLater: '1' }), later);
+    expect(result.ok && result.data.intra).toBeNull();
+  });
+
+  it.each(['CONFIRMED', 'PROPOSED'])('is a draft and nothing else (%s)', (status) => {
+    const result = parseEventInput(raw({ intraLater: '1', status }), later);
+    expect(!result.ok && result.errors.intraKind).toBe('required');
+  });
+
+  it('is for a new event only, and only when it is asked', () => {
+    expect(parseEventInput(raw({ intraLater: '1' }), { ...options, intra: true }).ok).toBe(false);
+    expect(parseEventInput(raw(), later).ok).toBe(false);
+  });
+});

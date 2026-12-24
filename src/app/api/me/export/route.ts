@@ -48,6 +48,7 @@ export async function GET() {
         // Only whether a personal calendar link exists; the secret itself is not exported.
         calendarToken: true,
         homeStepsHidden: true,
+        eventFormShowAll: true,
       },
     }),
     prisma.auditLog.findMany({

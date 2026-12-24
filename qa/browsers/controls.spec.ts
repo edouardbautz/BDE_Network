@@ -1,3 +1,4 @@
+import { showWholeForm } from './event-form';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { atRest } from './rest';
@@ -17,7 +18,7 @@ const LONG =
     4,
   );
 
-const SCREENS = [
+const SCREENS: { name: string; path: string; min: number; whole?: boolean }[] = [
   { name: 'the edition of a role', path: '/en/roles/role-member', min: 8 },
   { name: 'a new role', path: '/en/roles/new', min: 8 },
   {
@@ -30,7 +31,7 @@ const SCREENS = [
     path: '/en/notifications?type=eventConfirmed',
     min: 2,
   },
-  { name: 'the form of a new event', path: '/en/events/new', min: 1 },
+  { name: 'the form of a new event', path: '/en/events/new', min: 1, whole: true },
 ];
 
 const SIZES = [
@@ -136,6 +137,7 @@ for (const size of SIZES) {
         const page = await as('owner', { viewport: size.viewport });
         await page.goto(screen.path);
         await atRest(page);
+        if (screen.whole) await showWholeForm(page);
 
         const measures = await stretchAndMeasure(page, LONG);
         expect(measures.length, 'no control was found on the screen').toBeGreaterThanOrEqual(

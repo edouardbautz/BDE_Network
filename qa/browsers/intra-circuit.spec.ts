@@ -1,3 +1,4 @@
+import { chooseCategory, showWholeForm } from './event-form';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { atRest } from './rest';
@@ -43,8 +44,9 @@ async function choose(page: Page, label: string) {
 async function confirmedEvent(page: Page, title: string, day: string): Promise<string> {
   await page.goto(`/en/events/new?date=${day}`);
   await expect(page.getByRole('heading', { name: 'New event', level: 1 })).toBeVisible();
+  await showWholeForm(page);
   await page.getByRole('textbox', { name: 'Title' }).fill(title);
-  await page.getByRole('combobox', { name: 'Category' }).selectOption({ label: 'Sport' });
+  await chooseCategory(page, 'Sport');
   await page.getByRole('textbox', { name: 'Start' }).fill(`${day}T19:00`);
   await page.getByRole('textbox', { name: 'End' }).fill(`${day}T21:30`);
   await page.getByRole('textbox', { name: 'Location' }).fill('Gymnase');

@@ -112,7 +112,7 @@ export default async function EditEventPage({
         }}
         intra={intraPublicationEnabled()}
         categories={[
-          ...categories.map(({ key, label }) => ({ key, label })),
+          ...categories.map(({ key, label, color }) => ({ key, label, color })),
           ...(knownCategory ? [] : [{ key: date.categoryKey, label: date.categoryKey }]),
         ]}
         members={await listAssignableMembers()}

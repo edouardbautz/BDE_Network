@@ -1,3 +1,4 @@
+import { chooseCategory, showWholeForm } from './event-form';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { atRest } from './rest';
@@ -32,7 +33,7 @@ async function setPublication(page: Page, on: boolean) {
 
 async function fillBasics(page: Page, title: string, day: string) {
   await page.getByRole('textbox', { name: 'Title' }).fill(title);
-  await page.getByRole('combobox', { name: 'Category' }).selectOption({ label: 'Sport' });
+  await chooseCategory(page, 'Sport');
   await page.getByRole('textbox', { name: 'Start' }).fill(`${day}T19:00`);
   await page.getByRole('textbox', { name: 'End' }).fill(`${day}T21:30`);
   await page.getByRole('textbox', { name: 'Location' }).fill('Gymnase');
@@ -67,6 +68,7 @@ test.describe('the intra fields', () => {
 
       await page.goto(`/en/events/new?date=${aDayAhead(60)}`);
       await expect(page.getByRole('heading', { name: 'New event', level: 1 })).toBeVisible();
+      await showWholeForm(page);
       await expect(
         page.getByRole('heading', { name: 'Information for the 42 intra' }),
       ).toBeVisible();
@@ -74,6 +76,15 @@ test.describe('the intra fields', () => {
       await expect(page.getByRole('textbox', { name: /^Organizer's login/ })).toHaveValue(
         'qa-owner',
       );
+
+      // Filled in as in this person's last event: emptied here, to see what is asked of somebody who has none.
+      const remove = page.getByRole('button', { name: /^Remove the keyword / });
+      await expect(remove.first()).toBeVisible();
+      for (let left = await remove.count(); left > 0; left -= 1) {
+        await remove.first().click();
+        await expect(remove).toHaveCount(left - 1);
+      }
+      await page.getByRole('spinbutton', { name: /^Maximum number of people/ }).fill('');
 
       // Nothing is sent while the intra fields are missing: each says what is wrong.
       await fillBasics(page, title, aDayAhead(60));
@@ -125,6 +136,7 @@ test.describe('the intra fields', () => {
       await setPublication(page, false);
       await page.goto(`/en/events/new?date=${aDayAhead(61)}`);
       await expect(page.getByRole('heading', { name: 'New event', level: 1 })).toBeVisible();
+      await showWholeForm(page);
       await expect(page.getByRole('heading', { name: 'Information for the 42 intra' })).toHaveCount(
         0,
       );
@@ -149,9 +161,7 @@ test.describe('the intra fields', () => {
 
       // Editing asks for the fields (and says why), and then it can be confirmed.
       await page.getByRole('button', { name: 'Edit', exact: true }).click();
-      await expect(
-        page.getByText('This event was created before this information was asked for.'),
-      ).toBeVisible();
+      await expect(page.getByText('This information is still missing.')).toBeVisible();
       await choose(page, 'Both');
       await page.getByRole('spinbutton', { name: /^Maximum number of people/ }).fill('25');
       await choose(page, 'Yes');
