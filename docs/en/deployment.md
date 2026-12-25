@@ -235,15 +235,15 @@ docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
 The image takes a few minutes to build, and is named `bde-network:local`, so that it is never taken for a published
-one. To avoid typing both files in every command (`scripts/backup.sh` and `scripts/restore.sh` run `docker compose`
-too), write these two lines in `.env`:
+one. To avoid typing both files in every command, write these two lines in `.env`:
 
 ```text
 COMPOSE_FILE=docker-compose.yml:docker-compose.build.yml
 COMPOSE_PATH_SEPARATOR=:
 ```
 
-Then `docker compose up -d --build` is enough.
+Then `docker compose up -d --build` is enough. (`scripts/backup.sh` and `scripts/restore.sh` do not need these lines: they
+find the files that started the platform by themselves, see [Restoring](#restoring).)
 
 **Always start this platform with that command.** Without these two lines, `docker compose up -d` starts the
 published image instead of yours. It is often older than your code: it then refuses the database ("The database is newer
@@ -350,6 +350,19 @@ current state (`backups/bde-backup-…-avant-restauration.tar.gz`), stops the pl
 If the database restore fails, the database stays exactly as before. (`--yes` removes the question, for a script; use
 it knowingly. `--no-start` leaves the platform stopped: it is what going back to an earlier version needs, see
 [Rolling back](upgrading.md#rolling-back); `--pre-update` always does.)
+
+**The platform is started again the way it was started**: the published image, or the one built from the folder. The script follows
+`COMPOSE_FILE` when it is set (in `.env` or in the environment); otherwise it reads the files that Docker wrote on the container of the
+application, running or stopped. When there is nothing to read (after `docker compose down`, or from another copy of the folder), it
+**does not guess**: your data is restored, the application stays stopped, and the script gives the command to type for each case (its exit code is
+then 3). Type the one you installed the platform with:
+
+```text
+docker compose up -d
+docker compose -f docker-compose.yml -f docker-compose.build.yml up --build -d
+```
+
+The first starts the published image, the second the one built from the folder.
 
 **On a new server**: install Docker, clone the repository, run `docker compose up -d` (no `.env` is needed),
 copy both archives into `backups/`, then restore with `--secrets` as above. If you no longer have the keys archive,

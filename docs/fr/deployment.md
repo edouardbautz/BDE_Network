@@ -240,15 +240,15 @@ docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
 L'image met quelques minutes à se construire, et s'appelle `bde-network:local` : elle ne peut jamais être prise pour
-une image publiée. Pour ne pas retaper les deux fichiers à chaque commande (`scripts/backup.sh` et
-`scripts/restore.sh` lancent aussi `docker compose`), écrivez ces deux lignes dans `.env` :
+une image publiée. Pour ne pas retaper les deux fichiers à chaque commande, écrivez ces deux lignes dans `.env` :
 
 ```text
 COMPOSE_FILE=docker-compose.yml:docker-compose.build.yml
 COMPOSE_PATH_SEPARATOR=:
 ```
 
-Ensuite `docker compose up -d --build` suffit.
+Ensuite `docker compose up -d --build` suffit. (`scripts/backup.sh` et `scripts/restore.sh` n'ont pas besoin de ces lignes : ils
+retrouvent tout seuls les fichiers qui ont lancé la plateforme, voir [Restaurer](#restaurer).)
 
 **Lancez toujours cette plateforme avec cette commande.** Sans ces deux lignes, `docker compose up -d` démarre
 l'image publiée à la place de la vôtre. Elle est souvent plus ancienne que votre code : elle refuse alors la base (« La base de
@@ -365,6 +365,19 @@ relance. Si la restauration de la base échoue, la base reste exactement comme a
 (`--yes` supprime la question, pour un script ; à n'utiliser qu'en connaissance de cause. `--no-start` laisse
 l'application arrêtée : c'est ce qu'il faut pour revenir à une version précédente, voir
 [Revenir en arrière](upgrading.md#revenir-en-arrière) ; `--pre-update` le fait toujours.)
+
+**La plateforme est relancée comme elle avait été lancée** : l'image publiée, ou celle construite depuis le dossier. Le script suit
+`COMPOSE_FILE` s'il est défini (dans `.env` ou dans l'environnement) ; sinon, il lit les fichiers que Docker a inscrits sur le conteneur de
+l'application, en marche ou arrêté. Quand il n'y a rien à lire (après `docker compose down`, ou depuis une autre copie du dossier), il
+**ne devine pas** : vos données sont restaurées, l'application reste arrêtée, et le script donne la commande à taper dans chaque cas (son
+code de sortie est alors 3). Tapez celle qui a servi à installer la plateforme :
+
+```text
+docker compose up -d
+docker compose -f docker-compose.yml -f docker-compose.build.yml up --build -d
+```
+
+La première lance l'image publiée, la seconde celle construite depuis le dossier.
 
 **Sur un nouveau serveur** : installez Docker, clonez le dépôt, lancez `docker compose up -d`
 (aucun `.env` n'est nécessaire), copiez les deux archives dans `backups/`, puis restaurez avec `--secrets`

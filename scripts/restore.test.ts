@@ -39,6 +39,8 @@ const DOCKER_STUB = `#!/bin/sh
 echo "docker $*" >> "$STUB_LOG"
 case "$*" in
   *"ps --status running"*) echo postgres ;;
+  *"ps -a -q app"*) echo app-container ;;
+  "inspect "*) printf 'False\n%s\n%s/docker-compose.yml\n' "$PWD" "$PWD" ;;
   *BDE_OWNER_CHECK*) if [ -f "$STUB_DIR/foreign-owner" ]; then printf '1001\n1234\n'; else printf '1001\n1001\n'; fi ;;
   *BDE_CHECK_JS*) cat > /dev/null; if [ -f "$STUB_DIR/bad-manifest" ]; then echo "database.sql : ne correspond pas au manifeste"; exit 4; fi; if [ -f "$STUB_DIR/no-manifest" ]; then exit 3; fi; exit 0 ;;
   *"--entrypoint ls app -1 /auto-backups/pre-update /legacy-backups"*) echo "pre-update_20261015T101530Z_v1.1.0.sql.gz" ;;
@@ -83,7 +85,8 @@ describe.skipIf(!hasShell || process.platform === 'win32')(
       mkdirSync(join(work, 'scripts'));
       mkdirSync(join(work, 'bin'));
       mkdirSync(join(work, 'keys'));
-      for (const name of ['restore.sh', 'backup.sh'])
+      writeFileSync(join(work, 'docker-compose.yml'), '');
+      for (const name of ['restore.sh', 'backup.sh', 'compose-files.sh'])
         copyFileSync(join(process.cwd(), 'scripts', name), join(work, 'scripts', name));
       writeFileSync(join(work, 'bin', 'docker'), DOCKER_STUB);
       chmodSync(join(work, 'bin', 'docker'), 0o755);

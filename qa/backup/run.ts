@@ -100,7 +100,7 @@ function folder(project: string): string {
   mkdirSync(join(dir, 'scripts'));
   // a clone of the project ships backups/ (.gitkeep): the user's, where scripts/backup.sh writes; Docker makes only backups/auto inside it
   mkdirSync(join(dir, 'backups'));
-  for (const name of ['backup.sh', 'restore.sh']) {
+  for (const name of ['backup.sh', 'restore.sh', 'compose-files.sh']) {
     copyFileSync(join(project, 'scripts', name), join(dir, 'scripts', name));
   }
   return dir;
