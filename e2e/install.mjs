@@ -281,6 +281,13 @@ try {
   await page.setViewport({ width: 900, height: 1000 });
   await clickButton('Installer la plateforme');
   await waitText('Plateforme installée');
+  // The command to go on with is the one of this platform: a container started with docker-compose.build.yml (BDE_IMAGE_SOURCE, set by
+  // ci-browser.sh) is never told to start the published image, which can be older than its database.
+  if (process.env.EXPECT_COMMAND) {
+    const command = await page.$eval('#start-command', (node) => node.textContent);
+    if (command !== process.env.EXPECT_COMMAND)
+      fail(`the last page gives the command "${command}"`);
+  }
   await shot('done');
   step('8. installed (and the secret never appeared in the page)');
 

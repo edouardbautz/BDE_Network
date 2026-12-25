@@ -7,6 +7,7 @@ vi.mock('@/config', () => ({ getConfig: () => ({ updates: { check: mocks.check }
 vi.mock('./latest-release', () => ({ latestRelease: mocks.latest }));
 
 const { updateStatus } = await import('./status');
+const { REBUILD_COMMAND } = await import('@/config/rebuild');
 
 const release = {
   version: '1.2.0',
@@ -32,8 +33,15 @@ describe('updateStatus', () => {
       latest: '1.2.0',
       url: release.url,
       summary: 'What is new.',
+      command: 'docker compose up -d',
     });
     expect(mocks.latest).toHaveBeenCalledWith('1.1.0');
+  });
+
+  it('gives the command that builds to a platform built from its folder: the other would start the published image', async () => {
+    vi.stubEnv('BDE_IMAGE_SOURCE', 'local');
+    expect(await updateStatus()).toMatchObject({ command: REBUILD_COMMAND });
+    vi.unstubAllEnvs();
   });
 
   it('says nothing is new when the platform runs the latest, or something newer', async () => {

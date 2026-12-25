@@ -129,16 +129,22 @@ Signing in works with 42 accounts only. The platform needs an "application" regi
 
 ## 5. Finish
 
-The "Platform installed" page appears. Two things are left.
+The "Platform installed" page appears. It gives what is left to do, with the exact command to copy.
 
-1. **Move to the background.** If you ran `docker compose up` without `-d`, press `Ctrl+C` in the terminal, then run:
+1. **Keep the platform running.** Press `Ctrl+C` in the terminal, then run **the same command as at the start, with
+   `-d`**:
 
    ```text
    docker compose up -d
    ```
 
    The platform now runs without an open terminal, and restarts with the computer. This is the command to use from
-   now on.
+   now on. (Started with `-d` already? There is nothing to do.)
+
+   > **You built the image yourself** (with `docker-compose.build.yml`, to try the code of the project)? The command
+   > above would start the published image, which is older, and it would refuse your database. Yours is
+   > `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build`: see
+   > [Build the image yourself](deployment.md#build-the-image-yourself).
 
 2. **Sign in with 42.** The owners on the list have every right from their first sign-in. Everyone else asks for
    access, and an owner approves them.

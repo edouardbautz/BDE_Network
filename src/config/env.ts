@@ -1,6 +1,6 @@
 import { channelsFor, EVENTS_MODULE_KEY, KNOWN_MODULE_KEYS, type BdeConfig } from './schema';
 import { isUnspecifiedHost } from '@/lib/public-address';
-import { REBUILD_COMMAND } from './rebuild';
+import { REBUILD_COMMAND, START_COMMAND, startCommand } from './rebuild';
 
 /**
  * Checks of the secrets and machine settings in `.env`, the counterpart of the
@@ -287,7 +287,7 @@ export function formatEnvironmentErrors(errors: string[]): string {
     '',
     ...errors.map((error) => `  • ${error}`),
     '',
-    "Corrigez le fichier .env, puis relancez l'application (docker compose up -d).",
+    `Corrigez le fichier .env, puis relancez l'application (${startCommand() ?? START_COMMAND}).`,
     "Besoin d'aide ? Voir .env.example et docs/fr/configuration.md.",
   ].join('\n');
 }

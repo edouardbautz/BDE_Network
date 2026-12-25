@@ -134,7 +134,7 @@
     "oauthRejected": {
       "title": "Connexion avec 42 momentanément impossible",
       "description": "42 refuse l'identifiant ou la clé secrète de l'application de ce BDE (clé expirée ou régénérée ?). Réessayer ne servira à rien : prévenez un propriétaire du BDE.",
-      "operator": "Pour un propriétaire : vérifiez la clé sur https://profile.intra.42.fr/oauth/applications, puis mettez-la à jour dans Réglages, ligne Adresse et connexion avec 42 (il faut être encore connecté). Si plus personne ne peut se connecter, la personne qui gère le serveur peut ajouter FORTYTWO_CLIENT_SECRET=<la nouvelle clé> et BDE_REIMPORT=settings dans le fichier .env, lancer docker compose up -d, puis retirer ces deux lignes."
+      "operator": "Pour un propriétaire : vérifiez la clé sur https://profile.intra.42.fr/oauth/applications, puis mettez-la à jour dans Réglages, ligne Adresse et connexion avec 42 (il faut être encore connecté). Si plus personne ne peut se connecter, la personne qui gère le serveur peut ajouter FORTYTWO_CLIENT_SECRET=<la nouvelle clé> et BDE_REIMPORT=settings dans le fichier .env, lancer {command}, puis retirer ces deux lignes."
     },
     "firstTime": "Première visite ? Connectez-vous : votre demande part à un responsable du BDE, qui l'approuve."
   },
@@ -1651,11 +1651,26 @@
     },
     "done": {
       "title": "Plateforme installée",
-      "description": "Tout est prêt. Connectez-vous avec votre compte 42 : les propriétaires de la liste ont tous les droits dès leur première connexion.",
+      "description": "Tout est enregistré. Il reste trois choses à faire, dans cet ordre.",
+      "background": {
+        "title": "Laisser la plateforme tourner",
+        "text": "Pour l'instant, elle s'arrête si vous fermez le terminal. Dans le terminal, appuyez sur Ctrl+C, puis lancez cette commande, dans le même dossier :",
+        "textUnknown": "Pour l'instant, elle s'arrête si vous fermez le terminal. Dans le terminal, appuyez sur Ctrl+C, puis relancez exactement la commande du départ, en ajoutant « -d ».",
+        "command": "la commande",
+        "same": "Gardez toujours cette commande : une autre pourrait démarrer une version différente. Au bout d'une minute, la plateforme répond de nouveau. Déjà lancée avec « -d » ? Passez à la suite."
+      },
+      "connect": {
+        "title": "Se connecter",
+        "text": "Avec votre compte 42. Les propriétaires que vous avez choisis ont tous les droits tout de suite. L'accueil vous montre ensuite les premières choses à régler, et les autres membres demandent l'accès : vous les approuvez dans Membres."
+      },
+      "backup": {
+        "title": "Garder une sauvegarde ailleurs",
+        "text": "La plateforme se sauvegarde toute seule chaque nuit. Dans Réglages, ligne Sauvegardes, téléchargez-en une de temps en temps et gardez-la sur un autre ordinateur, avec sa phrase de passe."
+      },
       "signIn": "Se connecter avec 42",
-      "tipsTitle": "À faire maintenant",
-      "tipBackground": "Si vous avez lancé « docker compose up » sans « -d », appuyez sur Ctrl+C dans le terminal, puis lancez « docker compose up -d » : la plateforme tournera en arrière-plan.",
-      "tipBackup": "Faites une première sauvegarde avec ./scripts/backup.sh et gardez-la ailleurs que sur ce serveur : elle contient les clés sans lesquelles les mots de passe enregistrés seraient à ressaisir."
+      "copy": "Copier",
+      "copied": "Copié",
+      "copyFailed": "Copie impossible"
     },
     "test": {
       "message": "Message de test de {name}. Si vous le lisez, ce canal fonctionne.",
@@ -1760,10 +1775,10 @@
         "notMounted": "Ce dossier est dans le conteneur et non sur le serveur : les sauvegardes y seraient perdues à la prochaine recréation du conteneur.",
         "fixTitle": "Que faire, sur le serveur",
         "fix": {
-          "missing": "Créez le dossier {host}, puis relancez la plateforme avec docker compose up -d.",
-          "notDirectory": "Remplacez {host} par un dossier vide, puis relancez avec docker compose up -d.",
-          "rights": "Relancez avec docker compose up -d : l’étape de préparation donne le dossier à la plateforme. Si docker compose logs secrets dit que le dossier ne peut pas lui être remis (disque réseau, dossier d’un autre utilisateur, Docker sans droits d’administrateur), ouvrez-le en tant que propriétaire avec chmod 1777 {host}, puis relancez. Si cela ne suffit pas, choisissez un dossier d’un disque local avec BDE_BACKUP_DIR dans .env.",
-          "notMounted": "Vérifiez que docker-compose.yml est bien celui de cette version (git pull), qui monte {host} sur /auto-backups, puis relancez avec docker compose up -d."
+          "missing": "Créez le dossier {host}, puis relancez la plateforme avec {command}.",
+          "notDirectory": "Remplacez {host} par un dossier vide, puis relancez avec {command}.",
+          "rights": "Relancez avec {command} : l’étape de préparation donne le dossier à la plateforme. Si docker compose logs secrets dit que le dossier ne peut pas lui être remis (disque réseau, dossier d’un autre utilisateur, Docker sans droits d’administrateur), ouvrez-le en tant que propriétaire avec chmod 1777 {host}, puis relancez. Si cela ne suffit pas, choisissez un dossier d’un disque local avec BDE_BACKUP_DIR dans .env.",
+          "notMounted": "Vérifiez que docker-compose.yml est bien celui de cette version (git pull), qui monte {host} sur /auto-backups, puis relancez avec {command}."
         }
       },
       "failure": {

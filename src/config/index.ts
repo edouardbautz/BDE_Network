@@ -86,7 +86,7 @@ export function describeReadFailure(filename: string, path: string, cause: unkno
     '',
     `À faire : vérifiez ses droits (ls -l ${filename}) : il doit être lisible par tout le monde`,
     `(chmod 644 ${filename}), comme le dossier qui le contient. Si le projet est sur un partage réseau,`,
-    'copiez-le sur le disque local de la machine, puis relancez : docker compose up --build -d',
+    `copiez-le sur le disque local de la machine, puis relancez : ${REBUILD_COMMAND}`,
   ].join('\n');
 }
 

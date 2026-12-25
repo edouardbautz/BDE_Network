@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Card, CardContent } from '@/components/ui/card';
+import { startCommand } from '@/config/rebuild';
 import { Link } from '@/i18n/navigation';
 import { CodeForm } from '@/components/setup/code-form';
 import { SetupWizard } from '@/components/setup/wizard';
@@ -71,6 +72,7 @@ export default async function SetupPage({ params }: { params: Promise<{ locale: 
                 locale={locale}
                 brand={brand}
                 switcher={switcher}
+                startCommand={startCommand()}
               />
             </ClientMessages>
           ) : (

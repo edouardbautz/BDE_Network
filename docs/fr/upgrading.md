@@ -63,6 +63,9 @@ vous-même](deployment.md#construire-limage-vous-même), et utilisez cette comma
 docker compose up -d
 ```
 
+(Vous construisez l'image vous-même ? Utilisez [votre commande](deployment.md#construire-limage-vous-même) à la place :
+celle-ci démarrerait l'image publiée.)
+
 Docker télécharge l'image de la nouvelle version (une ou deux minutes), puis remplace le conteneur. Au démarrage, la
 plateforme fait une copie de la base s'il y a des migrations à appliquer (voir [Copie automatique avant une mise à
 jour](deployment.md#copie-automatique-avant-une-mise-à-jour)), les applique, et répond.

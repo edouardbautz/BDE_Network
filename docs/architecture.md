@@ -1296,6 +1296,13 @@ vX.Y.Z`. **The GitHub release is created by the maintainer, not by the workflow*
     is then published under the maintainer's name. The first publication of a package on GHCR is private: make it public once, in the package's settings.
     Mistakes are fixed forward (a new patch version); an image that is already pulled is never replaced under the same
     tag.
+- **A platform is started again with the command that started it** (`src/config/rebuild.ts`, `docker/startup-problems.mjs`). Met by a person: the platform was built from the
+  folder (`docker-compose.build.yml`), the last page of the installer said `docker compose up -d`, which started the published image, older, on a database already migrated, and it was
+  refused. `docker-compose.build.yml` therefore tells its container so (`BDE_IMAGE_SOURCE: local`; `docker-compose.yml` passes `BDE_STACK`, and a container that has neither was
+  started some other way), and `startCommand()` answers the command that builds, `docker compose up -d`, or null when nobody knows (the installer then says "the same command as at the
+  start, with `-d`"). **A text that tells somebody to start the platform takes the command from there** (`{command}` in the catalog), never written out: the end of the installation, the notice of a new
+  version, the folder of the backups, the login page when 42 refuses. The explanation pages do it in `problemSteps` (`localSteps` where the advice itself differs). It is what the compose file says
+  and not what the image is: the image that is started by mistake is the published one, which rightly answers with the page `database-newer` naming this cause.
 - **bde.config.yml is never bind-mounted; it is the seed of an import.** `docker-compose.yml` has no volume for
   it: a file mount is resolved by the Docker **daemon**, on its side, with the rights of the container's user. On a
   rootless daemon, a remote one, or a home on a network/FUSE share, the file is either not visible (the daemon

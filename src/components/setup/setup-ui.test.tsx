@@ -55,6 +55,7 @@ vi.mock('@/i18n/navigation', () => ({
 
 const { CodeForm } = await import('./code-form');
 const { SetupWizard } = await import('./wizard');
+const { REBUILD_COMMAND } = await import('@/config/rebuild');
 
 const view = (patch: Partial<DraftView> = {}): DraftView => ({
   step: 0,
@@ -83,7 +84,7 @@ const view = (patch: Partial<DraftView> = {}): DraftView => ({
   ...patch,
 });
 
-function renderWizard(initial: DraftView) {
+function renderWizard(initial: DraftView, startCommand: string | null = 'docker compose up -d') {
   return render(
     <NextIntlClientProvider locale="fr" messages={fr}>
       <SetupWizard
@@ -91,6 +92,7 @@ function renderWizard(initial: DraftView) {
         locale="fr"
         brand={<span>brand</span>}
         switcher={<span>English</span>}
+        startCommand={startCommand}
       />
     </NextIntlClientProvider>,
   );
@@ -546,12 +548,38 @@ describe('the wizard', () => {
         'href',
         '/fr',
       );
-      // what to do now: the background mode, and the backup of the keys
-      expect(screen.getByText(/docker compose up -d/)).toBeInTheDocument();
-      expect(screen.getByText(/Faites une première sauvegarde/)).toBeInTheDocument();
+      // what is left to do, in order: keep it running, sign in, keep a backup elsewhere
+      expect(
+        screen.getAllByRole('heading', { level: 3 }).map((title) => title.textContent),
+      ).toEqual([
+        'Laisser la plateforme tourner',
+        'Se connecter',
+        'Garder une sauvegarde ailleurs',
+      ]);
+      expect(screen.getByText('docker compose up -d')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Copier la commande' })).toBeInTheDocument();
       // no progress bar, and no language switch (it would lead to the installer, which is gone)
       expect(screen.queryByRole('progressbar')).toBeNull();
       expect(screen.queryByText('English')).toBeNull();
+    });
+
+    it('gives the command that builds the image to a platform that was built from its folder', async () => {
+      mocks.finishInstallation.mockResolvedValue({ ok: true });
+      const { container } = renderWizard(full(), REBUILD_COMMAND);
+      click('Installer la plateforme');
+      expect(await screen.findByText(REBUILD_COMMAND)).toBeInTheDocument();
+      // never the one that would start the published image instead
+      expect(container.textContent).not.toContain('docker compose up');
+    });
+
+    it('asks for the command of the start, with -d, when it does not know which one it was', async () => {
+      mocks.finishInstallation.mockResolvedValue({ ok: true });
+      renderWizard(full(), null);
+      click('Installer la plateforme');
+      expect(
+        await screen.findByText(/relancez exactement la commande du départ/),
+      ).toHaveTextContent('en ajoutant « -d »');
+      expect(screen.queryByRole('button', { name: 'Copier la commande' })).toBeNull();
     });
 
     it('stays on the summary and says why when the installation is refused', async () => {

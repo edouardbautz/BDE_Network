@@ -15,6 +15,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { runBackupNow } from '@/app/[locale]/(app)/settings/actions';
+import { START_COMMAND, startCommand } from '@/config/rebuild';
 import { formatSize } from '@/lib/backups/format';
 import type { BackupOverview } from '@/lib/backups/list';
 import { isFailure, type BackupNotice } from '@/lib/backups/notice';
@@ -123,7 +124,12 @@ export async function BackupsSection({
                   })}
                 </p>
                 <p className="font-medium">{t('folder.fixTitle')}</p>
-                <p>{t(`folder.fix.${fixKey}`, { host })}</p>
+                <p>
+                  {t(`folder.fix.${fixKey}`, {
+                    host,
+                    command: startCommand() ?? START_COMMAND,
+                  })}
+                </p>
               </AlertDescription>
             </Alert>
           )}
