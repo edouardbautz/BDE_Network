@@ -29,7 +29,7 @@ export function Done({ locale, command }: { locale: string; command: string | nu
           {command && (
             <div className="bg-surface-2 text-foreground flex flex-col items-start gap-3 rounded-lg p-3">
               {/* On several lines rather than cut: it is read, or typed, as much as copied. */}
-              <code id="start-command" className="text-small max-w-full break-words">
+              <code id="start-command" className="text-small max-w-full">
                 {command}
               </code>
               <CopyButton
