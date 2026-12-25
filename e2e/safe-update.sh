@@ -147,6 +147,8 @@ app ''
 wait_for 90 "the explanation page" serving
 page fr | grep -q 'plus récente que cette version' || fail "no page for a database newer than the image"
 page fr | grep -q '29990101000000_from_the_future' || fail "the page does not name the migration"
+page fr | grep -q 'docker-compose.build.yml up -d --build' || fail "the page does not give the command that builds the image again"
+docker logs bdeupd-app 2>&1 | grep -q 'docker-compose.build.yml up -d --build' || fail "the terminal does not say what to do"
 [ "$(health)" = 503 ] || fail "a database newer than the image must keep the platform stopped"
 [ "$(sql -c "SELECT count(*) FROM \"Role\" WHERE name = 'Roletwo'")" = 1 ] || fail "the data was touched"
 ok "a database newer than the image: stopped, explained, untouched"

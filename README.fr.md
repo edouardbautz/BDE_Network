@@ -56,8 +56,8 @@ Node.js.
 
 3. **Ouvrez** `http://localhost:3000` et entrez le **code d'installation** affiché dans le terminal. Suivez les étapes
    dans le navigateur.
-4. **Une fois installée**, appuyez sur `Ctrl+C`, puis lancez `docker compose up -d`. C'est la commande à utiliser
-   désormais.
+4. **Une fois installée**, appuyez sur `Ctrl+C`, puis lancez la même commande avec `-d` : `docker compose up -d`. C'est
+   la commande à utiliser désormais.
 
 Il vous faudra une application 42 (l'installateur explique comment) et, pour un vrai serveur, un nom de domaine et
 HTTPS : voir le [guide de déploiement](docs/fr/deployment.md). **Sauvegardez le volume `secrets`** avec

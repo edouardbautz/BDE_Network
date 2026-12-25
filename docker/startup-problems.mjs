@@ -10,6 +10,16 @@
  * "report.json" to know which one, instead of restarting the container in a loop. */
 export const EXIT_CONFIG = 78;
 
+/** How a platform is started, or started again: with the published image, or with the image built from the folder (src/config/rebuild.ts
+ * holds the same two commands for the application; a test keeps them equal). */
+export const START_COMMAND = 'docker compose up -d';
+export const BUILD_COMMAND =
+  'docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build';
+
+/** Whether this container was started with docker-compose.build.yml, which says so itself. `docker compose up -d` would then
+ * replace its image by the published one, which can be older than the database. */
+export const isLocalBuild = (env) => env.BDE_IMAGE_SOURCE === 'local';
+
 /** Values that must never be printed, in a log or on a page. */
 const SECRET_VARIABLES = [
   'AUTH_SECRET',
@@ -110,6 +120,8 @@ export function terminalLine(line, hostPort) {
 /** How long a page that waits for the database waits before it asks again. */
 export const RETRY_SECONDS = 15;
 
+/** What each problem says. `localSteps` replace `steps` for an image built from the folder; without them, the steps are the same with
+ * the command that builds in the place of `docker compose up -d` (see `problemSteps`). */
 const PROBLEMS = {
   env: {
     icon: 'alert',
@@ -210,6 +222,10 @@ const PROBLEMS = {
         'Avec le `docker-compose.yml` fourni, supprimez `DATABASE_URL` de `.env` : elle est construite à partir de `POSTGRES_USER`, `POSTGRES_PASSWORD` et `POSTGRES_DB`.',
         'Relancez la plateforme : `docker compose up -d`.',
       ],
+      localSteps: [
+        "Souvent, l'image est plus ancienne que `docker-compose.yml` : reconstruisez-la avec `docker compose up -d`.",
+        'Avec le `docker-compose.yml` fourni, supprimez `DATABASE_URL` de `.env` (elle est construite à partir de `POSTGRES_USER`, `POSTGRES_PASSWORD` et `POSTGRES_DB`), puis relancez la même commande.',
+      ],
     },
     en: {
       title: 'The database address is invalid',
@@ -219,6 +235,10 @@ const PROBLEMS = {
         'Often the image is older than `docker-compose.yml`: download the right one with `docker compose pull`, then `docker compose up -d` (image built by yourself: `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build`).',
         'With the provided `docker-compose.yml`, remove `DATABASE_URL` from `.env`: it is built from `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB`.',
         'Start the platform again: `docker compose up -d`.',
+      ],
+      localSteps: [
+        'Often the image is older than `docker-compose.yml`: build it again with `docker compose up -d`.',
+        'With the provided `docker-compose.yml`, remove `DATABASE_URL` from `.env` (it is built from `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB`), then run the same command again.',
       ],
     },
   },
@@ -256,6 +276,7 @@ const PROBLEMS = {
         "Si vous construisez l'image vous-même : `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build`.",
         'Suivez le guide de mise à jour : il décrit la bonne suite de commandes.',
       ],
+      localSteps: ["Reconstruisez l'image depuis ce dossier : `docker compose up -d`."],
     },
     en: {
       title: 'The image is older than docker-compose.yml',
@@ -266,6 +287,7 @@ const PROBLEMS = {
         'If you build the image yourself: `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build`.',
         'Follow the upgrading guide: it gives the right sequence of commands.',
       ],
+      localSteps: ['Build the image again from this folder: `docker compose up -d`.'],
     },
   },
   'database-newer': {
@@ -275,8 +297,14 @@ const PROBLEMS = {
       description:
         "La base contient des mises à jour que cette version de la plateforme ne connaît pas : une version plus récente l'a utilisée. La plateforme reste arrêtée plutôt que de risquer d'abîmer vos données, qui sont intactes.",
       steps: [
+        `Cause probable : vous aviez construit la plateforme depuis ce dossier (avec \`docker-compose.build.yml\`), et \`docker compose up\` vient de démarrer à sa place l'image publiée, plus ancienne. Relancez-la avec la commande du départ : \`${BUILD_COMMAND}\`.`,
+        "Si vous n'avez jamais construit l'image vous-même : reprenez la version récente (`git pull`, puis `docker compose up -d`). Si `.env` contient une ligne `BDE_VERSION`, retirez-la d'abord.",
         "Si vous êtes revenu volontairement à une ancienne version : restaurez d'abord la copie faite avant la mise à jour (`./scripts/restore.sh --pre-update`), sans quoi elle ne peut pas lire la base.",
-        "Sinon, c'est l'image qui est trop ancienne : reprenez la version récente (`git pull`, puis `docker compose up -d`).",
+        'Ne supprimez pas le volume de la base.',
+      ],
+      localSteps: [
+        "Cause probable : le code de ce dossier est plus ancien que celui de la dernière fois. Reprenez le code récent (`git pull`, ou `git switch` vers la branche utilisée alors), puis reconstruisez l'image : `docker compose up -d`.",
+        "Si vous êtes revenu volontairement à une ancienne version : restaurez d'abord la copie faite avant la mise à jour (`./scripts/restore.sh --pre-update`), sans quoi elle ne peut pas lire la base.",
         'Ne supprimez pas le volume de la base.',
       ],
     },
@@ -285,8 +313,14 @@ const PROBLEMS = {
       description:
         'The database holds updates that this version of the platform does not know: a newer version has used it. The platform stays stopped rather than risk damaging your data, which is intact.',
       steps: [
+        `Likely cause: you had built the platform from this folder (with \`docker-compose.build.yml\`), and \`docker compose up\` has just started the published image in its place, which is older. Start it again with the command you used at first: \`${BUILD_COMMAND}\`.`,
+        'If you never built the image yourself: take the recent version again (`git pull`, then `docker compose up -d`). If `.env` has a `BDE_VERSION` line, remove it first.',
         'If you went back to an older version on purpose: first restore the copy made before the update (`./scripts/restore.sh --pre-update`), otherwise it cannot read the database.',
-        'Otherwise the image is too old: take the recent version again (`git pull`, then `docker compose up -d`).',
+        'Do not delete the database volume.',
+      ],
+      localSteps: [
+        'Likely cause: the code of this folder is older than the code used last time. Take the recent code again (`git pull`, or `git switch` to the branch used then), then build the image again: `docker compose up -d`.',
+        'If you went back to an older version on purpose: first restore the copy made before the update (`./scripts/restore.sh --pre-update`), otherwise it cannot read the database.',
         'Do not delete the database volume.',
       ],
     },
@@ -437,6 +471,16 @@ export function problemTitle(kind, lang) {
   return (text[lang] ?? text.fr).title;
 }
 
+/** What to do about a problem, with the command that starts THIS platform again: `docker compose up -d`, or the one that builds. */
+export function problemSteps(kind, lang, local = false) {
+  const text = PROBLEMS[kind] ?? PROBLEMS.migration;
+  const copy = text[lang] ?? text.fr;
+  if (!local) return copy.steps;
+  return (copy.localSteps ?? copy.steps).map((step) =>
+    step.replaceAll(`\`${START_COMMAND}\``, `\`${BUILD_COMMAND}\``),
+  );
+}
+
 const LABELS = {
   fr: {
     operator: 'Pour la personne qui gère le serveur',
@@ -523,8 +567,8 @@ const BACKUP_FILE = /^pre-update_\d{8}T\d{6}Z_v[0-9A-Za-z.+-]{1,40}\.sql\.gz$/;
 const MIGRATION_NAME = /^[0-9]{14}_[A-Za-z0-9_]{1,80}$/;
 const VERSION = /^[0-9A-Za-z.+-]{1,40}$/;
 
-/** The page for a problem: `{ kind, code, variables }`, in `lang`. `retry` makes it ask again by itself. */
-export function renderProblemPage(problem, lang, retry) {
+/** The page for a problem: `{ kind, code, variables }`, in `lang`. `retry` makes it ask again by itself; `local` is `isLocalBuild`. */
+export function renderProblemPage(problem, lang, retry, local = false) {
   const text = PROBLEMS[problem.kind] ?? PROBLEMS.migration;
   const copy = text[lang] ?? text.fr;
   const labels = LABELS[lang] ?? LABELS.fr;
@@ -574,7 +618,9 @@ ${refresh}
 <h1>${inline(copy.title)}</h1>
 <p class="lead">${inline(copy.description)}</p>
 <h2>${escapeHtml(labels.operator)}</h2>
-<ol>${copy.steps.map((step) => `<li>${inline(step)}</li>`).join('')}</ol>
+<ol>${problemSteps(problem.kind, lang, local)
+    .map((step) => `<li>${inline(step)}</li>`)
+    .join('')}</ol>
 ${variablesBlock}
 ${facts}
 ${codeBlock}

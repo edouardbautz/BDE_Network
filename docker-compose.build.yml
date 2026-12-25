@@ -9,3 +9,7 @@ services:
   app:
     build: .
     image: bde-network:local
+    environment:
+      # Which command started this container: the messages that say how to start it again (the end of the installation, the
+      # notice of a new version, the page of a start-up problem) then give the one that builds, not the published image.
+      BDE_IMAGE_SOURCE: local

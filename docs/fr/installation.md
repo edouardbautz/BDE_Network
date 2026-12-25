@@ -134,17 +134,22 @@ détail du formulaire.
 
 ## 5. Finir
 
-La page « Plateforme installée » s'affiche. Il reste deux choses.
+La page « Plateforme installée » s'affiche. Elle donne ce qu'il reste à faire, avec la commande exacte à copier.
 
-1. **Passer en arrière-plan.** Si vous avez lancé `docker compose up` sans `-d`, appuyez sur `Ctrl+C` dans le
-   terminal, puis lancez :
+1. **Laisser la plateforme tourner.** Appuyez sur `Ctrl+C` dans le terminal, puis lancez **la même commande qu'au
+   départ, avec `-d`** :
 
    ```text
    docker compose up -d
    ```
 
    La plateforme tourne alors sans terminal ouvert, et redémarre avec l'ordinateur. C'est la commande à utiliser
-   désormais.
+   désormais. (Déjà lancée avec `-d` ? Il n'y a rien à faire.)
+
+   > **Vous avez construit l'image vous-même** (avec `docker-compose.build.yml`, pour essayer le code du projet) ? La
+   > commande ci-dessus démarrerait l'image publiée, plus ancienne, qui refuserait votre base. La vôtre est
+   > `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build` : voir
+   > [Construire l'image vous-même](deployment.md#construire-limage-vous-même).
 
 2. **Vous connecter avec 42.** Les propriétaires de la liste ont tous les droits dès leur première connexion. Les
    autres personnes demandent l'accès, et un propriétaire les approuve.

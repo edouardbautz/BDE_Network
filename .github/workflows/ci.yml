@@ -430,6 +430,8 @@ jobs:
           [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3100/fr)" = 307 ]
           [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3100/api/auth/session)" = 503 ]
           [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3100/api/health)" = 200 ]
+          # the container knows it was built from the folder: its messages give the command that builds, not the published image
+          [ "$(docker compose exec -T app printenv BDE_IMAGE_SOURCE)" = local ]
           docker compose exec -T app ls /secrets | sort | tr '\n' ' ' | grep -q 'auth_secret postgres_password settings_key'
           # What the application container is allowed to be (docker-compose.yml): no new privilege, no capability, an image that cannot be
           # written to, and the places it must write (its volumes, the two scratch folders) that can.

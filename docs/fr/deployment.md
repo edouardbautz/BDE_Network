@@ -212,7 +212,8 @@ lien. Détails : [Événements](events.md#comment-fonctionne-le-rappel-de-la-vei
 
 ## Mettre à jour
 
-Deux commandes, une fois la sauvegarde faite : `git pull`, puis `docker compose up -d`. Docker télécharge l'image de
+Deux commandes, une fois la sauvegarde faite : `git pull`, puis `docker compose up -d` (ou, pour une image que vous
+construisez, [la commande qui la construit](#construire-limage-vous-même)). Docker télécharge l'image de
 la nouvelle version, et la plateforme fait sa propre copie de la base avant de la modifier. Le pas à pas complet, avec
 la vérification et le retour arrière, est dans [Mettre à jour](upgrading.md).
 
@@ -248,6 +249,12 @@ COMPOSE_PATH_SEPARATOR=:
 ```
 
 Ensuite `docker compose up -d --build` suffit.
+
+**Lancez toujours cette plateforme avec cette commande.** Sans ces deux lignes, `docker compose up -d` démarre
+l'image publiée à la place de la vôtre. Elle est souvent plus ancienne que votre code : elle refuse alors la base (« La base de
+données est plus récente que cette version »). Rien n'est perdu : relancez la commande qui construit. La plateforme sait
+comment elle a été lancée : ses pages (la fin de l'installation, l'annonce d'une nouvelle version, la page d'un problème de
+démarrage) donnent la bonne commande.
 
 ## Sauvegardes et restauration
 

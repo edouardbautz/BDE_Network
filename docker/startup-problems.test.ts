@@ -2,9 +2,17 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
+  REBUILD_COMMAND as appBuild,
+  START_COMMAND as appStart,
+  startCommand,
+} from '../src/config/rebuild';
+import {
+  BUILD_COMMAND,
   PAGE_STYLE,
+  START_COMMAND,
   buildDatabaseUrl,
   classifyMigrationFailure,
+  isLocalBuild,
   parseReport,
   pickLanguage,
   problemTitle,
@@ -271,6 +279,52 @@ describe('renderProblemPage', () => {
     const html = renderProblemPage({ kind: 'whatever', code: '', variables: [] }, 'fr', false);
     expect(html).toContain(problemTitle('migration', 'fr'));
   });
+});
+
+describe('the command that starts the platform again', () => {
+  const every = [
+    'env',
+    'config',
+    'database-auth',
+    'database-unreachable',
+    'database-url',
+    'stack-old-compose',
+    'stack-old-image',
+    'database-newer',
+    'migration-stuck',
+    'migration-restored',
+    'migration-restore-failed',
+    'backup-failed',
+    'existing-data',
+    'migration',
+  ];
+
+  it('is the same in the supervisor and in the application', () => {
+    expect(START_COMMAND).toBe(appStart);
+    expect(BUILD_COMMAND).toBe(appBuild);
+    expect(startCommand({ BDE_STACK: '4' })).toBe(appStart);
+    expect(startCommand({ BDE_STACK: '4', BDE_IMAGE_SOURCE: 'local' })).toBe(appBuild);
+    expect(startCommand({})).toBeNull();
+    expect(isLocalBuild({ BDE_IMAGE_SOURCE: 'local' })).toBe(true);
+    expect(isLocalBuild({})).toBe(false);
+  });
+
+  it('is told to the container by docker-compose.build.yml, and by no other file', () => {
+    const read = (file: string) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+    expect(read('docker-compose.build.yml')).toMatch(/^      BDE_IMAGE_SOURCE: local$/m);
+    expect(read('docker-compose.yml')).not.toContain('BDE_IMAGE_SOURCE');
+  });
+
+  it.each(every)(
+    '%s: an image built from the folder is never told to start the published one',
+    (kind) => {
+      for (const lang of ['fr', 'en']) {
+        const html = renderProblemPage({ kind, code: '', variables: [] }, lang, false, true);
+        expect(html).not.toContain('docker compose up');
+        expect(html).not.toContain('docker compose pull');
+      }
+    },
+  );
 });
 
 describe('the page looks like the app', () => {

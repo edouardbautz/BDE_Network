@@ -1,0 +1,44 @@
+[
+  [
+    "command: a platform built from its folder is told to start the published image",
+    "src/config/rebuild.ts",
+    "if (env.BDE_IMAGE_SOURCE === 'local') return REBUILD_COMMAND;",
+    "",
+    ["docker/startup-problems.test.ts", "src/lib/updates/status.test.ts"]
+  ],
+  [
+    "command: the build file does not say it built the image",
+    "docker-compose.build.yml",
+    "BDE_IMAGE_SOURCE: local",
+    "BDE_OTHER: local",
+    ["docker/startup-problems.test.ts"]
+  ],
+  [
+    "command: the last page writes the command itself",
+    "src/components/setup/done.tsx",
+    "                {command}\n",
+    "                docker compose up -d\n",
+    ["src/components/setup/setup-ui.test.tsx"]
+  ],
+  [
+    "command: the banner writes the command itself",
+    "src/components/updates/update-banner.tsx",
+    "value={available.command}",
+    "value=\"docker compose up -d\"",
+    ["src/components/updates/update-banner.test.tsx"]
+  ],
+  [
+    "command: the explanation page forgets how the platform was started",
+    "docker/startup-problems.mjs",
+    "if (!local) return copy.steps;",
+    "return copy.steps;",
+    ["docker/startup-problems.test.ts"]
+  ],
+  [
+    "command: the terminal says nothing of the cause",
+    "docker/start.mjs",
+    "...problemSteps('database-newer', 'fr', local)",
+    "...[]",
+    ["docker/start.test.ts"]
+  ]
+]

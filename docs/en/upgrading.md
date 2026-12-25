@@ -61,6 +61,9 @@ instead of the one below.
 docker compose up -d
 ```
 
+(You build the image yourself? Use [your command](deployment.md#build-the-image-yourself) instead: this one would start the
+published image.)
+
 Docker downloads the image of the new version (a minute or two), then replaces the container. At start, the platform
 makes a copy of the database if there are migrations to apply (see
 [Automatic copy before an update](deployment.md#automatic-copy-before-an-update)), applies them, and answers.
