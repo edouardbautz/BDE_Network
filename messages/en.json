@@ -134,7 +134,7 @@
     "oauthRejected": {
       "title": "Signing in with 42 is temporarily impossible",
       "description": "42 refuses the identifier or the secret of this BDE's application (expired or regenerated key?). Trying again will not help: let a BDE owner know.",
-      "operator": "For an owner: check the key at https://profile.intra.42.fr/oauth/applications, then update it in Settings, Address and sign-in with 42 line (you must still be signed in). If nobody can sign in any more, the person who runs the server can add FORTYTWO_CLIENT_SECRET=<the new key> and BDE_REIMPORT=settings to the .env file, run docker compose up -d, then remove those two lines again."
+      "operator": "For an owner: check the key at https://profile.intra.42.fr/oauth/applications, then update it in Settings, Address and sign-in with 42 line (you must still be signed in). If nobody can sign in any more, the person who runs the server can add FORTYTWO_CLIENT_SECRET=<the new key> and BDE_REIMPORT=settings to the .env file, run {command}, then remove those two lines again."
     },
     "firstTime": "First visit? Sign in: your request goes to one of the people who run the BDE, who approves it."
   },
@@ -1651,11 +1651,26 @@
     },
     "done": {
       "title": "Platform installed",
-      "description": "All set. Sign in with your 42 account: the owners in the list have every right from their first sign-in.",
+      "description": "Everything is saved. Three things are left to do, in this order.",
+      "background": {
+        "title": "Keep the platform running",
+        "text": "For now, it stops if you close the terminal. In the terminal, press Ctrl+C, then run this command, in the same folder:",
+        "textUnknown": "For now, it stops if you close the terminal. In the terminal, press Ctrl+C, then run exactly the command you started with again, adding \"-d\".",
+        "command": "the command",
+        "same": "Always use this command: another one could start a different version. After a minute, the platform answers again. Already started with \"-d\"? Go to the next step."
+      },
+      "connect": {
+        "title": "Sign in",
+        "text": "With your 42 account. The owners you chose have every right at once. The home page then shows you the first things to set up, and the other members ask for access: you approve them in Members."
+      },
+      "backup": {
+        "title": "Keep a backup elsewhere",
+        "text": "The platform backs itself up every night. In Settings, Backups line, download one from time to time and keep it on another computer, with its passphrase."
+      },
       "signIn": "Sign in with 42",
-      "tipsTitle": "To do now",
-      "tipBackground": "If you ran \"docker compose up\" without \"-d\", press Ctrl+C in the terminal, then run \"docker compose up -d\": the platform will then run in the background.",
-      "tipBackup": "Make a first backup with ./scripts/backup.sh and keep it somewhere other than this server: it holds the keys without which the saved passwords would have to be typed again."
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "Could not copy"
     },
     "test": {
       "message": "Test message from {name}. If you read it, this channel works.",
@@ -1756,10 +1771,10 @@
         "notMounted": "This folder is inside the container, not on the server: the backups would be lost the next time the container is made again.",
         "fixTitle": "What to do, on the server",
         "fix": {
-          "missing": "Create the folder {host}, then restart the platform with docker compose up -d.",
-          "notDirectory": "Replace {host} with an empty folder, then restart with docker compose up -d.",
-          "rights": "Restart with docker compose up -d: the preparation step gives the folder to the platform. If docker compose logs secrets says the folder cannot be handed to it (a network disk, a folder of another user, Docker without administrator rights), open it as its owner with chmod 1777 {host}, then restart. If that is not enough, choose a folder on a local disk with BDE_BACKUP_DIR in .env.",
-          "notMounted": "Check that docker-compose.yml is the one of this version (git pull), which mounts {host} on /auto-backups, then restart with docker compose up -d."
+          "missing": "Create the folder {host}, then restart the platform with {command}.",
+          "notDirectory": "Replace {host} with an empty folder, then restart with {command}.",
+          "rights": "Restart with {command}: the preparation step gives the folder to the platform. If docker compose logs secrets says the folder cannot be handed to it (a network disk, a folder of another user, Docker without administrator rights), open it as its owner with chmod 1777 {host}, then restart. If that is not enough, choose a folder on a local disk with BDE_BACKUP_DIR in .env.",
+          "notMounted": "Check that docker-compose.yml is the one of this version (git pull), which mounts {host} on /auto-backups, then restart with {command}."
         }
       },
       "stale": {

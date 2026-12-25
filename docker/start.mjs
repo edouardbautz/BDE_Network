@@ -29,8 +29,10 @@ import {
   RETRY_SECONDS,
   buildDatabaseUrl,
   classifyMigrationFailure,
+  isLocalBuild,
   parseReport,
   pickLanguage,
+  problemSteps,
   problemTitle,
   redact,
   renderProblemPage,
@@ -108,6 +110,7 @@ export async function supervise({
   /** What makes an update safe: `{ stack(), tools, skipBackup, version }`. Absent: migrations run as they are. */
   safety = null,
 }) {
+  const local = isLocalBuild(env);
   let stopping = false;
   let child = null;
   let page = null; // the server of the explanation page, while there is a problem
@@ -151,7 +154,7 @@ export async function supervise({
       'X-Robots-Tag': 'noindex',
     });
     response.end(
-      request.method === 'HEAD' ? undefined : renderProblemPage(problem, lang, retrying),
+      request.method === 'HEAD' ? undefined : renderProblemPage(problem, lang, retrying, local),
     );
   };
 
@@ -227,11 +230,16 @@ export async function supervise({
 
         before = await safety.tools.inspect();
         if (before.state === 'newer') {
-          return await stay({
-            kind: 'database-newer',
-            migrations: before.unknown,
-            version: safety.version,
-          });
+          // What to do is said here too: it is most often one command, and the person is looking at this terminal.
+          return await stay(
+            { kind: 'database-newer', migrations: before.unknown, version: safety.version },
+            [
+              "    Aucune donnée n'est touchée. Que faire :",
+              ...problemSteps('database-newer', 'fr', local).map(
+                (step, index) => `    ${index + 1}. ${step.replaceAll('`', '')}`,
+              ),
+            ].join('\n'),
+          );
         }
         if (before.state === 'stuck') {
           return await stay({

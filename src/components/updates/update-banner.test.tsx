@@ -12,6 +12,7 @@ const AVAILABLE = {
   latest: '1.2.0',
   url: 'https://github.com/edouardbautz/BDE_Network/releases/tag/v1.2.0',
   summary: 'Install from your browser.',
+  command: 'docker compose up -d',
 };
 
 const fetchMock = vi.fn();
@@ -54,6 +55,15 @@ describe('UpdateBanner', () => {
       'https://github.com/edouardbautz/BDE_Network/blob/main/docs/en/upgrading.md',
     );
     expect(fetchMock).toHaveBeenCalledWith('/api/updates', expect.anything());
+  });
+
+  it('gives the command that starts this platform, not always the same one', async () => {
+    answer({ ...AVAILABLE, command: 'docker compose -f a.yml -f b.yml up -d --build' });
+    renderBanner();
+    expect(
+      await screen.findByDisplayValue('docker compose -f a.yml -f b.yml up -d --build'),
+    ).toBeInTheDocument();
+    expect(screen.queryByDisplayValue('docker compose up -d')).toBeNull();
   });
 
   it('shows nothing when the platform is up to date, does not know, or cannot answer', async () => {

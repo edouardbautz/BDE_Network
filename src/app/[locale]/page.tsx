@@ -3,6 +3,7 @@ import { signIn } from '@/lib/auth';
 import { homeFor } from '@/lib/auth/home';
 import { getEffectiveSession } from '@/lib/auth/session';
 import { getConfig } from '@/config';
+import { START_COMMAND, startCommand } from '@/config/rebuild';
 import { isDatabaseReachable } from '@/lib/health';
 import { checkFortyTwoCredentials } from '@/lib/auth/oauth-check';
 import { TriangleAlert } from 'lucide-react';
@@ -69,7 +70,9 @@ export default async function LoginPage({ params }: { params: Promise<{ locale: 
                 {t('oauthRejected.title')}
               </p>
               <p>{t('oauthRejected.description')}</p>
-              <p className="text-muted-foreground text-small">{t('oauthRejected.operator')}</p>
+              <p className="text-muted-foreground text-small">
+                {t('oauthRejected.operator', { command: startCommand() ?? START_COMMAND })}
+              </p>
             </div>
           )}
           <form

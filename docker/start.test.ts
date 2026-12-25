@@ -587,6 +587,14 @@ describe('supervise', () => {
         expect(page.html).toContain('La base de données est plus récente que cette version');
         expect(page.html).toContain(future);
         expect(page.touched).toBe(false);
+        // the likely cause and the way back, on the page and in the terminal the person is looking at
+        const build =
+          'docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build';
+        for (const shown of [page.html, page.en, lines.join('\n')]) expect(shown).toContain(build);
+        expect(page.html).toContain('Cause probable');
+        expect(page.en).toContain('Likely cause');
+        expect(lines.join('\n')).toContain('Cause probable');
+        expect(lines.join('\n')).toContain("Aucune donnée n'est touchée");
         await page.stop();
       });
 

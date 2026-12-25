@@ -1,4 +1,5 @@
 import { getConfig } from '@/config';
+import { START_COMMAND, startCommand } from '@/config/rebuild';
 import { latestRelease } from './latest-release';
 import { isNewerVersion, runningVersion } from './version';
 
@@ -8,7 +9,15 @@ export type UpdateStatus =
   /** This platform does not know its own version (development), or GitHub could not be asked. */
   | { state: 'unknown' }
   | { state: 'current' }
-  | { state: 'available'; current: string; latest: string; url: string; summary: string };
+  | {
+      state: 'available';
+      current: string;
+      latest: string;
+      url: string;
+      summary: string;
+      /** What starts this platform again once the files are updated: an image built from the folder is built again. */
+      command: string;
+    };
 
 /** Whether a newer version than the one that runs is published. */
 export async function updateStatus(): Promise<UpdateStatus> {
@@ -24,5 +33,6 @@ export async function updateStatus(): Promise<UpdateStatus> {
     latest: release.version,
     url: release.url,
     summary: release.summary,
+    command: startCommand() ?? START_COMMAND,
   };
 }

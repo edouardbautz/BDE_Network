@@ -41,6 +41,7 @@ All notable changes to this project are written here, in English. Format based o
 
 - **Bold and italic together** (`***text***`, or a bold word inside an italic sentence) are drawn as both, in the description of an event: a star was left over. A number typed after an empty line no longer starts the list at 1 again, and an address that holds brackets is no longer cut.
 - **A passing message no longer covers the Save button** of the bar of unsaved changes: it slid in front of it when it came, and stayed on it at the end of the page.
+- **The end of the installation gives the right command.** It always said `docker compose up -d`. On a platform built from the folder (with `docker-compose.build.yml`), that started the published image instead, which is older and refused the database. The page now gives the command of this platform, to copy, and says what comes next in three steps. The notice of a new version, the pages of a start-up problem and the messages about backups give the right command too. "The database is newer than this version" names this cause and the way back, on its page and in the terminal. A platform built from the folder has nothing to do, except use the same command every time
 
 ## [1.6.2] - 2026-12-24
 

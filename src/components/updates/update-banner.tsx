@@ -88,7 +88,7 @@ export function UpdateBanner({ enabled }: { enabled: boolean }) {
         <span>{t('howTo')}</span>
         <div className="flex flex-col gap-2">
           <CopyField id="update-command-pull" value="git pull" label={t('commandPull')} />
-          <CopyField id="update-command-up" value="docker compose up -d" label={t('commandUp')} />
+          <CopyField id="update-command-up" value={available.command} label={t('commandUp')} />
         </div>
         <span className="text-muted-foreground text-small">{t('backup')}</span>
         <div>

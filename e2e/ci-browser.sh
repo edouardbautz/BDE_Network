@@ -30,6 +30,7 @@ docker run -d --name installer --network host -e PORT=3003 \
   -e DATABASE_URL='postgresql://bde:ci-password@127.0.0.1:5432/bde_install?schema=public' \
   -e FORTYTWO_API_URL=http://127.0.0.1:4242 \
   -e RELEASES_API_URL=http://127.0.0.1:4242 \
+  -e BDE_IMAGE_SOURCE=local \
   bde-network
 code=""
 for attempt in $(seq 1 45); do
@@ -38,7 +39,8 @@ for attempt in $(seq 1 45); do
   sleep 2
 done
 [ -n "$code" ] || { docker logs installer; exit 1; }
-SHOTS="$temp/shots/install" node e2e/install.mjs http://127.0.0.1:3003 "$code"
+EXPECT_COMMAND='docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build' \
+  SHOTS="$temp/shots/install" node e2e/install.mjs http://127.0.0.1:3003 "$code"
 
 # The platform the installer has just made: its owner ("alice") and a plain member get an account, and the scripts forge their
 # sessions with the platform's own secret (nobody can sign in through 42 here); two events and two series for the scripts to work on.

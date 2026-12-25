@@ -207,7 +207,8 @@ notifications contain a link. Details: [Events](events.md#how-the-day-before-rem
 
 ## Upgrading
 
-Two commands, once you have made a backup: `git pull`, then `docker compose up -d`. Docker downloads the image of the
+Two commands, once you have made a backup: `git pull`, then `docker compose up -d` (or, for an image you build
+yourself, [the command that builds it](#build-the-image-yourself)). Docker downloads the image of the
 new version, and the platform makes its own copy of the database before changing it. The complete step by step, with
 the check and the way back, is in [Upgrading](upgrading.md).
 
@@ -243,6 +244,11 @@ COMPOSE_PATH_SEPARATOR=:
 ```
 
 Then `docker compose up -d --build` is enough.
+
+**Always start this platform with that command.** Without these two lines, `docker compose up -d` starts the
+published image instead of yours. It is often older than your code: it then refuses the database ("The database is newer
+than this version"). Nothing is lost: run the command that builds again. The platform knows how it was started: its pages (the
+end of the installation, the notice of a new version, the page of a start-up problem) give the right command.
 
 ## Backups and restore
 

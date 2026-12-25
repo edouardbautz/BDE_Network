@@ -27,6 +27,7 @@ export function SetupWizard({
   locale,
   brand,
   switcher,
+  startCommand,
 }: {
   initial: DraftView;
   locale: string;
@@ -34,6 +35,8 @@ export function SetupWizard({
   brand: ReactNode;
   /** The language switch: it points at the installer, which is gone once the platform is installed. */
   switcher: ReactNode;
+  /** What starts this platform again (`startCommand`), for the last screen; null when it is not known. */
+  startCommand: string | null;
 }) {
   const t = useTranslations('setup.progress');
   const router = useRouter();
@@ -104,7 +107,7 @@ export function SetupWizard({
 
       <div ref={frame} tabIndex={-1} className="">
         {done ? (
-          <Done locale={locale} />
+          <Done locale={locale} command={startCommand} />
         ) : current === 0 ? (
           <StepIdentity api={api} {...common} onBack={undefined} view={view} onSaved={save} />
         ) : current === 1 ? (

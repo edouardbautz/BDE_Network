@@ -55,7 +55,8 @@ You need [Docker](https://www.docker.com/products/docker-desktop/) and Git, on W
 
 3. **Open** `http://localhost:3000` and enter the **setup code** shown in the terminal. Follow the steps in the
    browser.
-4. **Once installed**, press `Ctrl+C`, then run `docker compose up -d`. This is the command to use from now on.
+4. **Once installed**, press `Ctrl+C`, then run the same command with `-d`: `docker compose up -d`. This is the command to use
+   from now on.
 
 You will need a 42 application (the installer explains how) and, for a real server, a domain name and HTTPS: see the
 [deployment guide](docs/en/deployment.md). **Back up the `secrets` volume** with `./scripts/backup.sh`.
