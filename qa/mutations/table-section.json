@@ -1,0 +1,19 @@
+[
+  [
+    "section title: it lights up under the pointer again",
+    "src/components/galets/table-section.tsx",
+    "className=\"max-sm:block\"",
+    "className=\"hover:[&>th]:bg-surface-2 max-sm:block\"",
+    [
+      "src/components/galets/table-section.test.tsx",
+      "src/components/setup/step-notifications.test.tsx"
+    ]
+  ],
+  [
+    "section title: it names no group of rows",
+    "src/components/galets/table-section.tsx",
+    "scope=\"rowgroup\"",
+    "scope=\"col\"",
+    ["src/components/galets/table-section.test.tsx"]
+  ]
+]

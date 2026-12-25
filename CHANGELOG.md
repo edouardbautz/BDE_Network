@@ -41,6 +41,7 @@ All notable changes to this project are written here, in English. Format based o
 
 - **Bold and italic together** (`***text***`, or a bold word inside an italic sentence) are drawn as both, in the description of an event: a star was left over. A number typed after an empty line no longer starts the list at 1 again, and an address that holds brackets is no longer cut.
 - **A passing message no longer covers the Save button** of the bar of unsaved changes: it slid in front of it when it came, and stayed on it at the end of the page.
+- **Section titles are no longer taken for rows** in the table of the notifications of the installer ("Members", "Backups", "Events"): they lit up under the pointer like a notification. They are now in capitals, set apart by a line, and do not react. The Notifications page has the same titles
 
 ## [1.6.2] - 2026-12-24
 

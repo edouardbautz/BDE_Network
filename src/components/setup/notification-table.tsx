@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { TableSection } from '@/components/galets/table-section';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -105,14 +106,9 @@ export function NotificationTable({
         </TableHeader>
         {groups.map((group) => (
           <TableBody key={group}>
-            <TableRow>
-              <TableCell
-                colSpan={1 + NOTIFICATION_CHANNELS.length}
-                className="text-caption text-muted-foreground pt-4 pb-1 sm:h-9"
-              >
-                {t(`types.groups.${group}`)}
-              </TableCell>
-            </TableRow>
+            <TableSection colSpan={1 + NOTIFICATION_CHANNELS.length}>
+              {t(`types.groups.${group}`)}
+            </TableSection>
             {MATRIX_GROUPS[group].map((event) => (
               <TableRow key={event}>
                 <TableCell className="whitespace-normal max-sm:flex-col max-sm:items-start max-sm:gap-0.5">

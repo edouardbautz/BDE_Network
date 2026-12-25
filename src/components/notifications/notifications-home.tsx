@@ -24,6 +24,7 @@ import { recommendedMatrix, recommendedStyle } from '@/lib/notifications/templat
 import type { NotificationStyle } from '@/lib/notifications/templates/style';
 import type { TemplateChannel, TemplateType } from '@/lib/notifications/templates/types';
 import { effectiveMatrix, isOffered, setCell } from '@/lib/setup/notification-matrix';
+import { listSectionTitle } from '@/components/galets/styles';
 import { cn } from '@/lib/utils';
 import { ChannelSwitch } from './channel-switch';
 import { ChannelTiles, type OwnerChannels } from './channel-tiles';
@@ -360,7 +361,7 @@ export function NotificationsHome({
               if (types.length === 0) return null;
               return (
                 <div key={id}>
-                  <h3 id={`group-${id}`} className="text-muted-foreground text-body-strong mb-1">
+                  <h3 id={`group-${id}`} className={cn(listSectionTitle, 'mb-1')}>
                     {t(`page.groups.${id}`)}
                   </h3>
                   <ul aria-labelledby={`group-${id}`} className="divide-line divide-y">
