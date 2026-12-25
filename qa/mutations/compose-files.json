@@ -1,0 +1,58 @@
+[
+  [
+    "restore: the files of the container are not used",
+    "scripts/compose-files.sh",
+    "export COMPOSE_FILE=\"$2\"",
+    ":",
+    ["scripts/compose-files.test.ts"]
+  ],
+  [
+    "restore: it guesses when it does not know",
+    "scripts/compose-files.sh",
+    "COMPOSE_KNOWN=0\n",
+    "COMPOSE_KNOWN=1\n",
+    ["scripts/compose-files.test.ts"]
+  ],
+  [
+    "restore: a container of another folder counts",
+    "scripts/compose-files.sh",
+    "[ \"$(cd \"$1\" 2>/dev/null && pwd -P)\" = \"$(pwd -P)\" ] || return 1",
+    ":",
+    ["scripts/compose-files.test.ts"]
+  ],
+  [
+    "restore: a file that is gone counts",
+    "scripts/compose-files.sh",
+    "[ -f \"$compose_file\" ] || return 1",
+    ":",
+    ["scripts/compose-files.test.ts"]
+  ],
+  [
+    "restore: a one-off container counts",
+    "scripts/compose-files.sh",
+    "= \"True\" ] && continue",
+    "= \"Never\" ] && continue",
+    ["scripts/compose-files.test.ts"]
+  ],
+  [
+    "restore: COMPOSE_FILE of .env is not seen",
+    "scripts/compose-files.sh",
+    "\" .env 2>/dev/null; then",
+    "\" /dev/null; then",
+    ["scripts/compose-files.test.ts"]
+  ],
+  [
+    "restore: the application stopped looks like a success",
+    "scripts/restore.sh",
+    "  exit 3",
+    "  exit 0",
+    ["scripts/compose-files.test.ts"]
+  ],
+  [
+    "restore: a failure starts files nobody knows",
+    "scripts/restore.sh",
+    "elif ! docker compose start app",
+    "elif ! docker compose up -d app",
+    ["scripts/compose-files.test.ts"]
+  ]
+]

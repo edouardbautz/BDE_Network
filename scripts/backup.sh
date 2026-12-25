@@ -65,8 +65,16 @@ if ! command -v docker >/dev/null 2>&1 || ! docker compose version >/dev/null 2>
   exit 1
 fi
 
+# Les conteneurs éphémères plus bas doivent être ceux de cette plateforme : son image, pas l'image publiée d'une autre version.
+. ./scripts/compose-files.sh
+
 if ! docker compose ps --status running --services 2>/dev/null | grep -qx postgres; then
-  echo "La base de données ne tourne pas : lancez d'abord « docker compose up -d »." >&2
+  if [ "$COMPOSE_KNOWN" -eq 1 ]; then
+    echo "La base de données ne tourne pas : lancez d'abord « $COMPOSE_START »." >&2
+  else
+    echo "La base de données ne tourne pas : lancez d'abord la plateforme, avec la commande qui a servi à l'installer :" >&2
+    compose_choices >&2
+  fi
   exit 1
 fi
 

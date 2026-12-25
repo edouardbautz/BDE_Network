@@ -139,7 +139,8 @@ ou une en particulier (la liste est affichée si le nom est faux) :
 ```
 
 Le script explique ce qu'il va faire et demande de taper `RESTAURER`. Il fait d'abord une copie de sécurité de l'état
-actuel, remplace la base, remet le logo, et redémarre la plateforme. Une sauvegarde gardée sur le serveur ne contient aucune clé : sur le serveur
+actuel, remplace la base, remet le logo, et relance la plateforme avec l'image qu'elle utilisait
+(s'il ne peut pas savoir laquelle, il la laisse arrêtée et donne la commande : voir [Restaurer](deployment.md#restaurer)). Une sauvegarde gardée sur le serveur ne contient aucune clé : sur le serveur
 d'où elle vient, les clés du volume `secrets` sont conservées et rien d'autre n'est nécessaire.
 
 **Sur un serveur neuf** (l'ancien est perdu) : installez Docker, récupérez le projet (`git clone`), lancez `docker

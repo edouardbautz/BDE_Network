@@ -137,7 +137,8 @@ or a particular one (the list is shown if the name is wrong):
 ```
 
 The script explains what it is going to do and asks you to type `RESTAURER`. It makes a safety copy of the current
-state first, replaces the database, puts the logo back, and starts the platform. A backup kept on the server holds no key: on the
+state first, replaces the database, puts the logo back, and starts the platform again with the image it was running
+(when it cannot know which one, it leaves it stopped and gives the command: see [Restoring](deployment.md#restoring)). A backup kept on the server holds no key: on the
 server it comes from, the keys of the `secrets` volume are kept and nothing else is needed.
 
 **On a new server** (the old one is lost): install Docker, get the project (`git clone`), run `docker compose up -d`

@@ -133,6 +133,7 @@ prisma/
   schema.prisma, seed.ts (+ seed-events.ts), migrations/ (20261005180000_custom_roles converts the old roles)
 scripts/
   backup.sh, restore.sh     POSIX sh, need only Docker on the server (no Node): one tar.gz with the database dump
+  compose-files.sh          read by both: the compose files this platform was started with (see "The scripts start the same platform again")
   audit-prod.mjs            CI gate on production dependency advisories (+ audit-allowlist.json)
   release.mjs               what a release is made of (tag = package.json = compose default = CHANGELOG)
 docker-compose.yml          the published image of one version; docker-compose.build.yml builds it from the folder instead
@@ -1273,7 +1274,7 @@ server with nothing, that **has been read again** before it is trusted, and that
   - **`docker-compose.build.yml`** is the way to build from the folder (`build: .`, image `bde-network:local`, which
     can never be taken for the published tag). The CI steps that need a freshly built image set `COMPOSE_FILE` to both
     files; so do `scripts/docs-screenshots.mjs` and a contributor's `.env` (`COMPOSE_FILE` +
-    `COMPOSE_PATH_SEPARATOR=:`, which `backup.sh` / `restore.sh` follow because they call `docker compose`). A platform
+    `COMPOSE_PATH_SEPARATOR=:`, which `backup.sh` / `restore.sh` follow first). A platform
     driven by files needs it too: **the published image holds the template `bde.config.yml`**, not an owner's file, and
     the `release.yml` build checks it (`votre-login-42` in the image). The messages that tell a files-driven operator
     to rebuild name that command (`src/config/rebuild.ts`, the pages of `docker/startup-problems.mjs`).
@@ -1319,6 +1320,12 @@ vX.Y.Z`. **The GitHub release is created by the maintainer, not by the workflow*
   a rootless Docker-in-Docker (`docker:dind-rootless`, project mounted from a client container so the daemon cannot
   see it). The commands that read what the container sees are under "Problèmes fréquents" in
   `docs/en/installation.md`.
+- **The scripts start the same platform again** (`scripts/compose-files.sh`, `compose-files.test.ts`, `qa/mutations/compose-files.json`). `restore.sh` ended with a plain `docker compose up -d app`, so on a platform
+  built from its folder it started the published image, which refused the database that had just been restored. Both scripts now read the compose files first: `COMPOSE_FILE` (environment or `.env`: the operator said it),
+  else **the labels Docker writes on the container of the application** (`com.docker.compose.project.config_files` and `working_dir`, there on a stopped container too), exported as `COMPOSE_FILE` so that every
+  `docker compose` of the script, the one-off containers and the safety copy included, uses the image of this platform. It is what started it and not what the folder suggests: files of the operator are kept. The container of
+  PostgreSQL is never asked: `restore.sh` may have made it itself. No container, a container of another folder, a file that is gone: **not known**, so the data is restored, the application stays stopped, both commands are
+  given and the exit code is 3; a restore that fails then starts the container it stopped (`docker compose start`), as it is. A new script that starts the application reads this file.
 - **The notice of a new version** (`src/lib/updates/`, `src/app/api/updates/route.ts`,
   `src/components/updates/update-banner.tsx`, setting `updates.check`; tests next to them and the scenario "turn the
   notice of new versions off and on" of `e2e/actions.mjs`). The one thing the platform asks the outside world about

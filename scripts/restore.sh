@@ -27,8 +27,13 @@
 #   --no-start laisse l'application ARRÊTÉE à la fin. Pour revenir à une version précédente : le dossier est encore à la
 #              version que vous quittez, et son application, relancée aussitôt, appliquerait de nouveau ses migrations à la
 #              base que vous venez de remettre, que la version précédente refuserait alors (« la base de données est plus
-#              récente »). Restaurez avec --no-start, revenez au code précédent (git checkout), puis docker compose up -d.
+#              récente »). Restaurez avec --no-start, revenez au code précédent (git checkout), puis la commande qui lance votre
+#              plateforme (elle est rappelée à la fin).
 #              --pre-update l'implique : une copie d'avant mise à jour ne sert qu'à revenir en arrière.
+#
+# L'application est relancée avec les fichiers compose qui l'avaient lancée (COMPOSE_FILE, sinon ceux que Docker a inscrits sur son
+# conteneur : voir compose-files.sh). Quand on ne peut pas le savoir, elle est laissée arrêtée, la commande à taper est affichée et le
+# code de sortie est 3 (les données, elles, sont restaurées).
 #
 # ATTENTION : cela REMPLACE toutes les données actuelles par celles de la sauvegarde. Une
 # sauvegarde de sécurité de l'état actuel est faite juste avant, dans backups/.
@@ -173,6 +178,21 @@ if ! command -v docker >/dev/null 2>&1 || ! docker compose version >/dev/null 2>
   exit 1
 fi
 
+# Les fichiers compose de cette plateforme, avant la première commande qui s'en sert (voir compose-files.sh).
+. ./scripts/compose-files.sh
+
+# L'application, quand la restauration s'arrête en route : la base est comme avant, le conteneur qu'on a arrêté aussi. Sans savoir
+# avec quels fichiers il a été créé, on relance celui-là, tel quel : rien n'est deviné.
+restart_after_failure() {
+  echo "Relance de l'application..." >&2
+  if [ "$COMPOSE_KNOWN" -eq 1 ]; then
+    docker compose up -d app >/dev/null 2>&1 || true
+  elif ! docker compose start app >/dev/null 2>&1; then
+    echo "L'application n'a pas pu être relancée. Tapez la commande qui a lancé cette plateforme :" >&2
+    compose_choices >&2
+  fi
+}
+
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT INT TERM
 
@@ -311,8 +331,11 @@ echo "  • La base de données actuelle sera REMPLACÉE par celle de la sauvega
 echo "  • Tout ce qui a été fait depuis cette sauvegarde sera perdu (sauf dans la copie de sécurité)."
 if [ "$NO_START" -eq 1 ]; then
   echo "  • L'application sera arrêtée, et LAISSÉE ARRÊTÉE (retour à une version précédente : voir la fin)."
+elif [ "$COMPOSE_KNOWN" -eq 1 ]; then
+  echo "  • L'application sera arrêtée pendant l'opération, puis relancée comme elle l'était ($COMPOSE_START)."
 else
-  echo "  • L'application sera arrêtée pendant l'opération, puis relancée."
+  echo "  • L'application sera arrêtée, et LAISSÉE ARRÊTÉE : impossible de savoir comment cette plateforme a été lancée (image publiée ou"
+  echo "    construite depuis ce dossier). La commande à taper sera donnée à la fin."
 fi
 echo "  • Une copie de sécurité de l'état actuel est faite juste avant, dans backups/."
 if [ -n "$SECRETS_FILE" ]; then
@@ -359,8 +382,8 @@ if [ -n "$SECRETS_FILE" ]; then
   if ! gzip -dc "$SECRETS_FILE" | docker compose run --rm --no-deps -T --entrypoint tar app -xf - -C /secrets >"$WORK/secrets.log" 2>&1; then
     cat "$WORK/secrets.log" >&2
     echo "" >&2
-    echo "Les clés n'ont pas pu être restaurées : rien n'a été modifié. Relance de l'application..." >&2
-    docker compose up -d app >/dev/null 2>&1 || true
+    echo "Les clés n'ont pas pu être restaurées : rien n'a été modifié." >&2
+    restart_after_failure
     exit 1
   fi
 elif [ -f "$WORK/secrets.tar" ]; then
@@ -369,8 +392,8 @@ elif [ -f "$WORK/secrets.tar" ]; then
   if ! docker compose run --rm --no-deps -T --entrypoint tar app -xf - -C /secrets <"$WORK/secrets.tar" >"$WORK/secrets.log" 2>&1; then
     cat "$WORK/secrets.log" >&2
     echo "" >&2
-    echo "Les clés n'ont pas pu être restaurées : rien n'a été modifié. Relance de l'application..." >&2
-    docker compose up -d app >/dev/null 2>&1 || true
+    echo "Les clés n'ont pas pu être restaurées : rien n'a été modifié." >&2
+    restart_after_failure
     exit 1
   fi
 else
@@ -385,8 +408,7 @@ echo "4/5 Restauration de la base de données..."
 if ! { printf 'DROP SCHEMA public CASCADE;\nCREATE SCHEMA public;\n'; cat "$WORK/database.sql"; } | docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 --single-transaction -q -o /dev/null'; then
   echo "" >&2
   echo "La restauration de la base a échoué : la base n'a PAS été modifiée." >&2
-  echo "Relance de l'application..." >&2
-  docker compose up -d app >/dev/null 2>&1 || true
+  restart_after_failure
   exit 1
 fi
 
@@ -409,8 +431,20 @@ fi
 if [ "$NO_START" -eq 1 ]; then
   echo "5/5 Application laissée arrêtée."
   echo ""
-  echo "Restauration terminée. Pour revenir à la version précédente : git checkout <la version notée>, puis docker compose up -d."
+  if [ "$COMPOSE_KNOWN" -eq 1 ]; then
+    echo "Restauration terminée. Pour revenir à la version précédente : git checkout <la version notée>, puis $COMPOSE_START"
+  else
+    echo "Restauration terminée. Pour revenir à la version précédente : git checkout <la version notée>, puis la commande qui a lancé cette plateforme :"
+    compose_choices
+  fi
   echo "(Relancée ici, l'application de ce dossier appliquerait de nouveau ses migrations à la base que vous venez de remettre.)"
+elif [ "$COMPOSE_KNOWN" -eq 0 ]; then
+  echo "5/5 Application laissée arrêtée : impossible de savoir comment cette plateforme a été lancée."
+  echo ""
+  echo "Restauration terminée : les données sont en place. Il reste à lancer l'application, avec la commande qui a servi à l'installer :"
+  compose_choices
+  echo "(L'image publiée est souvent plus ancienne que celle construite depuis ce dossier : elle refuserait alors la base. Rien ne"
+  echo "serait perdu : il suffirait de taper l'autre commande.)"
 else
   echo "5/5 Relance de l'application..."
   docker compose up -d app >/dev/null
@@ -427,4 +461,8 @@ if [ -z "$SECRETS_FILE" ] && [ ! -f "$WORK/secrets.tar" ]; then
   echo "le dit dans ses journaux et sur la page Réglages, et il faut les ressaisir ; chacun doit aussi se reconnecter."
   echo "Pour tout restaurer sans rien ressaisir : téléchargez régulièrement une sauvegarde depuis Réglages (elle porte les clés,"
   echo "chiffrées par votre phrase de passe), ou donnez --secrets <archive des clés> (scripts/backup.sh)."
+fi
+# La restauration est faite, mais la plateforme ne tourne pas : un script qui appelle celui-ci doit le voir.
+if [ "$NO_START" -eq 0 ] && [ "$COMPOSE_KNOWN" -eq 0 ]; then
+  exit 3
 fi

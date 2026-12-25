@@ -443,6 +443,23 @@ jobs:
               touch "$folder/.write-check" && rm "$folder/.write-check" || { echo "cannot write to $folder"; exit 1; }
             done
           '
+          # A backup and a restore by somebody who did not write COMPOSE_FILE anywhere: the platform comes back with the image built from the
+          # folder, not the published one. Once its containers are gone, nothing says which it was: the script does not start any.
+          (
+            unset COMPOSE_FILE COMPOSE_PATH_SEPARATOR
+            image() { docker compose ps -a app --format '{{.Image}}'; }
+            [ "$(image)" = bde-network:local ]
+            ./scripts/backup.sh
+            backup="$(ls backups/bde-backup-*.tar.gz)"
+            ./scripts/restore.sh "$backup" --yes
+            [ "$(image)" = bde-network:local ] || { echo "restored on another image: $(image)"; exit 1; }
+            docker compose down
+            status=0
+            ./scripts/restore.sh "$backup" --yes > "$RUNNER_TEMP/restore.log" || status=$?
+            cat "$RUNNER_TEMP/restore.log"
+            [ "$status" = 3 ] && [ -z "$(image)" ]
+            grep -q 'docker-compose.build.yml up --build -d' "$RUNNER_TEMP/restore.log"
+          )
           docker compose down -v
 
       # An installation that predates the settings table (a .env and a filled bde.config.yml): the first start
