@@ -45,7 +45,11 @@ if (shots) mkdirSync(shots, { recursive: true });
 const browser = await puppeteer.launch({
   executablePath,
   headless: true,
-  args: ['--no-sandbox'],
+  // Chrome without a screen says it has no pointer that hovers, on a server: the styles under the pointer would never show.
+  args: [
+    '--no-sandbox',
+    '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4',
+  ],
   // A busy runner can take longer than the 30 s allowed by default to start the browser.
   timeout: 120000,
 });
@@ -212,6 +216,21 @@ try {
   }
   if ((await enabled()) !== 8)
     fail(`${await enabled()} boxes can be ticked with Discord set up, not 8`);
+  // The title of a section is not a row: nothing changes under the pointer, while a notification lights up.
+  const groundUnderPointer = async (selector) => {
+    const cell = await page.waitForSelector(selector);
+    const ground = () => cell.evaluate((node) => getComputedStyle(node).backgroundColor);
+    await page.mouse.move(0, 0);
+    await new Promise((resolve) => setTimeout(resolve, 400)); // the colour of a row fades
+    const before = await ground();
+    await cell.hover();
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    return before !== (await ground());
+  };
+  if (await groundUnderPointer('tbody tr:first-child > *'))
+    fail('the title of a section lights up under the pointer');
+  if (!(await groundUnderPointer('tbody tr:nth-child(2) > *')))
+    fail('a notification does not light up under the pointer');
   await clickButton('Discord : tout cocher');
   if ((await ticked()) !== 8)
     fail(`${await ticked()} boxes ticked by the shortcut of the column, not 8`);

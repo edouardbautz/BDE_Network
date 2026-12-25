@@ -39,3 +39,7 @@ export const cardLink =
 
 /** The surface of a standard card (spec 5.3): no border, a soft shadow, 24 px corners (20 on a phone). */
 export const cardSurface = 'bg-surface elev-1 rounded-xl p-5 sm:rounded-2xl sm:p-5.5';
+
+/** The title of a section inside a list or a table: capitals in the ink colour, so that it is never taken for one of its rows
+ * (docs/design.md, "Tables" and "Lists of choices"). */
+export const listSectionTitle = 'text-body-strong text-ink tracking-wide uppercase';

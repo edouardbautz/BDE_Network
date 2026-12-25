@@ -94,6 +94,20 @@ describe('a table with a row per notification and a column per channel', () => {
     expect(screen.getAllByText("Jamais d'e-mail").length).toBeGreaterThanOrEqual(1);
   });
 
+  it('gives each section a title that is not a row like the others', () => {
+    renderStep(draft());
+    const titles = screen.getAllByRole('rowheader');
+    expect(titles.map((title) => title.textContent)).toEqual([
+      'Membres',
+      'Sauvegardes',
+      'Événements',
+    ]);
+    for (const title of titles) {
+      expect(title.closest('tr')?.className).not.toContain('hover');
+      expect(title.className).not.toContain('hover');
+    }
+  });
+
   it('shows no chat box for the answers to a proposal (personal: by e-mail to the author), and says why', () => {
     renderStep(draft());
     for (const row of ['Proposition validée', 'Proposition refusée']) {
