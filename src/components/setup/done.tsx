@@ -27,9 +27,12 @@ export function Done({ locale, command }: { locale: string; command: string | nu
         <Step number={1} title={t('background.title')}>
           <p>{t(command ? 'background.text' : 'background.textUnknown')}</p>
           {command && (
-            <div className="bg-surface-2 text-foreground flex flex-col items-start gap-3 rounded-lg p-3">
+            <div className="flex flex-col items-start gap-2">
               {/* On several lines rather than cut: it is read, or typed, as much as copied. */}
-              <code id="start-command" className="text-small max-w-full">
+              <code
+                id="start-command"
+                className="bg-surface-2 text-foreground text-small w-full rounded-lg p-3"
+              >
                 {command}
               </code>
               <CopyButton
