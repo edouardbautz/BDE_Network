@@ -49,6 +49,7 @@ All notable changes to this project are written here, in English. Format based o
 - **A way back when the only owner was mistyped.** Nobody could open the settings, and the guide replaced every setting by those of the files to fix one login. `BDE_OWNER=<login>` with `BDE_REIMPORT=settings` in `.env` now adds that owner and changes nothing else.
 - **The advice about the folder of the backups works.** After the folder was deleted, or a file put in its place, `docker compose up -d` left it unusable: Settings and the guide now give the command that makes it again.
 - **The fields of the window that links a channel are visible.** On the page of the notifications, the window that links the e-mail, Discord or Slack showed labels with nothing under them: the fields had exactly the colour of the window. They now look like every other field.
+- **Three texts sent people to the wrong place.** The note about keeping a backup elsewhere looked for the Download button below it (it is above), and the alerts about the 42 application and the secrets pointed to a section "below" that has been on a page of its own since Settings became a short list.
 
 ## [1.6.2] - 2026-12-24
 

@@ -1843,21 +1843,21 @@
       },
       "keysNote": {
         "title": "Keep a backup somewhere other than this server",
-        "body": "Download one from time to time (the \"Download\" button below) and keep it with its passphrase. It is the only one that puts everything back on another server: without it, the key of the 42 application, the e-mail password and the Discord and Slack links have to be typed again, and everybody has to sign in again."
+        "body": "Download one from time to time (the \"Download\" button) and keep it with its passphrase. It is the only one that puts everything back on another server: without it, the key of the 42 application, the e-mail password and the Discord and Slack links have to be typed again, and everybody has to sign in again."
       },
       "where": "On the server, the backups are in the folder “backups/auto”, next to docker-compose.yml (setting BDE_BACKUP_DIR). It is on the same disk as the platform.",
       "notTold": "No message tells the owners when a backup fails: choose a channel for “Backup failed” and “No backup for 2 days” on the Notifications page. Without one, they only see it here."
     },
     "oauthRejected": {
       "title": "42 refuses this BDE's application",
-      "body": "Nobody can sign in any more: the identifier or the secret of the 42 application were refused (expired or regenerated key?). Check the key at https://profile.intra.42.fr/oauth/applications, then save it in the \"42 application\" section below.",
+      "body": "Nobody can sign in any more: the identifier or the secret of the 42 application were refused (expired or regenerated key?). Check the key at https://profile.intra.42.fr/oauth/applications, then save it in Settings, \"Address and sign-in with 42\".",
       "cta": "Open the settings"
     },
     "secrets": {
       "lostTitle": "The saved secrets can no longer be read",
       "lostBody": "At start-up, the key that decrypts them was not found (the \"secrets\" volume was lost or replaced). The person who runs the server must give again the 42 application's key, the mail server's password and the channel links: Troubleshooting guide, \"The secrets volume is lost\".",
       "resealedTitle": "The secrets were taken again from .env",
-      "resealedBody": "At start-up, the key that decrypts them was not found (the \"secrets\" volume was lost or replaced). The values present in .env were saved again. Check them below, remove them from .env, and back up the new volume."
+      "resealedBody": "At start-up, the key that decrypts them was not found (the \"secrets\" volume was lost or replaced). The values present in .env were saved again. Check them in these settings, remove them from .env, and back up the new volume."
     },
     "owners": {
       "title": "Owners",

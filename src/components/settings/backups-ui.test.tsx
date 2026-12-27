@@ -406,3 +406,36 @@ describe('the download of a backup', () => {
     expect(screen.getByLabelText('Phrase de passe')).toHaveValue('');
   });
 });
+
+describe('where the texts send people', () => {
+  it('does not look for the Download button under the note: it is above', async () => {
+    render(
+      <NextIntlClientProvider locale="fr" messages={fr}>
+        {await BackupsSection({
+          overview: overview(),
+          notice: null,
+          locale: 'fr',
+          timeZone: 'Europe/Paris',
+          told: true,
+        })}
+      </NextIntlClientProvider>,
+    );
+    const note = screen.getByText(/bouton « Télécharger »/);
+    const button = screen.getAllByRole('button', { name: /Télécharger/ })[0]!;
+    expect(button.compareDocumentPosition(note)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(note.textContent).not.toContain('ci-dessous');
+  });
+
+  it('names the page of the settings, for alerts drawn on other pages (the home page, the list of the settings)', () => {
+    for (const [messages, below] of [
+      [fr, 'ci-dessous'],
+      [en, 'below'],
+    ] as const) {
+      expect(messages.settings.oauthRejected.body).toContain(
+        messages.settings.list.lines.connection,
+      );
+      expect(messages.settings.oauthRejected.body).not.toContain(below);
+      expect(messages.settings.secrets.resealedBody).not.toContain(below);
+    }
+  });
+});
