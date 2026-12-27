@@ -338,10 +338,9 @@ le nom `pre-update_<date>_v<version>.sql.gz`.
   `./scripts/restore.sh --pre-update pre-update_20261015T101530Z_v1.1.0.sql.gz`). Pour les lister :
   `ls backups/auto/pre-update` (les fichiers appartiennent à la plateforme : avec un Docker rootless, `docker compose run --rm --no-deps --entrypoint ls app -1 /auto-backups/pre-update`).
 - **Si la copie ne peut pas être faite** (un disque plein, par exemple), la mise à jour n'est **pas appliquée** et la
-  page le dit. Libérez de l'espace, puis `docker compose up -d`. Pour appliquer la mise à jour sans copie, en connaissant
-  le risque (faites d'abord `./scripts/backup.sh`), ajoutez `BDE_SKIP_BACKUP=1` dans `.env`.
-
-`docker compose down -v` supprime aussi ce volume.
+  page le dit. Libérez de l'espace, puis `docker compose up -d --force-recreate`. Pour appliquer la mise à jour sans copie, en connaissant
+  le risque (faites d'abord `./scripts/backup.sh`), ajoutez `BDE_SKIP_BACKUP=1` dans `.env`, lancez
+  `docker compose up -d`, puis retirez cette ligne.
 
 ### Restaurer
 
@@ -370,14 +369,18 @@ l'application arrêtée : c'est ce qu'il faut pour revenir à une version préc�
 `COMPOSE_FILE` s'il est défini (dans `.env` ou dans l'environnement) ; sinon, il lit les fichiers que Docker a inscrits sur le conteneur de
 l'application, en marche ou arrêté. Quand il n'y a rien à lire (après `docker compose down`, ou depuis une autre copie du dossier), il
 **ne devine pas** : vos données sont restaurées, l'application reste arrêtée, et le script donne la commande à taper dans chaque cas (son
-code de sortie est alors 3). Tapez celle qui a servi à installer la plateforme :
+code de sortie est alors 3). Tapez celle qui a servi à installer la plateforme.
+L'image publiée (le cas courant) :
 
 ```text
 docker compose up -d
-docker compose -f docker-compose.yml -f docker-compose.build.yml up --build -d
 ```
 
-La première lance l'image publiée, la seconde celle construite depuis le dossier.
+**Ou** celle que vous construisez depuis le dossier :
+
+```text
+docker compose -f docker-compose.yml -f docker-compose.build.yml up --build -d
+```
 
 **Sur un nouveau serveur** : installez Docker, clonez le dépôt, lancez `docker compose up -d`
 (aucun `.env` n'est nécessaire), copiez les deux archives dans `backups/`, puis restaurez avec `--secrets`

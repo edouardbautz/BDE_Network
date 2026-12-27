@@ -1264,7 +1264,7 @@ server with nothing, that **has been read again** before it is trusted, and that
   problems; `browser tests` are six shards that each load the image, install a platform of their own and play the scripts of
   `e2e/ci-browser.sh` (balanced by the time each takes, two minutes at most after the installer; the scenarios of `e2e/actions.mjs` that the
   first shard does not name run in the second, by `EXCEPT`, so a new scenario is played without anybody placing it); `lost secrets` plays
-  the loss of the `secrets` volume with the real compose file and scripts (`e2e/lost-secrets.sh`); `docker compose`
+  the loss of the `secrets` volume with the real compose file and scripts (`e2e/lost-secrets.sh`); `recovery` follows the pages of a platform that does not start (`e2e/recovery.sh`); `docker compose`
   builds from the folder twice (a fresh installation, an installation imported from its files), which needs a build of its own because
   the image carries `bde.config.yml`. `tests in <zone>` are the unit tests in the two other time zones, one machine each (the three runs at once on one machine took 2.8 times
   as long as one, and two tests do not hold two suites at the same time: parallelism needs another machine, not another process).
@@ -1388,6 +1388,13 @@ vX.Y.Z`. **The GitHub release is created by the maintainer, not by the workflow*
   matched by `^[A-Z][A-Z0-9_]+$`; Prisma's own output goes to the logs only through `redact` (every secret of
   the environment, clear or URL-encoded, and any `postgres://` address). The page has its own inline CSS: a test
   keeps its tokens equal to those of `globals.css`. The in-app pages (login, error) are unaffected.
+- **A page is a list of commands, and the commands are run by a test** (`e2e/recovery.sh`, the `recovery` job; mutations `qa/mutations/recovery-pages.json`). Every page
+  of the supervisor was provoked on a throwaway platform and followed to the letter: half of them led nowhere. What was learnt, and holds for any new page:
+  **`docker compose up -d` does nothing to a container whose configuration did not change**, so the supervisor stays on its page (`--force-recreate`, which also runs the `secrets` step again); **starting
+  again erases `docker compose logs app`**, so keeping the log is the first step; `git checkout v…` needs `git fetch --tags` first and `git switch main` before the next `git pull`. The release to go back to is read from CHANGELOG.md when the
+  image is built (`/opt/start/previous-version`). A page proposes a copy only when it was made for **this** update (`copyMadeFor`: within the hour before the migration started); an older one would take the data back weeks, so the
+  last nightly backup is given instead (`withoutCopy`). Stored settings that cannot be read are `settings-invalid`, not `config`: the file is no longer read. The script reads the steps on the page and runs them:
+  a step that is a command is written as one, in backquotes, in the order to run it.
 - **A safe update** (`docker/start.mjs`, `safe-update.mjs`, `database-tools.mjs`; tests next to them, and
   `e2e/safe-update.sh` against the real image and a real PostgreSQL, run by CI). Before the migrations the
   supervisor looks at three things and answers each in the browser, not in a loop:

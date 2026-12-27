@@ -105,8 +105,8 @@ async function loadFromRow(
         'Les réglages enregistrés dans la base de données sont invalides :',
         `  ${first ? `${first.path.join('.') || '(racine)'} : ${first.message}` : 'format inconnu'}`,
         '',
-        'Ils ne sont pas modifiables à la main : restaurez la dernière sauvegarde de la base de données',
-        '(docs/fr/deployment.md, « Sauvegardes et restauration »).',
+        'Ils ne sont pas modifiables à la main : remettez la dernière sauvegarde de la nuit, avec',
+        '  ./scripts/restore.sh --auto',
       ].join('\n'),
     );
   }

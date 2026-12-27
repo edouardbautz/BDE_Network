@@ -1,0 +1,51 @@
+[
+  [
+    "recovery: any copy is proposed for an unfinished update",
+    "docker/safe-update.mjs",
+    "return age >= 0 && age <= COPY_WINDOW_MS;",
+    "return age >= 0;",
+    ["docker/safe-update.test.ts"]
+  ],
+  [
+    "recovery: a copy made after the migration started is proposed",
+    "docker/safe-update.mjs",
+    "return age >= 0 && age <= COPY_WINDOW_MS;",
+    "return age <= COPY_WINDOW_MS;",
+    ["docker/safe-update.test.ts"]
+  ],
+  [
+    "recovery: an unfinished update without a copy sends to --pre-update",
+    "docker/startup-problems.mjs",
+    "(!backup && copy.withoutCopy) || ",
+    "",
+    ["docker/startup-problems.test.ts", "docker/start.test.ts"]
+  ],
+  [
+    "recovery: the previous release is not checked",
+    "docker/startup-problems.mjs",
+    "RELEASE.test(previous) ? previous : 'X.Y.Z'",
+    "previous",
+    ["docker/startup-problems.test.ts"]
+  ],
+  [
+    "recovery: the supervisor does not say which release to go back to",
+    "docker/start.mjs",
+    "problem = { ...next, previous: safety?.previous };",
+    "problem = { ...next };",
+    ["docker/start.test.ts"]
+  ],
+  [
+    "recovery: the report of unreadable settings is not known",
+    "docker/startup-problems.mjs",
+    "'settings-missing', 'settings-invalid'",
+    "'settings-missing'",
+    ["docker/startup-problems.test.ts"]
+  ],
+  [
+    "recovery: the build command loses --force-recreate",
+    "docker/startup-problems.mjs",
+    "`\\`${BUILD_COMMAND} --force-recreate\\``",
+    "`\\`${BUILD_COMMAND}\\``",
+    ["docker/startup-problems.test.ts"]
+  ]
+]

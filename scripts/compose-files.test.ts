@@ -209,7 +209,8 @@ describe.skipIf(!hasShell)('the compose files a platform is started again with',
     const result = restore({}, '--no-start');
     expect(result.status, result.stderr).toBe(0);
     expect(startsOfTheApp()).toEqual([]);
-    expect(result.stdout).toContain(`git checkout <la version notée>, puis ${BUILD_COMMAND}`);
+    expect(result.stdout).toContain('git checkout <la version>');
+    expect(result.stdout).toContain(BUILD_COMMAND);
   });
 
   it('backup.sh gives the command of this platform when the database is stopped', () => {

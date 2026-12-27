@@ -122,44 +122,66 @@ relancez la même commande. Voir [Configuration](configuration.md#où-sont-les-r
 Avant de modifier la base de données, la plateforme en fait une copie, toute seule (voir
 [Copie automatique avant une mise à jour](deployment.md#copie-automatique-avant-une-mise-à-jour)). Si une étape de la
 mise à jour échoue, la plateforme **remet cette copie en place**, vérifie que la base est exactement comme avant,
-reste arrêtée, et le dit sur sa page. Vos données sont intactes : [revenez en arrière](#revenir-en-arrière) à la version
-précédente, puis signalez le problème.
+reste arrêtée, et le dit sur sa page. Vos données sont intactes, **il n'y a rien à restaurer**. La page donne les commandes, dans
+l'ordre :
+
+1. `docker compose logs app > erreur.txt` garde le détail du problème. À faire en premier : relancer efface ce journal.
+2. `git fetch --tags`
+3. `git checkout v<version précédente>` : la page dit laquelle.
+4. `docker compose up -d` : la plateforme revient, sur la version précédente.
+5. [Signalez le problème](https://github.com/edouardbautz/BDE_Network/issues), avec le contenu de `erreur.txt` (la page est publique : retirez-en les noms
+   et les codes).
+
+Quand une version corrigée est annoncée : `git switch main`, puis `git pull`, puis `docker compose up -d`.
 
 ## Revenir en arrière
 
-Si la nouvelle version pose problème, vous pouvez revenir à la précédente avec votre sauvegarde. **Les données
-saisies depuis la sauvegarde sont perdues** : la restauration remet la base dans l'état de la sauvegarde.
+La nouvelle version démarre, mais elle vous pose problème ? Revenez à la précédente. Une commande à la fois, dans l'ordre :
 
-1. Restaurez la sauvegarde faite avant la mise à jour (le script de la version actuelle remplace toute la base),
-   soit celle que vous avez faite vous-même, soit la copie que la plateforme a faite avant la mise à jour :
+1. Récupérez la liste des versions :
 
    ```text
-   ./scripts/restore.sh backups/bde-backup-AAAA-MM-JJ_HH-MM-SS.tar.gz --no-start
-   ./scripts/restore.sh --pre-update
+   git fetch --tags
    ```
 
-   Le script vous demande de taper `RESTAURER`. Il fait d'abord une copie de sécurité de l'état actuel. **Il laisse
-   l'application arrêtée** (`--no-start` ; `--pre-update` le fait toujours) : le dossier est encore à la version que vous
-   quittez, et son application, lancée sur la base que vous venez de remettre, appliquerait aussitôt ses migrations de
-   nouveau ; la version précédente refuserait alors la base (« la base de données est plus récente »).
-
-2. Revenez à l'ancienne version du code (celle que vous aviez notée) :
+2. Revenez à la version d'avant, celle que vous aviez notée (par exemple `v1.6.2`). Vous ne l'aviez pas notée ? C'est la deuxième version
+   écrite dans le fichier `CHANGELOG.md` du dossier, juste sous celle que vous quittez.
 
    ```text
-   git checkout <la version notée>
+   git checkout <la version d'avant>
    ```
 
-3. Relancez. L'image de la version à laquelle vous êtes revenu est retéléchargée si elle n'est plus sur la machine :
+3. Relancez. L'image est retéléchargée si elle n'est plus sur la machine :
 
    ```text
    docker compose up -d
    ```
 
-   Les versions antérieures à la 1.1.0 n'ont pas été publiées comme images : pour revenir à la 1.0.0, [construisez
-   l'image vous-même](deployment.md#construire-limage-vous-même).
+**La plateforme répond ?** C'est fini, et rien n'est perdu : la mise à jour n'avait pas modifié la base.
 
-Faites-les **dans cet ordre**. Pour reprendre ensuite la dernière version du projet, revenez sur votre branche
-(`git switch main`).
+**Elle dit « La base de données est plus récente que cette version » ?** La mise à jour avait modifié la base : il faut remettre la copie que la
+plateforme avait faite juste avant. **Ce qui a été saisi depuis la mise à jour est perdu.**
+
+1. Remettez la copie. Le script vous demande de taper `RESTAURER`, et garde d'abord une copie de l'état actuel :
+
+   ```text
+   ./scripts/restore.sh --pre-update
+   ```
+
+2. Relancez :
+
+   ```text
+   docker compose up -d
+   ```
+
+Il n'y a pas de copie (« Aucune copie »), et vous aviez fait une sauvegarde vous-même ? À la place de la première de ces deux étapes :
+`./scripts/restore.sh backups/<le fichier bde-backup de ce jour-là> --no-start`. Sans aucune des deux, reprenez la version récente :
+elle seule peut lire cette base.
+
+Pour reprendre plus tard la dernière version : `git switch main`, puis `git pull`, puis `docker compose up -d`.
+
+Les versions antérieures à la 1.1.0 n'ont pas été publiées comme images : pour revenir à la 1.0.0, restaurez d'abord votre sauvegarde (avec `--no-start`),
+puis [construisez l'image vous-même](deployment.md#construire-limage-vous-même).
 
 ## Vos notifications déjà personnalisées
 

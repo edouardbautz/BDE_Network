@@ -24,6 +24,7 @@ import {
   backupDate,
   backupFileName,
   connectionEnv,
+  copyMadeFor,
   newestBackup,
   parseMigrationRows,
   planMigrations,
@@ -185,6 +186,19 @@ export function createDatabaseTools({
 
     backups: () => tryList(backupsDir),
     latestBackup: () => newestBackup(tryList(backupsDir)),
+
+    /**
+     * The copy made just before the migration that was left unfinished, or null: an older copy belongs to another update, and putting it
+     * back would lose everything done since.
+     */
+    async copyOfUnfinished() {
+      const started = await psql(
+        'SELECT extract(epoch FROM max(started_at))::bigint FROM _prisma_migrations WHERE finished_at IS NULL AND rolled_back_at IS NULL',
+      );
+      return started.code === 0
+        ? copyMadeFor(tryList(backupsDir), Number(started.stdout.trim()) * 1000)
+        : null;
+    },
 
     /** Deletes what the retention says (see `selectBackupsToDelete`). */
     prune() {

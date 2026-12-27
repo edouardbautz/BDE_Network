@@ -88,7 +88,10 @@ export function parseReport(text) {
   } catch {
     return null;
   }
-  if (!data || !['env', 'config', 'existing-data', 'settings-missing'].includes(data.kind))
+  if (
+    !data ||
+    !['env', 'config', 'existing-data', 'settings-missing', 'settings-invalid'].includes(data.kind)
+  )
     return null;
   const variables = Array.isArray(data.variables)
     ? data.variables
@@ -122,7 +125,54 @@ export function terminalLine(line, hostPort) {
 export const RETRY_SECONDS = 15;
 
 /** What each problem says. `localSteps` replace `steps` for an image built from the folder; without them, the steps are the same with
- * the command that builds in the place of `docker compose up -d` (see `problemSteps`). */
+ * the command that builds in the place of `docker compose up -d` (see `problemSteps`). `withoutCopy`: when no copy was made before the
+ * update. Each step is one command to run, in the order to run it; e2e/recovery.sh runs them as they are written. */
+const HELP = 'https://github.com/edouardbautz/BDE_Network/issues';
+
+/**
+ * Going back to the version before, one command at a time. The log is kept FIRST: starting again makes a new container, and the log of
+ * the old one goes with it. `{previous}` is the release before this image (see the Dockerfile).
+ */
+const KEEP_LOG = {
+  fr: 'Gardez le détail du problème : `docker compose logs app > erreur.txt`. À faire en premier : relancer efface ce journal.',
+  en: 'Keep the details of the problem: `docker compose logs app > error.txt`. Do it first: starting again erases this log.',
+};
+const REPORT = {
+  fr: `Signalez le problème sur ${HELP}, avec le contenu du fichier \`erreur.txt\` (la page est publique : retirez-en les noms et les codes).`,
+  en: `Report the problem on ${HELP}, with what the file \`error.txt\` holds (that page is public: remove names and codes from it).`,
+};
+const GO_BACK = {
+  fr: [
+    'Dans le même dossier : `git fetch --tags`.',
+    'Revenez à la version précédente : `git checkout v{previous}`.',
+    'Relancez : `docker compose up -d`. La plateforme revient, sur la version précédente.',
+    REPORT.fr,
+    'Quand une version corrigée est annoncée : `git switch main`, puis `git pull`, puis `docker compose up -d`.',
+  ],
+  en: [
+    'In the same folder: `git fetch --tags`.',
+    'Go back to the previous version: `git checkout v{previous}`.',
+    'Start again: `docker compose up -d`. The platform comes back, on the previous version.',
+    REPORT.en,
+    'When a corrected version is announced: `git switch main`, then `git pull`, then `docker compose up -d`.',
+  ],
+};
+/** No copy was made just before: the last nightly backup is the most recent state that can be trusted. */
+const FROM_NIGHTLY = {
+  fr: [
+    KEEP_LOG.fr,
+    'Si `.env` contient une ligne `BDE_SKIP_BACKUP`, retirez-la : la prochaine mise à jour gardera une copie.',
+    'Remettez la dernière sauvegarde de la nuit : `./scripts/restore.sh --auto --no-start`. Ce qui a été fait depuis cette nuit est perdu.',
+    ...GO_BACK.fr,
+  ],
+  en: [
+    KEEP_LOG.en,
+    'If `.env` has a `BDE_SKIP_BACKUP` line, remove it: the next update will keep a copy.',
+    'Put back the last nightly backup: `./scripts/restore.sh --auto --no-start`. What was done since last night is lost.',
+    ...GO_BACK.en,
+  ],
+};
+
 const PROBLEMS = {
   env: {
     icon: 'alert',
@@ -181,11 +231,6 @@ const PROBLEMS = {
         "Si cette page revient, ouvrez le fichier `.env` du même dossier. S'il contient `POSTGRES_USER` ou `POSTGRES_DB`, remettez les valeurs du jour de l'installation (ou retirez ces lignes si vous les avez ajoutées depuis), puis refaites l'étape 1.",
         "Si la base n'est pas celle de la plateforme (vous donnez vous-même `DATABASE_URL`), corrigez le mot de passe dans cette adresse.",
       ],
-      localSteps: [
-        'Dans le dossier du projet, relancez la base et la plateforme : `docker compose -f docker-compose.yml -f docker-compose.build.yml up --build -d --force-recreate`. Attendez une minute, puis rechargez cette page.',
-        "Si cette page revient, ouvrez le fichier `.env` du même dossier. S'il contient `POSTGRES_USER` ou `POSTGRES_DB`, remettez les valeurs du jour de l'installation (ou retirez ces lignes si vous les avez ajoutées depuis), puis refaites l'étape 1.",
-        "Si la base n'est pas celle de la plateforme (vous donnez vous-même `DATABASE_URL`), corrigez le mot de passe dans cette adresse.",
-      ],
     },
     en: {
       title: 'The database refuses the connection',
@@ -193,11 +238,6 @@ const PROBLEMS = {
         'The platform no longer has the right password to open its database. Your data is intact, and there is no password for you to find: the database takes the one of the platform when it is started again.',
       steps: [
         'In the project folder, start the database and the platform again: `docker compose up -d --force-recreate`. Wait a minute, then reload this page.',
-        'If this page comes back, open the `.env` file of the same folder. If it holds `POSTGRES_USER` or `POSTGRES_DB`, put back the values of the day of the installation (or remove these lines if you added them since), then do step 1 again.',
-        'If the database is not the one of the platform (you give `DATABASE_URL` yourself), correct the password in that address.',
-      ],
-      localSteps: [
-        'In the project folder, start the database and the platform again: `docker compose -f docker-compose.yml -f docker-compose.build.yml up --build -d --force-recreate`. Wait a minute, then reload this page.',
         'If this page comes back, open the `.env` file of the same folder. If it holds `POSTGRES_USER` or `POSTGRES_DB`, put back the values of the day of the installation (or remove these lines if you added them since), then do step 1 again.',
         'If the database is not the one of the platform (you give `DATABASE_URL` yourself), correct the password in that address.',
       ],
@@ -230,6 +270,29 @@ const PROBLEMS = {
       ],
     },
   },
+  'settings-invalid': {
+    icon: 'alert',
+    fr: {
+      title: 'Les réglages enregistrés sont abîmés',
+      description:
+        'La plateforme ne peut pas lire ses réglages dans sa base de données. Vos sauvegardes, elles, sont intactes.',
+      steps: [
+        'Remettez la dernière sauvegarde de la nuit : `./scripts/restore.sh --auto`. La plateforme redémarre toute seule. Ce qui a été fait depuis cette nuit est perdu.',
+        'Si cette page revient, prenez une sauvegarde plus ancienne : `ls backups/auto` les liste (la date est dans le nom), puis `./scripts/restore.sh --auto` suivi du nom choisi.',
+        `Signalez le problème à ${HELP}.`,
+      ],
+    },
+    en: {
+      title: 'The saved settings are damaged',
+      description:
+        'The platform cannot read its settings in its database. Your backups are intact.',
+      steps: [
+        'Put back the last nightly backup: `./scripts/restore.sh --auto`. The platform starts again by itself. What was done since last night is lost.',
+        'If this page comes back, take an older backup: `ls backups/auto` lists them (the date is in the name), then `./scripts/restore.sh --auto` followed by the name you chose.',
+        `Report the problem to ${HELP}.`,
+      ],
+    },
+  },
   'database-unreachable': {
     icon: 'database',
     fr: {
@@ -237,8 +300,9 @@ const PROBLEMS = {
       description:
         "La plateforme attend sa base de données. Après un redémarrage du serveur, c'est normal pendant une minute. Cette page se rafraîchit toute seule et la plateforme repart dès que la base répond. Vos données ne sont pas perdues.",
       steps: [
-        'Si cela dure plus de quelques minutes : `docker compose ps`, puis `docker compose logs postgres`.',
-        "Vérifiez aussi que le disque du serveur n'est pas plein.",
+        'Attendez une minute. Si cette page reste, lancez dans le dossier du projet : `docker compose up -d`. Cela démarre la base si elle était arrêtée.',
+        'Si la commande répond une erreur, le disque du serveur est peut-être plein. Libérez de la place : `docker image prune -a` supprime les anciennes versions téléchargées, jamais vos données. Puis relancez : `docker compose up -d`.',
+        `Toujours rien ? Envoyez les dernières lignes de \`docker compose logs postgres\` à ${HELP}.`,
       ],
     },
     en: {
@@ -246,8 +310,9 @@ const PROBLEMS = {
       description:
         'The platform is waiting for its database. After a server restart this is normal for about a minute. This page refreshes by itself and the platform starts as soon as the database answers. Your data is not lost.',
       steps: [
-        'If it lasts more than a few minutes: `docker compose ps`, then `docker compose logs postgres`.',
-        "Also check that the server's disk is not full.",
+        'Wait a minute. If this page stays, run in the project folder: `docker compose up -d`. It starts the database if it was stopped.',
+        "If the command answers an error, the server's disk may be full. Make room: `docker image prune -a` deletes the old versions that were downloaded, never your data. Then start again: `docker compose up -d`.",
+        `Still nothing? Send the last lines of \`docker compose logs postgres\` to ${HELP}.`,
       ],
     },
   },
@@ -256,29 +321,29 @@ const PROBLEMS = {
     fr: {
       title: "L'adresse de la base de données est invalide",
       description:
-        'La plateforme ne sait pas se connecter à sa base : `DATABASE_URL` est absente ou mal écrite (un `@`, `:`, `/`, `?` ou `#` du mot de passe doit y être encodé).',
+        "La plateforme ne sait pas se connecter à sa base : l'adresse de la base est absente ou mal écrite. Vos données sont intactes.",
       steps: [
-        "Souvent, l'image est plus ancienne que `docker-compose.yml` : téléchargez la bonne avec `docker compose pull`, puis `docker compose up -d` (image construite par vous-même : `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build`).",
-        'Avec le `docker-compose.yml` fourni, supprimez `DATABASE_URL` de `.env` : elle est construite à partir de `POSTGRES_USER`, `POSTGRES_PASSWORD` et `POSTGRES_DB`.',
-        'Relancez la plateforme : `docker compose up -d`.',
+        'Dans le dossier du projet, relancez tout : `docker compose up -d --force-recreate`. La plateforme refait elle-même cette adresse.',
+        "Si vous donnez vous-même `DATABASE_URL` (une base qui n'est pas celle de la plateforme), corrigez-la, puis refaites l'étape 1.",
+        "Si cette page revient, l'image est peut-être trop ancienne : `docker compose pull`, puis `docker compose up -d`.",
       ],
       localSteps: [
-        "Souvent, l'image est plus ancienne que `docker-compose.yml` : reconstruisez-la avec `docker compose up -d`.",
-        'Avec le `docker-compose.yml` fourni, supprimez `DATABASE_URL` de `.env` (elle est construite à partir de `POSTGRES_USER`, `POSTGRES_PASSWORD` et `POSTGRES_DB`), puis relancez la même commande.',
+        'Dans le dossier du projet, reconstruisez et relancez tout : `docker compose up -d --force-recreate`. La plateforme refait elle-même cette adresse.',
+        "Si vous donnez vous-même `DATABASE_URL` (une base qui n'est pas celle de la plateforme), corrigez-la, puis refaites l'étape 1.",
       ],
     },
     en: {
       title: 'The database address is invalid',
       description:
-        'The platform does not know how to reach its database: `DATABASE_URL` is missing or badly written (an `@`, `:`, `/`, `?` or `#` in the password must be encoded there).',
+        'The platform does not know how to reach its database: the address of the database is missing or badly written. Your data is intact.',
       steps: [
-        'Often the image is older than `docker-compose.yml`: download the right one with `docker compose pull`, then `docker compose up -d` (image built by yourself: `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build`).',
-        'With the provided `docker-compose.yml`, remove `DATABASE_URL` from `.env`: it is built from `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB`.',
-        'Start the platform again: `docker compose up -d`.',
+        'In the project folder, start everything again: `docker compose up -d --force-recreate`. The platform makes this address by itself.',
+        'If you give `DATABASE_URL` yourself (a database that is not the one of the platform), correct it, then do step 1 again.',
+        'If this page comes back, the image may be too old: `docker compose pull`, then `docker compose up -d`.',
       ],
       localSteps: [
-        'Often the image is older than `docker-compose.yml`: build it again with `docker compose up -d`.',
-        'With the provided `docker-compose.yml`, remove `DATABASE_URL` from `.env` (it is built from `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB`), then run the same command again.',
+        'In the project folder, build and start everything again: `docker compose up -d --force-recreate`. The platform makes this address by itself.',
+        'If you give `DATABASE_URL` yourself (a database that is not the one of the platform), correct it, then do step 1 again.',
       ],
     },
   },
@@ -289,7 +354,7 @@ const PROBLEMS = {
       description:
         "L'image de la plateforme attend un docker-compose.yml plus récent que celui du dossier. Aucune donnée n'est touchée.",
       steps: [
-        'Mettez à jour le dossier du projet : `git pull`.',
+        "Dans le dossier du projet, récupérez les fichiers récents : `git pull`. Si git répond que vous n'êtes sur aucune branche, lancez d'abord `git switch main`.",
         'Relancez : `docker compose up -d`.',
         'Si vous avez modifié `docker-compose.yml` vous-même, reportez vos changements dans la nouvelle version (guide de mise à jour).',
       ],
@@ -299,7 +364,7 @@ const PROBLEMS = {
       description:
         "The platform's image expects a newer docker-compose.yml than the one in the folder. No data is touched.",
       steps: [
-        'Update the project folder: `git pull`.',
+        'In the project folder, take the recent files: `git pull`. If git says you are not on a branch, run `git switch main` first.',
         'Start again: `docker compose up -d`.',
         'If you edited `docker-compose.yml` yourself, carry your changes over to the new version (upgrading guide).',
       ],
@@ -312,9 +377,10 @@ const PROBLEMS = {
       description:
         "Le docker-compose.yml du dossier est plus récent que l'image qui tourne : l'ancienne image est restée en place (typiquement une image construite sur place, qu'un `git pull` ne remplace pas). Aucune donnée n'est touchée.",
       steps: [
-        "Téléchargez l'image de ce dossier : `docker compose pull`, puis `docker compose up -d`.",
-        "Si vous construisez l'image vous-même : `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build`.",
-        'Suivez le guide de mise à jour : il décrit la bonne suite de commandes.',
+        "Ouvrez le fichier `.env` du dossier du projet. S'il contient une ligne `BDE_VERSION`, retirez-la : elle retient l'ancienne version.",
+        "Téléchargez l'image de ce dossier : `docker compose pull`.",
+        'Relancez : `docker compose up -d`.',
+        "Si vous construisez l'image vous-même, lancez à la place : `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build`.",
       ],
       localSteps: ["Reconstruisez l'image depuis ce dossier : `docker compose up -d`."],
     },
@@ -323,9 +389,10 @@ const PROBLEMS = {
       description:
         'The docker-compose.yml in the folder is newer than the image that is running: the old image stayed in place (typically an image built on the spot, which a `git pull` does not replace). No data is touched.',
       steps: [
-        'Download the image of this folder: `docker compose pull`, then `docker compose up -d`.',
-        'If you build the image yourself: `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build`.',
-        'Follow the upgrading guide: it gives the right sequence of commands.',
+        'Open the `.env` file of the project folder. If it has a `BDE_VERSION` line, remove it: it holds the old version back.',
+        'Download the image of this folder: `docker compose pull`.',
+        'Start again: `docker compose up -d`.',
+        'If you build the image yourself, run this instead: `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build`.',
       ],
       localSteps: ['Build the image again from this folder: `docker compose up -d`.'],
     },
@@ -338,13 +405,13 @@ const PROBLEMS = {
         "La base contient des mises à jour que cette version de la plateforme ne connaît pas : une version plus récente l'a utilisée. La plateforme reste arrêtée plutôt que de risquer d'abîmer vos données, qui sont intactes.",
       steps: [
         `Cause probable : vous aviez construit la plateforme depuis ce dossier (avec \`docker-compose.build.yml\`), et \`docker compose up\` vient de démarrer à sa place l'image publiée, plus ancienne. Relancez-la avec la commande du départ : \`${BUILD_COMMAND}\`.`,
-        "Si vous n'avez jamais construit l'image vous-même : reprenez la version récente (`git pull`, puis `docker compose up -d`). Si `.env` contient une ligne `BDE_VERSION`, retirez-la d'abord.",
-        "Si vous êtes revenu volontairement à une ancienne version : restaurez d'abord la copie faite avant la mise à jour (`./scripts/restore.sh --pre-update`), sans quoi elle ne peut pas lire la base.",
+        "Si vous n'avez jamais construit l'image vous-même : reprenez la version récente (`git switch main`, puis `git pull`, puis `docker compose up -d`). Si `.env` contient une ligne `BDE_VERSION`, retirez-la d'abord.",
+        "Si vous êtes revenu volontairement à une ancienne version : remettez la copie faite avant la mise à jour (`./scripts/restore.sh --pre-update`), puis relancez : `docker compose up -d`. S'il n'y a pas de copie, seule la version récente peut lire cette base.",
         'Ne supprimez pas le volume de la base.',
       ],
       localSteps: [
         "Cause probable : le code de ce dossier est plus ancien que celui de la dernière fois. Reprenez le code récent (`git pull`, ou `git switch` vers la branche utilisée alors), puis reconstruisez l'image : `docker compose up -d`.",
-        "Si vous êtes revenu volontairement à une ancienne version : restaurez d'abord la copie faite avant la mise à jour (`./scripts/restore.sh --pre-update`), sans quoi elle ne peut pas lire la base.",
+        "Si vous êtes revenu volontairement à une ancienne version : remettez la copie faite avant la mise à jour (`./scripts/restore.sh --pre-update`), puis relancez : `docker compose up -d`. S'il n'y a pas de copie, seule la version récente peut lire cette base.",
         'Ne supprimez pas le volume de la base.',
       ],
     },
@@ -354,13 +421,13 @@ const PROBLEMS = {
         'The database holds updates that this version of the platform does not know: a newer version has used it. The platform stays stopped rather than risk damaging your data, which is intact.',
       steps: [
         `Likely cause: you had built the platform from this folder (with \`docker-compose.build.yml\`), and \`docker compose up\` has just started the published image in its place, which is older. Start it again with the command you used at first: \`${BUILD_COMMAND}\`.`,
-        'If you never built the image yourself: take the recent version again (`git pull`, then `docker compose up -d`). If `.env` has a `BDE_VERSION` line, remove it first.',
-        'If you went back to an older version on purpose: first restore the copy made before the update (`./scripts/restore.sh --pre-update`), otherwise it cannot read the database.',
+        'If you never built the image yourself: take the recent version again (`git switch main`, then `git pull`, then `docker compose up -d`). If `.env` has a `BDE_VERSION` line, remove it first.',
+        'If you went back to an older version on purpose: put back the copy made before the update (`./scripts/restore.sh --pre-update`), then start again: `docker compose up -d`. If there is no copy, only the recent version can read this database.',
         'Do not delete the database volume.',
       ],
       localSteps: [
         'Likely cause: the code of this folder is older than the code used last time. Take the recent code again (`git pull`, or `git switch` to the branch used then), then build the image again: `docker compose up -d`.',
-        'If you went back to an older version on purpose: first restore the copy made before the update (`./scripts/restore.sh --pre-update`), otherwise it cannot read the database.',
+        'If you went back to an older version on purpose: put back the copy made before the update (`./scripts/restore.sh --pre-update`), then start again: `docker compose up -d`. If there is no copy, only the recent version can read this database.',
         'Do not delete the database volume.',
       ],
     },
@@ -372,20 +439,24 @@ const PROBLEMS = {
       description:
         "Une mise à jour de la base de données a échoué auparavant et l'a laissée dans un état que la plateforme refuse de reprendre à l'aveugle.",
       steps: [
-        'Ne supprimez rien. Notez les migrations indiquées ci-dessous.',
-        "Restaurez la copie d'avant la mise à jour (`./scripts/restore.sh --pre-update`), puis relancez : `docker compose up -d`.",
-        'Signalez le problème avec le détail de `docker compose logs app`.',
+        KEEP_LOG.fr,
+        'Remettez la copie faite juste avant : `./scripts/restore.sh --pre-update`.',
+        'Relancez : `docker compose up -d`. Une mise à jour qui avait été coupée (une panne de courant, par exemple) se termine alors normalement.',
+        'Si une autre page apparaît, suivez-la : elle dit comment revenir à la version précédente.',
       ],
+      withoutCopy: FROM_NIGHTLY.fr,
     },
     en: {
       title: 'An earlier update of the database was left unfinished',
       description:
         'An update of the database failed earlier and left it in a state the platform refuses to carry on from blindly.',
       steps: [
-        'Do not delete anything. Write down the migrations listed below.',
-        'Restore the copy made before the update (`./scripts/restore.sh --pre-update`), then start again: `docker compose up -d`.',
-        'Report the problem with the details from `docker compose logs app`.',
+        KEEP_LOG.en,
+        'Put back the copy made just before: `./scripts/restore.sh --pre-update`.',
+        'Start again: `docker compose up -d`. An update that was cut short (a power cut, for example) then ends normally.',
+        'If another page appears, follow it: it says how to go back to the previous version.',
       ],
+      withoutCopy: FROM_NIGHTLY.en,
     },
   },
   'migration-restored': {
@@ -394,21 +465,13 @@ const PROBLEMS = {
       title: 'La mise à jour a échoué : votre base a été remise comme avant',
       description:
         "Une étape de la mise à jour de la base de données a échoué. La plateforme a remis la base dans l'état exact où elle était juste avant, à partir de la copie indiquée ci-dessous, et reste arrêtée. Vos données sont intactes.",
-      steps: [
-        'Revenez à la version précédente de la plateforme (guide de mise à jour, « Revenir en arrière ») : elle redémarre avec vos données.',
-        'Signalez le problème avec le code ci-dessous et le détail de `docker compose logs app`.',
-        'La copie reste dans le dossier des sauvegardes, `backups/auto/pre-update/` (`./scripts/restore.sh --pre-update` la restaure).',
-      ],
+      steps: [KEEP_LOG.fr, ...GO_BACK.fr],
     },
     en: {
       title: 'The update failed: your database was put back as it was',
       description:
         'A step of the database update failed. The platform put the database back in the exact state it was in just before, from the copy shown below, and stays stopped. Your data is intact.',
-      steps: [
-        'Go back to the previous version of the platform (upgrading guide, "Rolling back"): it starts again with your data.',
-        'Report the problem with the code below and the details from `docker compose logs app`.',
-        'The copy stays in the backups folder, `backups/auto/pre-update/` (`./scripts/restore.sh --pre-update` restores it).',
-      ],
+      steps: [KEEP_LOG.en, ...GO_BACK.en],
     },
   },
   'migration-restore-failed': {
@@ -416,21 +479,21 @@ const PROBLEMS = {
     fr: {
       title: "La mise à jour a échoué et la base n'a pas pu être remise comme avant",
       description:
-        "Une étape de la mise à jour a échoué, puis la remise en état automatique a échoué à son tour. La copie d'avant la mise à jour est conservée : rien n'est perdu.",
+        "Une étape de la mise à jour a échoué, puis la remise en état automatique a échoué à son tour. La copie d'avant la mise à jour est conservée : rien n'est perdu. Suivez les étapes dans l'ordre, sans relancer la plateforme avant.",
       steps: [
-        'Ne relancez pas la plateforme avant la restauration.',
-        'Restaurez la copie indiquée ci-dessous : `./scripts/restore.sh --pre-update`.',
-        'Signalez le problème avec le détail de `docker compose logs app`.',
+        KEEP_LOG.fr,
+        'Remettez la copie : `./scripts/restore.sh --pre-update`.',
+        ...GO_BACK.fr,
       ],
     },
     en: {
       title: 'The update failed and the database could not be put back as it was',
       description:
-        'A step of the update failed, then the automatic put-back failed in turn. The copy made before the update is kept: nothing is lost.',
+        'A step of the update failed, then the automatic put-back failed in turn. The copy made before the update is kept: nothing is lost. Follow the steps in order, without starting the platform before.',
       steps: [
-        'Do not start the platform before the restore.',
-        'Restore the copy shown below: `./scripts/restore.sh --pre-update`.',
-        'Report the problem with the details from `docker compose logs app`.',
+        KEEP_LOG.en,
+        'Put the copy back: `./scripts/restore.sh --pre-update`.',
+        ...GO_BACK.en,
       ],
     },
   },
@@ -441,9 +504,10 @@ const PROBLEMS = {
       description:
         "Par prudence, la mise à jour de la base de données n'a pas été appliquée : la plateforme reste arrêtée et n'a rien modifié.",
       steps: [
-        "Vérifiez l'espace libre du serveur (la copie est faite dans le dossier des sauvegardes, `backups/auto/pre-update/`), puis relancez : `docker compose up -d`.",
-        "Pour appliquer la mise à jour sans cette copie (à vos risques : faites d'abord `./scripts/backup.sh`), ajoutez `BDE_SKIP_BACKUP=1` dans `.env`.",
-        'Le détail est donné par `docker compose logs app`.',
+        'Le plus souvent, le disque du serveur est plein. Libérez de la place : `docker image prune -a` supprime les anciennes versions téléchargées, jamais vos données.',
+        'Relancez : `docker compose up -d --force-recreate`. La copie est refaite, puis la mise à jour.',
+        'Si cette page revient, la raison est dans les dernières lignes de `docker compose logs app`.',
+        'En dernier recours, sans la copie (à vos risques) : faites une sauvegarde (`./scripts/backup.sh`), ajoutez la ligne `BDE_SKIP_BACKUP=1` dans `.env`, lancez `docker compose up -d`, puis retirez cette ligne.',
       ],
     },
     en: {
@@ -451,9 +515,10 @@ const PROBLEMS = {
       description:
         'To be safe, the database update was not applied: the platform stays stopped and has changed nothing.',
       steps: [
-        "Check the server's free space (the copy is made in the backups folder, `backups/auto/pre-update/`), then start again: `docker compose up -d`.",
-        'To apply the update without this copy (at your own risk: run `./scripts/backup.sh` first), add `BDE_SKIP_BACKUP=1` to `.env`.',
-        'The details are given by `docker compose logs app`.',
+        "Most often, the server's disk is full. Make room: `docker image prune -a` deletes the old versions that were downloaded, never your data.",
+        'Start again: `docker compose up -d --force-recreate`. The copy is made again, then the update.',
+        'If this page comes back, the reason is in the last lines of `docker compose logs app`.',
+        'As a last resort, without the copy (at your own risk): make a backup (`./scripts/backup.sh`), add the line `BDE_SKIP_BACKUP=1` to `.env`, run `docker compose up -d`, then remove that line.',
       ],
     },
   },
@@ -464,7 +529,8 @@ const PROBLEMS = {
       description:
         "La base contient déjà des comptes, mais ni réglages enregistrés ni fichier de configuration complet n'ont été trouvés (typiquement une plateforme installée avant l'installateur, démarrée avec l'image publiée, qui ne contient pas votre bde.config.yml). L'installateur n'est pas ouvert : il remplacerait vos réglages. Aucune donnée n'est touchée.",
       steps: [
-        "Placez votre `bde.config.yml` et votre `.env` d'origine dans le dossier du projet.",
+        "Si vous aviez installé la plateforme depuis le navigateur, remettez la dernière sauvegarde de la nuit : `./scripts/restore.sh --auto`. C'est tout.",
+        "Sinon, elle date d'avant l'installateur : placez votre `bde.config.yml` et votre `.env` d'origine dans le dossier du projet.",
         "Construisez l'image sur place : `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build` : ils sont alors importés dans la base, une seule fois.",
         "Voir « Si votre plateforme date d'avant l'installateur » dans le guide de mise à jour.",
       ],
@@ -474,7 +540,8 @@ const PROBLEMS = {
       description:
         'The database already holds accounts, but neither saved settings nor a complete configuration file were found (typically a platform installed before the installer, started with the published image, which does not contain your bde.config.yml). The installer is not opened: it would replace your settings. No data is touched.',
       steps: [
-        'Put your original `bde.config.yml` and `.env` in the project folder.',
+        'If you had installed the platform from the browser, put back the last nightly backup: `./scripts/restore.sh --auto`. That is all.',
+        'Otherwise it predates the installer: put your original `bde.config.yml` and `.env` in the project folder.',
         'Build the image on the spot: `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build`: they are then imported into the database, once.',
         'See "If your platform predates the installer" in the upgrading guide.',
       ],
@@ -486,24 +553,18 @@ const PROBLEMS = {
       title: 'La mise à jour de la base de données a échoué',
       description:
         "La plateforme n'a pas pu préparer sa base de données. Elle reste arrêtée plutôt que de travailler sur une base dans un état incertain.",
-      steps: [
-        'Ne supprimez rien. Notez le code affiché ci-dessous.',
-        'Lisez le détail : `docker compose logs app`.',
-        'Au besoin, restaurez la dernière sauvegarde (voir docs/fr/deployment.md, « Sauvegardes et restauration »).',
-      ],
+      steps: FROM_NIGHTLY.fr,
     },
     en: {
       title: 'The database update failed',
       description:
         'The platform could not prepare its database. It stays stopped rather than working on a database in an uncertain state.',
-      steps: [
-        'Do not delete anything. Write down the code shown below.',
-        'Read the details: `docker compose logs app`.',
-        'If needed, restore the latest backup (see docs/en/deployment.md, "Backups and restore").',
-      ],
+      steps: FROM_NIGHTLY.en,
     },
   },
 };
+
+const RELEASE = /^\d+\.\d+\.\d+$/;
 
 /** The title of a problem, for the logs. */
 export function problemTitle(kind, lang) {
@@ -512,13 +573,18 @@ export function problemTitle(kind, lang) {
 }
 
 /** What to do about a problem, with the command that starts THIS platform again: `docker compose up -d`, or the one that builds. */
-export function problemSteps(kind, lang, local = false) {
+export function problemSteps(kind, lang, local = false, { previous = '', backup = '' } = {}) {
   const text = PROBLEMS[kind] ?? PROBLEMS.migration;
   const copy = text[lang] ?? text.fr;
-  if (!local) return copy.steps;
-  return (copy.localSteps ?? copy.steps).map((step) =>
-    step.replaceAll(`\`${START_COMMAND}\``, `\`${BUILD_COMMAND}\``),
-  );
+  const steps = (local && copy.localSteps) || (!backup && copy.withoutCopy) || copy.steps;
+  const release = RELEASE.test(previous) ? previous : 'X.Y.Z';
+  return steps.map((step) => {
+    const said = step.replaceAll('{previous}', release);
+    if (!local) return said;
+    return said
+      .replaceAll(`\`${START_COMMAND}\``, `\`${BUILD_COMMAND}\``)
+      .replaceAll(`\`${START_COMMAND} --force-recreate\``, `\`${BUILD_COMMAND} --force-recreate\``);
+  });
 }
 
 const LABELS = {
@@ -658,7 +724,7 @@ ${refresh}
 <h1>${inline(copy.title)}</h1>
 <p class="lead">${inline(copy.description)}</p>
 <h2>${escapeHtml(labels.operator)}</h2>
-<ol>${problemSteps(problem.kind, lang, local)
+<ol>${problemSteps(problem.kind, lang, local, { previous: problem.previous, backup })
     .map((step) => `<li>${inline(step)}</li>`)
     .join('')}</ol>
 ${variablesBlock}
