@@ -31,7 +31,7 @@ cleanup() {
 }
 
 cp "$ROOT/docker-compose.yml" "$DIR/"
-cp -r "$ROOT/scripts" "$DIR/scripts"
+cp -R "$ROOT/scripts" "$DIR/scripts"
 sed 's/votre-login-42/lost-owner/' "$ROOT/bde.config.yml" >"$DIR/filled.yml"
 chmod 644 "$DIR/filled.yml"
 cat >"$DIR/image.yml" <<YML
