@@ -75,7 +75,10 @@ export function OwnersSection({ owners, actorLogin }: { owners: string[]; actorL
           {owners.map((owner) => {
             const isYou = owner.toLowerCase() === actorLogin.toLowerCase();
             return (
-              <li key={owner} className="flex items-center justify-between gap-2 px-3 py-2">
+              <li
+                key={owner}
+                className="flex flex-wrap items-center justify-between gap-2 px-3 py-2"
+              >
                 <span className="font-mono text-body">
                   {owner}
                   {isYou && (

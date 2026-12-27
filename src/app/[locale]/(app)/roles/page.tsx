@@ -112,17 +112,20 @@ export default async function RolesPage({
                     return (
                       <TableRow key={role.id}>
                         <TableCell className="whitespace-normal">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-semibold">{role.name}</span>
-                            {role.isDefault && (
-                              <Badge variant="secondary">{t('list.default')}</Badge>
+                          {/* one block: on a phone the cell is a flex row, and the description squeezed the name beside it */}
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-semibold">{role.name}</span>
+                              {role.isDefault && (
+                                <Badge variant="secondary">{t('list.default')}</Badge>
+                              )}
+                            </div>
+                            {role.description && (
+                              <p className="text-muted-foreground mt-0.5 text-small">
+                                {role.description}
+                              </p>
                             )}
                           </div>
-                          {role.description && (
-                            <p className="text-muted-foreground mt-0.5 text-small">
-                              {role.description}
-                            </p>
-                          )}
                         </TableCell>
                         <TableCell
                           className="text-muted-foreground max-w-xs whitespace-normal"

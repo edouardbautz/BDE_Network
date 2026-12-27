@@ -40,7 +40,7 @@ L'UID et la clé secrète ne forment pas une paire valide. Copiez-les de nouveau
 l'intra : un espace en trop suffit à les rendre faux. Vérifiez aussi que la clé n'a pas expiré ni été régénérée, et
 que les deux valeurs viennent de la **même** application.
 
-### « L'API 42 est injoignable »
+### « 42 ne répond pas depuis cet ordinateur »
 
 L'ordinateur n'a pas accès à Internet, ou l'API 42 est en panne. Vous pouvez continuer sans la vérification : les
 campus se tapent alors à la main, et les identifiants ne sont pas testés.
