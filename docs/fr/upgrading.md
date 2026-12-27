@@ -162,19 +162,19 @@ La nouvelle version démarre, mais elle vous pose problème ? Revenez à la pré
 **Elle dit « La base de données est plus récente que cette version » ?** La mise à jour avait modifié la base : il faut remettre la copie que la
 plateforme avait faite juste avant. **Ce qui a été saisi depuis la mise à jour est perdu.**
 
-4. Remettez la copie. Le script vous demande de taper `RESTAURER`, et garde d'abord une copie de l'état actuel :
+1. Remettez la copie. Le script vous demande de taper `RESTAURER`, et garde d'abord une copie de l'état actuel :
 
    ```text
    ./scripts/restore.sh --pre-update
    ```
 
-5. Relancez :
+2. Relancez :
 
    ```text
    docker compose up -d
    ```
 
-Il n'y a pas de copie (« Aucune copie »), et vous aviez fait une sauvegarde vous-même ? À la place de l'étape 4 :
+Il n'y a pas de copie (« Aucune copie »), et vous aviez fait une sauvegarde vous-même ? À la place de la première de ces deux étapes :
 `./scripts/restore.sh backups/<le fichier bde-backup de ce jour-là> --no-start`. Sans aucune des deux, reprenez la version récente :
 elle seule peut lire cette base.
 

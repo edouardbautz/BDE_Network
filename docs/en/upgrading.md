@@ -158,19 +158,19 @@ The new version starts, but it causes you trouble? Go back to the previous one. 
 **It says "The database is newer than this version"?** The update had changed the database: the copy the platform made just before has to be put
 back. **What was entered since the update is lost.**
 
-4. Put the copy back. The script asks you to type `RESTAURER`, and keeps a copy of the current state first:
+1. Put the copy back. The script asks you to type `RESTAURER`, and keeps a copy of the current state first:
 
    ```text
    ./scripts/restore.sh --pre-update
    ```
 
-5. Start again:
+2. Start again:
 
    ```text
    docker compose up -d
    ```
 
-There is no copy ("Aucune copie"), and you had made a backup yourself? Instead of step 4:
+There is no copy ("Aucune copie"), and you had made a backup yourself? Instead of the first of these two steps:
 `./scripts/restore.sh backups/<the bde-backup file of that day> --no-start`. With neither, take the recent version again: it is the only one that
 can read this database.
 
