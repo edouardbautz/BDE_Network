@@ -481,6 +481,10 @@ jobs:
       - name: The volume is lost, and what the page says is done
         run: sh ./e2e/lost-secrets.sh bde-network
 
+      # The rescues of the guide (an owner, the address, the key of 42, the folder of the backups), done as the guide writes them.
+      - name: What the guides say is done
+        run: sh ./e2e/rescues.sh bde-network
+
   # Every page of a platform that does not start: provoked for real, its commands read and run as they are written (e2e/recovery.sh).
   recovery:
     name: recovery

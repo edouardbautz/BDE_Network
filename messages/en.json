@@ -1716,8 +1716,8 @@
       "secretChars": "This field cannot contain an apostrophe or a line break.",
       "readOnly": "The settings are still in files: they cannot be changed here.",
       "notInstalled": "The platform is not installed.",
-      "storedInvalid": "The saved settings are invalid: restore the latest backup of the database.",
-      "secretsUnreadable": "The saved secrets cannot be read (the \"secrets\" volume is lost): restore it with scripts/restore.sh --secrets, or use BDE_REIMPORT=settings (see the configuration guide).",
+      "storedInvalid": "The saved settings are damaged. The person who runs the server must put back the last nightly backup: ./scripts/restore.sh --auto",
+      "secretsUnreadable": "The saved secrets cannot be read (the \"secrets\" volume is lost). The person who runs the server must give them again: Troubleshooting guide, \"The secrets volume is lost\".",
       "conflict": "Somebody changed the settings at the same time. Reload the page and try again.",
       "ownerExists": "This login is already an owner.",
       "ownerNotFound": "This login is not in the list of owners.",
@@ -1771,10 +1771,10 @@
         "notMounted": "This folder is inside the container, not on the server: the backups would be lost the next time the container is made again.",
         "fixTitle": "What to do, on the server",
         "fix": {
-          "missing": "Create the folder {host}, then restart the platform with {command}.",
+          "missing": "Restart the platform with {command}: the folder {host} is made again by itself.",
           "notDirectory": "Replace {host} with an empty folder, then restart with {command}.",
           "rights": "Restart with {command}: the preparation step gives the folder to the platform. If docker compose logs secrets says the folder cannot be handed to it (a network disk, a folder of another user, Docker without administrator rights), open it as its owner with chmod 1777 {host}, then restart. If that is not enough, choose a folder on a local disk with BDE_BACKUP_DIR in .env.",
-          "notMounted": "Check that docker-compose.yml is the one of this version (git pull), which mounts {host} on /auto-backups, then restart with {command}."
+          "notMounted": "Check that docker-compose.yml is the one of this version (git pull), then restart with {command}."
         }
       },
       "stale": {
@@ -1855,7 +1855,7 @@
     },
     "secrets": {
       "lostTitle": "The saved secrets can no longer be read",
-      "lostBody": "At start-up, the key that decrypts them was not found (the \"secrets\" volume was lost or replaced). Enter them again below: the 42 application's key, the mail server's password and the webhooks. If you have a backup of the volume, restore it instead with scripts/restore.sh --secrets.",
+      "lostBody": "At start-up, the key that decrypts them was not found (the \"secrets\" volume was lost or replaced). The person who runs the server must give again the 42 application's key, the mail server's password and the channel links: Troubleshooting guide, \"The secrets volume is lost\".",
       "resealedTitle": "The secrets were taken again from .env",
       "resealedBody": "At start-up, the key that decrypts them was not found (the \"secrets\" volume was lost or replaced). The values present in .env were saved again. Check them below, remove them from .env, and back up the new volume."
     },

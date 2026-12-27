@@ -113,7 +113,20 @@ the platform sends: the intra's message shows the address it received. Look for 
 ### I sign in but I am "pending" although I should be an owner
 
 Your login is not in the owners' list (a typo during installation?). Another owner adds it in **Settings**, Owners
-section. If there is none, see [Configuration](configuration.md#replace-the-settings-with-files).
+line.
+
+If there is none, the person who runs the server adds you without signing in:
+
+1. In the `.env` file at the root of the project (create it if it does not exist), add these two lines with **your** 42 login:
+
+   ```text
+   BDE_OWNER=your-42-login
+   BDE_REIMPORT=settings
+   ```
+
+2. Run `docker compose up -d`. Reload the page: you are an owner. Nothing else changes.
+3. **Then remove these two lines** from `.env` and run `docker compose up -d` again.
+4. In **Settings**, Owners line, remove the login that was mistyped.
 
 ### The profile pictures do not show, only the initials
 

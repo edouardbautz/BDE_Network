@@ -127,7 +127,8 @@ export async function BackupsSection({
                 <p>
                   {t(`folder.fix.${fixKey}`, {
                     host,
-                    command: startCommand() ?? START_COMMAND,
+                    // a container that is not made again keeps the folder it was started with
+                    command: `${startCommand() ?? START_COMMAND} --force-recreate`,
                   })}
                 </p>
               </AlertDescription>

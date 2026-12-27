@@ -200,7 +200,11 @@ describe('the backups section', () => {
   });
 
   it.each([
-    ['missing', 'n’existe pas', 'Créez le dossier ./backups/auto'],
+    [
+      'missing',
+      'n’existe pas',
+      'docker compose up -d --force-recreate : le dossier ./backups/auto est recréé',
+    ],
     ['notDirectory', 'Ce n’est pas un dossier', 'Remplacez ./backups/auto'],
     [
       'unreadable',
@@ -211,7 +215,7 @@ describe('the backups section', () => {
     [
       'notMounted',
       'dans le conteneur et non sur le serveur',
-      'monte ./backups/auto sur /auto-backups',
+      'docker-compose.yml est bien celui de cette version',
     ],
   ] as const)(
     'names the folder, what is wrong with it (%s) and what to do on the server',
