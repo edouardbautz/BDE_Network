@@ -64,7 +64,7 @@ password.
 
 > **To restore everything without typing your secrets again, download a backup regularly** (see below) and keep it somewhere other than
 > this server, with its passphrase. It is the only file that carries the keys. Without it, a restore on **another server** puts the database
-> back but you type the 42 application's secret, the mail password and the webhooks again (the Settings page says which), and everybody
+> back but you type the 42 application's secret, the mail password and the webhooks again (a page says which), and everybody
 > signs in again. On the same server, the keys are still in the `secrets` volume and nothing has to be typed.
 >
 > **The folder is on the same disk as the platform.** It protects against a mistake (`down -v`, a bad update, a deleted
@@ -143,8 +143,9 @@ server it comes from, the keys of the `secrets` volume are kept and nothing else
 
 **On a new server** (the old one is lost): install Docker, get the project (`git clone`), run `docker compose up -d`
 (no `.env` is needed), copy the backup file into `backups/auto/` of the new server, then `./scripts/restore.sh --auto`.
-The BDE is back with its data. The new server has keys of its own, so the Settings page tells you that the saved secrets cannot be
-read: type the 42 application's secret, the mail password and the webhooks again, and everybody signs in again. **To avoid this,
+The BDE is back with its data. The new server has keys of its own, so the platform shows a page that asks for the 42
+application's secret, the mail password and the webhooks, and says where to write them
+([the steps](troubleshooting.md#the-secrets-volume-is-lost)); then everybody signs in again. **To avoid this,
 restore from a downloaded file (below).**
 
 **From a downloaded file**: put the `.enc` file anywhere on the new server and give its path. The script asks for the passphrase (nothing

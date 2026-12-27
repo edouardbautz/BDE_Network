@@ -140,7 +140,8 @@ secret.
 
 | La page dit…                                                                                              | Cause                                                                                                                                                                                                                                                               | À faire                                                                                                                                                                                                                                                                                                |
 | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| « La base de données refuse la connexion »                                                                | Le volume `secrets` a été supprimé ou remplacé (par exemple par `docker compose down -v`, qui supprime aussi les données), ou `POSTGRES_PASSWORD` a changé **après** la création de la base.                                                                        | Restaurez l'archive des clés (`./scripts/restore.sh … --secrets …`). Sinon, remettez dans `.env` les valeurs de départ de `POSTGRES_*`, puis `docker compose up -d`.                                                                                                                                   |
+| « La base de données refuse la connexion »                                                                | La plateforme n'a plus le bon mot de passe pour ouvrir sa base, ou `POSTGRES_USER` / `POSTGRES_DB` a changé dans `.env` depuis l'installation. Vos données sont intactes.                                                                                           | `docker compose up -d --force-recreate` : la base reprend toute seule le mot de passe de la plateforme, il n'y en a aucun à retrouver. Si la page revient, remettez les valeurs de départ de `POSTGRES_USER` et `POSTGRES_DB`, puis recommencez.                                                       |
+| « Des codes de la plateforme sont à redonner »                                                            | Le volume `secrets` a été supprimé, ou la sauvegarde restaurée sur un nouveau serveur ne contenait pas les clés.                                                                                                                                                    | Voir [Le volume `secrets` est perdu](#le-volume-secrets-est-perdu).                                                                                                                                                                                                                                    |
 | « La base de données ne répond pas »                                                                      | La base n'est pas encore démarrée : normal une minute après un redémarrage du serveur. La page se rafraîchit toute seule.                                                                                                                                           | Si cela dure : `docker compose ps`, puis `docker compose logs postgres`.                                                                                                                                                                                                                               |
 | « La mise à jour de la base de données a échoué »                                                         | Une migration n'a pas pu s'appliquer. Le code affiché (`P3009`…) aide à chercher.                                                                                                                                                                                   | Ne supprimez rien. Lisez `docker compose logs app`. Au besoin, [revenez en arrière](upgrading.md#revenir-en-arrière).                                                                                                                                                                                  |
 | « La mise à jour a échoué : votre base a été remise comme avant »                                         | Une étape de la mise à jour a échoué. La plateforme a remis en place la copie faite juste avant, l'a vérifiée, et reste arrêtée.                                                                                                                                    | Vos données sont intactes. [Revenez en arrière](upgrading.md#revenir-en-arrière) à la version précédente, et signalez le problème avec le code et `docker compose logs app`.                                                                                                                           |
@@ -155,6 +156,36 @@ secret.
 
 Une page « Service momentanément indisponible » (aux visiteurs) veut dire que la base de données ne répond pas.
 Elle ramène les visiteurs toute seule dès que la base répond. Rien n'est perdu.
+
+### Le volume `secrets` est perdu
+
+Ce volume Docker contient le mot de passe de la base et les clés de la plateforme. Vos membres, vos événements et vos réglages n'y
+sont pas : **rien de tout cela n'est perdu**. Au démarrage suivant, la base prend toute seule un nouveau mot de passe. Il reste les
+codes qui relient la plateforme aux autres services, enregistrés sous une clé qui n'existe plus : la page « Des codes de la plateforme
+sont à redonner » les demande.
+
+**Si vous voulez garder ce qui a été fait jusqu'à aujourd'hui**, redonnez les codes :
+
+1. Retrouvez les codes que la page cite. La clé secrète de 42 est sur <https://profile.intra.42.fr/oauth/applications>, un lien Discord
+   ou Slack se copie depuis les réglages du salon, le mot de passe e-mail vient de votre fournisseur.
+2. Dans le dossier du projet, ouvrez `.env` avec un éditeur de texte (créez-le s'il n'existe pas) et ajoutez une ligne par code, puis la
+   dernière ligne telle quelle :
+
+   ```text
+   FORTYTWO_CLIENT_SECRET=la-clé-secrète-de-42
+   BDE_REIMPORT=settings
+   ```
+
+3. Lancez `docker compose up -d`. La plateforme revient et chacun se reconnecte.
+4. Retirez ces lignes de `.env` et relancez `docker compose up -d`.
+5. Dans **Réglages**, vérifiez l'e-mail et les salons, puis téléchargez une nouvelle sauvegarde.
+
+**Si vous avez une sauvegarde téléchargée** depuis Réglages (son nom finit par `.enc`) et sa phrase de passe, elle contient les clés :
+`./scripts/restore.sh le-fichier.enc` remet tout, sans rien ressaisir. La plateforme revient au jour de ce fichier : ce qui a été fait
+depuis est perdu.
+
+**Une sauvegarde de nuit** (`./scripts/restore.sh --auto`) ne contient pas les clés et n'aide donc pas ici. Restaurée sur un nouveau
+serveur, elle amène à la même page : suivez les mêmes étapes.
 
 ### Installation par fichiers : « bde.config.yml est introuvable »
 

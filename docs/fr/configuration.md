@@ -181,7 +181,7 @@ quand ces fichiers sont complets. Les secrets (clé de l'application 42, mot de 
 
 Les clés qui signent les sessions et chiffrent les secrets sont créées une fois, toutes seules, dans le volume
 Docker `secrets`. **Sauvegardez-le** : voir [Sauvegardes](deployment.md#sauvegardes-et-restauration). Sans lui,
-après une restauration sur un autre serveur, il faut ressaisir les secrets dans Réglages.
+après une restauration sur un autre serveur, il faut redonner les secrets : voir [Le volume `secrets` est perdu](troubleshooting.md#le-volume-secrets-est-perdu).
 
 Une installation neuve n'a donc pas de `.env`. Seuls `APP_BIND` et `APP_PORT`, qui sont des réglages de Docker et
 non de la plateforme, s'y écrivent encore si besoin.

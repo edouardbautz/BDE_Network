@@ -211,3 +211,91 @@ describe('docker-compose.yml, for the application container', () => {
     expect(users.at(-1)?.trim()).toBe('USER nextjs');
   });
 });
+
+/**
+ * PostgreSQL reads its password file only when it creates the database. A `secrets` volume that was lost comes back with another
+ * password, so an existing database is given it before it starts. Played with stand-ins for the programs of the image; the real ones
+ * are played by e2e/lost-secrets.sh.
+ */
+describe('docker-compose.yml, the password of an existing database', () => {
+  const doc = load(readFileSync(join(process.cwd(), 'docker-compose.yml'), 'utf8')) as {
+    services: Record<string, { entrypoint?: string[]; command?: string[] }>;
+  };
+  const script = String(doc.services.postgres?.command?.join('\n')).replaceAll('$$', '$');
+
+  it('ends by starting the database as the image does', () => {
+    expect(doc.services.postgres?.entrypoint).toEqual(['sh', '-c']);
+    expect(script.trim().endsWith('exec docker-entrypoint.sh postgres')).toBe(true);
+  });
+
+  describe.skipIf(process.platform === 'win32')('played', () => {
+    function start(options: { existing: boolean; answer?: string; twice?: boolean }) {
+      const work = mkdtempSync(join(tmpdir(), 'bde-password-'));
+      try {
+        const bin = join(work, 'bin');
+        const data = join(work, 'data');
+        mkdirSync(bin);
+        mkdirSync(data);
+        if (options.existing) writeFileSync(join(data, 'PG_VERSION'), '17\n');
+        writeFileSync(join(work, 'password'), "it's a \\ password");
+        const stand = (name: string, body: string) => {
+          writeFileSync(join(bin, name), `#!/bin/sh\n${body}\n`);
+          chmodSync(join(bin, name), 0o755);
+        };
+        stand('gosu', `cat >> '${work}/asked'; ${options.answer ?? 'exit 0'}`);
+        stand('docker-entrypoint.sh', 'echo "started $1"');
+        const run = () =>
+          spawnSync('sh', ['-c', script.replaceAll('/var/lib/postgresql/', `${work}/`)], {
+            env: {
+              ...process.env,
+              PATH: `${bin}:${process.env.PATH}`,
+              PGDATA: data,
+              POSTGRES_USER: 'b"de',
+              POSTGRES_PASSWORD_FILE: join(work, 'password'),
+            },
+            encoding: 'utf8',
+          });
+        const first = run();
+        if (options.twice) run();
+        let asked = '';
+        try {
+          asked = readFileSync(join(work, 'asked'), 'utf8');
+        } catch {
+          /* nothing was asked */
+        }
+        return { out: first.stdout, log: first.stderr, asked };
+      } finally {
+        rmSync(work, { recursive: true, force: true });
+      }
+    }
+    const statement = `ALTER ROLE "b""de" PASSWORD 'it''s a \\ password'\n`;
+
+    it('gives it the password of the volume, written so that nothing in it is read as SQL, once', () => {
+      expect(start({ existing: true, twice: true })).toEqual({
+        out: 'started postgres\n',
+        log: '',
+        asked: statement,
+      });
+    });
+
+    it('leaves a database that does not exist yet to the image', () => {
+      expect(start({ existing: false })).toEqual({
+        out: 'started postgres\n',
+        log: '',
+        asked: '',
+      });
+    });
+
+    it.each(['echo "ERROR: role; STATEMENT: it\'s a \\\\ password"', 'exit 1'])(
+      'starts all the same when it is refused, says so without the password, and tries again next time (%s)',
+      (answer) => {
+        const { out, log, asked } = start({ existing: true, answer, twice: true });
+        expect(out).toBe('started postgres\n');
+        expect(log).toContain('could not be set');
+        expect(log).not.toContain('password"');
+        expect(log).not.toContain("it's a");
+        expect(asked).toBe(statement + statement);
+      },
+    );
+  });
+});

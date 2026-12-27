@@ -341,7 +341,12 @@ nobody opens a configuration file, and that a setting changes with no rebuild an
   winner's row).
 - **Losing the `secrets` volume** is survivable by design: the row's non-secret part still loads; the sealed part
   cannot be opened, so the secrets of `.env` (if it is still there) are sealed again with the new key, or are missing
-  and the checks name them. Backups therefore save the volume's keys apart (`scripts/backup.sh` writes
+  and the checks name them. **The two halves of a lost volume** (`e2e/lost-secrets.sh`; mutations `qa/mutations/lost-secrets.json`): (1) _the password of PostgreSQL_. The `secrets` service makes a new one and
+  PostgreSQL reads `POSTGRES_PASSWORD_FILE` only when it creates a database, so the platform was locked out of its data by a password nobody had ever seen, and neither `POSTGRES_PASSWORD` in `.env` (read only when
+  the volume has none) nor `restore.sh --secrets` (that password is in no backup) helped. The `postgres` service of `docker-compose.yml` therefore sets the password of the volume on an existing database **before it
+  starts** (`postgres --single`, once for each container: a volume cannot be deleted while its container exists); the volume is always right. It never stops the database, and prints nothing PostgreSQL says, which repeats
+  the password. (2) _the sealed settings_. Without the secret of 42 the checks refuse to start, so nobody can type it in Settings: the page is `settings-missing` whenever what is missing lives in the
+  database, and gives `BDE_REIMPORT=settings`, the way that works (a value of `.env` alone is read once, when the settings cannot be opened, and never again). Backups therefore save the volume's keys apart (`scripts/backup.sh` writes
   `bde-secrets-*.tar.gz`, `restore.sh --secrets` puts them back; the postgres password is deliberately not in it:
   it only serves to create the cluster, a dump restores into any password).
 - **Why a volume and not a file of the project folder**: a named volume belongs to the Docker daemon, so it behaves
@@ -1167,7 +1172,7 @@ server with nothing, that **has been read again** before it is trusted, and that
   pre-update copies are a `pg_dump` and never held keys. Existing archives that still hold `secrets.tar` are restored as before (and downloaded as they are); the page and the
   documentation tell the owner to **download a backup regularly and keep it elsewhere, with its passphrase**: it is the only file that restores everything with no secret to type.
   A restore without keys (`--auto`, a kept archive) on a **server with nothing** leaves that server's own keys: the sealed settings cannot be opened, which is the
-  `secretsStatus` `lost` (or `resealed` when `.env` still has the values) alert of the Settings page, and every session of before is closed; on the **same** server the volume's keys
+  `secretsStatus` `lost` (or `resealed` when `.env` still has the values; without the secret of 42 the platform stops on the page `settings-missing`, see "Losing the `secrets` volume"), and every session of before is closed; on the **same** server the volume's keys
   are kept and nothing is lost. `restore.sh` says which case applies.
 - **One archive** (`run.ts`): `database.sql` (`pg_dump --clean --if-exists`, the dump `backup.sh` makes, reached with `PG*` variables
   built from `DATABASE_URL` by `connection.ts`: the password never on a command line), `logo.tar`,
@@ -1253,16 +1258,17 @@ server with nothing, that **has been read again** before it is trusted, and that
   of CI then scans the image with Trivy and **fails on a HIGH or CRITICAL vulnerability that has a fix** (`--ignore-unfixed`:
   what nobody can fix yet stops nobody). What is accepted is in `.trivyignore`, each with its reason and the same wording as
   `scripts/audit-allowlist.json`. **The nightly scan of `qa.yml` builds the image with no layer cache** (`no-cache: true`): with the cache its `apk upgrade` layer kept the packages of the day it was first built, and the scan was red every night from 2026-11-13 on busybox fixes published since (the CI of a pull request and the release build use no cache).
-- **The `docker image` check is the sum of five jobs** (`ci.yml`; it used to be one job of 15 minutes, 10 of them the browser scripts one
+- **The `docker image` check is the sum of its jobs** (`ci.yml`; it used to be one job of 15 minutes, 10 of them the browser scripts one
   after the other). `docker build` builds the image once (and checks that the build file of Docker Compose builds the same one) and
   keeps it as a file for the others; `docker checks` scans it, starts it against PostgreSQL and tries the safe update and the start-up
   problems; `browser tests` are six shards that each load the image, install a platform of their own and play the scripts of
   `e2e/ci-browser.sh` (balanced by the time each takes, two minutes at most after the installer; the scenarios of `e2e/actions.mjs` that the
-  first shard does not name run in the second, by `EXCEPT`, so a new scenario is played without anybody placing it); `docker compose`
+  first shard does not name run in the second, by `EXCEPT`, so a new scenario is played without anybody placing it); `lost secrets` plays
+  the loss of the `secrets` volume with the real compose file and scripts (`e2e/lost-secrets.sh`); `docker compose`
   builds from the folder twice (a fresh installation, an installation imported from its files), which needs a build of its own because
   the image carries `bde.config.yml`. `tests in <zone>` are the unit tests in the two other time zones, one machine each (the three runs at once on one machine took 2.8 times
   as long as one, and two tests do not hold two suites at the same time: parallelism needs another machine, not another process).
-  **The job named `docker image` only reports whether those five passed** (`needs`, `if: always()`):
+  **The job named `docker image` only reports whether those passed** (`needs`, `if: always()`):
   it is the check `main` requires, so the five can change without touching the branch protection, and a job that was skipped or
   cancelled is not a pass. A new script of `e2e/` goes in a shard of `ci-browser.sh`; `e2e-stress.yml` still plays each script alone
   on a platform of its own, which is what proves a shard can hold it.

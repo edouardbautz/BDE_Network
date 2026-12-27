@@ -1,7 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { ConfigError, getConfig } from '@/config';
 import { formatEnvironmentErrors, validateEnvironment } from '@/config/env';
-import { effectiveEnvironment } from '@/lib/settings/runtime';
+import { effectiveEnvironment, getRuntimeSettings, isSettingKey } from '@/lib/settings/runtime';
 
 /** Exit code of a refusal to start because of the configuration (EX_CONFIG in sysexits.h). The container's
  * command (docker/start.mjs) knows it: it then explains the problem in the browser instead of letting the
@@ -13,7 +13,7 @@ export const EXIT_CONFIG = 78;
  * the NAMES of the variables, never a value) and ends the process with EXIT_CONFIG.
  */
 export function refuseToStart(
-  kind: 'env' | 'config' | 'existing-data',
+  kind: 'env' | 'config' | 'existing-data' | 'settings-missing',
   message: string,
   variables: readonly string[] = [],
 ): never {
@@ -56,6 +56,16 @@ export function runStartupChecks(): void {
   }
 
   if (errors.length > 0) {
-    refuseToStart('env', formatEnvironmentErrors(errors), variables);
+    // Settings that live in the database are not read from .env any more: "correct .env" would change nothing. It happens when the key
+    // that opens them is gone (the `secrets` volume lost, a backup without the keys restored on a new server): the page then gives
+    // the way that works, BDE_REIMPORT=settings.
+    const fromDatabase = getRuntimeSettings() !== undefined && variables.every(isSettingKey);
+    refuseToStart(
+      fromDatabase ? 'settings-missing' : 'env',
+      fromDatabase
+        ? `${formatEnvironmentErrors(errors)}\n\nCes réglages sont dans la base de données : ajoutez aussi BDE_REIMPORT=settings dans .env, sinon ces valeurs ne seront pas lues.`
+        : formatEnvironmentErrors(errors),
+      variables,
+    );
   }
 }

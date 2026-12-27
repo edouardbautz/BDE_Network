@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EXIT_CONFIG as SUPERVISOR_EXIT_CONFIG } from '../../docker/startup-problems.mjs';
 import { ConfigError } from '@/config';
+import { setRuntimeSettings } from '@/lib/settings/runtime';
 import { EXIT_CONFIG, refuseToStart, runStartupChecks } from './startup-checks';
 
 const getConfig = vi.hoisted(() => vi.fn());
@@ -44,6 +45,7 @@ describe('startup checks', () => {
 
   afterEach(() => {
     process.env = { ...saved };
+    setRuntimeSettings(undefined);
     vi.restoreAllMocks();
     rmSync(dir, { recursive: true, force: true });
   });
@@ -79,6 +81,36 @@ describe('startup checks', () => {
       variables: ['AUTH_SECRET', 'FORTYTWO_CLIENT_ID'],
     });
     expect(JSON.stringify(report())).not.toMatch(/hunter2|the-42-secret/);
+  });
+
+  it('says so when what is missing lives in the database: correcting .env alone would change nothing', () => {
+    Object.assign(process.env, {
+      AUTH_SECRET: 'x'.repeat(40),
+      DATABASE_URL: 'postgresql://u:p@db:5432/x',
+    });
+    setRuntimeSettings({
+      config: config as never,
+      values: { FORTYTWO_CLIENT_ID: 'id' },
+      source: 'database',
+      secretsStatus: 'lost',
+    });
+    expect(() => runStartupChecks()).toThrow('exit 78');
+    expect(report()).toEqual({ kind: 'settings-missing', variables: ['FORTYTWO_CLIENT_SECRET'] });
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('BDE_REIMPORT=settings'));
+  });
+
+  it('speaks of .env when a value that only .env holds is wrong too', () => {
+    Object.assign(process.env, {
+      AUTH_SECRET: 'short',
+      DATABASE_URL: 'postgresql://u:p@db:5432/x',
+    });
+    setRuntimeSettings({
+      config: config as never,
+      values: { FORTYTWO_CLIENT_ID: 'id' },
+      source: 'database',
+    });
+    expect(() => runStartupChecks()).toThrow('exit 78');
+    expect(report().kind).toBe('env');
   });
 
   it('refuses an unusable bde.config.yml the same way', () => {

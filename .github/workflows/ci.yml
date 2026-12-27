@@ -460,6 +460,27 @@ jobs:
         run: sh qa/platform.sh down
 
   # Docker Compose, from the folder: no image of the release exists yet when a pull request is tested, so it builds its own.
+  # A platform whose `secrets` volume is lost, with the real docker-compose.yml and scripts: what its pages say to do is done, word for word,
+  # and a downloaded backup and a nightly one are restored on it (docs/en/troubleshooting.md, "The secrets volume is lost").
+  lost-secrets:
+    name: lost secrets
+    needs: docker-build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: image
+          path: ${{ runner.temp }}
+
+      - name: Load the image
+        run: docker load --input "$RUNNER_TEMP/image.tar.gz"
+
+      - name: The volume is lost, and what the page says is done
+        run: sh ./e2e/lost-secrets.sh bde-network
+
   docker-compose:
     name: docker compose
     runs-on: ubuntu-latest
@@ -567,14 +588,23 @@ jobs:
   docker:
     name: docker image
     if: always()
-    needs: [docker-build, docker-checks, docker-browser, docker-compose, time-zones, budgets]
+    needs:
+      [
+        docker-build,
+        docker-checks,
+        docker-browser,
+        docker-compose,
+        lost-secrets,
+        time-zones,
+        budgets,
+      ]
     runs-on: ubuntu-latest
 
     steps:
       - name: Did every job of the image pass
         run: |
-          echo "build: ${{ needs.docker-build.result }}, checks: ${{ needs.docker-checks.result }}, browser tests: ${{ needs.docker-browser.result }}, compose: ${{ needs.docker-compose.result }}, time zones: ${{ needs.time-zones.result }}, budgets: ${{ needs.budgets.result }}"
-          [ "${{ needs.docker-build.result }}" = success ] && [ "${{ needs.docker-checks.result }}" = success ] && [ "${{ needs.docker-browser.result }}" = success ] && [ "${{ needs.docker-compose.result }}" = success ] && [ "${{ needs.time-zones.result }}" = success ] && [ "${{ needs.budgets.result }}" = success ]
+          echo "build: ${{ needs.docker-build.result }}, checks: ${{ needs.docker-checks.result }}, browser tests: ${{ needs.docker-browser.result }}, compose: ${{ needs.docker-compose.result }}, lost secrets: ${{ needs.lost-secrets.result }}, time zones: ${{ needs.time-zones.result }}, budgets: ${{ needs.budgets.result }}"
+          [ "${{ needs.docker-build.result }}" = success ] && [ "${{ needs.docker-checks.result }}" = success ] && [ "${{ needs.docker-browser.result }}" = success ] && [ "${{ needs.docker-compose.result }}" = success ] && [ "${{ needs.lost-secrets.result }}" = success ] && [ "${{ needs.time-zones.result }}" = success ] && [ "${{ needs.budgets.result }}" = success ]
 
   # Applies the real migration files to a real PostgreSQL: the custom-roles data migration is
   # tested with legacy accounts (src/test/migrations), and the migrations must leave exactly the

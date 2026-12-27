@@ -64,7 +64,7 @@ pas non plus : une sauvegarde se restaure sous n'importe quel mot de passe.
 
 > **Pour pouvoir tout restaurer sans ressaisir vos secrets, téléchargez régulièrement une sauvegarde** (voir plus bas) et gardez-la
 > ailleurs que sur ce serveur, avec sa phrase de passe. C'est le seul fichier qui porte les clés. Sans lui, une restauration sur **un autre
-> serveur** remet la base mais vous ressaisissez le secret de l'application 42, le mot de passe e-mail et les webhooks (la page Réglages
+> serveur** remet la base mais vous ressaisissez le secret de l'application 42, le mot de passe e-mail et les webhooks (une page
 > dit lesquels), et tout le monde se reconnecte. Sur le même serveur, les clés sont toujours dans le volume `secrets` et rien n'est à
 > ressaisir.
 >
@@ -145,9 +145,9 @@ d'où elle vient, les clés du volume `secrets` sont conservées et rien d'autre
 
 **Sur un serveur neuf** (l'ancien est perdu) : installez Docker, récupérez le projet (`git clone`), lancez `docker
 compose up -d` (aucun `.env` n'est nécessaire), copiez le fichier de sauvegarde dans `backups/auto/` du nouveau
-serveur, puis `./scripts/restore.sh --auto`. Le BDE est de retour avec ses données. Le nouveau serveur a ses propres clés : la page
-Réglages dit que les secrets enregistrés ne peuvent pas être lus, vous ressaisissez le secret de l'application 42, le mot de passe e-mail
-et les webhooks, et tout le monde se reconnecte. **Pour l'éviter, restaurez depuis un fichier téléchargé (ci-dessous).**
+serveur, puis `./scripts/restore.sh --auto`. Le BDE est de retour avec ses données. Le nouveau serveur a ses propres clés : la
+plateforme affiche une page qui demande le secret de l'application 42, le mot de passe e-mail et les webhooks, et dit où les écrire
+([les étapes](troubleshooting.md#le-volume-secrets-est-perdu)), puis tout le monde se reconnecte. **Pour l'éviter, restaurez depuis un fichier téléchargé (ci-dessous).**
 
 **Depuis un fichier téléchargé** : mettez le fichier `.enc` où vous voulez sur le nouveau serveur et donnez son chemin. Le script demande la
 phrase de passe (rien ne s'affiche pendant la saisie ; `BDE_BACKUP_PASSPHRASE` dans l'environnement fait de même pour un script). Une

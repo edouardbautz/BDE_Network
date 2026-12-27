@@ -172,7 +172,7 @@ then on, **the database is the source of truth**: changing the files changes not
 
 The keys that sign sessions and encrypt secrets are created once, by themselves, in the Docker `secrets` volume.
 **Back it up**: see [Backups](deployment.md#backups-and-restore). Without it, after a restore on another server, you
-have to enter the secrets again in Settings.
+have to give the secrets again: see [The `secrets` volume is lost](troubleshooting.md#the-secrets-volume-is-lost).
 
 A new installation therefore has no `.env`. Only `APP_BIND` and `APP_PORT`, which are Docker settings and not the
 platform's, are still written there if needed.

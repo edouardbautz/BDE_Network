@@ -155,7 +155,11 @@ describe('the checks of a pull request, cut in parts', () => {
   );
   const nameOf = (body: string) => /^ {4}name: (.+)$/m.exec(body)?.[1];
   const needsOf = (body: string) =>
-    /^ {4}needs: \[(.+)\]$/m.exec(body)?.[1]?.split(', ') ??
+    /^ {4}needs:\s+\[([^\]]+)\]$/m
+      .exec(body)?.[1]
+      ?.split(',')
+      .map((name) => name.trim())
+      .filter(Boolean) ??
     /^ {4}needs: ([a-z-]+)$/m.exec(body)?.slice(1) ??
     [];
   const required = [
