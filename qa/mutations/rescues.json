@@ -16,8 +16,8 @@
   [
     "rescue: BDE_OWNER is not checked",
     "src/lib/settings/store.ts",
-    "  if (!login.ok) {\n    logger.warn(\"\\n⚠️  BDE_OWNER",
-    "  if (login.ok) {\n    logger.warn(\"\\n⚠️  BDE_OWNER",
+    "  if (!login.ok) {\n    logger.warn(",
+    "  if (login.ok) {\n    logger.warn(",
     ["src/lib/settings/store.test.ts"]
   ]
 ]

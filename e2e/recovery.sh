@@ -28,12 +28,13 @@ cleanup() {
   # the backups belong to the user of the application
   docker run --rm -v "$DIR:/dir" --entrypoint rm --user root "$IMAGE" -rf /dir/bderec/backups >/dev/null 2>&1 || true
   cd "$ROOT"
-  for version in 9.9.5 9.9.6 9.9.7 9.9.8; do docker image rm "$RELEASES:$version" >/dev/null 2>&1 || true; done
+  for version in 9.9.4 9.9.5 9.9.6 9.9.7 9.9.8; do docker image rm "$RELEASES:$version" >/dev/null 2>&1 || true; done
   rm -rf "$DIR"
 }
 trap cleanup EXIT INT TERM
 
 # ---- the releases ---------------------------------------------------------------------------------------------------------------------
+# 9.9.4  its update fails, and the copy cannot be put back by itself
 # 9.9.5  the image of an older stack    9.9.6  the platform that runs    9.9.7  its update fails    9.9.8  its update works
 release() { # <version> <lines of Dockerfile>
   {
@@ -47,6 +48,8 @@ release() { # <version> <lines of Dockerfile>
 migration() { echo "RUN mkdir /app/prisma/migrations/$1 && echo '$2' >/app/prisma/migrations/$1/migration.sql"; }
 release 9.9.5 "RUN sed -i 's/STACK_VERSION = [0-9]*/STACK_VERSION = 1/' /opt/start/safe-update.mjs"
 release 9.9.6 ''
+release 9.9.4 "$(migration 20990101000000_fails 'CREATE TABLE half (x int); SELECT 1/0;')
+RUN sed -i 's/async restore(/async restore() { throw new Error(\"refused\"); }, async unused(/' /opt/start/database-tools.mjs"
 release 9.9.7 "$(migration 20990101000000_fails 'CREATE TABLE half (x int); SELECT 1/0;')"
 release 9.9.8 "$(migration 20990101000000_works 'CREATE TABLE whole (x int);')"
 
@@ -204,6 +207,13 @@ follow "an update that fails"
 runs 9.9.6
 data_is_there after-the-backup
 grep P3018 erreur.txt >/dev/null || fail "erreur.txt does not hold the error"
+
+# ---- 4b. the same, and the copy cannot be put back automatically ---------------------------------------------------------------------------
+update_to 9.9.4
+shows "La mise à jour a échoué et la base n'a pas pu être remise comme avant"
+follow "an update that fails, and cannot be undone by itself"
+runs 9.9.6
+data_is_there after-the-backup
 
 # ---- 5. an update cut in the middle (its copy was made): the copy is put back, and the update ends --------------------------------------------
 update_to 9.9.7
