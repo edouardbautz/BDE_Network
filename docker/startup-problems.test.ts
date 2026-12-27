@@ -15,6 +15,7 @@ import {
   isLocalBuild,
   parseReport,
   pickLanguage,
+  problemSteps,
   problemTitle,
   redact,
   renderProblemPage,
@@ -207,6 +208,7 @@ describe('renderProblemPage', () => {
     'env',
     'config',
     'database-auth',
+    'settings-missing',
     'database-unreachable',
     'database-url',
     'migration',
@@ -286,6 +288,7 @@ describe('the command that starts the platform again', () => {
     'env',
     'config',
     'database-auth',
+    'settings-missing',
     'database-unreachable',
     'database-url',
     'stack-old-compose',
@@ -444,5 +447,32 @@ describe('what the container learns from a failed start', () => {
     expect(parseReport(JSON.stringify({ kind: 'existing-data', variables: [] }))).toMatchObject({
       kind: 'existing-data',
     });
+  });
+});
+
+describe('the pages of a lost `secrets` volume', () => {
+  it('gives the way that works, in order, for the codes only the BDE has', () => {
+    for (const lang of ['fr', 'en']) {
+      const steps = problemSteps('settings-missing', lang).join('\n');
+      const order = ['FORTYTWO_CLIENT_SECRET=', 'BDE_REIMPORT=settings', 'docker compose up -d'];
+      const places = order.map((text) => steps.indexOf(text));
+      expect(places.every((place) => place >= 0)).toBe(true);
+      expect([...places].sort((a, b) => a - b)).toEqual(places);
+      expect(steps).toContain('.enc');
+    }
+    expect(parseReport(JSON.stringify({ kind: 'settings-missing', variables: [] }))).toMatchObject({
+      kind: 'settings-missing',
+    });
+  });
+
+  it('never asks for the password of the database, which nobody has seen', () => {
+    for (const lang of ['fr', 'en'])
+      for (const local of [false, true]) {
+        const steps = problemSteps('database-auth', lang, local).join('\n');
+        expect(steps).toContain('--force-recreate');
+        expect(steps).not.toContain('POSTGRES_PASSWORD');
+        expect(steps).not.toContain('--secrets');
+        expect(steps.includes('docker-compose.build.yml')).toBe(local);
+      }
   });
 });

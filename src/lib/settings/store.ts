@@ -125,8 +125,9 @@ async function loadFromRow(
       secrets = splitSettings(settingValuesFrom(process.env)).secrets;
       logger.warn(
         '\n⚠️  Les secrets enregistrés (clé 42, mot de passe SMTP, webhooks) ne peuvent pas être déchiffrés :\n' +
-          '    le volume « secrets » de Docker a été perdu ou remplacé. Restaurez-le avec la sauvegarde\n' +
-          '    des secrets (scripts/restore.sh --secrets), ou remettez ces valeurs dans .env.\n',
+          '    le volume « secrets » de Docker a été perdu ou remplacé, ou la sauvegarde restaurée ne contenait pas les clés.\n' +
+          '    Remettez ces valeurs dans .env avec BDE_REIMPORT=settings, ou restaurez une sauvegarde téléchargée\n' +
+          '    depuis Réglages (fichier .enc). Voir docs/fr/troubleshooting.md, « Le volume secrets est perdu ».\n',
       );
       secretsStatus = Object.keys(secrets).length > 0 ? 'resealed' : 'lost';
       if (Object.keys(secrets).length > 0) {

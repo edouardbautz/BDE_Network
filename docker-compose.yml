@@ -69,6 +69,28 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - secrets:/secrets:ro
+    # An existing database takes the password of the `secrets` volume before it starts. PostgreSQL reads POSTGRES_PASSWORD_FILE only when it
+    # creates the database: without this, a volume that was lost (and made again with a new password) locked the platform out of its own
+    # data, with a password that nobody had ever seen. It is done with the database closed (`postgres --single`: no network, no password), once
+    # for each container: the volume cannot be deleted while the container exists. It never stops the database from starting. What
+    # PostgreSQL says is not shown, because it repeats the statement, and so the password.
+    entrypoint: ['sh', '-c']
+    command:
+      - |
+        done=/var/lib/postgresql/.bde-password-set
+        if [ -s "$$PGDATA/PG_VERSION" ] && [ ! -e "$$done" ]; then
+          role=$$(printf '%s' "$$POSTGRES_USER" | sed 's/"/""/g')
+          password=$$(sed "s/'/''/g" "$$POSTGRES_PASSWORD_FILE")
+          said=$$(printf 'ALTER ROLE "%s" PASSWORD '"'%s'"'\n' "$$role" "$$password" | gosu postgres postgres --single -D "$$PGDATA" postgres 2>&1) && status=0 || status=$$?
+          case "$$status $$said" in
+            0*ERROR:* | 0*FATAL:* | [!0]*)
+              echo "The password of the database could not be set from the secrets volume (see docs/en/troubleshooting.md)." >&2
+              ;;
+            *) touch "$$done" ;;
+          esac
+          unset password said
+        fi
+        exec docker-entrypoint.sh postgres
     # No published port: only the app (same compose network) reaches the database. To look at it
     # from the server: `docker compose exec postgres psql -U "$POSTGRES_USER" "$POSTGRES_DB"`.
     healthcheck:

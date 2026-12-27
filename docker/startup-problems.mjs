@@ -88,7 +88,8 @@ export function parseReport(text) {
   } catch {
     return null;
   }
-  if (!data || !['env', 'config', 'existing-data'].includes(data.kind)) return null;
+  if (!data || !['env', 'config', 'existing-data', 'settings-missing'].includes(data.kind))
+    return null;
   const variables = Array.isArray(data.variables)
     ? data.variables
         .filter((name) => typeof name === 'string' && /^[A-Z][A-Z0-9_]{1,63}$/.test(name))
@@ -174,19 +175,58 @@ const PROBLEMS = {
     fr: {
       title: 'La base de données refuse la connexion',
       description:
-        "Le mot de passe (ou le nom d'utilisateur, ou le nom de la base) que la plateforme utilise n'est pas celui avec lequel la base a été créée. C'est le cas quand le volume « secrets » a été supprimé ou remplacé, ou quand `POSTGRES_PASSWORD` a été changé après coup : cela ne change pas le mot de passe d'une base qui existe déjà. Vos données sont intactes.",
+        "La plateforme n'a plus le bon mot de passe pour ouvrir sa base de données. Vos données sont intactes, et vous n'avez aucun mot de passe à retrouver : la base reprend celui de la plateforme quand on la relance.",
       steps: [
-        'Si vous avez une sauvegarde du volume « secrets », restaurez-la (`scripts/restore.sh --secrets`).',
-        'Sinon, remettez dans `.env` les valeurs de départ de `POSTGRES_USER`, `POSTGRES_PASSWORD` et `POSTGRES_DB`, puis relancez : `docker compose up -d`.',
+        'Dans le dossier du projet, relancez la base et la plateforme : `docker compose up -d --force-recreate`. Attendez une minute, puis rechargez cette page.',
+        "Si cette page revient, ouvrez le fichier `.env` du même dossier. S'il contient `POSTGRES_USER` ou `POSTGRES_DB`, remettez les valeurs du jour de l'installation (ou retirez ces lignes si vous les avez ajoutées depuis), puis refaites l'étape 1.",
+        "Si la base n'est pas celle de la plateforme (vous donnez vous-même `DATABASE_URL`), corrigez le mot de passe dans cette adresse.",
+      ],
+      localSteps: [
+        'Dans le dossier du projet, relancez la base et la plateforme : `docker compose -f docker-compose.yml -f docker-compose.build.yml up --build -d --force-recreate`. Attendez une minute, puis rechargez cette page.',
+        "Si cette page revient, ouvrez le fichier `.env` du même dossier. S'il contient `POSTGRES_USER` ou `POSTGRES_DB`, remettez les valeurs du jour de l'installation (ou retirez ces lignes si vous les avez ajoutées depuis), puis refaites l'étape 1.",
+        "Si la base n'est pas celle de la plateforme (vous donnez vous-même `DATABASE_URL`), corrigez le mot de passe dans cette adresse.",
       ],
     },
     en: {
       title: 'The database refuses the connection',
       description:
-        'The password (or user name, or database name) the platform uses is not the one the database was created with. This happens when the "secrets" volume was deleted or replaced, or when `POSTGRES_PASSWORD` was changed afterwards: that does not change the password of a database that already exists. Your data is intact.',
+        'The platform no longer has the right password to open its database. Your data is intact, and there is no password for you to find: the database takes the one of the platform when it is started again.',
       steps: [
-        'If you have a backup of the "secrets" volume, restore it (`scripts/restore.sh --secrets`).',
-        'Otherwise put the original values of `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB` back in `.env`, then start again: `docker compose up -d`.',
+        'In the project folder, start the database and the platform again: `docker compose up -d --force-recreate`. Wait a minute, then reload this page.',
+        'If this page comes back, open the `.env` file of the same folder. If it holds `POSTGRES_USER` or `POSTGRES_DB`, put back the values of the day of the installation (or remove these lines if you added them since), then do step 1 again.',
+        'If the database is not the one of the platform (you give `DATABASE_URL` yourself), correct the password in that address.',
+      ],
+      localSteps: [
+        'In the project folder, start the database and the platform again: `docker compose -f docker-compose.yml -f docker-compose.build.yml up --build -d --force-recreate`. Wait a minute, then reload this page.',
+        'If this page comes back, open the `.env` file of the same folder. If it holds `POSTGRES_USER` or `POSTGRES_DB`, put back the values of the day of the installation (or remove these lines if you added them since), then do step 1 again.',
+        'If the database is not the one of the platform (you give `DATABASE_URL` yourself), correct the password in that address.',
+      ],
+    },
+  },
+  'settings-missing': {
+    icon: 'alert',
+    fr: {
+      title: 'Des codes de la plateforme sont à redonner',
+      description:
+        "La plateforme garde sous clé les codes qui la relient aux autres services (42, e-mail, Discord, Slack), et cette clé n'est plus là : elle a été supprimée avec le volume « secrets », ou la sauvegarde restaurée ne la contient pas. Vos membres et vos événements sont intacts.",
+      steps: [
+        "Retrouvez les codes demandés plus bas : la clé secrète de 42 (`FORTYTWO_CLIENT_SECRET`) est sur la page de votre application, dans l'intra 42 ; un lien Discord ou Slack se copie depuis les réglages du salon ; le mot de passe e-mail vient de votre fournisseur.",
+        "Dans le dossier du projet, ouvrez le fichier `.env` (créez-le s'il n'existe pas). Ajoutez une ligne par code, par exemple `FORTYTWO_CLIENT_SECRET=votre-clé`, puis la ligne `BDE_REIMPORT=settings`.",
+        'Lancez `docker compose up -d`. La plateforme revient, et chacun se reconnecte.',
+        "Retirez les lignes ajoutées et lancez de nouveau `docker compose up -d`. Dans Réglages, vérifiez l'e-mail et les salons, puis téléchargez une nouvelle sauvegarde.",
+        'Autre possibilité, sans rien ressaisir : si vous avez une sauvegarde téléchargée depuis Réglages (son nom finit par `.enc`) et sa phrase de passe, `./scripts/restore.sh le-fichier.enc` remet tout comme le jour de ce fichier. Ce qui a été fait depuis est perdu. Une sauvegarde de nuit, elle, ne contient pas la clé.',
+      ],
+    },
+    en: {
+      title: 'The platform needs some of its codes again',
+      description:
+        'The platform keeps the codes that link it to other services (42, email, Discord, Slack) under lock, and the key is gone: it was deleted with the "secrets" volume, or the backup that was restored does not hold it. Your members and your events are intact.',
+      steps: [
+        'Find the codes listed below: the secret of 42 (`FORTYTWO_CLIENT_SECRET`) is on the page of your application, on the 42 intra; a Discord or Slack link is copied from the settings of the channel; the email password comes from your provider.',
+        'In the project folder, open the `.env` file (create it if it does not exist). Add one line for each code, for example `FORTYTWO_CLIENT_SECRET=your-secret`, then the line `BDE_REIMPORT=settings`.',
+        'Run `docker compose up -d`. The platform comes back, and everybody signs in again.',
+        'Remove the lines you added and run `docker compose up -d` again. In Settings, check the email and the channels, then download a new backup.',
+        'Another way, with nothing to type again: if you have a backup downloaded from Settings (its name ends with `.enc`) and its passphrase, `./scripts/restore.sh the-file.enc` puts everything back as it was on the day of that file. What was done since is lost. A nightly backup does not hold the key.',
       ],
     },
   },

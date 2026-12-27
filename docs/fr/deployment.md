@@ -381,9 +381,8 @@ La première lance l'image publiée, la seconde celle construite depuis le dossi
 
 **Sur un nouveau serveur** : installez Docker, clonez le dépôt, lancez `docker compose up -d`
 (aucun `.env` n'est nécessaire), copiez les deux archives dans `backups/`, puis restaurez avec `--secrets`
-comme ci-dessus. Si vous n'avez plus l'archive des clés : la plateforme démarre quand même et dit dans
-ses journaux (`docker compose logs app`) que les secrets ne sont pas déchiffrables ; il faut alors les
-ressaisir dans **Réglages**.
+comme ci-dessus. Si vous n'avez plus l'archive des clés, vos données reviennent quand même et la
+plateforme affiche une page qui demande les secrets : voir [Le volume `secrets` est perdu](troubleshooting.md#le-volume-secrets-est-perdu).
 
 ## Un problème ?
 

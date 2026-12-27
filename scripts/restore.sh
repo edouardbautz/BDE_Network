@@ -12,7 +12,7 @@
 #   --auto     restaure une des sauvegardes que la plateforme fait TOUTE SEULE chaque nuit (dossier backups/auto de l'hôte,
 #              ou BDE_BACKUP_DIR), la plus récente si vous n'en nommez pas. Elle contient la base et le logo, PAS les clés (elles ne
 #              restent jamais en clair sur le serveur). Sur le serveur d'origine, les clés du volume « secrets » sont conservées ;
-#              sur un serveur neuf, les secrets (clé 42, SMTP, webhooks) se ressaisissent dans Réglages, et chacun se reconnecte.
+#              sur un serveur neuf, la plateforme demande de redonner les secrets (clé 42, SMTP, webhooks), et chacun se reconnecte.
 #   fichier .enc  une sauvegarde téléchargée depuis la page Réglages est chiffrée avec une phrase de passe que le propriétaire a
 #              choisie. Elle est demandée ici (ou lue dans la variable BDE_BACKUP_PASSPHRASE). Ce fichier contient aussi les clés
 #              de la plateforme (chiffrées par la phrase de passe) : c'est lui qui restaure TOUT sur un serveur neuf, sans rien
@@ -457,8 +457,8 @@ if [ -z "$SECRETS_FILE" ] && [ ! -f "$WORK/secrets.tar" ]; then
   echo ""
   echo "Rappel : cette sauvegarde ne contient pas les clés (la plateforme n'en laisse jamais en clair sur le serveur)."
   echo "Sur le serveur d'origine, les clés du volume « secrets » n'ont pas changé : tout est lisible."
-  echo "Sur un AUTRE serveur, les secrets chiffrés de la base (clé 42, SMTP, webhooks) ne sont pas lisibles : l'application"
-  echo "le dit dans ses journaux et sur la page Réglages, et il faut les ressaisir ; chacun doit aussi se reconnecter."
+  echo "Sur un AUTRE serveur, ou si ce volume a été perdu, les secrets chiffrés de la base (clé 42, SMTP, webhooks) ne sont pas"
+  echo "lisibles : la plateforme affiche une page qui dit lesquels remettre dans .env et comment ; chacun doit aussi se reconnecter."
   echo "Pour tout restaurer sans rien ressaisir : téléchargez régulièrement une sauvegarde depuis Réglages (elle porte les clés,"
   echo "chiffrées par votre phrase de passe), ou donnez --secrets <archive des clés> (scripts/backup.sh)."
 fi

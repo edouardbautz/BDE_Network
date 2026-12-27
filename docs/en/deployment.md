@@ -366,8 +366,8 @@ The first starts the published image, the second the one built from the folder.
 
 **On a new server**: install Docker, clone the repository, run `docker compose up -d` (no `.env` is needed),
 copy both archives into `backups/`, then restore with `--secrets` as above. If you no longer have the keys archive,
-the platform still starts and says in its logs (`docker compose logs app`) that the secrets cannot be decrypted; you
-then have to enter them again in **Settings**.
+your data still comes back and the platform shows a page that asks for the secrets: see
+[The `secrets` volume is lost](troubleshooting.md#the-secrets-volume-is-lost).
 
 ## A problem?
 

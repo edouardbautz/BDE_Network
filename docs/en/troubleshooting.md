@@ -136,7 +136,8 @@ instead of restarting endlessly. The page names the problem and gives the comman
 
 | The page says…                                                                              | Cause                                                                                                                                                                                                                                                | What to do                                                                                                                                                                                                                                                           |
 | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| "The database refuses the connection"                                                       | The `secrets` volume was deleted or replaced (for example by `docker compose down -v`, which also deletes the data), or `POSTGRES_PASSWORD` changed **after** the database was created.                                                              | Restore the keys archive (`./scripts/restore.sh … --secrets …`). Otherwise, put the original values of `POSTGRES_*` back in `.env`, then `docker compose up -d`.                                                                                                     |
+| "The database refuses the connection"                                                       | The platform no longer has the right password to open its database, or `POSTGRES_USER` / `POSTGRES_DB` changed in `.env` since the installation. Your data is intact.                                                                                | `docker compose up -d --force-recreate`: the database takes the password of the platform by itself, there is none to find. If the page comes back, put the original values of `POSTGRES_USER` and `POSTGRES_DB` back, then do it again.                              |
+| "The platform needs some of its codes again"                                                | The `secrets` volume was deleted, or the backup restored on a new server did not hold the keys.                                                                                                                                                      | See [The `secrets` volume is lost](#the-secrets-volume-is-lost).                                                                                                                                                                                                     |
 | "The database is not answering"                                                             | The database is not started yet: normal for a minute after the server restarts. The page refreshes by itself.                                                                                                                                        | If it lasts: `docker compose ps`, then `docker compose logs postgres`.                                                                                                                                                                                               |
 | "The database update failed"                                                                | A migration could not be applied. The code shown (`P3009`…) helps to search.                                                                                                                                                                         | Delete nothing. Read `docker compose logs app`. If needed, [roll back](upgrading.md#rolling-back).                                                                                                                                                                   |
 | "The update failed: your database was put back as it was"                                   | A step of the update failed. The platform put back the copy it had made just before, checked it, and stays stopped.                                                                                                                                  | Your data is intact. [Roll back](upgrading.md#rolling-back) to the previous version, and report the problem with the code and `docker compose logs app`.                                                                                                             |
@@ -151,6 +152,36 @@ instead of restarting endlessly. The page names the problem and gives the comman
 
 A "Service temporarily unavailable" page (shown to visitors) means the database is not answering. It brings visitors
 back by itself as soon as the database answers. Nothing is lost.
+
+### The `secrets` volume is lost
+
+This Docker volume holds the password of the database and the keys of the platform. Your members, your events and your settings are not
+in it: **none of that is lost**. At the next start, the database takes a new password by itself. What remains is the codes that
+link the platform to other services, saved under a key that no longer exists: the page "The platform needs some of its codes
+again" asks for them.
+
+**To keep everything done until today**, give the codes again:
+
+1. Find the codes the page names. The secret of 42 is on <https://profile.intra.42.fr/oauth/applications>, a Discord or Slack link is copied
+   from the settings of the channel, the email password comes from your provider.
+2. In the project folder, open `.env` with a text editor (create it if it does not exist) and add one line for each code, then the last
+   line as it is:
+
+   ```text
+   FORTYTWO_CLIENT_SECRET=the-secret-of-42
+   BDE_REIMPORT=settings
+   ```
+
+3. Run `docker compose up -d`. The platform comes back and everybody signs in again.
+4. Remove these lines from `.env` and run `docker compose up -d` again.
+5. In **Settings**, check the email and the channels, then download a new backup.
+
+**If you have a backup downloaded** from Settings (its name ends with `.enc`) and its passphrase, it holds the keys:
+`./scripts/restore.sh the-file.enc` puts everything back, with nothing to type again. The platform comes back to the day of that file:
+what was done since is lost.
+
+**A nightly backup** (`./scripts/restore.sh --auto`) does not hold the keys, so it does not help here. Restored on a new server, it leads
+to the same page: follow the same steps.
 
 ### Files-driven installation: "bde.config.yml not found"
 
