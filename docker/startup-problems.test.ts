@@ -417,10 +417,58 @@ describe('the pages of a safe update', () => {
 
   it('points to the command that puts the copy back, where it matters', () => {
     for (const kind of ['migration-restore-failed', 'migration-stuck', 'database-newer']) {
-      expect(renderProblemPage({ kind, code: '' }, 'en', false)).toContain(
+      expect(renderProblemPage({ kind, code: '', backup: COPY }, 'en', false)).toContain(
         'restore.sh --pre-update',
       );
     }
+  });
+
+  it.each(['migration', 'migration-restored', 'migration-restore-failed', 'migration-stuck'])(
+    '%s keeps the log first, then goes back to the release before, one command after the other',
+    (kind) => {
+      for (const lang of ['fr', 'en']) {
+        const steps = problemSteps(kind, lang, false, { previous: '1.6.2' }).join('\n');
+        const order = [
+          'docker compose logs app > ',
+          'git fetch --tags',
+          'git checkout v1.6.2',
+          'docker compose up -d',
+          'git switch main',
+          'git pull',
+        ];
+        const places = order.map((command) => steps.indexOf(command));
+        expect(places.every((place) => place >= 0)).toBe(true);
+        expect([...places].sort((a, b) => a - b)).toEqual(places);
+        expect(steps).not.toContain('{previous}');
+      }
+    },
+  );
+
+  it('gives the last nightly backup when the unfinished update has no copy of its own', () => {
+    for (const lang of ['fr', 'en']) {
+      const steps = problemSteps('migration-stuck', lang).join('\n');
+      expect(steps).toContain('restore.sh --auto --no-start');
+      expect(steps).not.toContain('--pre-update');
+      expect(
+        problemSteps('migration-stuck', lang, false, { backup: COPY }).join('\n'),
+      ).not.toContain('--auto');
+    }
+  });
+
+  it('puts only a release in the command, whatever the file of the image holds', () => {
+    const steps = problemSteps('migration-restored', 'fr', false, { previous: '1; rm -rf /' });
+    expect(steps.join('\n')).toContain('git checkout vX.Y.Z');
+    expect(steps.join('\n')).not.toContain('rm -rf');
+  });
+
+  it('recreates the container where only that makes the platform look again', () => {
+    for (const kind of ['backup-failed', 'database-url', 'database-auth'])
+      for (const lang of ['fr', 'en']) {
+        expect(problemSteps(kind, lang).join('\n')).toContain(
+          '`docker compose up -d --force-recreate`',
+        );
+        expect(problemSteps(kind, lang, true).join('\n')).toContain('--build --force-recreate`');
+      }
   });
 
   it("draws the problems that need the operator's eyes as alerts, and the others as database problems", () => {
@@ -447,6 +495,19 @@ describe('what the container learns from a failed start', () => {
     expect(parseReport(JSON.stringify({ kind: 'existing-data', variables: [] }))).toMatchObject({
       kind: 'existing-data',
     });
+  });
+});
+
+describe('the page of settings that cannot be read', () => {
+  it('sends to the last backup, never to a file that is no longer read', () => {
+    expect(parseReport(JSON.stringify({ kind: 'settings-invalid', variables: [] }))).toMatchObject({
+      kind: 'settings-invalid',
+    });
+    for (const lang of ['fr', 'en']) {
+      const steps = problemSteps('settings-invalid', lang).join('\n');
+      expect(steps).toContain('./scripts/restore.sh --auto');
+      expect(steps).not.toContain('bde.config.yml');
+    }
   });
 });
 

@@ -290,6 +290,7 @@ describe('supervise', () => {
         restore: vi.fn(async () => undefined),
         prune: vi.fn(),
         latestBackup: vi.fn(() => COPY),
+        copyOfUnfinished: vi.fn(async (): Promise<string | null> => COPY),
         importLegacy: vi.fn(() => [] as string[]),
         ...over,
       };
@@ -298,6 +299,7 @@ describe('supervise', () => {
       stack: () => null,
       skipBackup: false,
       version: '1.1.0',
+      previous: '1.0.0',
       tools: db,
       ...over,
     });
@@ -608,7 +610,22 @@ describe('supervise', () => {
         expect(page.html).toContain('est restée inachevée');
         expect(page.html).toContain(M);
         expect(page.html).toContain(COPY);
+        expect(page.html).toContain('restore.sh --pre-update');
         expect(page.touched).toBe(false);
+        await page.stop();
+      });
+
+      it('never proposes the copy of another update for an unfinished one: the last nightly backup, and the version before', async () => {
+        const page = await stays(
+          {},
+          tools({
+            inspect: vi.fn(async () => ({ state: 'stuck', pending: [], unknown: [], failed: [M] })),
+            copyOfUnfinished: vi.fn(async () => null),
+          }),
+        );
+        expect(page.html).not.toContain('pre-update');
+        expect(page.html).toContain('restore.sh --auto --no-start');
+        expect(page.html).toContain('git checkout v1.0.0');
         await page.stop();
       });
 

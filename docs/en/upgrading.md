@@ -119,42 +119,65 @@ reading the files and the Settings page stays read-only. Fix the files, then run
 Before it changes the database, the platform makes a copy of it, by itself (see
 [Automatic copy before an update](deployment.md#automatic-copy-before-an-update)). If a step of the update fails, the
 platform **puts that copy back**, checks the database is exactly as it was, stays stopped, and says so on its page. Your
-data is intact: [roll back](#rolling-back) to the previous version, then report the problem.
+data is intact, **there is nothing to restore**. The page gives the commands, in order:
+
+1. `docker compose logs app > error.txt` keeps the details of the problem. Do it first: starting again erases this log.
+2. `git fetch --tags`
+3. `git checkout v<previous version>`: the page says which one.
+4. `docker compose up -d`: the platform comes back, on the previous version.
+5. [Report the problem](https://github.com/edouardbautz/BDE_Network/issues), with what `error.txt` holds (that page is public: remove names and codes
+   from it).
+
+When a corrected version is announced: `git switch main`, then `git pull`, then `docker compose up -d`.
 
 ## Rolling back
 
-If the new version causes trouble, you can go back to the previous one with your backup. **Data entered since the
-backup is lost**: the restore puts the database back in the state of the backup.
+The new version starts, but it causes you trouble? Go back to the previous one. One command at a time, in order:
 
-1. Restore the backup made before the upgrade (the current version's script replaces the whole database), either
-   the one you made yourself, or the copy the platform made before the update:
+1. Take the list of the versions:
 
    ```text
-   ./scripts/restore.sh backups/bde-backup-YYYY-MM-DD_HH-MM-SS.tar.gz --no-start
-   ./scripts/restore.sh --pre-update
+   git fetch --tags
    ```
 
-   The script asks you to type `RESTAURER`. It first makes a safety copy of the current state. **It leaves the
-   application stopped** (`--no-start`; `--pre-update` always does): the folder is still at the version you are leaving,
-   and its application, started on the database you have just put back, would apply its migrations again at once; the
-   previous version would then refuse the database ("the database is newer than this version").
-
-2. Go back to the old version of the code (the one you noted):
+2. Go back to the version before, the one you noted (for example `v1.6.2`). You did not note it? It is the second version written in the
+   `CHANGELOG.md` file of the folder, just under the one you are leaving.
 
    ```text
-   git checkout <the version you noted>
+   git checkout <the version before>
    ```
 
-3. Restart. The image of the version you went back to is downloaded again if it is no longer on the machine:
+3. Start again. The image is downloaded again if it is no longer on the machine:
 
    ```text
    docker compose up -d
    ```
 
-   Versions before 1.1.0 were not published as images: to go back to 1.0.0, [build the image yourself](deployment.md#build-the-image-yourself).
+**The platform answers?** You are done, and nothing is lost: the update had not changed the database.
 
-Do them **in this order**. To take the project's latest version again afterwards, go back to your branch
-(`git switch main`).
+**It says "The database is newer than this version"?** The update had changed the database: the copy the platform made just before has to be put
+back. **What was entered since the update is lost.**
+
+4. Put the copy back. The script asks you to type `RESTAURER`, and keeps a copy of the current state first:
+
+   ```text
+   ./scripts/restore.sh --pre-update
+   ```
+
+5. Start again:
+
+   ```text
+   docker compose up -d
+   ```
+
+There is no copy ("Aucune copie"), and you had made a backup yourself? Instead of step 4:
+`./scripts/restore.sh backups/<the bde-backup file of that day> --no-start`. With neither, take the recent version again: it is the only one that
+can read this database.
+
+To take the latest version again later: `git switch main`, then `git pull`, then `docker compose up -d`.
+
+Versions before 1.1.0 were not published as images: to go back to 1.0.0, restore your backup first (with `--no-start`), then
+[build the image yourself](deployment.md#build-the-image-yourself).
 
 ## Your notifications already customised
 

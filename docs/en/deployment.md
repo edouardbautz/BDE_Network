@@ -325,10 +325,8 @@ before applying anything. The copy is kept in `backups/auto/pre-update/` (the fo
   `./scripts/restore.sh --pre-update pre-update_20261015T101530Z_v1.1.0.sql.gz`). To list them:
   `ls backups/auto/pre-update` (the files belong to the platform: with a rootless Docker, `docker compose run --rm --no-deps --entrypoint ls app -1 /auto-backups/pre-update`).
 - **If the copy cannot be made** (a full disk, for example), the update is **not applied** and the page says so. Free
-  some space, then `docker compose up -d`. To apply the update without a copy, knowing the risk (run
-  `./scripts/backup.sh` first), add `BDE_SKIP_BACKUP=1` to `.env`.
-
-`docker compose down -v` deletes this volume too.
+  some space, then `docker compose up -d --force-recreate`. To apply the update without a copy, knowing the risk (run
+  `./scripts/backup.sh` first), add `BDE_SKIP_BACKUP=1` to `.env`, run `docker compose up -d`, then remove that line.
 
 ### Restoring
 
@@ -355,14 +353,17 @@ it knowingly. `--no-start` leaves the platform stopped: it is what going back to
 `COMPOSE_FILE` when it is set (in `.env` or in the environment); otherwise it reads the files that Docker wrote on the container of the
 application, running or stopped. When there is nothing to read (after `docker compose down`, or from another copy of the folder), it
 **does not guess**: your data is restored, the application stays stopped, and the script gives the command to type for each case (its exit code is
-then 3). Type the one you installed the platform with:
+then 3). Type the one you installed the platform with. The published image (the usual case):
 
 ```text
 docker compose up -d
-docker compose -f docker-compose.yml -f docker-compose.build.yml up --build -d
 ```
 
-The first starts the published image, the second the one built from the folder.
+**Or** the one you build from the folder:
+
+```text
+docker compose -f docker-compose.yml -f docker-compose.build.yml up --build -d
+```
 
 **On a new server**: install Docker, clone the repository, run `docker compose up -d` (no `.env` is needed),
 copy both archives into `backups/`, then restore with `--secrets` as above. If you no longer have the keys archive,

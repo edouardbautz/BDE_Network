@@ -99,7 +99,7 @@ describe('register', () => {
   it('refuses to start, with the explanation, when the stored settings cannot be used', async () => {
     mocks.initializePlatform.mockRejectedValue(new mocks.PlatformSettingsError('invalid'));
     await expect(register()).rejects.toThrow('refused');
-    expect(mocks.refuseToStart).toHaveBeenCalledWith('config', 'invalid');
+    expect(mocks.refuseToStart).toHaveBeenCalledWith('settings-invalid', 'invalid');
     expect(mocks.runStartupChecks).not.toHaveBeenCalled();
   });
 

@@ -7,6 +7,7 @@ import {
   backupFileName,
   checkStack,
   connectionEnv,
+  copyMadeFor,
   newestBackup,
   parseMigrationRows,
   planMigrations,
@@ -186,6 +187,17 @@ describe('the copies made before an update', () => {
     it('finds the newest', () => {
       expect(newestBackup([name(2), 'x', name(9), name(4)])).toBe(name(9));
       expect(newestBackup(['x'])).toBeNull();
+    });
+
+    it('knows the copy of one update from those of the others', () => {
+      const old = 'pre-update_20260901T080000Z_v1.5.0.sql.gz';
+      const own = 'pre-update_20261015T101530Z_v1.6.0.sql.gz';
+      const started = Date.UTC(2026, 9, 15, 10, 16, 0);
+      expect(copyMadeFor([old, own, 'x'], started)).toBe(own);
+      expect(copyMadeFor([old, 'x'], started)).toBeNull();
+      // made after the migration started: it holds what the migration left
+      expect(copyMadeFor([own], Date.UTC(2026, 9, 15, 10, 15, 0))).toBeNull();
+      expect(copyMadeFor([own], NaN)).toBeNull();
     });
   });
 });
