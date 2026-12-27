@@ -107,7 +107,7 @@ export async function supervise({
   createServer = nodeCreateServer,
   log = (line) => console.log(line),
   signals = process,
-  /** What makes an update safe: `{ stack(), tools, skipBackup, version }`. Absent: migrations run as they are. */
+  /** What makes an update safe: `{ stack(), tools, skipBackup, version, previous }`. Absent: migrations run as they are. */
   safety = null,
 }) {
   const local = isLocalBuild(env);
@@ -199,7 +199,7 @@ export async function supervise({
 
   /** Stops here with a page that explains `next`, until the container is stopped (the operator fixes, restarts). */
   const stay = async (next, details = '') => {
-    problem = next;
+    problem = { ...next, previous: safety?.previous };
     retrying = false;
     announce(details);
     await showPage();
@@ -245,7 +245,8 @@ export async function supervise({
           return await stay({
             kind: 'migration-stuck',
             migrations: before.failed,
-            backup: safety.tools.latestBackup() ?? '',
+            // Only the copy made for THIS update: an older one would take the data back weeks (the update ran without a copy).
+            backup: (await safety.tools.copyOfUnfinished()) ?? '',
             version: safety.version,
           });
         }
@@ -349,7 +350,7 @@ export async function supervise({
       }
 
       const changed = problem?.kind !== failure.kind;
-      problem = { ...failure, variables: [] };
+      problem = { ...failure, variables: [], previous: safety?.previous };
       retrying = failure.retry;
       if (changed) {
         announce(redact(migration.output, env).trim().split('\n').slice(-12).join('\n'));
@@ -376,6 +377,15 @@ export async function supervise({
     signals.removeListener('SIGTERM', onSignal);
     signals.removeListener('SIGINT', onSignal);
     await hidePage();
+  }
+}
+
+/** The release before the one of this image, written when it was built (see the Dockerfile): what to go back to. */
+function readRelease(path) {
+  try {
+    return readFileSync(path, 'utf8').trim();
+  } catch {
+    return '';
   }
 }
 
@@ -421,6 +431,7 @@ async function main() {
       tools: createDatabaseTools({ env }),
       skipBackup: env.BDE_SKIP_BACKUP === '1',
       version: env.BDE_VERSION,
+      previous: readRelease('/opt/start/previous-version'),
     },
     migrate: {
       command: process.execPath,

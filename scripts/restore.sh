@@ -18,7 +18,7 @@
 #              de la plateforme (chiffrées par la phrase de passe) : c'est lui qui restaure TOUT sur un serveur neuf, sans rien
 #              ressaisir. Perdue, la phrase de passe ne se retrouve pas : le fichier est alors inutilisable.
 #   --pre-update  restaure la copie que la plateforme a faite TOUTE SEULE avant d'appliquer une mise à jour de la
-#              base (volume « backups » de Docker ; la plus récente si vous n'en nommez pas). Elle ne contient que la
+#              base (dossier backups/auto/pre-update ; la plus récente si vous n'en nommez pas). Elle ne contient que la
 #              base : les clés du volume « secrets » n'ont pas changé.
 #   --secrets  l'archive des clés (volume « secrets ») : INDISPENSABLE sur un autre serveur que l'original,
 #              sinon les secrets chiffrés de la base (clé 42, SMTP, webhooks) ne peuvent plus être lus.
@@ -158,6 +158,17 @@ cd "$(dirname "$0")/.."
 
 if [ "$PRE_UPDATE" -eq 0 ] && [ "$AUTO" -eq 0 ] && [ ! -f "$FILE" ]; then
   echo "Fichier introuvable : $FILE" >&2
+  exit 1
+fi
+
+if [ -n "$FILE" ] && [ ! -r "$FILE" ]; then
+  echo "Vous n'avez pas le droit de lire ce fichier : $FILE" >&2
+  case "$(basename "$FILE")" in
+    bde-auto-*.tar.gz)
+      echo "C'est une sauvegarde de la nuit, réservée à la plateforme. Lancez plutôt :" >&2
+      echo "  ./scripts/restore.sh --auto $(basename "$FILE")" >&2
+      ;;
+  esac
   exit 1
 fi
 
@@ -326,6 +337,10 @@ fi
 
 echo ""
 echo "Vous allez RESTAURER : $FILE"
+if [ "$PRE_UPDATE" -eq 1 ]; then
+  echo "  (copie du $(printf '%s' "$FILE" | sed 's/^pre-update_\(....\)\(..\)\(..\)T\(..\)\(..\).*/\3\/\2\/\1 à \4:\5, heure UTC/'). Si ce n'est pas le jour de la mise à jour que vous annulez,"
+  echo "  arrêtez ici : cette mise à jour n'avait pas modifié la base, il n'y a rien à restaurer.)"
+fi
 echo ""
 echo "  • La base de données actuelle sera REMPLACÉE par celle de la sauvegarde."
 echo "  • Tout ce qui a été fait depuis cette sauvegarde sera perdu (sauf dans la copie de sécurité)."
@@ -431,13 +446,18 @@ fi
 if [ "$NO_START" -eq 1 ]; then
   echo "5/5 Application laissée arrêtée."
   echo ""
+  echo "Restauration terminée. La suite :"
+  if [ "$PRE_UPDATE" -eq 1 ]; then
+    echo "  • si une page vous a amené ici, continuez à son étape suivante ;"
+  fi
+  echo "  • pour revenir à la version précédente : git checkout <la version>, puis la commande ci-dessous (docs/fr/upgrading.md, « Revenir en arrière ») ;"
+  echo "  • pour réessayer la mise à jour : la commande ci-dessous, tout de suite (elle s'applique de nouveau)."
+  echo ""
   if [ "$COMPOSE_KNOWN" -eq 1 ]; then
-    echo "Restauration terminée. Pour revenir à la version précédente : git checkout <la version notée>, puis $COMPOSE_START"
+    echo "      $COMPOSE_START"
   else
-    echo "Restauration terminée. Pour revenir à la version précédente : git checkout <la version notée>, puis la commande qui a lancé cette plateforme :"
     compose_choices
   fi
-  echo "(Relancée ici, l'application de ce dossier appliquerait de nouveau ses migrations à la base que vous venez de remettre.)"
 elif [ "$COMPOSE_KNOWN" -eq 0 ]; then
   echo "5/5 Application laissée arrêtée : impossible de savoir comment cette plateforme a été lancée."
   echo ""
@@ -453,7 +473,7 @@ else
   echo "Restauration terminée. L'application redémarre (les migrations éventuelles s'appliquent toutes seules)."
   echo "Vérifiez avec : docker compose logs --tail 20 app"
 fi
-if [ -z "$SECRETS_FILE" ] && [ ! -f "$WORK/secrets.tar" ]; then
+if [ "$PRE_UPDATE" -eq 0 ] && [ -z "$SECRETS_FILE" ] && [ ! -f "$WORK/secrets.tar" ]; then
   echo ""
   echo "Rappel : cette sauvegarde ne contient pas les clés (la plateforme n'en laisse jamais en clair sur le serveur)."
   echo "Sur le serveur d'origine, les clés du volume « secrets » n'ont pas changé : tout est lisible."

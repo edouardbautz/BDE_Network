@@ -14,7 +14,7 @@ export async function register(): Promise<void> {
     try {
       initialized = await initializePlatform();
     } catch (error) {
-      if (error instanceof PlatformSettingsError) refuseToStart('config', error.message);
+      if (error instanceof PlatformSettingsError) refuseToStart('settings-invalid', error.message);
       throw error;
     }
 

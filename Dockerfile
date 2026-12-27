@@ -17,6 +17,8 @@ RUN npm run build
 # The version of this image (package.json): the start-up command reads it, the application shows it, and the copies of
 # the database made before an update carry it.
 RUN node -p "require('./package.json').version" > /app/.bde-version
+# The release before it, from CHANGELOG.md: the page of a failed update names it, since that is what to go back to.
+RUN node -e "const v=require('./package.json').version;const all=[...require('fs').readFileSync('CHANGELOG.md','utf8').matchAll(/^## \[(\d+\.\d+\.\d+)\]/gm)].map((m)=>m[1]);console.log(all.find((r)=>r!==v)??'')" > /app/.bde-previous-version
 
 # The Prisma CLI, installed on its own at the exact version of the lockfile. It is a
 # development dependency of the app, so it is not part of the standalone bundle, but
@@ -99,6 +101,7 @@ COPY --chown=nextjs:nodejs docker/prisma.config.mjs /opt/migrate/prisma.config.m
 # the operator can fix instead of letting the restart policy loop (see the top of docker/start.mjs).
 COPY --chown=nextjs:nodejs docker/start.mjs docker/startup-problems.mjs docker/master-secrets.mjs docker/safe-update.mjs docker/database-tools.mjs docker/method-guard.cjs /opt/start/
 COPY --from=builder --chown=nextjs:nodejs /app/.bde-version /opt/start/version
+COPY --from=builder --chown=nextjs:nodejs /app/.bde-previous-version /opt/start/previous-version
 # Where the `secrets` volume is mounted (docker/master-secrets.mjs). Created here so that the keys can also be
 # written when the image runs without the volume, and so that a new volume starts with the right owner.
 # Where the `uploads` volume is mounted: the BDE's logo (src/lib/branding). Also created here, for the same reason.
