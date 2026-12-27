@@ -77,7 +77,8 @@ export function ChannelPanel({
   return (
     <section
       aria-labelledby={headingId}
-      className="bg-surface-2 flex flex-col gap-3 rounded-lg p-4"
+      // the ground of a field is the one of this panel: only here does it need the other one
+      className="bg-surface-2 [&_input]:bg-surface flex flex-col gap-3 rounded-lg p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 id={headingId} className="text-body-strong">
@@ -175,7 +176,6 @@ export function WebhookField({
       invalid={failure?.field === field}
       onRemove={onRemove}
       removeLabel={t(`removeChannel`, { channel: t(`channelNames.${channel}`) })}
-      inputClassName="bg-surface"
     />
   );
 }
@@ -199,7 +199,6 @@ export function SmtpFields({
     <div className="grid gap-4 sm:grid-cols-2">
       <Field id="setup-smtp-host" label={t('smtpHost')} error={fieldText('smtpHost')}>
         <Input
-          className="bg-surface"
           id="setup-smtp-host"
           value={value.host}
           onChange={(event) => onChange({ ...value, host: event.target.value })}
@@ -209,7 +208,6 @@ export function SmtpFields({
       </Field>
       <Field id="setup-smtp-port" label={t('smtpPort')} error={fieldText('smtpPort')}>
         <Input
-          className="bg-surface"
           id="setup-smtp-port"
           value={value.port}
           onChange={(event) => onChange({ ...value, port: event.target.value })}
@@ -220,7 +218,6 @@ export function SmtpFields({
       </Field>
       <Field id="setup-smtp-user" label={t('smtpUser')} error={fieldText('smtpUser')}>
         <Input
-          className="bg-surface"
           id="setup-smtp-user"
           value={value.user}
           onChange={(event) => onChange({ ...value, user: event.target.value })}
@@ -236,12 +233,10 @@ export function SmtpFields({
         onChange={(password) => onChange({ ...value, password })}
         error={fieldText('smtpPassword')}
         invalid={failure?.field === 'smtpPassword'}
-        inputClassName="bg-surface"
       />
       <div className="sm:col-span-2">
         <Field id="setup-smtp-from" label={t('smtpFrom')} error={fieldText('smtpFrom')}>
           <Input
-            className="bg-surface"
             id="setup-smtp-from"
             inputMode="email"
             value={value.from}

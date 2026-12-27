@@ -1847,21 +1847,21 @@
       },
       "keysNote": {
         "title": "Gardez une sauvegarde ailleurs que sur ce serveur",
-        "body": "Téléchargez-en une de temps en temps (bouton « Télécharger » ci-dessous) et gardez-la avec sa phrase de passe. C’est la seule qui remet tout en place sur un autre serveur : sans elle, il faut ressaisir la clé de l’application 42, le mot de passe de l’e-mail et les liens Discord et Slack, et tout le monde doit se reconnecter."
+        "body": "Téléchargez-en une de temps en temps (bouton « Télécharger ») et gardez-la avec sa phrase de passe. C’est la seule qui remet tout en place sur un autre serveur : sans elle, il faut ressaisir la clé de l’application 42, le mot de passe de l’e-mail et les liens Discord et Slack, et tout le monde doit se reconnecter."
       },
       "where": "Sur le serveur, les sauvegardes sont dans le dossier « backups/auto », à côté de docker-compose.yml (réglage BDE_BACKUP_DIR). Il est sur le même disque que la plateforme.",
       "notTold": "Aucun message ne prévient les propriétaires si une sauvegarde échoue : choisissez un canal pour « Sauvegarde échouée » et « Aucune sauvegarde depuis 2 jours » sur la page Notifications. Sans cela, ils ne le voient qu'ici."
     },
     "oauthRejected": {
       "title": "42 refuse l'application de ce BDE",
-      "body": "Plus personne ne peut se connecter : l'identifiant ou la clé secrète de l'application 42 ont été refusés (clé expirée ou régénérée ?). Vérifiez la clé sur https://profile.intra.42.fr/oauth/applications, puis enregistrez-la dans la section « Application 42 » ci-dessous.",
+      "body": "Plus personne ne peut se connecter : l'identifiant ou la clé secrète de l'application 42 ont été refusés (clé expirée ou régénérée ?). Vérifiez la clé sur https://profile.intra.42.fr/oauth/applications, puis enregistrez-la dans Réglages, « Adresse et connexion avec 42 ».",
       "cta": "Ouvrir les réglages"
     },
     "secrets": {
       "lostTitle": "Les secrets enregistrés ne peuvent plus être lus",
       "lostBody": "Au démarrage, la clé qui les déchiffre n'a pas été trouvée (le volume « secrets » a été perdu ou remplacé). La personne qui gère le serveur doit redonner la clé de l'application 42, le mot de passe du serveur d'e-mail et les liens des salons : guide « Problèmes fréquents », « Le volume secrets est perdu ».",
       "resealedTitle": "Les secrets ont été repris depuis .env",
-      "resealedBody": "Au démarrage, la clé qui les déchiffre n'a pas été trouvée (le volume « secrets » a été perdu ou remplacé). Les valeurs présentes dans .env ont été enregistrées de nouveau. Vérifiez-les ci-dessous, retirez-les de .env, et sauvegardez le nouveau volume."
+      "resealedBody": "Au démarrage, la clé qui les déchiffre n'a pas été trouvée (le volume « secrets » a été perdu ou remplacé). Les valeurs présentes dans .env ont été enregistrées de nouveau. Vérifiez-les dans ces réglages, retirez-les de .env, et sauvegardez le nouveau volume."
     },
     "owners": {
       "title": "Propriétaires",
