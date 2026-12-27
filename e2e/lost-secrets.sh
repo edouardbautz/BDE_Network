@@ -32,6 +32,7 @@ cleanup() {
 
 cp "$ROOT/docker-compose.yml" "$DIR/"
 cp -R "$ROOT/scripts" "$DIR/scripts"
+mkdir "$DIR/backups" # as in a clone: made by Docker, it would belong to root and scripts/backup.sh could not write in it
 sed 's/votre-login-42/lost-owner/' "$ROOT/bde.config.yml" >"$DIR/filled.yml"
 chmod 644 "$DIR/filled.yml"
 cat >"$DIR/image.yml" <<YML
@@ -81,7 +82,7 @@ shows() { # <title> <what>
   done
   fail "$2: expected « $1 », the page says « $title »"
 }
-page_gives() { page "$1" | grep -qF "$2" || fail "the page ($1) does not give: $2"; }
+page_gives() { page "$1" | grep -F "$2" >/dev/null || fail "the page ($1) does not give: $2"; }
 data_is_there() { [ "$(sql "SELECT count(*) FROM \"Role\" WHERE name = '$1'")" = 1 ] || fail "the data ($1) is not there"; ok "the data is there ($1)"; }
 role() { sql "INSERT INTO \"Role\" (id, name, permissions, \"allPermissions\", \"isDefault\", \"updatedAt\") VALUES ('$1', '$1', ARRAY[]::text[], false, false, now())" >/dev/null; }
 
@@ -97,7 +98,7 @@ follow_the_page() {
   page_gives fr 'BDE_REIMPORT=settings'
   page_gives en 'BDE_REIMPORT=settings'
   page_gives fr 'docker compose up -d'
-  ! page | grep -q "$CLIENT_SECRET" || fail "a secret is on the page"
+  ! page | grep "$CLIENT_SECRET" >/dev/null || fail "a secret is on the page"
   printf 'FORTYTWO_CLIENT_SECRET=%s\nBDE_REIMPORT=settings\n' "$CLIENT_SECRET" >>.env
   start
   answers "the platform is back once the lines of the page are in .env"
