@@ -138,8 +138,8 @@ const KEEP_LOG = {
   en: 'Keep the details of the problem: `docker compose logs app > error.txt`. Do it first: starting again erases this log.',
 };
 const REPORT = {
-  fr: `Signalez le problème sur ${HELP}, avec le contenu du fichier \`erreur.txt\`.`,
-  en: `Report the problem on ${HELP}, with what the file \`error.txt\` holds.`,
+  fr: `Signalez le problème sur ${HELP}, avec le contenu du fichier \`erreur.txt\` (la page est publique : retirez-en les noms et les codes).`,
+  en: `Report the problem on ${HELP}, with what the file \`error.txt\` holds (that page is public: remove names and codes from it).`,
 };
 const GO_BACK = {
   fr: [
@@ -405,7 +405,7 @@ const PROBLEMS = {
         "La base contient des mises à jour que cette version de la plateforme ne connaît pas : une version plus récente l'a utilisée. La plateforme reste arrêtée plutôt que de risquer d'abîmer vos données, qui sont intactes.",
       steps: [
         `Cause probable : vous aviez construit la plateforme depuis ce dossier (avec \`docker-compose.build.yml\`), et \`docker compose up\` vient de démarrer à sa place l'image publiée, plus ancienne. Relancez-la avec la commande du départ : \`${BUILD_COMMAND}\`.`,
-        "Si vous n'avez jamais construit l'image vous-même : reprenez la version récente (`git pull`, puis `docker compose up -d`). Si `.env` contient une ligne `BDE_VERSION`, retirez-la d'abord.",
+        "Si vous n'avez jamais construit l'image vous-même : reprenez la version récente (`git switch main`, puis `git pull`, puis `docker compose up -d`). Si `.env` contient une ligne `BDE_VERSION`, retirez-la d'abord.",
         "Si vous êtes revenu volontairement à une ancienne version : remettez la copie faite avant la mise à jour (`./scripts/restore.sh --pre-update`), puis relancez : `docker compose up -d`. S'il n'y a pas de copie, seule la version récente peut lire cette base.",
         'Ne supprimez pas le volume de la base.',
       ],
@@ -421,7 +421,7 @@ const PROBLEMS = {
         'The database holds updates that this version of the platform does not know: a newer version has used it. The platform stays stopped rather than risk damaging your data, which is intact.',
       steps: [
         `Likely cause: you had built the platform from this folder (with \`docker-compose.build.yml\`), and \`docker compose up\` has just started the published image in its place, which is older. Start it again with the command you used at first: \`${BUILD_COMMAND}\`.`,
-        'If you never built the image yourself: take the recent version again (`git pull`, then `docker compose up -d`). If `.env` has a `BDE_VERSION` line, remove it first.',
+        'If you never built the image yourself: take the recent version again (`git switch main`, then `git pull`, then `docker compose up -d`). If `.env` has a `BDE_VERSION` line, remove it first.',
         'If you went back to an older version on purpose: put back the copy made before the update (`./scripts/restore.sh --pre-update`), then start again: `docker compose up -d`. If there is no copy, only the recent version can read this database.',
         'Do not delete the database volume.',
       ],

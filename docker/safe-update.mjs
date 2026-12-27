@@ -152,6 +152,19 @@ export function selectBackupsToDelete(
     .map((entry) => entry.name);
 }
 
+/** How long before a migration started its copy can have been begun: the time to write it. */
+const COPY_WINDOW_MS = 60 * 60 * 1000;
+
+/** The copy that was made for the migration that started at `startedAt` (milliseconds), or null: the last one of the hour before it. */
+export function copyMadeFor(names, startedAt) {
+  return newestBackup(
+    names.filter((name) => {
+      const age = startedAt - (backupDate(name)?.getTime() ?? NaN);
+      return age >= 0 && age <= COPY_WINDOW_MS;
+    }),
+  );
+}
+
 /** The newest backup of a list of names, or null. */
 export function newestBackup(names) {
   const ours = names
