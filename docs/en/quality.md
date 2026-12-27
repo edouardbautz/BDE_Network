@@ -189,7 +189,7 @@ They had drifted from 5.4 minutes in October to 7 on an ordinary day, and to 8 o
 | The image: build, then the browser tests                | 6.2 minutes, 6.7 at most          | 5.4 minutes, six shards for four     |
 | **The whole run**                                       | **6.9 minutes, 8.4 at most**      | **5.4 minutes**                      |
 
-(The two runs of the fourteen that waited for a free machine are left out of the last two lines: they took 11 minutes.) What remains is the build of the image (2 minutes) and the longest shard (under 3). Two runs at the same moment still wait for each other: GitHub gives twenty machines at once, and a run takes up to nineteen with the static security.
+(The two runs of the fourteen that waited for a free machine are left out of the last two lines: they took 11 minutes.) What remains is the build of the image (2 minutes) and the longest shard (under 3). **This is the time of a run that is alone.** GitHub gives twenty machines at once and a run takes up to nineteen: the second run of the same pull request, beside the complete campaign of another one, took 6.7 minutes, its browser shards having waited up to 100 seconds for a machine.
 
 **A known limit.** The members page lists every account at once, with no pagination: a BDE has tens of accounts (the
 board and the staff), and the page is built for that. With 150 accounts, more than a BDE has, it takes 109 ms to build and

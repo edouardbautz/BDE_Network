@@ -194,7 +194,7 @@ Elles étaient passées de 5,4 minutes en octobre à 7 un jour ordinaire, et à 
 | L'image : construction, puis tests navigateur                         | 6,2 minutes, 6,7 au plus                | 5,4 minutes, six parts au lieu de quatre |
 | **L'exécution entière**                                               | **6,9 minutes, 8,4 au plus**            | **5,4 minutes**                          |
 
-(Les deux exécutions sur quatorze qui ont attendu une machine libre ne sont pas comptées dans les deux dernières lignes : elles ont pris 11 minutes.) Il reste la construction de l'image (2 minutes) et la part la plus longue (moins de 3). Deux exécutions au même moment s'attendent toujours : GitHub donne vingt machines à la fois, et une exécution en prend jusqu'à dix-neuf avec la sécurité statique.
+(Les deux exécutions sur quatorze qui ont attendu une machine libre ne sont pas comptées dans les deux dernières lignes : elles ont pris 11 minutes.) Il reste la construction de l'image (2 minutes) et la part la plus longue (moins de 3). **C'est le temps d'une exécution seule.** GitHub donne vingt machines à la fois et une exécution en prend jusqu'à dix-neuf : la deuxième exécution de la même pull request, à côté de la campagne complète d'une autre, a pris 6,7 minutes, ses parts navigateur ayant attendu une machine jusqu'à 100 secondes.
 
 **Une limite connue.** La page des membres liste tous les comptes d'un coup, sans pagination : un BDE compte quelques
 dizaines de comptes (le bureau et le staff), et la page est faite pour cela. Avec 150 comptes, plus que n'en a un BDE, elle met 109 ms à se construire et pèse 64 Ko de
