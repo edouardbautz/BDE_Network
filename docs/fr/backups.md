@@ -107,7 +107,7 @@ Un fichier écrit n'est pas une sauvegarde qui marche. Juste après avoir fait l
 
 Une sauvegarde qui échoue à l'une de ces étapes est supprimée, et les précédentes restent. Quand le serveur de base de
 données ne laisse pas la plateforme créer une base de contrôle (un PostgreSQL géré), seules les étapes 1 et 2 sont
-faites, et la sauvegarde est marquée « relue seulement ».
+faites, et la page dit « la copie s'ouvre et elle est complète » au lieu de « peut être remise en place ».
 
 ## Combien sont gardées
 

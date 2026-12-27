@@ -97,7 +97,7 @@ export function StepIdentity({
       <Field
         id="setup-color"
         label={t('accentLabel')}
-        hint={t('accentHelp')}
+        hint={t(mode === 'section' ? 'accentHelpSettings' : 'accentHelp')}
         error={fieldError(failure, 'accentColor', text)}
       >
         <div className="flex flex-wrap items-center gap-2">

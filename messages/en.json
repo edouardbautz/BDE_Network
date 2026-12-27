@@ -1421,6 +1421,7 @@
       "namePlaceholder": "My school's BDE",
       "accentLabel": "Main color",
       "accentHelp": "Used for buttons and active items. You can change it later.",
+      "accentHelpSettings": "Used for buttons and active items.",
       "preview": "Preview",
       "localeLabel": "Language of the messages sent",
       "localeHelp": "The language of notifications (Discord, Slack, e-mail). Each member then chooses the language of the interface.",
@@ -1439,6 +1440,7 @@
       "description": "The address members will open the platform with. It is used in notification links and for signing in with 42.",
       "label": "Public address",
       "help": "For example https://bde.my-school.org, or http://localhost:3000 for a try-out on this computer. We took the address you are using right now.",
+      "helpSettings": "For example https://bde.my-school.org, or http://localhost:3000 for a try-out on this computer.",
       "insecureTitle": "An http:// address (not encrypted)",
       "insecureBody": "With this address, passwords and keys travel in clear over the network. Put the platform behind an HTTPS proxy (see the deployment guide) or choose an https:// address.",
       "insecureAccept": "I understand, continue anyway",
@@ -1450,6 +1452,7 @@
     "fortyTwo": {
       "title": "42 application",
       "description": "Members sign in with their 42 account. For that you need to create an application on the 42 intranet: it takes two minutes.",
+      "descriptionSettings": "Members sign in with their 42 account, through the application created on the 42 intranet. When its key changes or expires, paste the new one here.",
       "stepsTitle": "Step by step",
       "step1": "Click \"Register a new App\".",
       "step2": "Give it a name, for example your BDE's.",
@@ -1506,6 +1509,7 @@
     "modules": {
       "title": "Features",
       "description": "Choose what the platform offers from the start. You can change it later.",
+      "descriptionSettings": "Choose what the platform offers its members.",
       "eventsTitle": "Events",
       "eventsBody": "The BDE's calendar, reminders the day before, a link to add to one's own calendar."
     },

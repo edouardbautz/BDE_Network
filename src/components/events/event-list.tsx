@@ -48,7 +48,10 @@ async function EventRow({
               </Badge>
             )}
             {occurrence.isRecurring && (
-              <Repeat className="text-muted-foreground size-3.5" aria-label={t('recurring')} />
+              <Repeat
+                className="text-muted-foreground size-3.5 shrink-0"
+                aria-label={t('recurring')}
+              />
             )}
           </div>
           <div className="text-small text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -60,13 +63,13 @@ async function EventRow({
             </span>
             {occurrence.location && (
               <span className="inline-flex items-center gap-1">
-                <MapPin className="size-3.5" aria-hidden />
+                <MapPin className="size-3.5 shrink-0" aria-hidden />
                 {occurrence.location}
               </span>
             )}
             {occurrence.assignees.length > 0 && (
               <span className="inline-flex items-center gap-1">
-                <Users className="size-3.5" aria-hidden />
+                <Users className="size-3.5 shrink-0" aria-hidden />
                 {occurrence.assignees.map((a) => a.name).join(', ')}
               </span>
             )}

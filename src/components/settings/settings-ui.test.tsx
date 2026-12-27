@@ -135,6 +135,18 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+describe('the texts of the installer on a platform that is installed', () => {
+  it('says nothing that is only true while installing', () => {
+    renderPanels();
+    const text = document.body.textContent ?? '';
+    expect(text).toContain(fr.setup.address.helpSettings);
+    expect(text).not.toContain("Nous avons repris l'adresse");
+    expect(text).not.toContain('plus tard');
+    expect(text).not.toContain('dès le départ');
+    expect(text).not.toContain('Il faut pour cela créer une application');
+  });
+});
+
 describe('the sections', () => {
   it('are the installer’s forms, with their current values, with no Save button while nothing changed', async () => {
     renderPanels();

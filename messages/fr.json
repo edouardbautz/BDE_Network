@@ -1421,6 +1421,7 @@
       "namePlaceholder": "BDE de mon école",
       "accentLabel": "Couleur principale",
       "accentHelp": "Utilisée pour les boutons et les éléments actifs. Vous pourrez la changer plus tard.",
+      "accentHelpSettings": "Utilisée pour les boutons et les éléments actifs.",
       "preview": "Aperçu",
       "localeLabel": "Langue des messages envoyés",
       "localeHelp": "La langue des notifications (Discord, Slack, e-mail). Chaque membre choisit ensuite la langue de l'interface.",
@@ -1439,6 +1440,7 @@
       "description": "L'adresse par laquelle les membres ouvriront la plateforme. Elle sert dans les liens des notifications et pour la connexion avec 42.",
       "label": "Adresse publique",
       "help": "Par exemple https://bde.mon-ecole.fr, ou http://localhost:3000 pour un essai sur cet ordinateur. Nous avons repris l'adresse que vous utilisez en ce moment.",
+      "helpSettings": "Par exemple https://bde.mon-ecole.fr, ou http://localhost:3000 pour un essai sur cet ordinateur.",
       "insecureTitle": "Adresse en http:// (non chiffrée)",
       "insecureBody": "Avec cette adresse, les mots de passe et les clés circulent en clair sur le réseau. Placez la plateforme derrière un proxy HTTPS (voir la documentation de déploiement) ou choisissez une adresse en https://.",
       "insecureAccept": "Je comprends, continuer quand même",
@@ -1450,6 +1452,7 @@
     "fortyTwo": {
       "title": "Application 42",
       "description": "Les membres se connectent avec leur compte 42. Il faut pour cela créer une application sur l'intranet de 42 : cela prend deux minutes.",
+      "descriptionSettings": "Les membres se connectent avec leur compte 42, grâce à l'application créée sur l'intranet de 42. Quand sa clé change ou expire, collez la nouvelle ici.",
       "stepsTitle": "Pas à pas",
       "step1": "Cliquez sur « Register a new App » (créer une application).",
       "step2": "Donnez-lui un nom, par exemple celui de votre BDE.",
@@ -1506,6 +1509,7 @@
     "modules": {
       "title": "Fonctionnalités",
       "description": "Choisissez ce que la plateforme propose dès le départ. Vous pourrez le changer plus tard.",
+      "descriptionSettings": "Choisissez ce que la plateforme propose aux membres.",
       "eventsTitle": "Événements",
       "eventsBody": "Calendrier du BDE, rappels la veille, lien à ajouter à son propre agenda."
     },

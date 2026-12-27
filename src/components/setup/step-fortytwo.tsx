@@ -97,7 +97,7 @@ export function StepFortyTwo({
   return (
     <StepFrame
       title={t('title')}
-      description={t('description')}
+      description={t(mode === 'section' ? 'descriptionSettings' : 'description')}
       onSubmit={() =>
         start(async () => {
           await save();

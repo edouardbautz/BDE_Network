@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { CalendarDays } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import type { ActionFailure } from '@/app/[locale]/setup/actions';
-import type { StepApi } from './api';
+import { useFrameMode, type StepApi } from './api';
 import type { DraftView } from '@/lib/setup/draft';
 import { StepFrame, type StepProps } from './step-frame';
 
@@ -17,6 +17,7 @@ export function StepModules({
   onNext,
   onBack,
 }: StepProps & { api: StepApi; view: DraftView; onSaved: (patch: Partial<DraftView>) => void }) {
+  const mode = useFrameMode();
   const t = useTranslations('setup.modules');
   const [events, setEvents] = useState(view.events);
   const [failure, setFailure] = useState<ActionFailure | null>(null);
@@ -39,7 +40,7 @@ export function StepModules({
   return (
     <StepFrame
       title={t('title')}
-      description={t('description')}
+      description={t(mode === 'section' ? 'descriptionSettings' : 'description')}
       onSubmit={() =>
         start(async () => {
           await save();
