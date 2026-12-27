@@ -178,6 +178,19 @@ The scripts are counted here as every script a page names (the table of October 
 
 **What was not reached.** The event form (4.1 s), the members and the settings (3.6 s) stay above 3.5 s; one of the three runs gave 3.8 s for an event, since a shared machine varies. React and Next.js are 130 of the 185 KiB of an event, so the rest is small. The peak of memory is 5 % above 1.6.1 and the restart 0.1 s longer: both are close to what separates two runs, and this pass did not work on them. The blocking time does not move. The checks of a pull request are not shorter than in October (5.4 minutes): there are more of them.
 
+### The checks of a pull request, under 6 minutes (2026-12-27)
+
+They had drifted from 5.4 minutes in October to 7 on an ordinary day, and to 8 or 9 on a slow one, as the tests grew. Only the longest chain of jobs counts, and there were two: everything on Windows in one job, and the browser tests, which wait for the image. Both are now cut in parts that run at the same time. **No check was removed**: the same commands run, the image is still built once and shared, and a test fails if a part is forgotten.
+
+| What (from the start of the run to the end of the job)  | Before (14 runs, median, longest) | After (measured on the pull request) |
+| ------------------------------------------------------- | --------------------------------- | ------------------------------------ |
+| Windows: static checks, build and tests                 | 7.0 minutes, 9.3 at most          | 3.8 minutes, in three jobs           |
+| Linux: static checks and tests with the coverage floors | 4.5 minutes, 5.4 at most          | 3.6 minutes, in two jobs             |
+| The image: build, then the browser tests                | 6.2 minutes, 6.7 at most          | 5.4 minutes, six shards for four     |
+| **The whole run**                                       | **6.9 minutes, 8.4 at most**      | **5.4 minutes**                      |
+
+(The two runs of the fourteen that waited for a free machine are left out of the last two lines: they took 11 minutes.) What remains is the build of the image (2 minutes) and the longest shard (under 3). Two runs at the same moment still wait for each other: GitHub gives twenty machines at once, and a run takes up to nineteen with the static security.
+
 **A known limit.** The members page lists every account at once, with no pagination: a BDE has tens of accounts (the
 board and the staff), and the page is built for that. With 150 accounts, more than a BDE has, it takes 109 ms to build and
 weighs 64 KiB of HTML, with 7 statements and 0.6 ms in the database. With 1,511 accounts it takes 628 ms to build and weighs 272 KiB of

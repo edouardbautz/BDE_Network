@@ -54,8 +54,8 @@ base=http://127.0.0.1:3003
 secret() { docker exec installer cat /secrets/auth_secret; }
 
 # What every action of the platform shows afterwards, 3 plays of each, with no reload ("Actions that stay on the page" in
-# docs/architecture.md). The first shard plays the scenarios of the pages of the owner; the second all the others.
-FIRST_SHARD_SCENARIOS='members:|roles:|settings:|profile:|shared calendar:'
+# docs/architecture.md). The first shard plays the scenarios of the members, the roles and the settings; the second all the others.
+FIRST_SHARD_SCENARIOS='members:|roles:|settings:'
 
 case "$shard" in
   1)
