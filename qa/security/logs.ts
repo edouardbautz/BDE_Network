@@ -38,7 +38,7 @@ const REFUSALS = [
   // the choice between the steps and the whole form is a yes or a no
   /^⨯ Error: Invalid view$/,
   // the actions of the notifications' editor read their input with `parse`: what is not what the editor sends is a throw (zod's report follows on the next lines)
-  /^⨯ Error \[ZodError\]/,
+  /^⨯ (Error \[ZodError\]|ZodError): /,
   /^⨯ Error: Dev impersonation is disabled$/,
   /Body exceeded \d+mb limit/,
 ];
