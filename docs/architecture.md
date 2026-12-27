@@ -1256,8 +1256,8 @@ server with nothing, that **has been read again** before it is trusted, and that
 - **The `docker image` check is the sum of five jobs** (`ci.yml`; it used to be one job of 15 minutes, 10 of them the browser scripts one
   after the other). `docker build` builds the image once (and checks that the build file of Docker Compose builds the same one) and
   keeps it as a file for the others; `docker checks` scans it, starts it against PostgreSQL and tries the safe update and the start-up
-  problems; `browser tests` are four shards that each load the image, install a platform of their own and play the scripts of
-  `e2e/ci-browser.sh` (balanced by the time each takes, about two and a half minutes; the scenarios of `e2e/actions.mjs` that the
+  problems; `browser tests` are six shards that each load the image, install a platform of their own and play the scripts of
+  `e2e/ci-browser.sh` (balanced by the time each takes, two minutes at most after the installer; the scenarios of `e2e/actions.mjs` that the
   first shard does not name run in the second, by `EXCEPT`, so a new scenario is played without anybody placing it); `docker compose`
   builds from the folder twice (a fresh installation, an installation imported from its files), which needs a build of its own because
   the image carries `bde.config.yml`. `tests in <zone>` are the unit tests in the two other time zones, one machine each (the three runs at once on one machine took 2.8 times
@@ -1266,6 +1266,14 @@ server with nothing, that **has been read again** before it is trusted, and that
   it is the check `main` requires, so the five can change without touching the branch protection, and a job that was skipped or
   cancelled is not a pass. A new script of `e2e/` goes in a shard of `ci-browser.sh`; `e2e-stress.yml` still plays each script alone
   on a platform of its own, which is what proves a shard can hold it.
+- **`ci (ubuntu-latest)` and `ci (windows-latest)` only report too**, for the same reason: `static checks` (lint, format, types, on both systems; the
+  audit of the dependencies on Linux, the production build on Windows) and the tests are jobs of their own, the tests on Windows in two halves
+  (`--shard`); those on Linux stay on one machine, because the floors of the coverage are judged on the whole suite. The objective is a pull
+  request checked in **under 6 minutes**; it had drifted from 5.4 to about 9 as the tests grew, and Windows alone took up to 9. To see where the time goes,
+  read the start and the end of each job (`gh api repos/<owner>/<repo>/actions/runs/<id>/jobs`): only the longest chain counts, which is `docker build`,
+  then the longest shard. GitHub runs twenty jobs of the account at once: a pull request starts about seventeen, so one more machine is
+  not free, and two runs at the same moment wait for each other. `scripts/workflows.test.ts` fails for a job no required check waits for, a shard
+  that is not in the matrix, a script of `e2e/` that no shard plays, and a report that lets a failed part through.
 - **The published image** (`.github/workflows/release.yml`, `scripts/release.mjs`; tests in `scripts/release.test.ts`).
   `docker-compose.yml` starts `ghcr.io/edouardbautz/bde_network:${BDE_VERSION:-X.Y.Z}`: the version is **written in the
   file**, never `latest`, so that `git pull` + `docker compose up -d` is the whole update and an older checkout runs its

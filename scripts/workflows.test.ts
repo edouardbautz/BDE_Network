@@ -138,3 +138,84 @@ describe('the workflow of the reference pictures', () => {
     expect(jobs.commit).not.toMatch(/checkout|npm |npx |playwright|setup-node/);
   });
 });
+
+/**
+ * The checks that `main` requires are five names; three of them only report on other jobs, so that the work can be cut in parts that run at
+ * the same time. A part that nobody waits for would be red without stopping anybody, and a shard or a script that is left out would not be
+ * played at all: neither shows by looking at a green pull request.
+ */
+describe('the checks of a pull request, cut in parts', () => {
+  const text = readFileSync(join(dir, 'ci.yml'), 'utf8');
+  const jobs = Object.fromEntries(
+    [
+      ...text
+        .slice(text.indexOf('\njobs:'))
+        .matchAll(/\n {2}([a-z-]+):\n([\s\S]*?)(?=\n {2}[a-z-]+:\n|$)/g),
+    ].map((match) => [match[1]!, match[2]!]),
+  );
+  const nameOf = (body: string) => /^ {4}name: (.+)$/m.exec(body)?.[1];
+  const needsOf = (body: string) =>
+    /^ {4}needs: \[(.+)\]$/m.exec(body)?.[1]?.split(', ') ??
+    /^ {4}needs: ([a-z-]+)$/m.exec(body)?.slice(1) ??
+    [];
+  const required = [
+    'ci (ubuntu-latest)',
+    'ci (windows-latest)',
+    'docker image',
+    'migrations',
+    'docs',
+  ];
+  const requiredJobs = Object.keys(jobs).filter((id) => required.includes(nameOf(jobs[id]!) ?? ''));
+
+  it('gives the five names that main requires', () => {
+    expect(requiredJobs.map((id) => nameOf(jobs[id]!)).sort()).toEqual([...required].sort());
+  });
+
+  it('has no job that a required check does not wait for', () => {
+    const waited = new Set([...requiredJobs, ...requiredJobs.flatMap((id) => needsOf(jobs[id]!))]);
+    expect(Object.keys(jobs).filter((id) => !waited.has(id))).toEqual([]);
+  });
+
+  it.each(requiredJobs.filter((id) => /^ {4}if: always\(\)$/m.test(jobs[id]!)))(
+    '%s passes only when every job it waits for succeeded',
+    (id) => {
+      const needs = needsOf(jobs[id]!);
+      expect(needs.length).toBeGreaterThan(1);
+      for (const need of needs)
+        expect(jobs[id]).toContain(`[ "\${{ needs.${need}.result }}" = success ]`);
+    },
+  );
+
+  it('reports on the parts of three of them, whatever happened to the parts', () => {
+    const reports = requiredJobs.filter((id) => needsOf(jobs[id]!).length > 0);
+    expect(reports).toHaveLength(3);
+    for (const id of reports) expect(jobs[id]).toMatch(/^ {4}if: always\(\)$/m);
+  });
+
+  it('plays every half of the tests on Windows', () => {
+    const parts = /part: \[(.+)\]/.exec(jobs['tests-windows']!)![1]!.split(', ');
+    expect(parts).toEqual(parts.map((_, index) => `${index + 1}/${parts.length}`));
+  });
+
+  it('plays every shard of the browser tests, and every script in one of them', () => {
+    const script = readFileSync(join(process.cwd(), 'e2e', 'ci-browser.sh'), 'utf8');
+    const shards = [...script.matchAll(/^ {2}(\d+)\)$/gm)].map((match) => match[1]);
+    expect(/shard: \[(.+)\]/.exec(jobs['docker-browser']!)![1]!.split(', ')).toEqual(shards);
+    // What is a script that opens a browser, and not a file the scripts share.
+    const scripts = readdirSync(join(process.cwd(), 'e2e')).filter(
+      (name) =>
+        name.endsWith('.mjs') &&
+        /puppeteer\.launch/.test(readFileSync(join(process.cwd(), 'e2e', name), 'utf8')),
+    );
+    expect(scripts.length).toBeGreaterThanOrEqual(8);
+    expect(scripts.filter((name) => !script.includes(`node e2e/${name}`))).toEqual([]);
+    // Both halves of the scenarios of the actions, and both pages of the slow connection.
+    for (const part of [
+      'ONLY="$FIRST',
+      'EXCEPT="$FIRST',
+      'PAGES=/en/events ',
+      'PAGES=/en/dashboard ',
+    ])
+      expect(script).toContain(part);
+  });
+});

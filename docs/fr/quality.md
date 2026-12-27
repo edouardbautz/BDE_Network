@@ -183,6 +183,19 @@ Les scripts comptés ici sont tous ceux qu'une page nomme (le tableau d'octobre 
 
 **Ce qui n'est pas atteint.** Le formulaire d'un événement (4,1 s), les membres et les réglages (3,6 s) restent au-dessus de 3,5 s ; une des trois passes a donné 3,8 s pour un événement, car une machine partagée varie. React et Next.js font 130 des 185 Ko d'un événement : le reste est petit. Le pic de mémoire est 5 % au-dessus de la 1.6.1 et le redémarrage 0,1 s plus long : les deux sont proches de ce qui sépare deux passes, et cette passe n'y a pas travaillé. Le temps de blocage ne bouge pas. Les vérifications d'une pull request ne sont pas plus courtes qu'en octobre (5,4 minutes) : il y en a davantage.
 
+### Les vérifications d'une pull request, sous 6 minutes (27/12/2026)
+
+Elles étaient passées de 5,4 minutes en octobre à 7 un jour ordinaire, et à 8 ou 9 un jour lent, à mesure que les tests grandissaient. Seule la plus longue chaîne de jobs compte, et il y en avait deux : tout Windows dans un seul job, et les tests navigateur, qui attendent l'image. Les deux sont maintenant coupées en parts qui tournent en même temps. **Aucune vérification n'a été retirée** : les mêmes commandes tournent, l'image est toujours construite une seule fois et partagée, et un test échoue si une part est oubliée.
+
+| Quoi (du début de l'exécution à la fin du job)                        | Avant (14 exécutions, médiane, maximum) | Après (mesuré sur la pull request)       |
+| --------------------------------------------------------------------- | --------------------------------------- | ---------------------------------------- |
+| Windows : contrôles statiques, construction et tests                  | 7,0 minutes, 9,3 au plus                | 3,8 minutes, en trois jobs               |
+| Linux : contrôles statiques et tests avec les planchers de couverture | 4,5 minutes, 5,4 au plus                | 3,6 minutes, en deux jobs                |
+| L'image : construction, puis tests navigateur                         | 6,2 minutes, 6,7 au plus                | 5,4 minutes, six parts au lieu de quatre |
+| **L'exécution entière**                                               | **6,9 minutes, 8,4 au plus**            | **5,4 minutes**                          |
+
+(Les deux exécutions sur quatorze qui ont attendu une machine libre ne sont pas comptées dans les deux dernières lignes : elles ont pris 11 minutes.) Il reste la construction de l'image (2 minutes) et la part la plus longue (moins de 3). **C'est le temps d'une exécution seule.** GitHub donne vingt machines à la fois et une exécution en prend jusqu'à dix-neuf : la deuxième exécution de la même pull request, à côté de la campagne complète d'une autre, a pris 6,7 minutes, ses parts navigateur ayant attendu une machine jusqu'à 100 secondes.
+
 **Une limite connue.** La page des membres liste tous les comptes d'un coup, sans pagination : un BDE compte quelques
 dizaines de comptes (le bureau et le staff), et la page est faite pour cela. Avec 150 comptes, plus que n'en a un BDE, elle met 109 ms à se construire et pèse 64 Ko de
 HTML, avec 7 requêtes et 0,6 ms en base. Avec 1 511 comptes, elle met 628 ms à se
