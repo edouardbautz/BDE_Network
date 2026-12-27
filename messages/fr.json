@@ -1716,8 +1716,8 @@
       "secretChars": "Ce champ ne peut contenir ni apostrophe ni retour à la ligne.",
       "readOnly": "Les réglages sont encore dans des fichiers : ils ne peuvent pas être modifiés ici.",
       "notInstalled": "La plateforme n'est pas installée.",
-      "storedInvalid": "Les réglages enregistrés sont invalides : restaurez la dernière sauvegarde de la base de données.",
-      "secretsUnreadable": "Les secrets enregistrés ne peuvent pas être lus (le volume « secrets » est perdu) : restaurez-le avec scripts/restore.sh --secrets, ou utilisez BDE_REIMPORT=settings (voir le guide de configuration).",
+      "storedInvalid": "Les réglages enregistrés sont abîmés. La personne qui gère le serveur doit remettre la dernière sauvegarde de la nuit : ./scripts/restore.sh --auto",
+      "secretsUnreadable": "Les secrets enregistrés ne peuvent pas être lus (le volume « secrets » est perdu). La personne qui gère le serveur doit les redonner : guide « Problèmes fréquents », « Le volume secrets est perdu ».",
       "conflict": "Quelqu'un a modifié les réglages en même temps. Rechargez la page et recommencez.",
       "ownerExists": "Ce login est déjà propriétaire.",
       "ownerNotFound": "Ce login n'est pas dans la liste des propriétaires.",
@@ -1775,10 +1775,10 @@
         "notMounted": "Ce dossier est dans le conteneur et non sur le serveur : les sauvegardes y seraient perdues à la prochaine recréation du conteneur.",
         "fixTitle": "Que faire, sur le serveur",
         "fix": {
-          "missing": "Créez le dossier {host}, puis relancez la plateforme avec {command}.",
+          "missing": "Relancez la plateforme avec {command} : le dossier {host} est recréé tout seul.",
           "notDirectory": "Remplacez {host} par un dossier vide, puis relancez avec {command}.",
           "rights": "Relancez avec {command} : l’étape de préparation donne le dossier à la plateforme. Si docker compose logs secrets dit que le dossier ne peut pas lui être remis (disque réseau, dossier d’un autre utilisateur, Docker sans droits d’administrateur), ouvrez-le en tant que propriétaire avec chmod 1777 {host}, puis relancez. Si cela ne suffit pas, choisissez un dossier d’un disque local avec BDE_BACKUP_DIR dans .env.",
-          "notMounted": "Vérifiez que docker-compose.yml est bien celui de cette version (git pull), qui monte {host} sur /auto-backups, puis relancez avec {command}."
+          "notMounted": "Vérifiez que docker-compose.yml est bien celui de cette version (git pull), puis relancez avec {command}."
         }
       },
       "failure": {
@@ -1855,7 +1855,7 @@
     },
     "secrets": {
       "lostTitle": "Les secrets enregistrés ne peuvent plus être lus",
-      "lostBody": "Au démarrage, la clé qui les déchiffre n'a pas été trouvée (le volume « secrets » a été perdu ou remplacé). Ressaisissez-les ci-dessous : la clé de l'application 42, le mot de passe du serveur d'e-mail et les webhooks. Si vous avez une sauvegarde du volume, restaurez-la plutôt avec scripts/restore.sh --secrets.",
+      "lostBody": "Au démarrage, la clé qui les déchiffre n'a pas été trouvée (le volume « secrets » a été perdu ou remplacé). La personne qui gère le serveur doit redonner la clé de l'application 42, le mot de passe du serveur d'e-mail et les liens des salons : guide « Problèmes fréquents », « Le volume secrets est perdu ».",
       "resealedTitle": "Les secrets ont été repris depuis .env",
       "resealedBody": "Au démarrage, la clé qui les déchiffre n'a pas été trouvée (le volume « secrets » a été perdu ou remplacé). Les valeurs présentes dans .env ont été enregistrées de nouveau. Vérifiez-les ci-dessous, retirez-les de .env, et sauvegardez le nouveau volume."
     },

@@ -156,6 +156,8 @@ services:
       DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}
       SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
       BDE_REIMPORT: ${BDE_REIMPORT:-}
+      # With BDE_REIMPORT=settings: a 42 login to add to the owners, when nobody can open the settings any more.
+      BDE_OWNER: ${BDE_OWNER:-}
       # What this file gives the image (its variables, its volumes), as a number: the image refuses to start with
       # a message, not a loop, when the file and the image do not belong together (docker/safe-update.mjs).
       BDE_STACK: '4'

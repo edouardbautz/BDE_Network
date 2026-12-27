@@ -3,7 +3,7 @@
 # page and run in the order it gives them, and the platform must come back with its data. The real docker-compose.yml, the real scripts,
 # the real image, in a clone of a throwaway repository that has two releases.
 #
-#   ./e2e/recovery.sh <image>          (default: bde-network)
+#   ./e2e/recovery.sh <image> [updates|damage]          (default: bde-network, and both parts; the CI plays them at the same time)
 #
 # Needs Docker, git and curl. Everything it creates is named `bderec*` or is the image of a release that does not exist (9.9.x), and is removed
 # at the end, whatever happens. Run it after touching docker/, scripts/restore.sh or the texts of docker/startup-problems.mjs.
@@ -11,6 +11,8 @@ set -eu
 
 export MSYS_NO_PATHCONV=1
 IMAGE="${1:-bde-network}"
+PART="${2:-all}"
+case "$PART" in all | updates | damage) ;; *) echo "unknown part: $PART" >&2; exit 2 ;; esac
 PORT="${BDEREC_PORT:-3109}"
 RELEASES=ghcr.io/edouardbautz/bde_network
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -28,12 +30,13 @@ cleanup() {
   # the backups belong to the user of the application
   docker run --rm -v "$DIR:/dir" --entrypoint rm --user root "$IMAGE" -rf /dir/bderec/backups >/dev/null 2>&1 || true
   cd "$ROOT"
-  for version in 9.9.5 9.9.6 9.9.7 9.9.8; do docker image rm "$RELEASES:$version" >/dev/null 2>&1 || true; done
+  for version in 9.9.4 9.9.5 9.9.6 9.9.7 9.9.8; do docker image rm "$RELEASES:$version" >/dev/null 2>&1 || true; done
   rm -rf "$DIR"
 }
 trap cleanup EXIT INT TERM
 
 # ---- the releases ---------------------------------------------------------------------------------------------------------------------
+# 9.9.4  its update fails, and the copy cannot be put back by itself
 # 9.9.5  the image of an older stack    9.9.6  the platform that runs    9.9.7  its update fails    9.9.8  its update works
 release() { # <version> <lines of Dockerfile>
   {
@@ -47,6 +50,8 @@ release() { # <version> <lines of Dockerfile>
 migration() { echo "RUN mkdir /app/prisma/migrations/$1 && echo '$2' >/app/prisma/migrations/$1/migration.sql"; }
 release 9.9.5 "RUN sed -i 's/STACK_VERSION = [0-9]*/STACK_VERSION = 1/' /opt/start/safe-update.mjs"
 release 9.9.6 ''
+release 9.9.4 "$(migration 20990101000000_fails 'CREATE TABLE half (x int); SELECT 1/0;')
+RUN sed -i 's/async restore(/async restore() { throw new Error(\"refused\"); }, async unused(/' /opt/start/database-tools.mjs"
 release 9.9.7 "$(migration 20990101000000_fails 'CREATE TABLE half (x int); SELECT 1/0;')"
 release 9.9.8 "$(migration 20990101000000_works 'CREATE TABLE whole (x int);')"
 
@@ -154,14 +159,19 @@ settings_in_env
 docker compose up -d >/dev/null 2>&1
 answers || fail "the platform does not start"
 role before-the-backup
-i=0
-until docker compose exec -T app sh -c 'ls /auto-backups' | grep -q '^bde-auto-.*\.tar\.gz$'; do
-  i=$((i + 1))
-  [ "$i" -lt 120 ] || fail "no automatic backup"
-  sleep 1
-done
+# the parts that go back to it wait for the nightly backup
+if [ "$PART" != updates ]; then
+  i=0
+  until docker compose exec -T app sh -c 'ls /auto-backups' | grep -q '^bde-auto-.*\.tar\.gz$'; do
+    i=$((i + 1))
+    [ "$i" -lt 120 ] || fail "no automatic backup"
+    sleep 1
+  done
+fi
 role after-the-backup
-ok "a platform is installed, with its nightly backup"
+ok "a platform is installed"
+
+if [ "$PART" != damage ]; then
 
 # ---- 1. the database is stopped -------------------------------------------------------------------------------------------------------
 docker compose stop postgres >/dev/null 2>&1
@@ -205,6 +215,16 @@ runs 9.9.6
 data_is_there after-the-backup
 grep P3018 erreur.txt >/dev/null || fail "erreur.txt does not hold the error"
 
+# ---- 4b. the same, and the copy cannot be put back automatically ---------------------------------------------------------------------------
+update_to 9.9.4
+shows "La mise à jour a échoué et la base n'a pas pu être remise comme avant"
+follow "an update that fails, and cannot be undone by itself"
+runs 9.9.6
+data_is_there after-the-backup
+
+fi
+if [ "$PART" != updates ]; then
+
 # ---- 5. an update cut in the middle (its copy was made): the copy is put back, and the update ends --------------------------------------------
 update_to 9.9.7
 shows 'La mise à jour a échoué : votre base a été remise comme avant'
@@ -246,6 +266,8 @@ docker compose restart app >/dev/null 2>&1
 shows "L'adresse de la base de données est invalide"
 follow "an address of the database that cannot be made"
 data_is_there before-the-backup
+
+fi
 
 echo ""
 echo "Every page was followed as it is written, and the platform came back."

@@ -371,7 +371,40 @@ describe('the settings store', () => {
       expect(getRuntimeConfig()?.auth.owners).toEqual(['alice', 'bob']); // the configuration is not touched
       expect(JSON.stringify(current())).not.toContain('the-renewed-secret'); // sealed
       expect(log.warn).toHaveBeenCalledWith(expect.stringContaining('FORTYTWO_CLIENT_SECRET'));
-      expect(log.warn).toHaveBeenCalledWith(expect.stringContaining('Retirez cette variable'));
+      expect(log.warn).toHaveBeenCalledWith(expect.stringContaining('Retirez ces lignes'));
+    });
+
+    describe('BDE_OWNER, when the only owner was mistyped', () => {
+      const reimportOwner = async (typed: string) => {
+        process.env.BDE_REIMPORT = 'settings';
+        process.env.BDE_OWNER = typed;
+        const { db } = fakeDb(installed());
+        const log = logger();
+        await initializePlatform(db, log);
+        delete process.env.BDE_OWNER;
+        return log;
+      };
+
+      it('adds that login to the owners, and takes nobody out', async () => {
+        const log = await reimportOwner('  Carol ');
+        expect(getRuntimeConfig()?.auth.owners).toEqual(['alice', 'bob', 'carol']);
+        expect(getRuntimeConfig()?.bde.name).toBe(
+          (installed().config as { bde: { name: string } }).bde.name,
+        );
+        expect(log.warn).toHaveBeenCalledWith(
+          expect.stringContaining('Propriétaire ajouté : carol'),
+        );
+      });
+
+      it('changes nothing for a login that is already an owner, or for what is not a login', async () => {
+        await reimportOwner('alice');
+        expect(getRuntimeConfig()?.auth.owners).toEqual(['alice', 'bob']);
+        const log = await reimportOwner('carol@example.org');
+        expect(getRuntimeConfig()?.auth.owners).toEqual(['alice', 'bob']);
+        expect(log.warn).toHaveBeenCalledWith(
+          expect.stringContaining('BDE_OWNER de .env est ignoré'),
+        );
+      });
     });
 
     describe('the address, which locks everybody out when it is wrong', () => {

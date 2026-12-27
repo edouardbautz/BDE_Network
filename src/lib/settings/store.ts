@@ -3,7 +3,7 @@ import { PLACEHOLDER_OWNER, validateEnvironment } from '@/config/env';
 import { bdeConfigSchema, type BdeConfig } from '@/config/schema';
 import type { PrismaClient } from '@/generated/prisma/client';
 import { prisma } from '@/lib/prisma';
-import { validateAddress } from '@/lib/setup/validate';
+import { validateAddress, validateLogin } from '@/lib/setup/validate';
 import { seal, settingsKey, SettingsDecryptError, unseal } from './crypto';
 import {
   SETTING_KEYS,
@@ -249,9 +249,37 @@ async function reimportFromFiles(db: SettingsDb, logger: Logger): Promise<boolea
   return true;
 }
 
+/** The stored configuration with one more owner, or null when there is nothing to add (said in the logs when what was typed is no login). */
+function withOwner(
+  stored: unknown,
+  typed: string | undefined,
+  logger: Logger,
+): { config: object; login: string } | null {
+  if (!typed?.trim()) return null;
+  const login = validateLogin(typed);
+  if (!login.ok) {
+    logger.warn(
+      "\n⚠️  BDE_OWNER de .env est ignoré : ce n'est pas un login 42 (exemple : jdupont).\n",
+    );
+    return null;
+  }
+  const config = bdeConfigSchema.safeParse(stored);
+  if (!config.success) return null; // loadFromRow says what is wrong with it
+  const { owners } = config.data.auth;
+  if (owners.some((entry) => entry.trim().toLowerCase() === login.value)) return null;
+  return {
+    config: {
+      ...(stored as Record<string, unknown>),
+      auth: { ...config.data.auth, owners: [...owners, login.value] },
+    },
+    login: login.value,
+  };
+}
+
 /**
  * BDE_REIMPORT=settings: puts the values of .env (the 42 application, the address, the mail server, the webhooks)
- * into the settings of the database, and nothing else: the owners, the campuses and the rest are left as they are.
+ * into the settings of the database, and nothing else: the campuses and the rest are left as they are. `BDE_OWNER` ADDS one owner to the
+ * list (it never takes one out): when the only login typed at the installation is wrong, nobody can open the settings page.
  * It is the way back when nobody can sign in to the settings page (the secret of the 42 application expired, so
  * nobody can sign in at all) or when the `secrets` volume was lost.
  */
@@ -271,7 +299,8 @@ async function reimportEnvironment(db: SettingsDb, logger: Logger): Promise<void
     }
   }
   const row = await db.platformSettings.findUnique({ where: { id: PLATFORM_ID } });
-  if (!row || Object.keys(fromEnvironment).length === 0) {
+  const owner = row ? withOwner(row.config, process.env.BDE_OWNER, logger) : null;
+  if (!row || (Object.keys(fromEnvironment).length === 0 && !owner)) {
     logger.warn(
       "\n⚠️  BDE_REIMPORT=settings est ignoré : aucune des valeurs de .env (FORTYTWO_CLIENT_SECRET...) n'est renseignée.\n",
     );
@@ -292,16 +321,18 @@ async function reimportEnvironment(db: SettingsDb, logger: Logger): Promise<void
   await db.platformSettings.update({
     where: { id: PLATFORM_ID },
     data: {
+      ...(owner ? { config: owner.config } : {}),
       environment,
       secrets: Object.keys(sealedValues).length > 0 ? seal(sealedValues, settingsKey()) : null,
     },
   });
   logger.warn(
-    `\n🔁 BDE_REIMPORT=settings : ${Object.keys(fromEnvironment).join(', ')} ont été repris de .env dans les réglages.\n` +
+    `\n🔁 BDE_REIMPORT=settings : valeurs de .env reprises dans les réglages : ${[...Object.keys(fromEnvironment), ...(owner ? ['BDE_OWNER'] : [])].join(', ')}.\n` +
+      (owner ? `   Propriétaire ajouté : ${owner.login}\n` : '') +
       (fromEnvironment.APP_URL && fromEnvironment.APP_URL !== before
         ? `   Adresse du site : ${before ?? '(aucune)'} → ${fromEnvironment.APP_URL}\n`
         : '') +
-      '   Retirez cette variable de .env une fois fini.\n',
+      '   Retirez ces lignes de .env une fois fini.\n',
   );
 }
 

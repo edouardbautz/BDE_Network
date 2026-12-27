@@ -29,7 +29,6 @@ const ALLOWED: [RegExp, string][] = [
   [/^setup\.notifications\.smtpHost$/, 'the word the mail provider uses, after the plain one'],
   [/^setup\.errors\.(discord|slack|smtpHost)$/, 'the address shown as an example'],
   [/^setup\.errors\.smtpHostScheme$/, 'what was typed and has to go'],
-  [/^settings\.secrets\./, 'for the person who runs the server, when its keys are lost'],
   [/^settings\.backups\.folder\./, 'for the person who runs the server, when a folder is refused'],
   [/^profile\.calendar\.(outlook|apple)$/, 'the name of a menu of Outlook and of Apple Calendar'],
 ];

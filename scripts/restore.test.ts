@@ -254,6 +254,20 @@ describe.skipIf(!hasShell || process.platform === 'win32')(
         expect(docker().some((line) => line.includes('psql'))).toBe(true);
       });
 
+      it.skipIf(process.getuid?.() === 0)(
+        'names the command that works for a nightly backup that only the platform may read',
+        () => {
+          const name = 'bde-auto-2026-11-03_02-00-00Z.tar.gz';
+          writeFileSync(join(work, name), 'x');
+          chmodSync(join(work, name), 0o000);
+          const result = restore(name, '--yes');
+          expect(result.status).toBe(1);
+          expect(result.stderr).toContain(`./scripts/restore.sh --auto ${name}`);
+          expect(result.stderr).not.toContain('database.sql');
+          expect(docker().some((line) => line.includes('psql'))).toBe(false);
+        },
+      );
+
       it('--auto does not mix with a file or with --pre-update', () => {
         expect(restore('--auto', 'backup.tar.gz', '--yes').status).toBe(2);
         expect(restore('--auto', '--pre-update', '--yes').status).toBe(2);

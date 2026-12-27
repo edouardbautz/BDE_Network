@@ -114,8 +114,20 @@ un `www.` en trop, un port oublié, une barre finale.
 ### Je me connecte mais je suis « en attente » alors que je devrais être propriétaire
 
 Votre login n'est pas dans la liste des propriétaires (une faute de frappe à l'installation ?). Un autre
-propriétaire l'ajoute dans **Réglages**, ligne Propriétaires. S'il n'y en a aucun, voir
-[Configuration](configuration.md#remplacer-les-réglages-par-les-fichiers).
+propriétaire l'ajoute dans **Réglages**, ligne Propriétaires.
+
+S'il n'y en a aucun, la personne qui gère le serveur vous ajoute sans être connectée :
+
+1. Dans le fichier `.env` à la racine du projet (créez-le s'il n'existe pas), ajoutez ces deux lignes avec **votre** login 42 :
+
+   ```text
+   BDE_OWNER=votre-login-42
+   BDE_REIMPORT=settings
+   ```
+
+2. Lancez `docker compose up -d`. Rechargez la page : vous êtes propriétaire. Rien d'autre ne change.
+3. **Retirez ensuite ces deux lignes** de `.env` et relancez `docker compose up -d`.
+4. Dans **Réglages**, ligne Propriétaires, retirez le login mal écrit.
 
 ### Les photos de profil ne s'affichent pas, seulement les initiales
 

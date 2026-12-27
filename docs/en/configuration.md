@@ -190,7 +190,7 @@ For a files-driven deployment, or to start over from `bde.config.yml` and `.env`
 ### Take only the values of `.env`
 
 `BDE_REIMPORT=settings` takes only the values of `.env` (42 application, address, email, webhooks) into the
-database and leaves everything else. It is the rescue when nobody can sign in: see
+database and leaves everything else. With `BDE_OWNER=a-42-login`, it also adds that login to the owners. It is the rescue when nobody can sign in: see
 [Troubleshooting](troubleshooting.md#when-signing-in). Remove it once done.
 
 ## Settings reference
@@ -331,6 +331,7 @@ And for maintenance and development:
 | Variable                                                                                | Role                                                                                         |
 | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | `BDE_REIMPORT`                                                                          | `1` replaces the settings with the files, `settings` takes only `.env`. Remove it once done. |
+| `BDE_OWNER`                                                                             | With `BDE_REIMPORT=settings`: a 42 login to add to the owners. Remove it once done.          |
 | `DATABASE_URL`                                                                          | Only for `npm run dev` outside Docker. With `docker compose`, it is built by itself.         |
 | `ENABLE_DEV_IMPERSONATION`                                                              | Development only: see the [contributor guide](contributing.md).                              |
 | `DEV_SMTP_HOST`, `DEV_SMTP_PORT`, `DEV_SMTP_FROM`, `DEV_SMTP_USER`, `DEV_SMTP_PASSWORD` | Development only: send through a real server instead of Mailpit.                             |

@@ -199,7 +199,7 @@ Pour un déploiement piloté par des fichiers, ou pour repartir de `bde.config.y
 ### Reprendre seulement les valeurs de `.env`
 
 `BDE_REIMPORT=settings` reprend dans la base uniquement les valeurs de `.env` (application 42, adresse, e-mail,
-webhooks) et laisse tout le reste. C'est le moyen de secours quand plus personne ne peut se connecter : voir
+webhooks) et laisse tout le reste. Avec `BDE_OWNER=un-login-42`, il ajoute aussi ce login aux propriétaires. C'est le moyen de secours quand plus personne ne peut se connecter : voir
 [Problèmes fréquents](troubleshooting.md#à-la-connexion). Retirez-le une fois fini.
 
 ## Référence des réglages
@@ -342,6 +342,7 @@ Et pour la maintenance et le développement :
 | Variable                                                                                | Rôle                                                                                                      |
 | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | `BDE_REIMPORT`                                                                          | `1` remplace les réglages par les fichiers, `settings` reprend seulement `.env`. À retirer une fois fini. |
+| `BDE_OWNER`                                                                             | Avec `BDE_REIMPORT=settings` : un login 42 à ajouter aux propriétaires. À retirer une fois fini.          |
 | `DATABASE_URL`                                                                          | Seulement pour `npm run dev` hors Docker. Avec `docker compose`, elle est construite toute seule.         |
 | `ENABLE_DEV_IMPERSONATION`                                                              | Développement seulement : voir [Guide contributeur](contributing.md).                                     |
 | `DEV_SMTP_HOST`, `DEV_SMTP_PORT`, `DEV_SMTP_FROM`, `DEV_SMTP_USER`, `DEV_SMTP_PASSWORD` | Développement seulement : envoyer par un vrai serveur plutôt que vers Mailpit.                            |

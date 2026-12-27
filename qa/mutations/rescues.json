@@ -1,0 +1,23 @@
+[
+  [
+    "rescue: BDE_OWNER is not looked at",
+    "src/lib/settings/store.ts",
+    "      ...(owner ? { config: owner.config } : {}),\n",
+    "",
+    ["src/lib/settings/store.test.ts"]
+  ],
+  [
+    "rescue: BDE_OWNER replaces the owners",
+    "src/lib/settings/store.ts",
+    "[...owners, login.value]",
+    "[login.value]",
+    ["src/lib/settings/store.test.ts"]
+  ],
+  [
+    "rescue: BDE_OWNER is not checked",
+    "src/lib/settings/store.ts",
+    "  if (!login.ok) {\n    logger.warn(",
+    "  if (login.ok) {\n    logger.warn(",
+    ["src/lib/settings/store.test.ts"]
+  ]
+]

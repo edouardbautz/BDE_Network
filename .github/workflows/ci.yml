@@ -482,10 +482,18 @@ jobs:
         run: sh ./e2e/lost-secrets.sh bde-network
 
   # Every page of a platform that does not start: provoked for real, its commands read and run as they are written (e2e/recovery.sh).
+  # And the rescues of the guides, the same way: an owner, the address, the key of 42, the folder of the backups (e2e/rescues.sh).
   recovery:
-    name: recovery
+    name: recovery (${{ matrix.name }})
     needs: docker-build
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: updates, run: ./e2e/recovery.sh bde-network updates }
+          - { name: damage, run: ./e2e/recovery.sh bde-network damage }
+          - { name: rescues, run: ./e2e/rescues.sh bde-network }
 
     steps:
       - uses: actions/checkout@v4
@@ -498,8 +506,8 @@ jobs:
       - name: Load the image
         run: docker load --input "$RUNNER_TEMP/image.tar.gz"
 
-      - name: What each page says is done, and the platform comes back
-        run: sh ./e2e/recovery.sh bde-network
+      - name: What is written is done, and the platform comes back
+        run: sh ${{ matrix.run }}
 
   docker-compose:
     name: docker compose

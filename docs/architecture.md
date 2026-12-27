@@ -424,7 +424,9 @@ button of their own, nothing takes the focus), the same validators (`lib/setup/v
   `BDE_REIMPORT=settings` copies the values of `.env` (and nothing else) into the settings at the next start. It is also
   **the rescue for a wrong address** (`APP_URL=…` + `BDE_REIMPORT=settings`, documented in `docs/en/troubleshooting.md`, `docs/fr/troubleshooting.md`): the
   address is run through `validateAddress` first (so it is written like the installer writes it, and `0.0.0.0` is
-  refused), and the log says `ancienne → nouvelle`. There is deliberately no second mechanism.
+  refused), and the log says `ancienne → nouvelle`. There is deliberately no second mechanism. **`BDE_OWNER=<login>`** goes with it: it adds one owner (`withOwner`; it never takes one out),
+  for a platform whose only owner was mistyped; whoever can write `.env` already could, by replacing every setting. `e2e/rescues.sh` (the `recovery` job) reads the lines and the commands of these
+  sections in the French guide and does them.
 - **The page always shows the backups** (`BackupsSection`, see "Automatic backups"), the keys not being in the database, and
   says so loudly when the secrets were found unreadable (`secretsStatus` of the runtime cache: `lost`, `resealed`).
 - **Tests**: `update.test.ts` (every section, the owner rules, the concurrent save, no secret in the audit), `actions.test.ts`
