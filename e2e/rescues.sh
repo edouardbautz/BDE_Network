@@ -119,13 +119,16 @@ until name="$(docker compose exec -T app sh -c 'ls /auto-backups' | grep '^bde-a
   [ "$i" -lt 120 ] || fail "no automatic backup"
   sleep 1
 done
-if [ "$(id -u)" != 0 ]; then
+# (root, and the machines of GitHub, whose user has the number of the platform's, may read it: scripts/restore.test.ts holds the message there)
+if [ ! -r "backups/auto/$name" ]; then
   ! sh ./scripts/restore.sh "backups/auto/$name" --yes >out 2>&1 || fail "a file of the platform was read by somebody else"
   command="$(sed -n 's/^  \(\.\/scripts\/restore\.sh .*\)$/\1/p' out)"
   [ -n "$command" ] || fail "restore.sh does not say what to run: $(cat out)"
   sh -c "sh $command --yes" >out 2>&1 || fail "« $command » failed: $(tail -3 out)"
   answers "the restore"
   ok "a nightly backup given by its path"
+else
+  echo "- a nightly backup given by its path: not played, this user may read it"
 fi
 
 echo ""
