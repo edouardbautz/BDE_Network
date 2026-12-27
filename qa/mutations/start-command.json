@@ -30,8 +30,8 @@
   [
     "command: the explanation page forgets how the platform was started",
     "docker/startup-problems.mjs",
-    "if (!local) return copy.steps;",
-    "return copy.steps;",
+    "if (!local) return said;",
+    "return said;",
     ["docker/startup-problems.test.ts"]
   ],
   [
