@@ -132,7 +132,7 @@ export function EventsSection({ settings }: { settings: EventsSettingsView }) {
           </p>
           <ul aria-labelledby="settings-events-categories" className="flex flex-col gap-2">
             {active.map((row, index) => (
-              <li key={row.id} className="flex items-center gap-2">
+              <li key={row.id} className="flex flex-wrap items-center gap-2">
                 <input
                   type="color"
                   aria-label={t('colorOf', { label: row.label || t('newCategory') })}
@@ -147,9 +147,10 @@ export function EventsSection({ settings }: { settings: EventsSettingsView }) {
                   aria-label={t('labelOf', { position: index + 1 })}
                   maxLength={40}
                   autoComplete="off"
+                  className="flex-1"
                 />
                 {used(row) > 0 && (
-                  <span className="text-muted-foreground shrink-0 text-small whitespace-nowrap">
+                  <span className="text-muted-foreground shrink-0 text-small whitespace-nowrap max-sm:order-last max-sm:w-full max-sm:pl-11">
                     {t('usage', { count: used(row) })}
                   </span>
                 )}

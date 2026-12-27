@@ -80,7 +80,7 @@ export default async function IntraRequestsPage({
                     <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 text-small">
                       {first && (
                         <span className="inline-flex items-center gap-1">
-                          <CalendarCheck className="size-3.5" aria-hidden />
+                          <CalendarCheck className="size-3.5 shrink-0" aria-hidden />
                           <span className="first-letter:uppercase">
                             {formatDateTimeRange(
                               new Date(first.start),

@@ -104,8 +104,8 @@ A file that was written is not a backup that works. Right after making the archi
    of this server go together.
 
 A backup that fails any of these is deleted, and the previous ones stay. When the database server does not let the
-platform create a scratch database (a managed PostgreSQL), only steps 1 and 2 are done, and the backup is marked
-"only read".
+platform create a scratch database (a managed PostgreSQL), only steps 1 and 2 are done, and the page says
+"the copy opens and is complete" instead of "can be put back".
 
 ## How many are kept
 

@@ -23,7 +23,7 @@ docker compose logs app
 Wait for the image to finish downloading (a minute or two the first time), then run `docker compose logs app`. A
 platform that is already installed shows no box: that is normal.
 
-### "This code is not the right one" or "Too many tries"
+### "That code is not right" or "Too many tries"
 
 Use the **latest** code shown: it changes at every restart (`docker compose logs app` shows it). After too many
 tries, wait the time shown, or run `docker compose restart app`: the code changes and the entry is unlocked.
@@ -39,7 +39,7 @@ The UID and the secret are not a valid pair. Copy them again from the applicatio
 space is enough to make them wrong. Also check that the secret has not expired or been regenerated, and that both
 values come from the **same** application.
 
-### "42 is unreachable"
+### "42 does not answer from this computer"
 
 The computer has no access to the Internet, or the 42 API is down. You can go on without the check: the campuses are
 then typed by hand, and the credentials are not tested.

@@ -74,7 +74,7 @@ export function StepAddress({
       <Field
         id="setup-address"
         label={t('label')}
-        hint={t('help')}
+        hint={t(mode === 'section' ? 'helpSettings' : 'help')}
         error={fieldError(failure, 'address', text)}
       >
         <Input

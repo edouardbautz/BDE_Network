@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { accountLabel } from '@/lib/account-label';
 import { requireApprovedSession } from '@/lib/auth/require-session';
-import { isEventsModuleEnabled } from '@/lib/events/access';
+import { canViewEvents, isEventsModuleEnabled } from '@/lib/events/access';
 import { ensureCalendarToken } from '@/lib/events/export';
 import { getOrigin } from '@/lib/events/origin';
 import { regenerateMyCalendarToken } from './actions';
@@ -31,7 +31,8 @@ export default async function ProfilePage() {
   const displayName = user.name ?? user.login;
   const initials = initialsOf(displayName);
 
-  const showCalendar = isEventsModuleEnabled();
+  // The link follows the rights of its owner: somebody who may not see the events (the school's staff) would copy an address that answers nothing.
+  const showCalendar = isEventsModuleEnabled() && canViewEvents(user);
   const feedUrl = showCalendar
     ? `${await getOrigin()}/api/calendar/${await ensureCalendarToken(user.id)}.ics`
     : null;

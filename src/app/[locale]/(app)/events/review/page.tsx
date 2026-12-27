@@ -119,7 +119,7 @@ export default async function ReviewPage({
                             <CategoryBadge category={resolveCategory(event.categoryKey)} />
                             {first && (
                               <span className="inline-flex items-center gap-1">
-                                <CalendarCheck className="size-3.5" aria-hidden />
+                                <CalendarCheck className="size-3.5 shrink-0" aria-hidden />
                                 <span className="first-letter:uppercase">
                                   {formatDateTimeRange(first.start, first.end, locale, timeZone)}
                                 </span>
@@ -127,7 +127,7 @@ export default async function ReviewPage({
                             )}
                             {repeatSummary && (
                               <span className="inline-flex items-center gap-1">
-                                <Repeat className="size-3.5" aria-hidden />
+                                <Repeat className="size-3.5 shrink-0" aria-hidden />
                                 {summarizeRepeat(repeatSummary, tRepeat, locale)}
                               </span>
                             )}
