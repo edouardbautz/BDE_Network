@@ -10,8 +10,13 @@ permissions:
   contents: read
 
 jobs:
-  ci:
-    name: ci (${{ matrix.os }})
+  # What `main` requires is `ci (ubuntu-latest)`, `ci (windows-latest)`, `docker image`, `migrations` and `docs`. The first three only say
+  # whether the jobs they wait for passed, so that the work can be cut in parts that run at the same time without touching the
+  # protection of the branch. `scripts/workflows.test.ts` fails for a job of this file that none of the five waits for.
+
+  # What reads the code without running the tests.
+  static:
+    name: static checks (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -49,22 +54,32 @@ jobs:
         if: matrix.os != 'ubuntu-latest'
         run: npm run build
 
-      # Windows runs the tests as they are; Ubuntu runs them once more through V8 coverage, which enforces the floors of
-      # coverage-thresholds.json (a ratchet: see "Quality campaign" in docs/architecture.md).
-      - name: Test
-        if: matrix.os != 'ubuntu-latest'
-        run: npm run test
+  # Ubuntu runs the tests through V8 coverage, which enforces the floors of coverage-thresholds.json (a ratchet: see "Quality
+  # campaign" in docs/architecture.md): on one machine, because a floor is judged on the whole suite.
+  tests-linux:
+    name: tests, with the coverage floors
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
 
       - name: Test, with the coverage floors
-        if: matrix.os == 'ubuntu-latest'
         run: npm run test:coverage
 
       - name: Coverage report
-        if: always() && matrix.os == 'ubuntu-latest' && hashFiles('coverage/coverage-summary.json') != ''
+        if: always() && hashFiles('coverage/coverage-summary.json') != ''
         run: node scripts/coverage-report.mjs >> "$GITHUB_STEP_SUMMARY"
 
       - name: Keep the coverage report
-        if: always() && matrix.os == 'ubuntu-latest'
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: coverage
@@ -72,12 +87,59 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  # Windows runs the tests as they are, in two halves (its machines are slower, and take a minute to install the dependencies).
+  tests-windows:
+    name: tests on Windows (${{ matrix.part }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/2, 2/2]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test
+        run: npm run test -- --shard=${{ matrix.part }}
+
+  ci-linux:
+    name: ci (ubuntu-latest)
+    if: always()
+    needs: [static, tests-linux]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Did every part pass
+        run: |
+          echo "static checks: ${{ needs.static.result }}, tests: ${{ needs.tests-linux.result }}"
+          [ "${{ needs.static.result }}" = success ] && [ "${{ needs.tests-linux.result }}" = success ]
+
+  ci-windows:
+    name: ci (windows-latest)
+    if: always()
+    needs: [static, tests-windows]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Did every part pass
+        run: |
+          echo "static checks: ${{ needs.static.result }}, tests: ${{ needs.tests-windows.result }}"
+          [ "${{ needs.static.result }}" = success ] && [ "${{ needs.tests-windows.result }}" = success ]
+
   # The tests hold on any computer, whatever its time zone: the runners are in UTC, a developer's is not, and a test that read a
   # date in the zone of the machine passed here and failed there (event-repeat-rules.test.ts). One zone ahead of UTC across the
   # date line and one behind, with the clock changes of the two hemispheres. Each zone is a machine of its own, so that the
   # three runs take what the longest of them takes (the three at once on one machine took 2.8 times as long as one: the tests
   # already use every core, and some of them do not hold two suites at the same time). The check that `main` requires for these is
-  # `docker image`, which waits for them (below): the check `ci (ubuntu-latest)` cannot wait for another job.
+  # `docker image`, which waits for them (below).
   time-zones:
     name: tests in ${{ matrix.zone }}
     runs-on: ubuntu-latest
@@ -131,7 +193,7 @@ jobs:
 
   # The production image is what operators actually run: it is built once (here), then tried at the same time by the jobs below,
   # which load it instead of building it again: started against a real PostgreSQL (docker checks), driven by the browser tests
-  # (browser tests, four shards that each make a platform of their own), and brought up by Docker Compose (docker compose). The job
+  # (browser tests, six shards that each make a platform of their own), and brought up by Docker Compose (docker compose). The job
   # `docker image` only says whether all of them passed: it is the check that `main` requires.
   docker-build:
     name: docker build
@@ -297,7 +359,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     services:
       postgres:
         image: postgres:17-alpine

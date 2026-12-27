@@ -3,15 +3,15 @@
 # `bde-network` (already built and loaded), and the scripts of e2e/ that belong to the shard. The shards are independent (each one
 # installs its own platform, as e2e-stress.yml does for a script alone), so they run at the same time, each in a job of its own.
 #
-#   sh e2e/ci-browser.sh 1|2|3|4
+#   sh e2e/ci-browser.sh 1|2|3|4|5|6
 #
 # It needs a PostgreSQL on 127.0.0.1:5432 (user `bde`, password `ci-password`), Docker, Node and Chrome, as the job gives them.
-# A script that is added to e2e/ goes in one of the shards below: the shards are balanced by the time each takes (about 2.5 minutes
-# each), and `e2e/actions.mjs` scenarios that are not listed for the first shard run in the second (EXCEPT), so a new scenario is
+# A script that is added to e2e/ goes in one of the shards below: the shards are balanced by the time each takes (two minutes at most
+# after the installer), and `e2e/actions.mjs` scenarios that are not listed for the first shard run in the second (EXCEPT), so a new scenario is
 # played without anybody having to place it.
 set -eu
 
-shard="${1:?usage: sh e2e/ci-browser.sh 1|2|3|4}"
+shard="${1:?usage: sh e2e/ci-browser.sh 1|2|3|4|5|6}"
 temp="${RUNNER_TEMP:-${TMPDIR:-/tmp}}"
 psql_installed="psql -h 127.0.0.1 -U bde -d bde_install"
 export PGPASSWORD=ci-password
@@ -60,37 +60,43 @@ FIRST_SHARD_SCENARIOS='members:|roles:|settings:|profile:|shared calendar:'
 case "$shard" in
   1)
     AUTH_SECRET="$(secret)" OWNER=alice OWNER_CANDIDATE=bob PSQL="$psql_installed" ONLY="$FIRST_SHARD_SCENARIOS" SHOTS="$temp/shots/actions" node e2e/actions.mjs "$base"
-    # The settings page, with the platform as the installer left it.
-    AUTH_SECRET="$(secret)" PSQL="$psql_installed" SHOTS="$temp/shots/settings" node e2e/settings.mjs "$base"
+    ;;
+  2)
+    AUTH_SECRET="$(secret)" OWNER=alice OWNER_CANDIDATE=bob PSQL="$psql_installed" EXCEPT="$FIRST_SHARD_SCENARIOS" SHOTS="$temp/shots/actions" node e2e/actions.mjs "$base"
     # The sign-in with 42 (the stand-in plays 42, and refuses a code like the real one when the redirect_uri of the exchange is
     # not the one of the authorization). The image listens on 0.0.0.0, which is what Next.js puts in every request URL: the
     # registered address (this computer is written localhost) must be what 42 is given.
     SHOTS="$temp/shots/signin" node e2e/signin.mjs http://localhost:3003 http://127.0.0.1:4242 "$base"
     ;;
-  2)
-    AUTH_SECRET="$(secret)" OWNER=alice OWNER_CANDIDATE=bob PSQL="$psql_installed" EXCEPT="$FIRST_SHARD_SCENARIOS" SHOTS="$temp/shots/actions" node e2e/actions.mjs "$base"
-    # The dialogs of a series (one date, or this date and the following: edit, draft, confirm, cancel, delete), clicked for real, in
-    # both languages: a series is cut in two rows, and the page after the action must be the one that holds the date.
-    AUTH_SECRET="$(secret)" SHOTS="$temp/shots/series" node e2e/series.mjs "$base"
-    ;;
   3)
     # Pages hydrated on a slow connection, with their scripts in the browser's cache ("A hydration error on a slow connection" in
     # docs/architecture.md).
-    AUTH_SECRET="$(secret)" LOADS=20 PAGES=/en/events,/en/dashboard SHOTS="$temp/shots/hydration" node e2e/hydration.mjs "$base"
+    AUTH_SECRET="$(secret)" LOADS=20 PAGES=/en/events SHOTS="$temp/shots/hydration" node e2e/hydration.mjs "$base"
+    # The settings page, with the platform as the installer left it.
+    AUTH_SECRET="$(secret)" PSQL="$psql_installed" SHOTS="$temp/shots/settings" node e2e/settings.mjs "$base"
+    ;;
+  4)
+    # The dialogs of a series (one date, or this date and the following: edit, draft, confirm, cancel, delete), clicked for real, in
+    # both languages: a series is cut in two rows, and the page after the action must be the one that holds the date.
+    AUTH_SECRET="$(secret)" SHOTS="$temp/shots/series" node e2e/series.mjs "$base"
     # The repeat rules, in both languages: a usual choice and a custom rule worded and previewed by the form before they are saved,
     # a first date that moves to the first one that fits, the limit of an event, a series cut in two and the rule of a series edited.
     AUTH_SECRET="$(secret)" OWNER=alice PSQL="$psql_installed" SHOTS="$temp/shots/repeat" node e2e/repeat.mjs "$base"
     ;;
-  4)
+  5)
     # The buttons of the events page (month, calendar or list, a day, one date of a series, the menu), clicked for real on a
     # computer-sized and a phone-sized screen, in both languages ("Navigation" in docs/architecture.md).
     AUTH_SECRET="$(secret)" SHOTS="$temp/shots/events" node e2e/events.mjs "$base"
+    # The other half of the slow connection (shard 3).
+    AUTH_SECRET="$(secret)" LOADS=20 PAGES=/en/dashboard SHOTS="$temp/shots/hydration" node e2e/hydration.mjs "$base"
+    ;;
+  6)
     # The proposal circuit, in both languages: somebody whose role only proposes creates an event, a validator finds it counted in
     # the menu and approves it or refuses it with a comment, and what a proposer or a member may not see or do.
     AUTH_SECRET="$(secret)" OWNER=alice MEMBER=carol PSQL="$psql_installed" SHOTS="$temp/shots/review" node e2e/review.mjs "$base"
     ;;
   *)
-    echo "unknown shard $shard: 1, 2, 3 or 4" >&2
+    echo "unknown shard $shard: 1 to 6" >&2
     exit 2
     ;;
 esac
