@@ -99,6 +99,11 @@ platform over plain HTTP by going around the proxy. **The database has no publis
 same Docker network, can talk to it. To take a look from the server: `docker compose exec postgres psql -U bde
 bde_network` (these are the default values).
 
+**The platform is not the administrator of its database.** It connects with an ordinary role, `bde_app`, that owns the
+platform's data and nothing else: it cannot read the files of the database server, start a program there or create an
+account. `bde`, the administrator, is only used by Docker Compose (a small service, `database-role`, prepares the role at each
+start) and by the backup and restore scripts, and the platform cannot read its password.
+
 ## 3. HTTPS reverse proxy
 
 Put a reverse proxy in front of port `3000` to handle TLS. Two common options:

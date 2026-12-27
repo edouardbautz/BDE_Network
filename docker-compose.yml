@@ -7,14 +7,16 @@ x-logging: &logging
     max-file: '3'
 
 services:
-  # Makes the password of the database, once, in the `secrets` volume: nobody has to choose or write it. An
-  # installation that already has a POSTGRES_PASSWORD in its .env keeps it (the database exists with it). Then it
+  # Makes the two passwords of the database, once, in the `secrets` volume: nobody has to choose or write them. The one of its
+  # administrator (an installation that already has a POSTGRES_PASSWORD in its .env keeps it: the database exists with it), and
+  # the one of `bde_app`, the ordinary role the application connects with (see `database-role` below). Then it
   # stops: the other services wait for it to have finished. The postgres image is reused (nothing more to pull).
   secrets:
     image: postgres:17-alpine
     restart: 'no'
     user: root
     environment:
+      POSTGRES_USER: ${POSTGRES_USER:-bde}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
     volumes:
       - secrets:/secrets
@@ -32,10 +34,20 @@ services:
             head -c 48 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 32 > "$$file"
           fi
         fi
-        # The application (uid 1001 of its image) keeps its own keys in the same volume.
-        chown 1001:1001 /secrets "$$file"
+        app=/secrets/app_password
+        if [ "$$POSTGRES_USER" = bde_app ]; then
+          # The administrator already has the name of the application's role: there is one account, as before.
+          cat "$$file" > "$$app"
+        elif [ ! -s "$$app" ]; then
+          head -c 48 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 32 > "$$app"
+        fi
+        # The application (uid 1001 of its image) keeps its own keys in the same volume. The password of the administrator is for root
+        # alone: PostgreSQL reads it once, `database-role` at each start, and the application cannot. (An older version of this
+        # file gives it back to the application by itself, so going back to it needs nothing.)
+        chown 1001:1001 /secrets "$$app"
+        chown 0:0 "$$file"
         chmod 700 /secrets
-        chmod 600 "$$file"
+        chmod 600 "$$file" "$$app"
         # The nightly backups (a folder of the host: the volumes can go, they stay). The application owns it; the archives in it
         # are for that owner alone (0600), the folder itself can be listed. Three cases, in this order:
         #  1. the folder can be handed to the application (a standard Docker, where this service is root of the machine): done;
@@ -77,6 +89,84 @@ services:
       timeout: 5s
       retries: 10
 
+  # The application does not connect as the administrator of PostgreSQL, who can read files of the server and start programs in SQL: it
+  # has a role of its own, `bde_app`, that owns its database and nothing else. This service makes the role, hands it what the database
+  # holds, and stops. It runs at every `docker compose up`, changes nothing when all is in place, and is how a platform installed
+  # before it (whose tables belong to the administrator) and a restored copy get there. It never stops the platform from starting: when
+  # it cannot do its work the application says what is wrong, in a page (docker/start.mjs).
+  database-role:
+    image: postgres:17-alpine
+    restart: 'no'
+    user: root
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER:-bde}
+      PGDATABASE: ${POSTGRES_DB:-bde_network}
+    volumes:
+      - secrets:/secrets:ro
+    entrypoint: ['sh', '-c']
+    command:
+      - |
+        set -u
+        [ "$$PGUSER" != bde_app ] || exit 0
+        # The very first start: PostgreSQL is "healthy" for its own machine a moment before it answers the others.
+        tries=0
+        until pg_isready -q || [ "$$tries" -ge 60 ]; do tries=$$((tries + 1)); sleep 1; done
+        PGPASSWORD="$$(cat /secrets/postgres_password)"
+        APP_PASSWORD="$$(cat /secrets/app_password)"
+        export PGPASSWORD APP_PASSWORD
+        if ! psql -X -q -v ON_ERROR_STOP=1 --single-transaction <<'SQL'
+        \getenv app_password APP_PASSWORD
+        SET client_min_messages = warning;
+        SET lock_timeout = '60s';
+        DO $$do$$
+        BEGIN
+          IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'bde_app') THEN
+            CREATE ROLE bde_app;
+          END IF;
+        END $$do$$;
+        -- CREATEDB: the nightly backup is read again in a database made for it (src/lib/backups/verify.ts).
+        ALTER ROLE bde_app LOGIN CREATEDB NOSUPERUSER NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD :'app_password';
+        DO $$do$$
+        DECLARE item record;
+        BEGIN
+          IF (SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname = current_database()) <> 'bde_app' THEN
+            EXECUTE format('ALTER DATABASE %I OWNER TO bde_app', current_database());
+          END IF;
+          IF (SELECT pg_get_userbyid(nspowner) FROM pg_namespace WHERE nspname = 'public') <> 'bde_app' THEN
+            ALTER SCHEMA public OWNER TO bde_app;
+          END IF;
+          -- Tables, views and sequences (a sequence that belongs to a column follows its table), then types, then functions. What an
+          -- extension brought is the extension's.
+          FOR item IN
+            SELECT format('ALTER TABLE %s OWNER TO bde_app', c.oid::regclass) AS statement
+            FROM pg_class c
+            WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r', 'p', 'v', 'm', 'S', 'f')
+              AND c.relowner <> 'bde_app'::regrole
+              AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_class'::regclass AND d.objid = c.oid AND d.deptype IN ('a', 'i', 'e'))
+            UNION ALL
+            SELECT format('ALTER TYPE %s OWNER TO bde_app', t.oid::regtype)
+            FROM pg_type t
+            WHERE t.typnamespace = 'public'::regnamespace AND t.typtype IN ('e', 'd', 'r')
+              AND t.typowner <> 'bde_app'::regrole
+              AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_type'::regclass AND d.objid = t.oid AND d.deptype = 'e')
+            UNION ALL
+            SELECT format('ALTER ROUTINE %s OWNER TO bde_app', p.oid::regprocedure)
+            FROM pg_proc p
+            WHERE p.pronamespace = 'public'::regnamespace AND p.proowner <> 'bde_app'::regrole
+              AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_proc'::regclass AND d.objid = p.oid AND d.deptype IN ('i', 'e'))
+          LOOP
+            EXECUTE item.statement;
+          END LOOP;
+        END $$do$$;
+        SQL
+        then
+          echo "The role of the application could not be prepared in the database (the reason is above). The platform says what to do on its page." >&2
+        fi
+
   app:
     # The image published for each release (.github/workflows/release.yml): the version is written HERE, so a
     # `git pull` followed by `docker compose up -d` is the whole update, and going back to an older version of this
@@ -108,6 +198,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      database-role:
+        condition: service_completed_successfully
     # No `env_file`, on purpose: the platform works without a .env (it creates its own keys, and will be
     # configured from the browser). What an installation that already has a .env needs from it is passed here,
     # by name; docker compose reads .env itself when it exists and does not mind when it does not. These values
@@ -115,10 +207,9 @@ services:
     environment:
       # A tool that wants a home folder (the migration tool keeps a few files in one) finds a writable one; the image is read only.
       HOME: /tmp
-      POSTGRES_USER: ${POSTGRES_USER:-bde}
       POSTGRES_DB: ${POSTGRES_DB:-bde_network}
       # Left empty on purpose: it overrides a DATABASE_URL of .env (which is for `npm run dev`), and the container
-      # builds the address itself from POSTGRES_USER, POSTGRES_DB and the password of the `secrets` volume,
+      # builds the address itself from the role `bde_app`, POSTGRES_DB and the password of that role in the `secrets` volume,
       # encoding them. Written here, a password with @ / : ? # cut the address in the wrong place (and Prisma
       # printed bits of it in the logs).
       DATABASE_URL: ''
@@ -136,7 +227,7 @@ services:
       BDE_REIMPORT: ${BDE_REIMPORT:-}
       # What this file gives the image (its variables, its volumes), as a number: the image refuses to start with
       # a message, not a loop, when the file and the image do not belong together (docker/safe-update.mjs).
-      BDE_STACK: '4'
+      BDE_STACK: '5'
       # Where the nightly backups are on the server, only to name it in the messages of the Settings page.
       BDE_BACKUP_HOST_DIR: ${BDE_BACKUP_DIR:-./backups/auto}
       # Applies the migrations without the copy that is made before them, when that copy cannot be made (a full disk).

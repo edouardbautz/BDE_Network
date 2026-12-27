@@ -147,7 +147,11 @@ case "$command" in
     docker run -d --name "$DATABASE_CONTAINER" --network "$NETWORK" \
       -e POSTGRES_USER=bde -e POSTGRES_PASSWORD=qa-password -e POSTGRES_DB=bde_network \
       -p "127.0.0.1:$DATABASE_PORT:5432" ${QA_DATABASE_MEMORY:+--memory "$QA_DATABASE_MEMORY"} postgres:17-alpine "$@" >/dev/null
-    wait_for 60 'PostgreSQL did not start' docker exec "$DATABASE_CONTAINER" pg_isready -U bde -d bde_network
+    wait_for 60 'PostgreSQL did not start' docker exec "$DATABASE_CONTAINER" pg_isready -h 127.0.0.1 -U bde -d bde_network
+    # The application connects as docker-compose.yml makes it do: an ordinary role that owns the database, never the administrator (the
+    # suites keep the administrator's address, to look and to reset).
+    wait_for 30 'the role of the application could not be made' docker exec "$DATABASE_CONTAINER" psql -U bde -d bde_network -v ON_ERROR_STOP=1 --single-transaction \
+      -c "CREATE ROLE bde_app LOGIN CREATEDB PASSWORD 'qa-app-password'" -c 'ALTER DATABASE bde_network OWNER TO bde_app'
     if [ -n "$STATS" ]; then
       wait_for 30 'pg_stat_statements did not load' docker exec "$DATABASE_CONTAINER" psql -U bde -d bde_network -c 'CREATE EXTENSION IF NOT EXISTS pg_stat_statements'
     fi
@@ -187,7 +191,7 @@ case "$command" in
       -v qa-auto-backups:/auto-backups \
       -v qa-uploads:/uploads -v qa-secrets:/secrets \
       $hardening \
-      -e DATABASE_URL='postgresql://bde:qa-password@qa-postgres:5432/bde_network?schema=public' \
+      -e DATABASE_URL='postgresql://bde_app:qa-app-password@qa-postgres:5432/bde_network?schema=public' \
       -e AUTH_SECRET="$AUTH_SECRET_VALUE" \
       -e APP_URL="http://localhost:$PORT" \
       -e FORTYTWO_CLIENT_ID=qa-client -e FORTYTWO_CLIENT_SECRET=qa-client-secret \

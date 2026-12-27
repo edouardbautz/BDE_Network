@@ -87,7 +87,8 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT INT TERM
 
 echo "Sauvegarde de la base de données..."
-docker compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" --clean --if-exists "$POSTGRES_DB"' >"$WORK/database.sql"
+# Ni propriétaire ni droits dans la copie : elle se restaure sur un serveur qui n'a pas (encore) le rôle de l'application.
+docker compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" --clean --if-exists --no-owner --no-privileges "$POSTGRES_DB"' >"$WORK/database.sql"
 if ! tail -n 5 "$WORK/database.sql" | grep -q "PostgreSQL database dump complete"; then
   echo "La sauvegarde de la base est incomplète : abandon (aucun fichier créé)." >&2
   exit 1

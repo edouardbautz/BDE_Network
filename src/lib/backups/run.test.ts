@@ -166,7 +166,8 @@ describe('a backup that works', () => {
     await runBackup(context(play.exec), 'scheduled');
 
     const dump = play.calls.find((call) => call.command === 'pg_dump')!;
-    expect(dump.args).toEqual(['--clean', '--if-exists']);
+    // it names no owner: a server that has not the role of the application loads it
+    expect(dump.args).toEqual(['--clean', '--if-exists', '--no-owner', '--no-privileges']);
     expect(dump.env).toMatchObject({
       PGHOST: 'postgres',
       PGUSER: 'bde',

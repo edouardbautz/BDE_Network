@@ -22,7 +22,7 @@ import { readFileSync, rmSync } from 'node:fs';
 import { createServer as nodeCreateServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
 import { createDatabaseTools } from './database-tools.mjs';
-import { ensureMasterSecrets } from './master-secrets.mjs';
+import { DATABASE_ROLE, ensureMasterSecrets } from './master-secrets.mjs';
 import { checkStack } from './safe-update.mjs';
 import {
   EXIT_CONFIG,
@@ -392,9 +392,13 @@ async function main() {
   env.AUTH_SECRET = secrets.authSecret;
   if (secrets.settingsKey) env.SETTINGS_KEY = secrets.settingsKey;
   else delete env.SETTINGS_KEY;
+  // With docker compose, the role of the application and its password; a `docker run` gives an address, or its own POSTGRES_*.
+  if (secrets.databasePassword) {
+    env.POSTGRES_USER = DATABASE_ROLE;
+    env.POSTGRES_PASSWORD = secrets.databasePassword;
+  }
   env.POSTGRES_USER ||= 'bde';
   env.POSTGRES_DB ||= 'bde_network';
-  if (secrets.postgresPassword) env.POSTGRES_PASSWORD = secrets.postgresPassword;
 
   env.DATABASE_URL = env.DATABASE_URL?.trim() || buildDatabaseUrl(env);
   // The version of this image, written when it was built (see the Dockerfile): the application shows it, the

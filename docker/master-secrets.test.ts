@@ -92,18 +92,16 @@ describe('ensureMasterSecrets', () => {
   });
 
   describe('the database password', () => {
-    it('comes from the file the `secrets` service wrote, before the environment', () => {
-      writeFileSync(join(dir, 'postgres_password'), 'from-the-volume');
-      expect(
-        ensureMasterSecrets({ env: { POSTGRES_PASSWORD: 'from-env' }, dir }).postgresPassword,
-      ).toBe('from-the-volume');
+    it("is the one of the application's role, from the file the `secrets` service wrote", () => {
+      writeFileSync(join(dir, 'app_password'), 'of-the-role\n');
+      expect(ensureMasterSecrets({ env: {}, dir }).databasePassword).toBe('of-the-role');
     });
 
-    it('comes from the environment without the volume (docker run, CI), else is empty', () => {
-      expect(
-        ensureMasterSecrets({ env: { POSTGRES_PASSWORD: 'from-env' }, dir }).postgresPassword,
-      ).toBe('from-env');
-      expect(ensureMasterSecrets({ env: {}, dir }).postgresPassword).toBe('');
+    it('is never the one of the administrator, and is empty without the volume (docker run, CI)', () => {
+      writeFileSync(join(dir, 'postgres_password'), 'of-the-administrator');
+      const secrets = ensureMasterSecrets({ env: { POSTGRES_PASSWORD: 'from-env' }, dir });
+      expect(secrets.databasePassword).toBe('');
+      expect(JSON.stringify(secrets)).not.toContain('of-the-administrator');
     });
   });
 

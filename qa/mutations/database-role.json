@@ -1,0 +1,51 @@
+[
+  [
+    "the application is given the administrator's name again",
+    "docker-compose.yml",
+    "      # Left empty on purpose: it overrides",
+    "      POSTGRES_USER: ${POSTGRES_USER:-bde}\n      # Left empty on purpose: it overrides",
+    ["scripts/compose.test.ts"]
+  ],
+  [
+    "the application can read the administrator's password",
+    "docker-compose.yml",
+    "chown 0:0 \"$$file\"",
+    "chown 1001:1001 \"$$file\"",
+    ["scripts/compose.test.ts"]
+  ],
+  [
+    "the role is an administrator",
+    "docker-compose.yml",
+    "LOGIN CREATEDB NOSUPERUSER",
+    "LOGIN CREATEDB SUPERUSER",
+    ["scripts/compose.test.ts"]
+  ],
+  [
+    "a restored database is not handed back to the role",
+    "scripts/restore.sh",
+    "docker compose run --rm --no-deps -T database-role || true",
+    ":",
+    ["scripts/restore.test.ts"]
+  ],
+  [
+    "the nightly backup names its owner",
+    "src/lib/backups/run.ts",
+    "'--no-owner', ",
+    "",
+    ["src/lib/backups/run.test.ts"]
+  ],
+  [
+    "the copy before an update names its owner",
+    "docker/database-tools.mjs",
+    "'--no-owner', ",
+    "",
+    ["docker/database-tools.test.ts"]
+  ],
+  [
+    "the supervisor falls back on the administrator's password",
+    "docker/master-secrets.mjs",
+    "readTrimmed(join(dir, 'app_password'))",
+    "readTrimmed(join(dir, 'postgres_password'))",
+    ["docker/master-secrets.test.ts"]
+  ]
+]

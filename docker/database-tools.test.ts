@@ -138,7 +138,13 @@ describe('createDatabaseTools', () => {
 
       expect(name).toBe('pre-update_20261015T101530Z_v1.1.0.sql.gz');
       expect(calls[0]?.command).toBe('pg_dump');
-      expect(calls[0]?.args).toEqual(['--clean', '--if-exists', '--no-password']);
+      expect(calls[0]?.args).toEqual([
+        '--clean',
+        '--if-exists',
+        '--no-owner',
+        '--no-privileges',
+        '--no-password',
+      ]);
       expect(gunzipSync(readFileSync(join(backupsDir, name))).toString()).toBe(COMPLETE);
       expect(readdirSync(backupsDir)).toEqual([name]); // no partial file left
     });

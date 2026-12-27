@@ -412,6 +412,10 @@ if ! { printf 'DROP SCHEMA public CASCADE;\nCREATE SCHEMA public;\n'; cat "$WORK
   exit 1
 fi
 
+# Restaurée par l'administrateur de PostgreSQL, la base lui appartient : elle est rendue au rôle de l'application (bde_app), qui ne
+# pourrait pas l'ouvrir sans cela. « docker compose up » le refait de toute façon ; ici, un « docker compose start » suffit aussi.
+docker compose run --rm --no-deps -T database-role || true
+
 # Les sauvegardes faites avant le retrait de l'ancien stockage de fichiers contiennent aussi un
 # uploads.tar. Il est ignoré : le logo, lui, est dans logo.tar (voir backup.sh).
 if [ -f "$WORK/uploads.tar" ]; then

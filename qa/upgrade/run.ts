@@ -218,6 +218,35 @@ const giveIds = (db: Client) =>
     `UPDATE "User" SET "discordUserId" = '3482910475' || lpad((hashtext("id") & 67108863)::text, 8, '0'), "slackUserId" = 'U04' || upper(left(md5("id"), 8))`,
   );
 
+/**
+ * Who the application is in the database: an ordinary role that owns everything it uses, and that is not given the password of the
+ * administrator. Every version before this change connected as the administrator, whose tables an update and a restore must hand over.
+ */
+async function ordinaryRole(stack: Stack): Promise<string[]> {
+  const problems: string[] = [];
+  await stack.database(async (db) => {
+    const role = await db.query(
+      `SELECT rolsuper, rolcreaterole, rolreplication FROM pg_roles WHERE rolname = 'bde_app'`,
+    );
+    if (role.rows.length !== 1 || Object.values(role.rows[0] as object).some(Boolean))
+      problems.push(`the role is ${JSON.stringify(role.rows)}`);
+    const foreign = await db.query(
+      `SELECT relname AS name FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relowner <> 'bde_app'::regrole
+       UNION ALL SELECT typname FROM pg_type WHERE typnamespace = 'public'::regnamespace AND typowner <> 'bde_app'::regrole`,
+    );
+    if (foreign.rows.length > 0)
+      problems.push(`not its own: ${foreign.rows.map((row) => row.name).join(', ')}`);
+    const sessions = await db.query(
+      `SELECT DISTINCT usename AS name FROM pg_stat_activity WHERE client_addr IS NOT NULL AND pid <> pg_backend_pid()`,
+    );
+    const names = sessions.rows.map((row) => String(row.name)).join(', ');
+    if (names !== 'bde_app') problems.push(`the application is connected as "${names}"`);
+  });
+  if (stack.compose('exec', '-T', 'app', 'cat', '/secrets/postgres_password').ok)
+    problems.push('the application can read the password of the administrator');
+  return problems;
+}
+
 export async function playUpgrade(from: (typeof VERSIONS)[number], report: Report): Promise<void> {
   const area = `upgrade from ${from}`;
   const check = (name: string, ok: boolean, detail = '') => report.check(area, name, ok, detail);
@@ -418,6 +447,16 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
       newReady === null ? stack.logs(40).slice(-800) : `${Math.round(newReady)} ms`,
     );
     if (newReady === null) return;
+
+    const holdsOrdinaryRole = async (when: string) => {
+      const problems = await ordinaryRole(stack);
+      check(
+        `the application is an ordinary role of the database that owns what it uses, and cannot read the administrator's password (${when})`,
+        problems.length === 0,
+        problems.join('; ') || 'bde_app',
+      );
+    };
+    await holdsOrdinaryRole('after the update');
 
     const after = await stack.database(readFacts);
     const expectedMigrations = stack.migrationsHere();
@@ -802,6 +841,7 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
         back === null ? stack.logs(30).slice(-500) : `${Math.round(back)} ms`,
       );
       if (back !== null) {
+        await holdsOrdinaryRole('after a restore');
         const restoredFacts = await stack.database(readFacts);
         const problems = sameCounts(after.counts, restoredFacts.counts);
         const extra = await stack.database((db) =>
@@ -897,6 +937,7 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
         restored.ok ? '' : restored.out.slice(-500),
       );
       if (back !== null) {
+        await holdsOrdinaryRole('after the restore of an archive of the old version');
         const facts = await stack.database(readFacts);
         // the start that followed did the conversion again, on the templates of that night: it is one more line of the audit log
         const differences = diffCounts(before.counts, facts.counts, templated ? ['AuditLog'] : []);

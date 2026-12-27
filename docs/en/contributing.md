@@ -11,8 +11,8 @@ structural change) and [the design system](../design.md).
 
 ## How it is built
 
-A platform fits in three Docker containers: the Next.js application, PostgreSQL, and a small container that creates
-the database password once. The application keeps its keys in the `secrets` volume, the uploaded logo in the
+A platform fits in two Docker containers, the Next.js application and PostgreSQL, and two small ones that do their work
+at the start and stop: one creates the passwords of the database once, the other prepares the role the application connects with. The application keeps its keys in the `secrets` volume, the uploaded logo in the
 `uploads` volume, and all its settings in the database.
 
 ```mermaid

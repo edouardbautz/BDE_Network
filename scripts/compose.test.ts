@@ -203,6 +203,40 @@ describe('docker-compose.yml, for the application container', () => {
     ]);
   });
 
+  /**
+   * In the database too: the administrator of PostgreSQL can read files of its server and start programs in SQL. What the step does to a
+   * real database, old installations and restored copies included, is played by the update suite (`qa/upgrade`) and the CI's compose job.
+   */
+  it('connects to the database with a role of its own, and is not given the administrator', () => {
+    const doc = load(readFileSync(join(process.cwd(), 'docker-compose.yml'), 'utf8')) as {
+      services: Record<
+        string,
+        {
+          environment?: Record<string, string>;
+          depends_on?: Record<string, { condition: string }>;
+          command?: string[];
+          volumes?: string[];
+        }
+      >;
+    };
+    const { app: application, secrets, 'database-role': role } = doc.services;
+    expect(Object.keys(application?.environment ?? {})).not.toContain('POSTGRES_PASSWORD');
+    expect(Object.keys(application?.environment ?? {})).not.toContain('POSTGRES_USER');
+    expect(application?.depends_on?.['database-role']?.condition).toBe(
+      'service_completed_successfully',
+    );
+    // the administrator's password is for root alone, the role's for the application (uid 1001)
+    const keys = String(secrets?.command?.join('\n'));
+    expect(keys).toContain('chown 0:0 "$$file"');
+    expect(keys).toContain('chown 1001:1001 /secrets "$$app"');
+    expect(keys).toContain('chmod 600 "$$file" "$$app"');
+    const step = String(role?.command?.join('\n'));
+    expect(step).toMatch(
+      /ALTER ROLE bde_app LOGIN CREATEDB NOSUPERUSER NOCREATEROLE NOREPLICATION/,
+    );
+    expect(role?.volumes).toEqual(['secrets:/secrets:ro']);
+  });
+
   it('is started as an ordinary user by the image, never root', () => {
     const dockerfile = readFileSync(join(process.cwd(), 'Dockerfile'), 'utf8')
       .split('\n')

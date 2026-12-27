@@ -3,7 +3,9 @@
 //
 //   auth_secret        signs the session cookies (AUTH_SECRET)
 //   settings_key       seals the secret settings in the database (SETTINGS_KEY, see src/lib/settings/crypto.ts)
-//   postgres_password  written by the `secrets` service of docker-compose.yml, read here to reach the database
+//   app_password       of `bde_app`, the role the application connects to the database with; written by the `secrets` service
+//                      of docker-compose.yml, read here
+//   postgres_password  of the administrator of the database, which the application neither needs nor can read
 //
 // A volume managed by the Docker daemon, not a file of the project folder: it works the same on Windows,
 // macOS, Linux, and on a workstation with Docker without administrator rights, where a mounted file is not
@@ -35,6 +37,12 @@ const persist = (path, value) => {
 };
 
 const isKey = (text) => Buffer.from(text, 'base64').length === 32;
+
+/**
+ * Who the application is in the database: an ordinary role that owns the platform's database, never its administrator (made by
+ * the `database-role` service of docker-compose.yml).
+ */
+export const DATABASE_ROLE = 'bde_app';
 
 /**
  * Reads the master secrets, creating the ones that do not exist yet. Returns what the application is
@@ -92,7 +100,7 @@ export function ensureMasterSecrets({ env, dir = SECRETS_DIR, generate = randomB
   return {
     authSecret,
     settingsKey,
-    postgresPassword: readTrimmed(join(dir, 'postgres_password')) || env.POSTGRES_PASSWORD || '',
+    databasePassword: readTrimmed(join(dir, 'app_password')),
     persisted,
     warnings,
   };

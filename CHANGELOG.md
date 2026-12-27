@@ -35,6 +35,7 @@ All notable changes to this project are written here, in English. Format based o
 
 ### Security
 
+- **The platform is no longer the administrator of its database.** It connects to PostgreSQL with an ordinary role, `bde_app`, that owns the platform's data and nothing else: it can neither read the files of the database server nor start a program there, and it cannot read the administrator's password. Existing installations change by themselves at the update (`git pull`, then `docker compose up -d`), nothing is asked, and going back to an older version works as before. A `docker-compose.yml` that you changed yourself must take the new one's `secrets` and `database-role` services.
 - **A Discord or Slack id belongs to one member.** An id that another account already gave is refused, on the profile, at the first sign-in and in the window that asks for it: somebody else would have been mentioned in that person's place. The history says who holds it, for the owners. A platform that already has the same id twice locks nobody out; the Settings page tells the owners who they are.
 
 ### Fixed

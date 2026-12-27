@@ -143,10 +143,14 @@ async function create(context: BackupContext, status: BackupStatus, started: Dat
 
     // 2. the database
     const connection = connectionOf(context.databaseUrl);
-    const dump = await exec('pg_dump', ['--clean', '--if-exists'], {
-      env: connection.env,
-      stdoutFile: join(dir, work, DATABASE_FILE),
-    });
+    const dump = await exec(
+      'pg_dump',
+      ['--clean', '--if-exists', '--no-owner', '--no-privileges'],
+      {
+        env: connection.env,
+        stdoutFile: join(dir, work, DATABASE_FILE),
+      },
+    );
     const whole = await dumpIsWhole(join(dir, work, DATABASE_FILE)).catch(() => false);
     if (dump.code !== 0 || !whole) {
       context.log?.(`pg_dump: ${dump.stderr.trim().slice(0, 300)}`);
