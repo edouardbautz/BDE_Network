@@ -1,0 +1,51 @@
+[
+  [
+    "full disk: a lock that cannot be written in is a failure",
+    "src/lib/backups/run.ts",
+    ".writeFile(JSON.stringify({ pid: process.pid, at: now.toISOString() }))\n          .catch(() => undefined);",
+    ".writeFile(JSON.stringify({ pid: process.pid, at: now.toISOString() }));",
+    ["src/lib/backups/full-disk.test.ts"]
+  ],
+  [
+    "full disk: half a status stays",
+    "src/lib/backups/status.ts",
+    "await rm(temporary, { force: true }).catch(() => undefined);",
+    "",
+    ["src/lib/backups/full-disk.test.ts"]
+  ],
+  [
+    "full disk: a failure that cannot be written down is forgotten",
+    "src/lib/backups/memory.ts",
+    "    rememberAttempt(attempt);\n",
+    "",
+    ["src/lib/backups/full-disk.test.ts"]
+  ],
+  [
+    "full disk: the page reads the file alone",
+    "src/lib/backups/list.ts",
+    "await readState(dir, now)",
+    "await (await import('./status')).readStatus(dir, now)",
+    ["src/lib/backups/full-disk.test.ts"]
+  ],
+  [
+    "full disk: the sentence of a program is not read",
+    "src/lib/backups/run.ts",
+    "if (result.code !== 0 && SAYS_DISK_FULL.test(result.stderr)) diskFull = true;",
+    "",
+    ["src/lib/backups/full-disk.test.ts"]
+  ],
+  [
+    "full disk: the code of the system is not read",
+    "src/lib/backups/run.ts",
+    "if (diskFull || isDiskFull(error))",
+    "if (diskFull)",
+    ["src/lib/backups/full-disk.test.ts"]
+  ],
+  [
+    "full disk: every failure is blamed on the disk",
+    "src/lib/backups/run.ts",
+    "if (diskFull || isDiskFull(error))",
+    "if (true)",
+    ["src/lib/backups/full-disk.test.ts"]
+  ]
+]

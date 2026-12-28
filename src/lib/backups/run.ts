@@ -25,17 +25,10 @@ import {
   type Manifest,
 } from './manifest';
 import { readKeys, sealingKeyOf } from './keys';
+import { noteAttempt, rememberAttempt } from './memory';
 import { archiveName, parseArchiveName } from './names';
 import { planRetention } from './retention';
-import {
-  lastSuccess,
-  readStatus,
-  record,
-  writeStatus,
-  type BackupStatus,
-  type FailureCode,
-  type Level,
-} from './status';
+import { lastSuccess, readStatus, type BackupStatus, type FailureCode, type Level } from './status';
 import { VerificationError, verifyArchive } from './verify';
 
 /**
@@ -81,6 +74,13 @@ class BackupError extends Error {
   }
 }
 
+/** No room left: the system's own codes (a disk, a quota). */
+const isDiskFull = (error: unknown) =>
+  ['ENOSPC', 'EDQUOT'].includes((error as NodeJS.ErrnoException | null)?.code ?? '');
+
+/** The same said by a program (`tar`, `pg_dump`, or PostgreSQL through `psql`), which answers with a sentence and an exit code. */
+const SAYS_DISK_FULL = /no space left on device|disk quota exceeded/i;
+
 const LOCK_FILE = '.lock';
 const LOCK_STALE_MS = 2 * 3_600_000;
 const LEFTOVER_MS = 2 * 3_600_000;
@@ -94,8 +94,15 @@ async function acquireLock(dir: string, now: Date): Promise<(() => Promise<void>
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       const handle = await open(path, 'wx', 0o600);
-      await handle.writeFile(JSON.stringify({ pid: process.pid, at: now.toISOString() }));
-      await handle.close();
+      // The file is the lock, what it says is only for whoever looks. On a full disk it is made and stays empty: that must not be a failure
+      // that leaves it behind, or every backup of the next two hours is told that another one is running.
+      try {
+        await handle
+          .writeFile(JSON.stringify({ pid: process.pid, at: now.toISOString() }))
+          .catch(() => undefined);
+      } finally {
+        await handle.close().catch(() => undefined);
+      }
       return async () => {
         await unlink(path).catch(() => undefined);
       };
@@ -122,7 +129,14 @@ async function listArchives(dir: string) {
 }
 
 async function create(context: BackupContext, status: BackupStatus, started: Date) {
-  const { dir, exec } = context;
+  const { dir } = context;
+  // Whatever step the disk fills at, the reason is the disk: "the database could not be exported" sends people looking elsewhere.
+  let diskFull = false;
+  const exec: Exec = async (...call) => {
+    const result = await context.exec(...call);
+    if (result.code !== 0 && SAYS_DISK_FULL.test(result.stderr)) diskFull = true;
+    return result;
+  };
   const id = tmpId();
   const work = `.work-${id}`;
   // Inside the work folder (0700): the archive is never reachable by another user while tar writes it (it was in the folder of the
@@ -222,6 +236,11 @@ async function create(context: BackupContext, status: BackupStatus, started: Dat
     await rename(join(dir, partial), join(dir, name));
     const bytes = (await stat(join(dir, name))).size;
     return { name, bytes, level: verification.level };
+  } catch (error) {
+    if (diskFull || isDiskFull(error)) {
+      throw new BackupError('space', 'the disk filled while the backup was being made');
+    }
+    throw error;
   } finally {
     await rm(join(dir, work), { recursive: true, force: true }).catch(() => undefined);
     await rm(join(dir, partial), { force: true }).catch(() => undefined);
@@ -260,7 +279,13 @@ export async function runBackup(
     await mkdir(context.dir, { recursive: true, mode: 0o700 });
     release = await acquireLock(context.dir, started);
   } catch (error) {
-    // The folder cannot be made or written (rights of the host folder under a rootless Docker, a disk mounted read-only)
+    // The folder cannot be made or written (rights of the host folder under a rootless Docker, a disk mounted read-only, or full)
+    const failure: FailureCode = isDiskFull(error) ? 'space' : 'folder';
+    rememberAttempt({ at: started.toISOString(), ok: false, kind, code: failure });
+    if (failure === 'space') {
+      context.log?.('Sauvegarde échouée (space) : no room is left on the disk of the backups');
+      return { ok: false, code: failure };
+    }
     const code = (error as NodeJS.ErrnoException).code ?? 'erreur';
     const folder = await diagnoseFolder(context.dir);
     context.log?.(
@@ -270,11 +295,11 @@ export async function runBackup(
   }
   if (!release) return { ok: false, code: 'busy' };
 
-  let status = await readStatus(context.dir, started);
+  const status = await readStatus(context.dir, started);
   try {
     const made = await create(context, status, started);
     const removed = await rotate(context);
-    status = record(status, {
+    await noteAttempt(context.dir, status, {
       at: started.toISOString(),
       ok: true,
       kind,
@@ -282,7 +307,6 @@ export async function runBackup(
       bytes: made.bytes,
       level: made.level,
     });
-    await writeStatus(context.dir, status);
     context.log?.(
       `Sauvegarde ${made.name} faite (${made.bytes} octets, ${made.level === 'restored' ? 'relue dans une base de contrôle' : 'relue'}).`,
     );
@@ -292,8 +316,7 @@ export async function runBackup(
     context.log?.(
       `Sauvegarde échouée (${code}) : ${error instanceof Error ? error.message : String(error)}`,
     );
-    status = record(status, { at: started.toISOString(), ok: false, kind, code });
-    await writeStatus(context.dir, status).catch(() => undefined);
+    await noteAttempt(context.dir, status, { at: started.toISOString(), ok: false, kind, code });
     return { ok: false, code };
   } finally {
     await release();

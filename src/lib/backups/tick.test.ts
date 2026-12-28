@@ -8,7 +8,8 @@ import type { BackupSituation } from './notifications/facts';
 import type { BackupNotification } from './notifications/send';
 import type { BackupContext } from './run';
 import { readStatus, writeStatus, type BackupStatus } from './status';
-import { backupTick, forgetVolatileState } from './tick';
+import { forgetVolatileState } from './memory';
+import { backupTick } from './tick';
 
 /**
  * When the owners are told: the first failure of the day (a failure each time would be one message every 30 minutes), and no backup

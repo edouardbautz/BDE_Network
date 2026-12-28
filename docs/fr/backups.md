@@ -158,6 +158,10 @@ comme elle était**, sans rien ressaisir, et les personnes qui étaient connect�
 ./scripts/restore.sh ~/bde-auto-2026-10-25_02-00-03Z.tar.gz.enc
 ```
 
+**« L'image de la plateforme n'est pas sur cette machine et n'a pas pu être téléchargée »** : le script lit les sauvegardes avec cette image. Votre
+sauvegarde n'est pas en cause et rien n'a été modifié. Vérifiez la connexion à Internet du serveur, puis relancez la même commande ; le message
+donne aussi la marche à suivre pour un serveur sans Internet.
+
 > Si le nouveau serveur a un `AUTH_SECRET` dans son `.env`, il l'emporte sur la clé de session restaurée et tout le
 > monde doit se reconnecter. Ne le mettez pas.
 
@@ -222,16 +226,16 @@ docker compose logs app | grep -i sauvegarde
 
 Un échec vient avec une raison :
 
-| Raison           | Ce que cela veut dire                                                              | Que faire                                                                 |
-| ---------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `folder`         | Le dossier des sauvegardes ne peut pas être créé ou écrit.                         | Voir la section ci-dessus : la page Réglages dit lequel et pourquoi.      |
-| `space`          | Moins de 50 Mio de libres, ou moins de trois fois la dernière sauvegarde.          | Libérez de la place sur le disque des sauvegardes.                        |
-| `dump`           | La base de données n'a pas pu être exportée.                                       | La base tourne-t-elle ? `docker compose ps`.                              |
-| `secrets`        | Les clés n'ont pas pu être lues.                                                   | Vérifiez le volume `secrets`.                                             |
-| `archive`        | L'archive n'a pas pu être écrite.                                                  | Vérifiez le disque.                                                       |
-| `verify-archive` | Le fichier écrit n'est pas ce que dit le manifeste (disque abîmé, archive coupée). | Vérifiez le disque ; les sauvegardes précédentes sont intactes.           |
-| `verify-restore` | L'export ne se charge pas dans une base de contrôle.                               | Gardez les journaux et demandez de l'aide : la base est peut-être abîmée. |
-| `verify-secrets` | Les clés de la plateforme n'ouvrent pas les réglages chiffrés de la copie.         | Le volume `secrets` n'est pas celui de cette base.                        |
-| `unexpected`     | Tout le reste.                                                                     | Lisez les journaux.                                                       |
+| Raison           | Ce que cela veut dire                                                                                                      | Que faire                                                                                                                      |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `folder`         | Le dossier des sauvegardes ne peut pas être créé ou écrit.                                                                 | Voir la section ci-dessus : la page Réglages dit lequel et pourquoi.                                                           |
+| `space`          | Moins de 50 Mio de libres, ou moins de trois fois la dernière sauvegarde, ou le disque s'est rempli pendant la sauvegarde. | Libérez de la place sur le disque du serveur (`df -h` montre lequel est plein), puis **Sauvegarder maintenant** dans Réglages. |
+| `dump`           | La base de données n'a pas pu être exportée.                                                                               | La base tourne-t-elle ? `docker compose ps`.                                                                                   |
+| `secrets`        | Les clés n'ont pas pu être lues.                                                                                           | Vérifiez le volume `secrets`.                                                                                                  |
+| `archive`        | L'archive n'a pas pu être écrite.                                                                                          | Vérifiez le disque.                                                                                                            |
+| `verify-archive` | Le fichier écrit n'est pas ce que dit le manifeste (disque abîmé, archive coupée).                                         | Vérifiez le disque ; les sauvegardes précédentes sont intactes.                                                                |
+| `verify-restore` | L'export ne se charge pas dans une base de contrôle.                                                                       | Gardez les journaux et demandez de l'aide : la base est peut-être abîmée.                                                      |
+| `verify-secrets` | Les clés de la plateforme n'ouvrent pas les réglages chiffrés de la copie.                                                 | Le volume `secrets` n'est pas celui de cette base.                                                                             |
+| `unexpected`     | Tout le reste.                                                                                                             | Lisez les journaux.                                                                                                            |
 
 Une sauvegarde échouée ne remplace jamais une bonne : les sauvegardes précédentes restent telles qu'elles étaient.

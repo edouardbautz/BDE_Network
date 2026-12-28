@@ -1788,7 +1788,8 @@
       },
       "failure": {
         "title": "La dernière tentative a échoué",
-        "body": "Raison : {reason} Les sauvegardes déjà faites sont intactes."
+        "body": "Raison : {reason} Les sauvegardes déjà faites sont intactes.",
+        "space": "Libérez de la place sur le disque du serveur, puis cliquez sur « Sauvegarder maintenant »."
       },
       "reasons": {
         "folder": "le dossier des sauvegardes ne peut pas être écrit.",

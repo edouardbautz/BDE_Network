@@ -618,12 +618,18 @@ jobs:
       - name: Back up at night, lose every volume, restore on a new server
         run: npx tsx qa/backup/run.ts --report backups-report.json
 
+      - name: Fill the disk of the backups on the night of a backup
+        if: always()
+        run: npx tsx qa/backup/full-disk.ts --report full-disk-report.json
+
       - name: Keep the report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: backups-report
-          path: backups-report.json
+          path: |
+            backups-report.json
+            full-disk-report.json
           if-no-files-found: ignore
 
   # The same, on a rootless Docker (the computers of the school): the suite runs inside a `docker:dind-rootless` container, as its

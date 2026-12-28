@@ -22,9 +22,9 @@
   ],
   [
     "backups notifications: the failure is not told before the folder is known to be unusable",
-    "src/lib/backups/tick.ts",
-    "    if (result.code === 'folder') {",
-    "    if (false) {",
+    "src/lib/backups/run.ts",
+    "rememberAttempt({ at: started.toISOString(), ok: false, kind, code: failure });",
+    "",
     ["src/lib/backups/tick.test.ts"]
   ],
   [

@@ -41,6 +41,10 @@ case "$*" in
   *"ps --status running"*) echo postgres ;;
   *"ps -a -q app"*) echo app-container ;;
   "inspect "*) printf 'False\n%s\n%s/docker-compose.yml\n' "$PWD" "$PWD" ;;
+  *"--entrypoint "*" app"*) if [ -f "$STUB_DIR/docker-says" ]; then cat "$STUB_DIR/docker-says" >&2; exit 1; fi ;;
+esac
+case "$*" in
+  "compose config --images"*) printf 'postgres:17-alpine\npostgres:17-alpine\nghcr.io/edouardbautz/bde_network:9.9.9\n' ;;
   *BDE_OWNER_CHECK*) if [ -f "$STUB_DIR/foreign-owner" ]; then printf '1001\n1234\n'; else printf '1001\n1001\n'; fi ;;
   *BDE_CHECK_JS*) cat > /dev/null; if [ -f "$STUB_DIR/bad-manifest" ]; then echo "database.sql : ne correspond pas au manifeste"; exit 4; fi; if [ -f "$STUB_DIR/no-manifest" ]; then exit 3; fi; exit 0 ;;
   *"--entrypoint ls app -1 /auto-backups/pre-update /legacy-backups"*) echo "pre-update_20261015T101530Z_v1.1.0.sql.gz" ;;
@@ -358,6 +362,66 @@ describe.skipIf(!hasShell || process.platform === 'win32')(
         expect(result.status).not.toBe(0);
         expect(result.stderr).toMatch(/BDE_BACKUP_PASSPHRASE/);
         expect(docker().some((line) => line.includes('psql'))).toBe(false);
+      });
+    });
+
+    describe("when the platform's image cannot be used", () => {
+      const NO_NETWORK =
+        'Error response from daemon: Get "https://ghcr.io/v2/": dial tcp: lookup ghcr.io: no such host\n';
+      const says = (text: string) => writeFileSync(join(work, 'docker-says'), text);
+      /** What the script did besides looking: nothing that stops, starts or writes. */
+      const touched = () =>
+        docker().filter((line) => / (stop|up|start|exec|down) |psql|tar app/.test(line));
+
+      it.each([
+        ['a file of backup.sh', ['backup.tar.gz']],
+        ['the newest nightly backup', ['--auto']],
+        ['the copy made before an update', ['--pre-update']],
+        ['a downloaded, encrypted file', ['download.tar.gz.enc']],
+      ])('says so for %s, and accuses neither the backup nor the passphrase', (_what, args) => {
+        copyFileSync(join(work, 'auto.tar.gz'), join(work, 'download.tar.gz.enc'));
+        says(NO_NETWORK);
+        const result = restore(...args, '--yes');
+        expect(result.status).toBe(1);
+        expect(result.stderr).toContain("n'a pas pu être téléchargée");
+        expect(result.stderr).toContain(
+          "Votre sauvegarde n'est pas en cause, et rien n'a été modifié.",
+        );
+        expect(result.stderr).not.toMatch(/abîmé|manifeste|Aucune|phrase de passe/);
+        expect(touched()).toEqual([]);
+      });
+
+      it('gives what Docker answered and the commands, those of a machine with no Internet included', () => {
+        says(NO_NETWORK);
+        const { stderr } = restore('backup.tar.gz', '--yes');
+        expect(stderr).toContain('no such host');
+        expect(stderr).toContain('docker compose pull');
+        expect(stderr).toContain(
+          'docker save -o bde-images.tar ghcr.io/edouardbautz/bde_network:9.9.9 postgres:17-alpine',
+        );
+        expect(stderr).toContain('docker load -i bde-images.tar');
+        // this platform is known to run the published image: nothing about building one
+        expect(stderr).not.toContain('docker-compose.build.yml');
+      });
+
+      it('gives the way of a platform built from its folder when nothing says which one this is', () => {
+        writeFileSync(
+          join(work, 'bin', 'docker'),
+          DOCKER_STUB.replace('echo app-container', 'true'),
+        );
+        says(NO_NETWORK);
+        expect(restore('backup.tar.gz', '--yes').stderr).toContain(
+          'export COMPOSE_FILE=docker-compose.yml:docker-compose.build.yml',
+        );
+      });
+
+      it('does not speak of a download when Docker fails for another reason', () => {
+        says('Error response from daemon: mounts denied: the path /srv/bde is not shared\n');
+        const { stderr } = restore('backup.tar.gz', '--yes');
+        expect(stderr).toContain("Docker n'a pas pu démarrer l'image de la plateforme.");
+        expect(stderr).toContain('mounts denied');
+        expect(stderr).toContain("Votre sauvegarde n'est pas en cause");
+        expect(stderr).not.toContain('téléchargée.');
       });
     });
 

@@ -223,6 +223,8 @@ test('the tutorial is done with the keyboard alone, and says what it shows', asy
     await expect(marked(page, 'nav:events')).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(card).toContainText(fr.tutorial.steps.view.go);
+    // The step is written down after the click: left on its way, it would move the member of the next journey.
+    await expect.poll(async () => (await progressOf('member')).step).toBe(1);
   } finally {
     await invite('member', 'DONE');
   }
