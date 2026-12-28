@@ -8,7 +8,7 @@ import { getEffectiveSession } from '@/lib/auth/session';
 import { can, permissionDefinitions, ROLES_MANAGE } from '@/lib/permissions';
 import { prisma } from '@/lib/prisma';
 import { ruleManageRole } from '@/lib/roles/guards';
-import { actorOf, roleFacts } from '@/lib/roles/view';
+import { actorOf, roleDescription, roleFacts } from '@/lib/roles/view';
 import { describePermission } from '@/components/roles/permission-groups';
 import { RoleActions } from '@/components/roles/role-actions';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -122,7 +122,7 @@ export default async function RolesPage({
                             </div>
                             {role.description && (
                               <p className="text-muted-foreground mt-0.5 text-small">
-                                {role.description}
+                                {roleDescription(role, t)}
                               </p>
                             )}
                           </div>

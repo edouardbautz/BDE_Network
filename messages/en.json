@@ -12,6 +12,7 @@
     "OWNER": "Owner",
     "MEMBER": "Member",
     "PENDING": "Pending",
+    "adminDescription": "All rights, including those added later, except the history (owners only).",
     "page": {
       "title": "Roles",
       "description": "A role groups rights together. Each member has a single role, which you give them from the Members page.",
