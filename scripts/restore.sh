@@ -207,6 +207,45 @@ restart_after_failure() {
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT INT TERM
 
+# Tout ce qui suit lit la sauvegarde avec l'image de la plateforme. Sans elle, chaque lecture échouerait en accusant autre chose (une
+# archive abîmée, un dossier vide, une phrase de passe) : on s'assure d'abord qu'elle est là et qu'elle démarre.
+echo "Préparation de l'image de la plateforme (téléchargée si elle n'est pas sur cette machine)..."
+if ! docker compose run --rm --no-deps -T --entrypoint true app >"$WORK/image.log" 2>&1 </dev/null; then
+  IMAGES="$(docker compose config --images 2>/dev/null | sort -u | tr '\n' ' ' | sed 's/ $//' || true)"
+  echo "" >&2
+  if grep -Eiq 'pull|resolve reference|registry|manifest unknown|no such host|no such image|lookup|timeout|connection refused|unreachable' "$WORK/image.log"; then
+    echo "L'image de la plateforme n'est pas sur cette machine et n'a pas pu être téléchargée." >&2
+    IMAGE_MISSING=1
+  else
+    echo "Docker n'a pas pu démarrer l'image de la plateforme." >&2
+    IMAGE_MISSING=0
+  fi
+  echo "Votre sauvegarde n'est pas en cause, et rien n'a été modifié." >&2
+  echo "" >&2
+  echo "Réponse de Docker :" >&2
+  tail -n 3 "$WORK/image.log" | sed 's/^/  /' >&2
+  echo "" >&2
+  echo "Que faire :" >&2
+  if [ "$IMAGE_MISSING" -eq 1 ]; then
+    echo "  1. Vérifiez la connexion à Internet de cette machine, puis lancez : docker compose pull" >&2
+    echo "  2. Quand cette commande réussit, relancez la même restauration." >&2
+    echo "Cette machine n'a pas Internet ? Sur une autre qui l'a (et le même type de processeur) :" >&2
+    for image in $IMAGES; do echo "      docker pull $image" >&2; done
+    echo "      docker save -o bde-images.tar $IMAGES" >&2
+    echo "  Copiez bde-images.tar ici, lancez « docker load -i bde-images.tar », puis relancez la même restauration." >&2
+    if [ "$COMPOSE_KNOWN" -eq 0 ]; then
+      echo "Cette plateforme est construite depuis ce dossier (docker-compose.build.yml) ? Elle n'utilise pas l'image publiée. Lancez :" >&2
+      echo "      export COMPOSE_FILE=docker-compose.yml:docker-compose.build.yml" >&2
+      echo "      docker compose build" >&2
+      echo "  puis, dans le même terminal, relancez la même restauration." >&2
+    fi
+  else
+    echo "  1. Vérifiez que Docker fonctionne : docker info" >&2
+    echo "  2. Corrigez ce que dit la réponse de Docker ci-dessus, puis relancez la même restauration." >&2
+  fi
+  exit 1
+fi
+
 if [ "$PRE_UPDATE" -eq 1 ]; then
   # Les copies d'avant mise à jour sont dans le dossier des sauvegardes (backups/auto/pre-update/) ; celles que l'ancien
   # volume « backups » (versions d'avant la pile 4) contient encore, et que la plateforme n'a pas encore reprises, sont lues
