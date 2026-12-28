@@ -117,5 +117,19 @@
     "unmarked ? plainText(value) : value",
     "value",
     ["src/lib/notifications/golden-description.test.ts"]
+  ],
+  [
+    "description: a calendar shows the marks",
+    "src/lib/events/ics.ts",
+    "markdownToText(parseMarkdown(source))",
+    "source",
+    ["src/lib/events/ics.test.ts"]
+  ],
+  [
+    "description: a tag typed by hand is one in a calendar",
+    "src/lib/events/ics.ts",
+    ".replace(/<(?=[a-z/!?])/gi, `<${ZERO_WIDTH_SPACE}`)",
+    "",
+    ["src/lib/events/ics.test.ts"]
   ]
 ]

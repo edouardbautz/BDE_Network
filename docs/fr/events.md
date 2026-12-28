@@ -134,7 +134,7 @@ souligne. Une balise écrite à la main, une image ou un lien qui n'est pas `htt
 s'exécute jamais.
 
 Les notifications montrent la même mise en forme : l'e-mail comme la page de l'événement, Discord et Slack avec leurs propres signes,
-et l'adresse d'un lien écrite à côté de son texte. La version texte d'un e-mail n'a aucun signe.
+et l'adresse d'un lien écrite à côté de son texte. La version texte d'un e-mail et les agendas n'ont aucun signe.
 
 ![La description d'un événement : les boutons de mise en forme au-dessus du champ, et l'aperçu à côté](../images/fr/event-form.webp)
 

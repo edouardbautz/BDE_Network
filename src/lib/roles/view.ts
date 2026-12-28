@@ -32,13 +32,16 @@ export function roleFacts(
 }
 
 /**
- * What the platform itself wrote as the description of the role "Admin": in the migration that made the roles, then in the demo data, and
- * the two texts of the catalog (the form of a role is filled in with one of them, and saves it). `view.test.ts` holds the last two.
+ * What the platform itself wrote as the description of the role "Admin": in the migration that made the roles, then the texts the
+ * catalog had and has (the form of a role is filled in with one of them, and saves it). `view.test.ts` holds the first and the last two.
+ * What is for owners only: `canManageSettings`, `canViewAuditLog`, and the channels of the Notifications page (`getSettingsOwner`).
  */
 const ADMIN_DESCRIPTIONS: readonly string[] = [
   "Tous les droits, y compris ceux des futurs modules, sauf le journal d'audit (réservé aux propriétaires).",
   "Tous les droits, y compris ceux qui seront ajoutés plus tard, sauf l'historique (réservé aux propriétaires).",
   'All rights, including those added later, except the history (owners only).',
+  "Tous les droits, y compris ceux qui seront ajoutés plus tard, sauf ce qui est réservé aux propriétaires : les Réglages, la liaison des canaux et l'historique.",
+  'All rights, including those added later, except what is for owners only: Settings, linking the channels and the history.',
 ];
 
 /** The description of a role as it is shown: in the words of today and the language of the reader while nobody changed the platform's own. */

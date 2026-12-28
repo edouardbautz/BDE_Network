@@ -1,3 +1,7 @@
+import { parseMarkdown } from '@/lib/markdown';
+import { markdownToText } from '@/lib/markdown-text';
+import { ZERO_WIDTH_SPACE } from '@/lib/notifications/sanitize';
+
 /**
  * Minimal RFC 5545 (iCalendar) writer. Times are emitted in UTC ("...Z") so no
  * VTIMEZONE is needed and every client shows them in the viewer's local zone.
@@ -11,6 +15,7 @@ export interface IcsEvent {
   start: Date;
   end: Date;
   summary: string;
+  /** As it was typed, in Markdown. */
   description?: string | null;
   location?: string | null;
   /** DRAFT events are exported as TENTATIVE. */
@@ -73,6 +78,14 @@ export function foldIcsLine(line: string): string {
   return chunks.join('\r\n ');
 }
 
+/**
+ * A description as a calendar shows it: without the marks of its Markdown, the address of a link beside its words. Google Calendar reads
+ * HTML there: a tag that was typed is broken, or `<a href>` would hide where it leads.
+ */
+function descriptionText(source: string): string {
+  return markdownToText(parseMarkdown(source)).replace(/<(?=[a-z/!?])/gi, `<${ZERO_WIDTH_SPACE}`);
+}
+
 function eventLines(event: IcsEvent, stamp: Date): string[] {
   const lines = [
     'BEGIN:VEVENT',
@@ -84,7 +97,8 @@ function eventLines(event: IcsEvent, stamp: Date): string[] {
     `SUMMARY:${escapeIcsText(event.summary)}`,
     `STATUS:${event.confirmed ? 'CONFIRMED' : 'TENTATIVE'}`,
   ];
-  if (event.description) lines.push(`DESCRIPTION:${escapeIcsText(event.description)}`);
+  const description = descriptionText(event.description ?? '');
+  if (description) lines.push(`DESCRIPTION:${escapeIcsText(description)}`);
   if (event.location) lines.push(`LOCATION:${escapeIcsText(event.location)}`);
   if (event.category) lines.push(`CATEGORIES:${escapeIcsText(event.category)}`);
   if (event.url) lines.push(`URL:${event.url}`);

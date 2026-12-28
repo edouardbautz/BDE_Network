@@ -129,7 +129,7 @@ reads Markdown. Underlining does not exist in Markdown: two underscores (`__word
 by hand, a picture or a link that is not `http`, `https` or `mailto` is shown as text and never runs.
 
 The notifications show the same formatting: the e-mail like the page of the event, Discord and Slack with their own marks, and the
-address of a link written beside its text. The text version of an e-mail has no mark at all.
+address of a link written beside its text. The text version of an e-mail and the calendars have no mark at all.
 
 ![The description of an event: the formatting buttons above the field, and the preview beside it](../images/en/event-form.webp)
 

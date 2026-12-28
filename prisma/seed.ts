@@ -20,7 +20,7 @@ const DEFAULT_ROLES = [
     id: 'role-admin',
     name: 'Admin',
     description:
-      "Tous les droits, y compris ceux qui seront ajoutés plus tard, sauf l'historique (réservé aux propriétaires).",
+      "Tous les droits, y compris ceux qui seront ajoutés plus tard, sauf ce qui est réservé aux propriétaires : les Réglages, la liaison des canaux et l'historique.",
     permissions: [] as string[],
     allPermissions: true,
     isDefault: false,
