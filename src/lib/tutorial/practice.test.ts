@@ -59,18 +59,16 @@ describe('the code of the training pages', () => {
   const pages = routeFiles(/^page\.tsx$/).filter((file) => /[\\/]tutorial[\\/]/.test(file));
   const reached = (from: readonly string[]) =>
     [...filesReached(from)].map((file) => file.replaceAll('\\', '/'));
-  const isAction = (file: string) => /^\s*['"]use server['"]/.test(readFileSync(file, 'utf8'));
+  const isAction = (file: string) => /^\s*['"]use server['"]/m.test(readFileSync(file, 'utf8'));
 
   it('reaches no server action, and no sender of a notification', () => {
     expect(pages).toHaveLength(7);
     const files = reached(pages);
     expect(files.length).toBeGreaterThan(50);
     expect(files.filter(isAction)).toEqual([]);
-    for (const file of files)
-      expect(readFileSync(file, 'utf8')).not.toMatch(/^\s+['"]use server['"]/m);
     // (the pages read what is linked; the components, which hold the buttons, reach nothing that sends)
     const components = globSync('src/components/tutorial/*.tsx').filter(
-      (file) => !/\.test\./.test(file) && /^['"]use client/.test(readFileSync(file, 'utf8')),
+      (file) => !/\.test\./.test(file) && /^['"]use client/m.test(readFileSync(file, 'utf8')),
     );
     expect(components.length).toBeGreaterThan(5);
     expect(
