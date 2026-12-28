@@ -33,10 +33,11 @@ export async function checkPractice(platform: Platform, report: Report): Promise
     }
 
     // The mark can only take rights away: put by a visitor on a request to a real page, it refuses them there too.
+    // A role, not an event: the control must also write where the events module is off.
     const create = CASES.find(
-      (item) => item.action === 'events.createEvent' && item.allowed('owner', 'events-enabled'),
+      (item) => item.action === 'roles.createRole' && item.allowed('owner', 'events-disabled'),
     );
-    if (!create) throw new Error('the matrix has no case that creates an event');
+    if (!create) throw new Error('the matrix has no case that creates a role');
     const { id, page } = locate(manifest, create.action);
     const real = async (headers: Record<string, string>) => {
       await resetDatabase(db);
@@ -55,7 +56,7 @@ export async function checkPractice(platform: Platform, report: Report): Promise
     report.check(
       AREA,
       'control: the same action does write from its own page',
-      control.includes('Event'),
+      control.includes('Role'),
       control.join(', ') || 'changed nothing',
     );
     await resetDatabase(db);
