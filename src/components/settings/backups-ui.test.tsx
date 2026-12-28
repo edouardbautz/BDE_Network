@@ -154,6 +154,7 @@ describe('the backups section', () => {
     expect(
       screen.getByText(/pas assez de place sur le disque des sauvegardes/),
     ).toBeInTheDocument();
+    expect(screen.getByText(/Libérez de la place/)).toBeInTheDocument(); // what to do, not only why
   });
 
   it('says that nobody is told by message when no channel is chosen for the failures', async () => {

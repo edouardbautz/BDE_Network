@@ -1,4 +1,4 @@
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 /**
@@ -107,8 +107,14 @@ export async function writeStatus(dir: string, status: BackupStatus): Promise<vo
   const target = join(dir, STATUS_FILE);
   const temporary = `${target}.${process.pid}.tmp`;
   const trimmed: BackupStatus = { ...status, attempts: status.attempts.slice(-KEPT_ATTEMPTS) };
-  await writeFile(temporary, `${JSON.stringify(trimmed, null, 2)}\n`, { mode: 0o600 });
-  await rename(temporary, target);
+  try {
+    await writeFile(temporary, `${JSON.stringify(trimmed, null, 2)}\n`, { mode: 0o600 });
+    await rename(temporary, target);
+  } catch (error) {
+    // a full disk makes the file and refuses what is in it
+    await rm(temporary, { force: true }).catch(() => undefined);
+    throw error;
+  }
 }
 
 export function lastSuccess(status: BackupStatus): Attempt | null {
