@@ -1788,7 +1788,8 @@
       },
       "failure": {
         "title": "The last attempt failed",
-        "body": "Reason: {reason} The backups already made are untouched."
+        "body": "Reason: {reason} The backups already made are untouched.",
+        "space": "Free some room on the disk of the server, then click \"Back up now\"."
       },
       "reasons": {
         "folder": "the folder of the backups cannot be written.",

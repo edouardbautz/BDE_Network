@@ -1,12 +1,13 @@
 import { readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { diagnoseFolder, type FolderDiagnosis } from './folder';
+import { readState } from './memory';
 import { parseArchiveName } from './names';
 import { isStale } from './schedule';
-import { readStatus, type Attempt, type FailureCode, type Level } from './status';
+import type { Attempt, FailureCode, Level } from './status';
 
 /**
- * What the Settings page says about the backups: read from the folder and from the status file next to them, never from the database
+ * What the Settings page says about the backups: read from the folder and from the status file next to them (and what it could not hold, memory.ts), never from the database
  * (the page must be able to say that the database is what failed).
  */
 export interface BackupRow {
@@ -44,7 +45,7 @@ const rowOf = (name: string, bytes: number, attempts: readonly Attempt[]): Backu
 };
 
 export async function readOverview(dir: string, now: Date): Promise<BackupOverview> {
-  const status = await readStatus(dir, now);
+  const status = await readState(dir, now);
   const names = await readdir(dir).catch(() => null);
   const rows = (
     await Promise.all(

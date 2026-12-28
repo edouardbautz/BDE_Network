@@ -219,16 +219,16 @@ docker compose logs app | grep -i sauvegarde
 
 A failure comes with a reason:
 
-| Reason           | What it means                                                               | What to do                                                   |
-| ---------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `folder`         | The folder of the backups cannot be created or written.                     | See the section above: the Settings page says which and why. |
-| `space`          | Less than 50 MiB free, or less than three times the last backup.            | Free some space on the disk of the backups.                  |
-| `dump`           | The database could not be dumped.                                           | Is the database running? `docker compose ps`.                |
-| `secrets`        | The keys could not be read.                                                 | Check the `secrets` volume.                                  |
-| `archive`        | The archive could not be written.                                           | Check the disk.                                              |
-| `verify-archive` | The file written is not what the manifest says (damaged disk, archive cut). | Check the disk; the previous backups are untouched.          |
-| `verify-restore` | The dump does not load in a scratch database.                               | Keep the logs and ask for help: the database may be damaged. |
-| `verify-secrets` | The keys of the platform do not open the encrypted settings of the copy.    | The `secrets` volume is not the one of this database.        |
-| `unexpected`     | Anything else.                                                              | Read the logs.                                               |
+| Reason           | What it means                                                                                          | What to do                                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `folder`         | The folder of the backups cannot be created or written.                                                | See the section above: the Settings page says which and why.                                                  |
+| `space`          | Less than 50 MiB free, or less than three times the last backup, or the disk filled during the backup. | Free some room on the disk of the server (`df -h` shows which one is full), then **Back up now** in Settings. |
+| `dump`           | The database could not be dumped.                                                                      | Is the database running? `docker compose ps`.                                                                 |
+| `secrets`        | The keys could not be read.                                                                            | Check the `secrets` volume.                                                                                   |
+| `archive`        | The archive could not be written.                                                                      | Check the disk.                                                                                               |
+| `verify-archive` | The file written is not what the manifest says (damaged disk, archive cut).                            | Check the disk; the previous backups are untouched.                                                           |
+| `verify-restore` | The dump does not load in a scratch database.                                                          | Keep the logs and ask for help: the database may be damaged.                                                  |
+| `verify-secrets` | The keys of the platform do not open the encrypted settings of the copy.                               | The `secrets` volume is not the one of this database.                                                         |
+| `unexpected`     | Anything else.                                                                                         | Read the logs.                                                                                                |
 
 A failed backup never replaces a good one: the previous backups stay as they were.

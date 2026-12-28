@@ -146,7 +146,8 @@ export async function BackupsSection({
               <ShieldAlert aria-hidden="true" />
               <AlertTitle>{t('failure.title')}</AlertTitle>
               <AlertDescription>
-                {t('failure.body', { reason: reason(overview.lastFailure.code) })}
+                <p>{t('failure.body', { reason: reason(overview.lastFailure.code) })}</p>
+                {overview.lastFailure.code === 'space' && <p>{t('failure.space')}</p>}
               </AlertDescription>
             </Alert>
           )}
