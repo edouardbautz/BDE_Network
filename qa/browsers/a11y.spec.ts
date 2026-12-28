@@ -5,6 +5,7 @@ import { LOCALE } from '../access/model';
 import { PERSONAS, type PersonaKey } from '../personas';
 import { showSteps, showWholeForm } from './event-form';
 import { expect, test } from './fixtures';
+import { setIntraPublication } from './intra-setting';
 import { atRest } from './rest';
 
 /**
@@ -127,7 +128,7 @@ test.describe('accessibility (axe, WCAG 2.2 AA)', () => {
           [state, step],
         );
       const page = await as('member', combination);
-      const guide = page.locator('section[tabindex="-1"]');
+      const guide = page.getByRole('region', { name: /^Tutori(el|al)$/ });
       const checked = async (what: string) => {
         await expect(guide).toBeVisible();
         await atRest(page);
@@ -152,6 +153,27 @@ test.describe('accessibility (axe, WCAG 2.2 AA)', () => {
       }
     });
   }
+
+  // The one training page of the variant that publishes on the intra: the matrix above is played without it.
+  test('the training page of the staff', async ({ as }) => {
+    await setIntraPublication(true);
+    try {
+      const page = await as('staff');
+      await page.goto('/en/tutorial/intra');
+      for (const screen of ['the list', 'a request']) {
+        await expect(page.locator('main')).toBeVisible();
+        await atRest(page);
+        const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+        expect(
+          violations.map(({ id }) => id),
+          screen,
+        ).toEqual([]);
+        if (screen === 'the list') await page.locator('a[data-row-link]').first().click();
+      }
+    } finally {
+      await setIntraPublication(false);
+    }
+  });
 
   // A check that cannot fail proves nothing: the page is given what axe is for (a control with no name, text that cannot be
   // read, an image with no alternative), and axe must say so, with the tags and the settings the pages are checked with.
