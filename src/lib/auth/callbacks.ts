@@ -174,5 +174,10 @@ export async function sessionCallback({
   session.user.homeStepsHidden = dbUser.homeStepsHidden;
   session.user.eventFormShowAll = dbUser.eventFormShowAll;
   session.user.hasCalendarLink = dbUser.calendarToken !== null;
+  session.user.tutorial = {
+    state: dbUser.tutorialState,
+    step: dbUser.tutorialStep,
+    track: dbUser.tutorialTrack,
+  };
   return session;
 }

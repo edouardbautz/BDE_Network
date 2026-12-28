@@ -27,6 +27,7 @@ import { effectiveMatrix, isOffered, setCell } from '@/lib/setup/notification-ma
 import { listSectionTitle } from '@/components/galets/styles';
 import { cn } from '@/lib/utils';
 import { ChannelSwitch } from './channel-switch';
+import { CHANNEL_ACTIONS } from './channel-actions';
 import { ChannelTiles, type OwnerChannels } from './channel-tiles';
 import { ConversionNotice } from './conversion-notice';
 import { Picture } from './picture';
@@ -268,6 +269,7 @@ export function NotificationsHome({
               {tHome('where')}
             </h2>
             <ChannelTiles
+              actions={CHANNEL_ACTIONS}
               configured={configured}
               matrix={saved.matrix}
               owner={owner}

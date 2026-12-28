@@ -291,6 +291,7 @@ export function createFakeRolesDb() {
           homeStepsHidden: false,
           eventFormShowAll: false,
           hasCalendarLink: false,
+          tutorial: { state: 'DONE', step: 0, track: null },
           ...access,
         },
         isImpersonating: false,

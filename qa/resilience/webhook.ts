@@ -127,8 +127,8 @@ export async function checkWebhook(platform: Platform, report: Report): Promise<
   const { id, page } = locate(manifest, 'events.setEventStatus');
   // Validating a proposal carries the version of the event that was read (the page does): the one the dataset holds.
   let versions: Record<string, string> = {};
-  const setStatus = (event: string, status: string) =>
-    callAction(platform, 'validator', id, page, [
+  const setStatus = (event: string, status: string, from = page) =>
+    callAction(platform, 'validator', id, from, [
       event,
       status,
       undefined,
@@ -142,6 +142,16 @@ export async function checkWebhook(platform: Platform, report: Report): Promise<
     await giveEveryoneIds(db);
     versions = (await contextOf(db)).eventVersions;
   });
+
+  // 0. The same approval, asked from a training page of the tutorial: nobody is told anything (and 1. and 2. show that it would have been).
+  const trained = await setStatus(EVENTS.proposed, 'CONFIRMED', '/fr/tutorial/review');
+  await sleep(3_000);
+  report.check(
+    AREA,
+    'an approval asked from a training page of the tutorial sends nothing',
+    parseHangLog(hangLog()).length === 0,
+    `${trained.status}, ${parseHangLog(hangLog()).length} connection(s)`,
+  );
 
   // 1. The action that causes a notification answers at once, although the channel never will.
   const startedAt = performance.now();

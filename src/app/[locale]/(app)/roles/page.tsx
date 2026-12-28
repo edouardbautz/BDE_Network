@@ -74,7 +74,7 @@ export default async function RolesPage({
       <PageHeader
         title={t('page.title')}
         actions={
-          <Button size="lg" render={<Link href="/roles/new" />}>
+          <Button size="lg" data-tour="create-role" render={<Link href="/roles/new" />}>
             <Plus data-icon="inline-start" />
             {t('page.create')}
           </Button>
@@ -84,6 +84,16 @@ export default async function RolesPage({
         {t('page.description')}
       </p>
       <div className="flex flex-col gap-3 sm:gap-4">
+        {/* The actions of a header are for a computer, and the round button of a phone is for the events. */}
+        <Button
+          size="lg"
+          data-tour="create-role"
+          className="w-full sm:hidden"
+          render={<Link href="/roles/new" />}
+        >
+          <Plus data-icon="inline-start" />
+          {t('page.create')}
+        </Button>
         {saved && (
           <Alert>
             <CircleCheck />

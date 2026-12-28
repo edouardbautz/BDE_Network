@@ -49,6 +49,9 @@ export async function GET() {
         calendarToken: true,
         homeStepsHidden: true,
         eventFormShowAll: true,
+        tutorialState: true,
+        tutorialStep: true,
+        tutorialTrack: true,
       },
     }),
     prisma.auditLog.findMany({

@@ -3,8 +3,6 @@
 import { useEffect, useRef, useState, useTransition, type RefObject } from 'react';
 import { Hash, Mail, MessageSquare, type LucideIcon } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { saveMentionIds } from '@/app/[locale]/(app)/profile/actions';
-import { saveNotifications, testNotification } from '@/app/[locale]/(app)/settings/actions';
 import type { ActionFailure } from '@/app/[locale]/setup/actions';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { NO_AUTOFILL } from '@/components/secret-field';
@@ -28,6 +26,7 @@ import { Input } from '@/components/ui/input';
 import type { NotificationChannel } from '@/config/schema';
 import { effectiveMatrix, type Configured } from '@/lib/setup/notification-matrix';
 import type { NotificationMatrix } from '@/lib/setup/notifications';
+import type { ChannelActions } from './channel-actions';
 
 const CHANNELS: ReadonlyArray<{ id: NotificationChannel; icon: LucideIcon }> = [
   { id: 'discord', icon: Hash },
@@ -50,12 +49,17 @@ export function ChannelTiles({
   configured,
   matrix,
   owner,
+  actions,
+  example,
   onChange,
 }: {
   configured: Configured;
   /** What is saved: a channel is linked or removed with it, never with what is only on the screen. */
   matrix: NotificationMatrix;
   owner: OwnerChannels | null;
+  actions: ChannelActions;
+  /** What the address of a chat channel starts with: an invented one, on the training page. */
+  example?: string;
   onChange: (channel: NotificationChannel, linked: boolean) => void;
 }) {
   const t = useTranslations('templates.home');
@@ -101,6 +105,7 @@ export function ChannelTiles({
               {owner ? (
                 <button
                   type="button"
+                  data-tour={`channel:${id}`}
                   className={`${shape} hover:bg-surface-3 cursor-pointer transition-colors`}
                   onClick={(event) => {
                     origin.current = event.currentTarget;
@@ -126,6 +131,8 @@ export function ChannelTiles({
           key={open}
           channel={open}
           owner={owner}
+          actions={actions}
+          example={example}
           configured={configured}
           matrix={matrix}
           origin={origin}
@@ -145,6 +152,8 @@ export function ChannelTiles({
 function LinkDialog({
   channel,
   owner,
+  actions,
+  example = '',
   configured,
   matrix,
   origin,
@@ -153,6 +162,8 @@ function LinkDialog({
 }: {
   channel: NotificationChannel;
   owner: OwnerChannels;
+  actions: ChannelActions;
+  example?: string;
   configured: Configured;
   matrix: NotificationMatrix;
   origin: RefObject<HTMLButtonElement | null>;
@@ -166,8 +177,8 @@ function LinkDialog({
   const text = useFailureText();
   const linked = configured[channel];
   const [typed, setTyped] = useState<TypedCredentials>({
-    discord: '',
-    slack: '',
+    discord: example,
+    slack: example,
     smtp: { ...owner.smtp, password: '' },
     testTo: owner.email,
   });
@@ -199,7 +210,7 @@ function LinkDialog({
     start(async () => {
       setFailure(null);
       setIdError(null);
-      const sent = await testNotification(payload, { locale, channel, to: typed.testTo });
+      const sent = await actions.testNotification(payload, { locale, channel, to: typed.testTo });
       if (!sent.ok) return setFailure(sent);
       // The id first: as soon as the channel is saved, everybody is asked for one, this owner too.
       if (channel !== 'email' && myId.trim() !== '') {
@@ -207,17 +218,17 @@ function LinkDialog({
         const answers = new FormData();
         answers.set(field, myId);
         answers.append('linking', channel);
-        const answer = await saveMentionIds({}, answers);
+        const answer = await actions.saveMentionIds({}, answers);
         const code = answer.errors?.[field];
         if (code) return setIdError(tErrors(code === 'invalid' ? channel : code));
       }
-      const saved = await saveNotifications(payload);
+      const saved = await actions.saveNotifications(payload);
       if (!saved.ok) return setFailure(saved);
       onDone(true);
     });
 
   const remove = async () => {
-    const saved = await saveNotifications({
+    const saved = await actions.saveNotifications({
       ...payload,
       matrix: effectiveMatrix(matrix, { ...configured, [channel]: false }),
       discordWebhook: '',

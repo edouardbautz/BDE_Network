@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { ConfirmDialog } from '@/components/confirm-dialog';
-import { CopyField } from '@/components/events/copy-field';
+import { CalendarLink } from '@/components/events/calendar-link';
 import { MentionIdsForm } from '@/components/mention-ids/mention-ids-form';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -101,15 +101,7 @@ export default async function ProfilePage() {
               <CardDescription>{t('calendar.description')}</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
-              <ClientMessages of={['profile.calendar.copied', 'profile.calendar.copy']}>
-                <CopyField id="calendar-feed-url" value={feedUrl} label={t('calendar.linkLabel')} />
-              </ClientMessages>
-
-              <ul className="text-muted-foreground list-disc space-y-1 pl-5 text-body">
-                <li>{t('calendar.google')}</li>
-                <li>{t('calendar.outlook')}</li>
-                <li>{t('calendar.apple')}</li>
-              </ul>
+              <CalendarLink url={feedUrl} />
 
               <div>
                 <ConfirmDialog

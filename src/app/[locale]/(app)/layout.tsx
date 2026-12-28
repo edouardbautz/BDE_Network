@@ -24,6 +24,8 @@ import { UserMenu } from '@/components/layout/user-menu';
 import { Footer } from '@/components/layout/footer';
 import { MentionIdsGate } from '@/components/mention-ids/mention-ids-gate';
 import { OwnerEscapeFrame } from '@/components/mention-ids/owner-escape-frame';
+import { Tutorial } from '@/components/tutorial/tutorial';
+import { tutorialTrackOf } from '@/lib/tutorial/access';
 import { OwnerIdsNotice } from '@/components/mention-ids/owner-ids-notice';
 
 export const dynamic = 'force-dynamic';
@@ -116,22 +118,27 @@ export default async function AppLayout({
     login: session.user.login,
     image: session.user.image ?? null,
     roleLabel: accountLabel(session.user, tRoles),
+    hasTutorial: (await tutorialTrackOf(session)) !== null,
   };
 
   return (
-    <AppShell
-      bdeName={config.bde.name}
-      logoPath={config.bde.logoPath}
-      defaultLogo={config.bde.logoPath === DEFAULT_LOGO_PATH}
-      navItems={navItems}
-      createAction={createAction}
-      navLabel={t('menuTitle')}
-      skipLabel={t('skipToContent')}
-      userMenu={<UserMenu {...account} placement="rail" />}
-      userMenuMobile={<UserMenu {...account} placement="header" />}
-      footer={<Footer />}
-    >
-      {children}
-    </AppShell>
+    <>
+      {/* before the page, so that the keyboard finds it first */}
+      <Tutorial session={session} />
+      <AppShell
+        bdeName={config.bde.name}
+        logoPath={config.bde.logoPath}
+        defaultLogo={config.bde.logoPath === DEFAULT_LOGO_PATH}
+        navItems={navItems}
+        createAction={createAction}
+        navLabel={t('menuTitle')}
+        skipLabel={t('skipToContent')}
+        userMenu={<UserMenu {...account} placement="rail" />}
+        userMenuMobile={<UserMenu {...account} placement="header" />}
+        footer={<Footer />}
+      >
+        {children}
+      </AppShell>
+    </>
   );
 }

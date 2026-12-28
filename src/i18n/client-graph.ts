@@ -134,6 +134,18 @@ export function clientReads(
   return { paths, given };
 }
 
+/** Every module the files bring at run time, themselves included. */
+export function filesReached(entries: readonly string[]): Set<string> {
+  const seen = new Set<string>();
+  const visit = (file: string) => {
+    if (seen.has(file)) return;
+    seen.add(file);
+    importsOf(file).forEach(visit);
+  };
+  entries.forEach(visit);
+  return seen;
+}
+
 /** Every file of the application that Next.js draws by its name, by kind. */
 export function routeFiles(kinds: RegExp, dir = 'src/app'): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

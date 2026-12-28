@@ -703,7 +703,12 @@ export function EventForm({
                   </Button>
                 )}
               </div>
-              <Button type="submit" disabled={isPending} className="max-sm:w-full">
+              <Button
+                type="submit"
+                data-tour={step === last ? 'form-send' : 'form-next'}
+                disabled={isPending}
+                className="max-sm:w-full"
+              >
                 {isPending
                   ? t('form.saving')
                   : step === last
@@ -717,7 +722,7 @@ export function EventForm({
 
       {!stepped && (
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" disabled={isPending}>
+          <Button type="submit" data-tour="form-send" disabled={isPending}>
             {isPending ? t('form.saving') : submitLabel}
           </Button>
           <Button variant="ghost" render={<Link href={cancelHref} />}>

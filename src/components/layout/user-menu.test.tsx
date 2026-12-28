@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 /**
@@ -29,15 +30,18 @@ const { UserMenu } = await import('./user-menu');
 
 afterEach(cleanup);
 
-const open = async () => {
+const open = async (hasTutorial = true) => {
   render(
-    await UserMenu({
-      name: 'Alice Martin',
-      login: 'amartin',
-      image: null,
-      roleLabel: 'Admin',
-      placement: 'rail',
-    }),
+    <NextIntlClientProvider locale="fr" messages={{}}>
+      {await UserMenu({
+        name: 'Alice Martin',
+        login: 'amartin',
+        image: null,
+        roleLabel: 'Admin',
+        placement: 'rail',
+        hasTutorial,
+      })}
+    </NextIntlClientProvider>,
   );
   fireEvent.click(screen.getByRole('button', { name: /Alice Martin/ }));
 };
@@ -57,6 +61,15 @@ describe('UserMenu', () => {
       '/profile',
     );
     expect(screen.getByRole('menuitem', { name: 'auth.logout' })).toHaveAttribute('type', 'submit');
+  });
+
+  it('offers the tutorial again, but not to somebody with nothing to learn here', async () => {
+    await open();
+    expect(await screen.findByRole('menuitem', { name: 'tutorial.name' })).toBeInTheDocument();
+    cleanup();
+    await open(false);
+    await screen.findByRole('menuitem', { name: 'nav.profile' });
+    expect(screen.queryByRole('menuitem', { name: 'tutorial.name' })).toBeNull();
   });
 
   it('keeps who is signed in as the label of a group of the menu', async () => {

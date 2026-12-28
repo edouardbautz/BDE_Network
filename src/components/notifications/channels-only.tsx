@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Card, CardContent } from '@/components/ui/card';
 import type { HomeData } from '@/lib/notifications/templates/home-data';
 import { effectiveMatrix } from '@/lib/setup/notification-matrix';
+import { CHANNEL_ACTIONS } from './channel-actions';
 import { ChannelTiles, type OwnerChannels } from './channel-tiles';
 
 /**
@@ -22,6 +23,7 @@ export function ChannelsOnly({ data, owner }: { data: HomeData; owner: OwnerChan
             {t('where')}
           </h2>
           <ChannelTiles
+            actions={CHANNEL_ACTIONS}
             configured={configured}
             matrix={effectiveMatrix(data.matrix, configured)}
             owner={owner}

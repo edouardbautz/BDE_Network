@@ -78,6 +78,15 @@ const followsIntra = (who: PersonaKey, variant: PlatformVariant) =>
     can(who, 'events.intra_request', variant) ||
     can(who, 'events.validate', variant));
 
+/** The training pages of the tutorial, each for whoever has it on their track. */
+const trainsOn = (who: PersonaKey, variant: PlatformVariant): readonly string[] => {
+  if (isOwner(who)) return ['channel', 'role'];
+  if (can(who, 'events.validate', variant)) return ['review', 'event'];
+  if (can(who, 'events.propose', variant)) return ['event', 'sent'];
+  if (can(who, 'events.intra_publish', variant)) return ['intra'];
+  return can(who, 'events.view', variant) ? ['calendar'] : [];
+};
+
 type Kind = keyof typeof FIXTURES.events;
 const EVENT_KINDS: readonly Kind[] = [
   'confirmed',
@@ -384,6 +393,19 @@ export const PAGES: readonly RouteSpec[] = [
       },
     ],
   },
+  ...['calendar', 'channel', 'event', 'intra', 'review', 'role', 'sent'].map(
+    (scene): RouteSpec => ({
+      route: `/tutorial/${scene}`,
+      probes: [
+        {
+          label: `the training page: ${scene}`,
+          path: at(`/tutorial/${scene}`),
+          expect: (who, variant) =>
+            inApp(who, () => (trainsOn(who, variant).includes(scene) ? ok : notFound)),
+        },
+      ],
+    }),
+  ),
   {
     route: '/notifications',
     probes: [
@@ -544,6 +566,32 @@ export const API: readonly RouteSpec[] = [
         path: '/api/me/export',
         // Who has an account can take their data away: a visitor or a removed member has none.
         expect: (who) => (isApproved(who) || who === 'pending' ? status(200) : status(401)),
+      },
+    ],
+  },
+  {
+    route: '/api/me/tutorial',
+    probes: [
+      {
+        label: 'where one stands in the tutorial, with a state that does not exist',
+        path: '/api/me/tutorial',
+        // (a probe that would succeed would write in the account: the browser journeys play it)
+        expect: (who) => (isApproved(who) ? status(400) : status(404)),
+        init: {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ state: 'WON', step: 0 }),
+        },
+      },
+      {
+        label: 'where one stands in the tutorial, asked from another site',
+        path: '/api/me/tutorial',
+        expect: (who) => (isApproved(who) ? status(403) : status(404)),
+        init: {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Origin: 'https://evil.example' },
+          body: JSON.stringify({ state: 'DONE', step: 0 }),
+        },
       },
     ],
   },

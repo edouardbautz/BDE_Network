@@ -12,7 +12,7 @@ export interface AccountMenuProps {
   roleLabel: string;
   /** At the foot of the rail (the menu opens beside it) or in the header of a page on a phone (it opens under it). */
   placement: 'rail' | 'header';
-  labels: { profile: string; logout: string };
+  labels: { profile: string; logout: string; tutorial: string | null };
   signOut: () => Promise<void>;
 }
 
@@ -31,6 +31,7 @@ export function AccountButton({
   const { Menu, start, standIn } = useMenuOnDemand(accountMenu);
   return (
     <span
+      data-tour="account"
       className={cn(
         'bg-surface elev-1 relative block shrink-0 rounded-pill',
         account.placement === 'rail' ? 'size-10.5' : 'size-11',

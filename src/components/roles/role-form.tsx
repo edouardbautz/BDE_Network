@@ -271,7 +271,7 @@ export function RoleForm({
       </Card>
 
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={isPending}>
+        <Button type="submit" data-tour="save-role" disabled={isPending}>
           {isPending ? t('form.saving') : submitLabel}
         </Button>
         <Button variant="ghost" render={<Link href={cancelHref} />}>

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import fr from '../../../messages/fr.json';
 import type { OccurrenceView } from '@/lib/events/occurrences';
 
 /** The cards of the home page with the real French messages: what they say when there is nothing, and of an event that is not confirmed. */
@@ -129,11 +130,13 @@ describe('where one stands with a proposal', () => {
   };
   const show = async (own: Record<string, unknown>) =>
     render(
-      await ProposalsCard({
-        proposals: [{ ...proposal, ...own } as never],
-        now,
-        timeZone: 'Europe/Paris',
-      }),
+      <NextIntlClientProvider locale="fr" messages={fr}>
+        <ProposalsCard
+          proposals={[{ ...proposal, ...own } as never]}
+          now={now}
+          timeZone="Europe/Paris"
+        />
+      </NextIntlClientProvider>,
     );
 
   it('says that it waits, and since when', async () => {

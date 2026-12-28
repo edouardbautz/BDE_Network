@@ -1,10 +1,11 @@
-import { CircleCheck, CircleX, ExternalLink, RefreshCw, Send } from 'lucide-react';
+import { CircleX, ExternalLink, RefreshCw, Send } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { getConfig } from '@/config';
 import { ActionButton } from '@/components/action-button';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { CopyButton } from '@/components/events/copy-button';
+import { IntraAnswers, IntraCopyRow } from '@/components/events/intra-request-parts';
 import { IntraNoticeAlert } from '@/components/events/intra-notice';
 import { IntraStatusBadge } from '@/components/events/intra-status-badge';
 import { PageHeader } from '@/components/layout/page-header';
@@ -27,7 +28,6 @@ import {
   type DateField,
   type IntraContent,
 } from '@/lib/events/intra-request';
-import { REFUSAL_COMMENT_MAX_LENGTH } from '@/lib/events/review';
 import { pageTitle } from '@/lib/page-title';
 import { markIntraUpdated, publishOnIntra, refuseOnIntra, requestOnIntra } from '../actions';
 
@@ -109,29 +109,14 @@ export default async function IntraRequestPage({
     />
   );
 
-  const row = (field: Field) => {
-    const value = fieldValue(content, field, words);
-    const long = field === 'description';
-    return (
-      <div key={field} className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:gap-4">
-        <dt className="text-muted-foreground text-small sm:w-56 sm:shrink-0 sm:pt-2">
-          {fieldLabel(field)}
-        </dt>
-        <dd className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-          <span
-            className={
-              long
-                ? 'text-body max-h-72 min-w-0 overflow-auto whitespace-pre-wrap'
-                : 'text-body min-w-0'
-            }
-          >
-            {value === '' ? <span className="text-muted-foreground">—</span> : value}
-          </span>
-          {value !== '' && <span className="shrink-0">{copy(value, field)}</span>}
-        </dd>
-      </div>
-    );
-  };
+  const row = (field: Field) => (
+    <IntraCopyRow
+      key={field}
+      label={fieldLabel(field)}
+      value={fieldValue(content, field, words)}
+      kind={field === 'description' ? 'long' : undefined}
+    />
+  );
 
   const customTexts = (date: IntraContent['dates'][number]) =>
     [
@@ -198,47 +183,16 @@ export default async function IntraRequestPage({
               )}
 
             {showAnswers && request.status === 'PENDING' && (
-              <div className="flex flex-wrap items-center gap-2">
-                <ConfirmDialog
-                  tone="default"
-                  triggerVariant="default"
-                  title={t('detail.publishDialog.title')}
-                  description={t('detail.publishDialog.body')}
-                  confirmLabel={t('detail.publishDialog.confirm')}
-                  field={{
-                    label: t('detail.publishDialog.address'),
-                    hint: t('detail.publishDialog.addressHint'),
-                    maxLength: 300,
-                  }}
-                  onConfirm={async (_choice, url) => {
-                    'use server';
-                    return publishOnIntra(request.eventId, hash, url);
-                  }}
-                >
-                  <CircleCheck data-icon="inline-start" />
-                  {t('detail.publish')}
-                </ConfirmDialog>
-                <ConfirmDialog
-                  tone="destructive"
-                  triggerVariant="destructive"
-                  title={t('detail.refuseDialog.title')}
-                  description={t('detail.refuseDialog.body')}
-                  confirmLabel={t('detail.refuseDialog.confirm')}
-                  field={{
-                    label: t('detail.refuseDialog.comment'),
-                    hint: t('detail.refuseDialog.commentHint'),
-                    maxLength: REFUSAL_COMMENT_MAX_LENGTH,
-                    required: true,
-                  }}
-                  onConfirm={async (_choice, comment) => {
-                    'use server';
-                    return refuseOnIntra(request.eventId, comment);
-                  }}
-                >
-                  <CircleX data-icon="inline-start" />
-                  {t('detail.refuse')}
-                </ConfirmDialog>
-              </div>
+              <IntraAnswers
+                onPublish={async (_choice, url) => {
+                  'use server';
+                  return publishOnIntra(request.eventId, hash, url);
+                }}
+                onRefuse={async (_choice, comment) => {
+                  'use server';
+                  return refuseOnIntra(request.eventId, comment);
+                }}
+              />
             )}
             {showAnswers && request.status === 'OUTDATED' && (
               <div>
@@ -359,23 +313,14 @@ export default async function IntraRequestPage({
               {BEFORE_DATES.map(row)}
 
               {content.dates.length === 1 ? (
-                DATE_FIELDS.map((field) => {
-                  const value = dateValues(content.dates[0]!, timeZone)[field];
-                  return (
-                    <div
-                      key={field}
-                      className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:gap-4"
-                    >
-                      <dt className="text-muted-foreground text-small sm:w-56 sm:shrink-0 sm:pt-2">
-                        {fieldLabel(field)}
-                      </dt>
-                      <dd className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                        <span className="text-body tabular">{value}</span>
-                        <span className="shrink-0">{copy(value, field)}</span>
-                      </dd>
-                    </div>
-                  );
-                })
+                DATE_FIELDS.map((field) => (
+                  <IntraCopyRow
+                    key={field}
+                    label={fieldLabel(field)}
+                    value={dateValues(content.dates[0]!, timeZone)[field]}
+                    kind="date"
+                  />
+                ))
               ) : (
                 <div className="flex flex-col gap-2">
                   <dt className="text-muted-foreground text-small">

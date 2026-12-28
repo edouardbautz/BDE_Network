@@ -64,7 +64,7 @@ export default async function EventsPage({
   const todayKey = dayKey(today);
 
   const createButton = access.canCreate ? (
-    <Button size="lg" render={<Link href="/events/new" />}>
+    <Button size="lg" data-tour="create" render={<Link href="/events/new" />}>
       <Plus data-icon="inline-start" />
       {t(access.canValidate ? 'new' : 'propose')}
     </Button>

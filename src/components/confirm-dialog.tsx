@@ -55,6 +55,8 @@ interface ConfirmDialogProps extends ConfirmContent {
   triggerSize?: ButtonProps['size'];
   triggerClassName?: string;
   triggerLabel?: string;
+  /** The mark of the button for the tutorial (`data-tour`, see lib/tutorial/tracks.ts). */
+  triggerTour?: string;
 
   /** Controlled mode (a menu, a select: there is no button to click). */
   open?: boolean;
@@ -82,6 +84,7 @@ export function ConfirmDialog({
   triggerSize = 'sm',
   triggerClassName,
   triggerLabel,
+  triggerTour,
   open: controlledOpen,
   onOpenChange,
   returnFocusRef,
@@ -118,6 +121,7 @@ export function ConfirmDialog({
           size={triggerSize}
           className={triggerClassName}
           aria-label={triggerLabel}
+          data-tour={triggerTour}
           aria-haspopup="dialog"
           aria-expanded={open}
           onPointerEnter={go}

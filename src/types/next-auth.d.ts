@@ -1,5 +1,5 @@
 import type { DefaultSession } from 'next-auth';
-import type { UserStatus } from '@/generated/prisma/client';
+import type { TutorialState, UserStatus } from '@/generated/prisma/client';
 
 declare module 'next-auth' {
   interface User {
@@ -27,6 +27,8 @@ declare module 'next-auth' {
       homeStepsHidden: boolean;
       eventFormShowAll: boolean;
       hasCalendarLink: boolean;
+      /** Where the person stands in the interactive tutorial (see `lib/tutorial`). */
+      tutorial: { state: TutorialState; step: number; track: string | null };
     } & DefaultSession['user'];
   }
 }

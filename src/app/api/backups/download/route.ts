@@ -2,23 +2,12 @@ import { NextResponse } from 'next/server';
 import { logAuditEvent } from '@/lib/audit-log';
 import { openDownload } from '@/lib/backups/download';
 import { backupDir, secretsDir } from '@/lib/backups/service';
+import { fromAnotherSite } from '@/lib/same-origin';
 import { getSettingsOwner } from '@/lib/settings/access';
 
 export const dynamic = 'force-dynamic';
 
 const MAX_BODY_BYTES = 4096;
-
-/** A page of this platform asks from its own address: the origin of a request that carries one must be the host it was sent to. */
-function fromAnotherSite(request: Request): boolean {
-  const origin = request.headers.get('origin');
-  if (!origin) return false;
-  const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host');
-  try {
-    return new URL(origin).host !== host;
-  } catch {
-    return true;
-  }
-}
 
 const refusal = (error: string, status: number) =>
   NextResponse.json({ error }, { status, headers: { 'Cache-Control': 'no-store' } });

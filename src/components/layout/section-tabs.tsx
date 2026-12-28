@@ -22,6 +22,7 @@ export function SectionTabs() {
             <li key={tab.href}>
               <Link
                 href={tab.href}
+                data-tour={`tab:${tab.href}`}
                 aria-current={current ? 'page' : undefined}
                 className={cn(
                   'text-small flex h-9 items-center gap-1.5 rounded-pill px-4 whitespace-nowrap focus-visible:-outline-offset-2 max-sm:h-11',

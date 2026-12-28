@@ -1,5 +1,5 @@
 import { Check, Clock, MessageSquareWarning } from 'lucide-react';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { useLocale, useTranslations } from 'next-intl';
 import { IconRow } from '@/components/galets/icon-row';
 import { linkRow, rowAction, RowLink } from '@/components/galets/link-row';
 import { cardSurface, pillButton } from '@/components/galets/styles';
@@ -17,7 +17,7 @@ const LOOK = {
 } as const;
 
 /** Where the proposals of this person stand, so that nobody has to look for their event in the calendar to know. */
-export async function ProposalsCard({
+export function ProposalsCard({
   proposals,
   now,
   timeZone,
@@ -26,7 +26,8 @@ export async function ProposalsCard({
   now: Date;
   timeZone: string;
 }) {
-  const [t, locale] = await Promise.all([getTranslations('dashboard.proposals'), getLocale()]);
+  const t = useTranslations('dashboard.proposals');
+  const locale = useLocale();
   const ago = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
 
   const detailOf = (proposal: OwnProposal): string => {
@@ -53,7 +54,7 @@ export async function ProposalsCard({
       <ul>
         {proposals.map((proposal) => (
           <li key={proposal.id} className="border-line border-t first:border-t-0">
-            <div className={linkRow}>
+            <div data-tour="proposal" className={linkRow}>
               <IconRow
                 {...LOOK[proposal.state]}
                 title={

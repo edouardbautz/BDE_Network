@@ -1,9 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
+import { sql } from './channels';
 import { PAGES } from '../access/matrix';
 import { LOCALE } from '../access/model';
 import { PERSONAS, type PersonaKey } from '../personas';
 import { showSteps, showWholeForm } from './event-form';
 import { expect, test } from './fixtures';
+import { setIntraPublication } from './intra-setting';
 import { atRest } from './rest';
 
 /**
@@ -116,6 +118,62 @@ test.describe('accessibility (axe, WCAG 2.2 AA)', () => {
       }
     }
   }
+
+  // The guide of the tutorial, over the page: the invitation, a step, the last screen.
+  for (const combination of COMBINATIONS) {
+    test(`the guide of the tutorial: ${combination.name}`, async ({ as }) => {
+      const stand = (state: string, step: number) =>
+        sql(
+          `UPDATE "User" SET "tutorialState" = $1::"TutorialState", "tutorialStep" = $2, "tutorialTrack" = 'member' WHERE login = 'qa-member'`,
+          [state, step],
+        );
+      const page = await as('member', combination);
+      const guide = page.getByRole('region', { name: /^Tutori(el|al)$/ });
+      const checked = async (what: string) => {
+        await expect(guide).toBeVisible();
+        await atRest(page);
+        const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+        expect(
+          violations.map(({ id, nodes }) => `${id}: ${nodes.map((node) => node.target.join(' '))}`),
+          what,
+        ).toEqual([]);
+      };
+      try {
+        await stand('NEW', 0);
+        await page.goto(`/${combination.locale}/dashboard`);
+        await checked('the invitation');
+        await stand('ACTIVE', 4);
+        await page.goto(`/${combination.locale}/dashboard`);
+        await checked('a step');
+        await guide.getByRole('button').last().click();
+        await expect(guide.getByRole('heading')).toBeVisible();
+        await checked('the last screen');
+      } finally {
+        await stand('DONE', 0);
+      }
+    });
+  }
+
+  // The one training page of the variant that publishes on the intra: the matrix above is played without it.
+  test('the training page of the staff', async ({ as }) => {
+    await setIntraPublication(true);
+    try {
+      const page = await as('staff');
+      await page.goto('/en/tutorial/intra');
+      for (const screen of ['the list', 'a request']) {
+        await expect(page.locator('main')).toBeVisible();
+        await atRest(page);
+        const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+        expect(
+          violations.map(({ id }) => id),
+          screen,
+        ).toEqual([]);
+        if (screen === 'the list') await page.locator('a[data-row-link]').first().click();
+      }
+    } finally {
+      await setIntraPublication(false);
+    }
+  });
 
   // A check that cannot fail proves nothing: the page is given what axe is for (a control with no name, text that cannot be
   // read, an image with no alternative), and axe must say so, with the tags and the settings the pages are checked with.

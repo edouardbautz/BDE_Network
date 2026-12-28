@@ -58,6 +58,7 @@ export async function EventsToolbar({
     return (
       <Link
         href={viewLink(view)}
+        data-tour="view"
         className={cn(pillButton({ variant: 'secondary', size: 'md' }), plain, className)}
       >
         <Icon className="size-4" aria-hidden />

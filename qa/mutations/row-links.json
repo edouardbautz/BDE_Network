@@ -57,23 +57,23 @@
   ],
   [
     "rows: the requests for the intra have no \"View details\"",
-    "src/app/[locale]/(app)/events/intra/page.tsx",
+    "src/components/events/intra-request-parts.tsx",
     "<RowDetails label={t('list.viewDetails')}",
     "<span label={t('list.viewDetails')}",
     ["src/components/galets/link-row.test.tsx", "src/components/galets/row-links.test.ts"]
   ],
   [
     "rows: the proposals have no \"View details\"",
-    "src/app/[locale]/(app)/events/review/page.tsx",
+    "src/components/events/proposal-row.tsx",
     "<RowDetails label={t('viewDetails')}",
     "<span label={t('viewDetails')}",
     ["src/components/galets/link-row.test.tsx", "src/components/galets/row-links.test.ts"]
   ],
   [
     "rows: Refuse and Validate open the row",
-    "src/app/[locale]/(app)/events/review/page.tsx",
-    "                            className={cn(\n                              rowAction,\n",
-    "                            className={cn(\n",
+    "src/components/events/proposal-row.tsx",
+    "            className={cn(\n              rowAction,\n",
+    "            className={cn(\n",
     ["src/components/galets/link-row.test.tsx", "src/components/galets/row-links.test.ts"]
   ],
   [

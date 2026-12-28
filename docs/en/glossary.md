@@ -70,6 +70,7 @@ The words of the platform, as they appear in the interface. One word always mean
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | **Installer**        | The page that guides the installation in the browser. It disappears for good once the platform is installed.                  |
 | **Setup code**       | The 8-character code (`K7QM-4XPD`) shown in the terminal, which stops anyone else from installing the platform in your place. |
+| **Tutorial**         | The guided visit of the first sign-in: you click the real buttons, with made-up information.                                  |
 | **Settings**         | The page where owners change the settings: a short list, one line per subject.                                                |
 | **History**          | The read-only list of sensitive actions (who did what, when). Owners only.                                                    |
 | **"secrets" volume** | The Docker volume that holds the platform's keys. You must **back it up** along with the database.                            |

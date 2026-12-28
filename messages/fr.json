@@ -2670,5 +2670,154 @@
     "badge": "Non enregistré",
     "saved": "Enregistré",
     "failed": "Rien n'a pu être enregistré : la plateforme ne répond pas. Ce que vous avez saisi est toujours là, réessayez."
+  },
+  "tutorial": {
+    "name": "Tutoriel",
+    "welcome": "Bienvenue ! On vous fait visiter ?",
+    "welcomeText": "{count} étapes, environ deux minutes. Vous cliquez pour de vrai, mais rien n'est créé ni envoyé.",
+    "start": "C'est parti",
+    "later": "Plus tard",
+    "kept": "Le tutoriel vous attend dans le menu de votre photo.",
+    "progress": "Étape {step} sur {total}",
+    "find": "Aller à l'élément entouré",
+    "skip": "Passer cette étape",
+    "quit": "Quitter le tutoriel",
+    "resume": "Reprendre le tutoriel",
+    "practice": "Entraînement : ces informations sont inventées, rien n'est créé ni envoyé.",
+    "practiceDone": "C'est fait, pour s'entraîner : rien n'a été créé ni envoyé.",
+    "done": "Bravo, vous connaissez l'essentiel !",
+    "doneText": "Rien de ce que vous avez fait n'a été enregistré. À vous de jouer pour de vrai :",
+    "close": "Fermer",
+    "next": {
+      "owner": "Relier un vrai canal",
+      "ownerLinked": "Voir les membres",
+      "validator": "Voir les vraies propositions",
+      "proposer": "Proposer un vrai événement",
+      "staff": "Voir les vraies demandes",
+      "member": "Ajouter les événements à mon agenda"
+    },
+    "examples": {
+      "role": "Trésorier",
+      "games": {
+        "title": "Soirée jeux de société",
+        "description": "Venez avec vos jeux préférés, on s'occupe des pizzas.",
+        "location": "Cafétéria"
+      },
+      "climbing": {
+        "title": "Sortie escalade",
+        "description": "Une après-midi pour découvrir l'escalade, matériel prêté.",
+        "location": "Salle d'escalade"
+      }
+    },
+    "steps": {
+      "events": {
+        "what": "Tous les événements du BDE sont ici.",
+        "go": "Cliquez sur Événements."
+      },
+      "view": {
+        "what": "Le mois en entier, ou une simple liste : à vous de choisir.",
+        "go": "Cliquez sur le bouton entouré."
+      },
+      "account": {
+        "what": "Votre profil se cache derrière votre photo.",
+        "go": "Ouvrez votre photo, puis Mon profil."
+      },
+      "copyLink": {
+        "what": "Ce lien met les événements dans l'agenda de votre téléphone.",
+        "go": "Cliquez sur Copier."
+      },
+      "homeNews": {
+        "what": "L'accueil montre le prochain événement et ce qui vous attend.",
+        "go": "Revenez à l'Accueil."
+      },
+      "propose": {
+        "what": "Une idée d'événement ? Tout commence par ce bouton.",
+        "go": "Cliquez sur le bouton entouré."
+      },
+      "formNext": {
+        "what": "Quoi, quand, où : l'essentiel d'abord. Un exemple est déjà rempli.",
+        "go": "Cliquez sur Continuer."
+      },
+      "send": {
+        "what": "Votre idée part chez les personnes qui valident : rien n'est publié sans elles.",
+        "go": "Cliquez sur Envoyer la proposition."
+      },
+      "follow": {
+        "what": "Vous suivez la réponse ici : en attente, validée ou à corriger.",
+        "go": "Cliquez sur votre proposition."
+      },
+      "homeProposals": {
+        "what": "Vos propositions vous attendent toujours sur l'accueil.",
+        "go": "Revenez à l'Accueil."
+      },
+      "review": {
+        "what": "Les événements proposés par les membres attendent ici.",
+        "go": "Cliquez sur À valider."
+      },
+      "approve": {
+        "what": "Une proposition vous plaît ? Validez-la : tous les membres la voient.",
+        "go": "Cliquez sur Valider, puis confirmez."
+      },
+      "refuse": {
+        "what": "Sinon, refusez-la avec un mot : son auteur pourra la corriger.",
+        "go": "Cliquez sur Refuser, écrivez pourquoi, puis confirmez."
+      },
+      "create": {
+        "what": "Vous pouvez aussi créer un événement vous-même.",
+        "go": "Cliquez sur le bouton entouré."
+      },
+      "publish": {
+        "what": "Quand vous confirmez, tous les membres voient l'événement.",
+        "go": "Cliquez sur Créer et confirmer."
+      },
+      "settings": {
+        "what": "Tout ce qui fait votre plateforme se règle ici.",
+        "go": "Cliquez sur Réglages."
+      },
+      "notifications": {
+        "what": "Choisissez où partent les messages : Discord, Slack ou e-mail.",
+        "go": "Cliquez sur Notifications."
+      },
+      "channel": {
+        "what": "Reliez un canal, et le BDE est prévenu tout seul.",
+        "go": "Cliquez sur Discord, puis reliez l'exemple."
+      },
+      "members": {
+        "what": "Les demandes d'accès arrivent ici : vous approuvez et choisissez un rôle.",
+        "go": "Cliquez sur Membres."
+      },
+      "roles": {
+        "what": "Un rôle dit ce qu'une personne peut faire.",
+        "go": "Cliquez sur Rôles."
+      },
+      "createRole": {
+        "what": "Président, trésorier, staff : créez un rôle pour chacun.",
+        "go": "Cliquez sur Créer un rôle."
+      },
+      "saveRole": {
+        "what": "Cochez ce que le rôle permet : tout se change plus tard.",
+        "go": "Cliquez sur Créer le rôle."
+      },
+      "intra": {
+        "what": "Les événements à publier sur l'intra vous attendent ici.",
+        "go": "Cliquez sur l'entrée entourée."
+      },
+      "request": {
+        "what": "Chaque demande contient tout ce que l'intra vous demandera.",
+        "go": "Ouvrez la première demande."
+      },
+      "copyField": {
+        "what": "Copiez chaque information, puis collez-la dans l'intra.",
+        "go": "Cliquez sur un bouton Copier."
+      },
+      "published": {
+        "what": "L'événement est sur l'intra ? Dites-le au BDE.",
+        "go": "Cliquez sur le bouton entouré, puis confirmez."
+      },
+      "refuseRequest": {
+        "what": "Il manque quelque chose ? Refusez avec un mot : le BDE corrige et renvoie.",
+        "go": "Cliquez sur Refuser, écrivez pourquoi, puis confirmez."
+      }
+    }
   }
 }

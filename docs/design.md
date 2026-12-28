@@ -298,6 +298,13 @@ meet it every week can have it on one page, and that is remembered.
 
 A short list of choices with a colour (the categories) is a row of pills of 44 px over radio buttons: the colour is a dot, the chosen one takes the soft accent.
 
+### The guide of the tutorial
+
+`Coach` (`components/tutorial/coach.tsx`): a ring of 3 px in the accent ink, with a halo of 6 px of the soft accent, 5 px around the **real** element, and a card (`surface`, corners of 24, `elev-3`, 340 px) with a
+segment per step, "Step 2 of 6", one sentence in body that says what the element is for, one in title 3 that says what to do, and two ghost buttons: quit, skip. No veil and no focus trap: the page works under it. The card stands
+beside, under or over the element and **never on it** (`lib/tutorial/place.ts`); on a phone it is as wide as the screen, on the half where the element is not. The ring moves from one element to the next, and jumps for whoever asked for less
+motion. The invitation and the last screen are the same card in the middle of the page. A button for the keyboard only leads to the circled element. A training page starts with a neutral alert that says it is one.
+
 ### Long values
 
 A value a member or the 42 intra gives has no length we choose: an identifier (`u-s4t2ud-…`, 70 characters), a login, an e-mail address, a calendar link, a masked address, the title of an event can all be 150 characters **with no space**, and the browser has nowhere to break such a word. The rule is one declaration in the base layer of `globals.css`: `overflow-wrap: anywhere` on `body`, inherited by everything. It is `anywhere`, not `break-word` (`break-words` in Tailwind): both break the long word when its line is full, but only `anywhere` also counts the possible breaks in the _minimum_ width of a box, so a grid column (`1fr`) or a flex item no longer grows to the width of the word and pushes out of its card (the summary of the installer did, with the UID of 42). Consequences, held by `qa/browsers/long-values.spec.ts`:
