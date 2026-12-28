@@ -1,3 +1,5 @@
+import { parseMarkdown } from '@/lib/markdown';
+import { clipMarkdown, markdownToDiscord } from '@/lib/markdown-text';
 import { colorToInt } from '@/lib/notifications/colors';
 import {
   BLANK_LINE,
@@ -12,7 +14,7 @@ import { defuseDiscordLinks } from '@/lib/notifications/sanitize';
 import { resolveItems } from '@/lib/notifications/templates/apply';
 import { renderPlain, renderSegments, toDiscord } from '@/lib/notifications/templates/text';
 import type { TemplateContext } from '@/lib/notifications/templates/types';
-import { httpUrl, truncate } from '@/lib/notifications/text';
+import { httpUrl } from '@/lib/notifications/text';
 import { KIND_LABEL_KEY, actionLabelKey, type EventCardKind } from './card-kind';
 import { intraParts } from './intra-card';
 import type { NotificationEventData, Translate } from './messages';
@@ -87,9 +89,15 @@ export function buildEventEmbed(
 ): DiscordEmbed {
   const data = defuseDiscordLinks(facts); // what members typed cannot make a link of its own
   const { template } = context;
-  const values = eventValues(kind, data, t, context.locale ?? 'en', timeZone, context.bdeName);
+  // The description is read as it was typed, then defused: once defused, its links are no longer read as links.
+  const typed = { ...data, description: facts.description };
+  const values = defuseDiscordLinks(
+    eventValues(kind, typed, t, context.locale ?? 'en', timeZone, context.bdeName),
+  );
   const say = (text: string) => renderPlain(text, values);
-  const description = data.description?.trim();
+  const description = defuseDiscordLinks(
+    markdownToDiscord(clipMarkdown(parseMarkdown(facts.description ?? ''), DESCRIPTION_PREVIEW)),
+  );
   const parts = intraParts(kind, data, t);
 
   const fields: NonNullable<DiscordEmbed['fields']> = [];
@@ -168,7 +176,7 @@ export function buildEventEmbed(
         if (data.location) blocks.push([headingLine(emoji(ICON.where), data.location)]);
         break;
       case 'description':
-        if (description) blocks.push([quoteBlock(truncate(description, DESCRIPTION_PREVIEW))]);
+        if (description) blocks.push([quoteBlock(description, true)]);
         break;
       case 'category':
         fields.push({

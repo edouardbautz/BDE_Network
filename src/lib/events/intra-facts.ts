@@ -1,4 +1,6 @@
 import type { IntraAudience } from '@/generated/prisma/client';
+import { parseMarkdown } from '@/lib/markdown';
+import { markdownToText } from '@/lib/markdown-text';
 import { truncate } from '@/lib/notifications/text';
 import { dateValues, diffContent, type IntraContent, type IntraDate } from './intra-request';
 import type { IntraFacts, Translate } from './messages';
@@ -10,6 +12,8 @@ import type { IntraFacts, Translate } from './messages';
 
 /** The longest value of a changed field a line quotes: a description may be long, the page has the rest. */
 const VALUE_PREVIEW = 160;
+
+const plainText = (description: string) => markdownToText(parseMarkdown(description));
 
 const words = (t: Translate) => ({
   audience: (audience: IntraAudience) => t(`intraFields.audiences.${audience}`),
@@ -49,13 +53,17 @@ export function intraChangeLines(
   timeZone: string,
 ): string[] {
   const change = diffContent(before, after, words(t));
-  const lines = change.fields.map(({ field, before: was, after: now }) =>
-    t('embed.changes.field', {
+  const lines = change.fields.map(({ field, before: was, after: now }) => {
+    // A description is quoted without its marks, unless they are all that changed.
+    const unmarked = field === 'description' && plainText(was) !== plainText(now);
+    const quoted = (value: string) =>
+      value === '' ? '—' : truncate(unmarked ? plainText(value) : value, VALUE_PREVIEW);
+    return t('embed.changes.field', {
       label: t(`intraFields.${field}`),
-      before: was === '' ? '—' : truncate(was, VALUE_PREVIEW),
-      after: now === '' ? '—' : truncate(now, VALUE_PREVIEW),
-    }),
-  );
+      before: quoted(was),
+      after: quoted(now),
+    });
+  });
   for (const date of change.removed) {
     lines.push(t('embed.changes.removed', { date: dateText(date, timeZone) }));
   }

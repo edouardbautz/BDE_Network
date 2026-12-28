@@ -1521,7 +1521,7 @@
     "discord": {
       "title": "📥  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
       "color": 14362487,
-      "description": "-# PUBLICATION REQUESTED ON THE INTRA\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​",
+      "description": "-# PUBLICATION REQUESTED ON THE INTRA\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> a (https://evil.example/) & \"q\" 's' _b_ _i_\n​",
       "fields": [
         {
           "name": "📋  For the intra",
@@ -1566,7 +1566,7 @@
           "type": "section",
           "text": {
             "type": "mrkdwn",
-            "text": "@​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; [a](https://evil.example) &amp; \"q\" 's' *b* _i_"
+            "text": "@​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; a (https://evil.example/) &amp; \"q\" 's' _b_ _i_"
           }
         },
         {
@@ -1630,10 +1630,10 @@
       ]
     },
     "email": {
-      "text": "BDE Nice\nPUBLICATION REQUESTED ON THE INTRA\n\n@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\n@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\nWhen : Saturday, October 10, 2026 at 8:00 PM → 11:30 PM\nRepeats : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nWhere : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nOrganizer's login : cmartin\nAvailable for : Both\nMaximum number of people : 80\nWaiting list : Yes\nKind : Association\nDelay before unsubscribing (hours) : 24\nKeywords : bde, soirée\nRequested by : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\n--\nYou are receiving this message because you publish the events of BDE Nice on the intra.\nBDE_Network\n",
+      "text": "BDE Nice\nPUBLICATION REQUESTED ON THE INTRA\n\n@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\n@everyone <!channel> <@123> <b>x</b> a (https://evil.example/) & \"q\" 's' b i\n\nWhen : Saturday, October 10, 2026 at 8:00 PM → 11:30 PM\nRepeats : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nWhere : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nOrganizer's login : cmartin\nAvailable for : Both\nMaximum number of people : 80\nWaiting list : Yes\nKind : Association\nDelay before unsubscribing (hours) : 24\nKeywords : bde, soirée\nRequested by : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\n--\nYou are receiving this message because you publish the events of BDE Nice on the intra.\nBDE_Network\n",
       "html": {
-        "sha256": "48f96cc3f1a67648d180a034cb2b7c5f50e3185cb24c58ad1336adfcc730b19d",
-        "length": 13240
+        "sha256": "a47fe83732501631ca052d00a8af226dac1285c97c8ebaef7ddcb1bd9eacb114",
+        "length": 13393
       }
     }
   },
@@ -1641,7 +1641,7 @@
     "discord": {
       "title": "🔄  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
       "color": 14362487,
-      "description": "-# EVENT CHANGED: UPDATE THE INTRA\n​\n### 🔄  What changed\n> Name: @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_ (avant) → @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n> Description: @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_ (avant) → @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n> Location: @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_ (avant) → @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n> Maximum number of people: 60 → 80\n> Date to remove: 03/10/2026 20:00 → 23:30\n> Date to add: 17/10/2026 20:00 → 23:30\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​",
+      "description": "-# EVENT CHANGED: UPDATE THE INTRA\n​\n### 🔄  What changed\n> Name: @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_ (avant) → @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n> Description: @everyone <!channel> <@123> <b>x</b> a (https://evil.example/) & \"q\" 's' b i (avant) → @everyone <!channel> <@123> <b>x</b> a (https://evil.example/) & \"q\" 's' b i\n> Location: @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_ (avant) → @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n> Maximum number of people: 60 → 80\n> Date to remove: 03/10/2026 20:00 → 23:30\n> Date to add: 17/10/2026 20:00 → 23:30\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​",
       "fields": [
         {
           "name": "🛡️  Changed by",
@@ -1682,7 +1682,7 @@
           "type": "section",
           "text": {
             "type": "mrkdwn",
-            "text": "*What changed*\nName: @​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; [a](https://evil.example) &amp; \"q\" 's' *b* _i_ (avant) → @​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; [a](https://evil.example) &amp; \"q\" 's' *b* _i_\nDescription: @​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; [a](https://evil.example) &amp; \"q\" 's' *b* _i_ (avant) → @​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; [a](https://evil.example) &amp; \"q\" 's' *b* _i_\nLocation: @​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; [a](https://evil.example) &amp; \"q\" 's' *b* _i_ (avant) → @​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; [a](https://evil.example) &amp; \"q\" 's' *b* _i_\nMaximum number of people: 60 → 80\nDate to remove: 03/10/2026 20:00 → 23:30\nDate to add: 17/10/2026 20:00 → 23:30"
+            "text": "*What changed*\nName: @​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; [a](https://evil.example) &amp; \"q\" 's' *b* _i_ (avant) → @​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; [a](https://evil.example) &amp; \"q\" 's' *b* _i_\nDescription: @​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; a (https://evil.example/) &amp; \"q\" 's' b i (avant) → @​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; a (https://evil.example/) &amp; \"q\" 's' b i\nLocation: @​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; [a](https://evil.example) &amp; \"q\" 's' *b* _i_ (avant) → @​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; [a](https://evil.example) &amp; \"q\" 's' *b* _i_\nMaximum number of people: 60 → 80\nDate to remove: 03/10/2026 20:00 → 23:30\nDate to add: 17/10/2026 20:00 → 23:30"
           }
         },
         {
@@ -1739,10 +1739,10 @@
       ]
     },
     "email": {
-      "text": "BDE Nice\nEVENT CHANGED: UPDATE THE INTRA\n\n@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\nWhat changed :\n\nName: @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_ (avant) → @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\nDescription: @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_ (avant) → @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\nLocation: @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_ (avant) → @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\nMaximum number of people: 60 → 80\n\nDate to remove: 03/10/2026 20:00 → 23:30\n\nDate to add: 17/10/2026 20:00 → 23:30\n\nWhen : Saturday, October 10, 2026 at 8:00 PM → 11:30 PM\nRepeats : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nWhere : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nChanged by : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\n--\nYou are receiving this message because you publish the events of BDE Nice on the intra.\nBDE_Network\n",
+      "text": "BDE Nice\nEVENT CHANGED: UPDATE THE INTRA\n\n@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\nWhat changed :\n\nName: @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_ (avant) → @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\nDescription: @everyone <!channel> <@123> <b>x</b> a (https://evil.example/) & \"q\" 's' b i (avant) → @everyone <!channel> <@123> <b>x</b> a (https://evil.example/) & \"q\" 's' b i\n\nLocation: @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_ (avant) → @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\nMaximum number of people: 60 → 80\n\nDate to remove: 03/10/2026 20:00 → 23:30\n\nDate to add: 17/10/2026 20:00 → 23:30\n\nWhen : Saturday, October 10, 2026 at 8:00 PM → 11:30 PM\nRepeats : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nWhere : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nChanged by : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\n--\nYou are receiving this message because you publish the events of BDE Nice on the intra.\nBDE_Network\n",
       "html": {
-        "sha256": "11b5bf9253b2f27c614b638a7d1ce500fda1403bf401f04af70b65ac0569dd7a",
-        "length": 11172
+        "sha256": "9209fdf7901cf30a3a645fdb65c7a78d7f455e6c0883c0f1f8409fb21f4fe5dc",
+        "length": 11164
       }
     }
   },

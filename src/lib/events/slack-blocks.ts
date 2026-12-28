@@ -1,3 +1,5 @@
+import { parseMarkdown } from '@/lib/markdown';
+import { clipMarkdown, markdownToSlack } from '@/lib/markdown-text';
 import { normalizeHex } from '@/lib/notifications/colors';
 import type { EmailModel } from '@/lib/notifications/email-layout';
 import { neutralizeForSlack } from '@/lib/notifications/sanitize';
@@ -72,7 +74,9 @@ export function buildEventSlack(
   const say = (source: string) => renderPlain(source, values);
   const kindLabel = say(template?.eyebrow ?? t(KIND_LABEL_KEY[kind]));
   const title = say(template?.title ?? '{title}');
-  const description = data.description?.trim();
+  const description = markdownToSlack(
+    clipMarkdown(parseMarkdown(data.description ?? ''), DESCRIPTION_PREVIEW),
+  );
   const parts = intraParts(kind, data, t);
 
   const column = (label: string, value: string) => ({
@@ -147,7 +151,7 @@ ${value}`,
         if (description) {
           top.push({
             type: 'section',
-            text: { type: 'mrkdwn', text: text(description, DESCRIPTION_PREVIEW) },
+            text: { type: 'mrkdwn', text: neutralizeForSlack(description) },
           });
         }
         break;

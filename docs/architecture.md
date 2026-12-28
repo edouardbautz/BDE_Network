@@ -934,6 +934,11 @@ recurrenceUntil IS NULL`**, a CHECK of the migration (`Event_repeat_has_an_end`)
     typed there stays readable as text even where a mark is not drawn. **No underlining**: Markdown has none, `__` is bold there and underlined on Discord alone, and `<u>` would be HTML. A list goes
     inside another one only when it starts under the text of the item above (two columns after a bullet, three after `1.`), as CommonMark wants it: the preview never promises more than what another reader draws.
     One liberty, older than this: a line break is kept. Mutations: `qa/mutations/markdown.json`.
+  - **In a message the description is written from the same tree, never from what was typed** (`lib/markdown-text.ts`, and `blocksHtml` of `notifications/email-layout.ts`; `golden-description.test.ts`; mutations
+    `qa/mutations/description-in-messages.json`). `EmailModel.leadBlocks` is what the HTML draws (each piece through `escapeHtml`, each address through `safeHref`, a quote and a block of code as tables for Outlook, every
+    ink and ground with a class the dark theme changes) and `lead` is the same without a mark, for the text version. `markdownToDiscord` and `markdownToSlack` write the marks each one draws; a link is "words (address)" there, because
+    a card must not hide where it leads. `clipMarkdown` cuts the tree and not the text: no mark is left open and no address is cut in two. On Discord the description is read **before** `defuseDiscordLinks`
+    (a defused link is no longer read as one) and what comes out goes through it. The calendar files and the page the staff copies from keep the text as it was typed.
   - **Nobody has to know Markdown** (`components/events/description-field.tsx`, `lib/markdown-edit.ts`). A bar of thirteen buttons (bold, italic, struck, three headings, two kinds of
     lists, into and out of a sub-list, quote, code, link) above the field and the shortcuts of `SHORTCUTS` put the marks in (a digit is known by its place on the keyboard: Shift types something else on each layout;
     **Tab is never taken**, it would trap the keyboard); the text stays Markdown, typed as it is (it is copied as it is). The help is generic and names no school nor format
