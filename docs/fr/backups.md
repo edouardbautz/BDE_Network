@@ -158,6 +158,10 @@ comme elle était**, sans rien ressaisir, et les personnes qui étaient connect�
 ./scripts/restore.sh ~/bde-auto-2026-10-25_02-00-03Z.tar.gz.enc
 ```
 
+**« L'image de la plateforme n'est pas sur cette machine et n'a pas pu être téléchargée »** : le script lit les sauvegardes avec cette image. Votre
+sauvegarde n'est pas en cause et rien n'a été modifié. Vérifiez la connexion à Internet du serveur, puis relancez la même commande ; le message
+donne aussi la marche à suivre pour un serveur sans Internet.
+
 > Si le nouveau serveur a un `AUTH_SECRET` dans son `.env`, il l'emporte sur la clé de session restaurée et tout le
 > monde doit se reconnecter. Ne le mettez pas.
 
