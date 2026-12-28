@@ -30,12 +30,12 @@ describe.each(Object.entries(LISTS))('the list of %s', (_name, path) => {
 });
 
 describe('"View details"', () => {
-  it.each([
-    'components/events/intra-request-parts.tsx',
-    'components/events/proposal-row.tsx',
-  ])('is on %s, in the words of the catalog', (path) => {
-    expect(src(path)).toMatch(/<RowDetails label=\{t\('(?:list\.)?viewDetails'\)\}/);
-  });
+  it.each(['components/events/intra-request-parts.tsx', 'components/events/proposal-row.tsx'])(
+    'is on %s, in the words of the catalog',
+    (path) => {
+      expect(src(path)).toMatch(/<RowDetails label=\{t\('(?:list\.)?viewDetails'\)\}/);
+    },
+  );
 });
 
 describe('the actions of a proposal', () => {

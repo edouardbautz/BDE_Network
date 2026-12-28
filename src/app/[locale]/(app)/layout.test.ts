@@ -115,9 +115,15 @@ describe('(app) layout — the shared gate for /dashboard, /members, /audit-log'
   );
 });
 
+/** The shell the layout draws, next to the tutorial. */
+const callShell = async () => {
+  const drawn = (await callLayout()) as unknown as { props: { children: unknown[] } };
+  return drawn.props.children.at(-1);
+};
+
 describe('(app) layout — the menu entry of the settings', () => {
   const navIds = async () => {
-    const shell = (await callLayout()) as { props: { navItems: { id: string }[] } };
+    const shell = (await callShell()) as { props: { navItems: { id: string }[] } };
     return shell.props.navItems.map((item) => item.id);
   };
 
@@ -136,7 +142,7 @@ describe('(app) layout — the menu entry of the settings', () => {
 type Item = NavTab & { id: string; tabs?: NavTab[] };
 /** What the menu offers at an address: an entry, or the tab of one. */
 const offered = async (href: string) => {
-  const shell = (await callLayout()) as { props: { navItems: Item[] } };
+  const shell = (await callShell()) as { props: { navItems: Item[] } };
   return shell.props.navItems
     .flatMap<NavTab>((item) => item.tabs ?? [item])
     .find((page) => page.href === href);
@@ -159,7 +165,7 @@ describe('(app) layout — the counter of the people asking for access', () => {
 describe('(app) layout — the round button of a phone', () => {
   const action = async (permissions: string[]) => {
     mockAuth.mockResolvedValue(memberWith(permissions));
-    return ((await callLayout()) as { props: { createAction: unknown } }).props.createAction;
+    return ((await callShell()) as { props: { createAction: unknown } }).props.createAction;
   };
 
   it('opens the form of an event for whoever can create one, and is not there for the others', async () => {
@@ -234,7 +240,7 @@ describe('(app) layout — the entry that counts what the staff has to publish o
   it('does not make the staff see the calendar: the entry of the intra is there, the one of the events is not', async () => {
     mockAuth.mockResolvedValue(memberWith(['events.intra_publish']));
     vi.mocked(getIntraAccess).mockResolvedValue(access(true));
-    const shell = (await callLayout()) as { props: { navItems: { id: string }[] } };
+    const shell = (await callShell()) as { props: { navItems: { id: string }[] } };
     const ids = shell.props.navItems.map((item) => item.id);
     expect(ids).toContain('eventsIntra');
     expect(ids).not.toContain('events');
@@ -295,15 +301,15 @@ describe('(app) layout — an id the BDE needs is missing', () => {
     const session = withoutIds(sessionFor('MEMBER'));
     session.user.discordUserId = '348291047563210241';
     mockAuth.mockResolvedValue(session);
-    const result = (await callLayout()) as { type: { name: string } };
-    expect(result.type.name).not.toBe('MentionIdsGate');
+    const result = (await callShell()) as { type: { name: string } };
+    expect(result.type.name).toBe('AppShell');
   });
 
   it('draws the shell when no platform is configured: nothing is asked', async () => {
     vi.unstubAllEnvs();
     vi.stubEnv('DISCORD_WEBHOOK_URL', '');
     mockAuth.mockResolvedValue(withoutIds(sessionFor('OWNER')));
-    const result = (await callLayout()) as { type: { name: string } };
-    expect(result.type.name).not.toBe('MentionIdsGate');
+    const result = (await callShell()) as { type: { name: string } };
+    expect(result.type.name).toBe('AppShell');
   });
 });

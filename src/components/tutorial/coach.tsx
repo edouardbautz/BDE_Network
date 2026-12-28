@@ -194,7 +194,8 @@ export function Coach({ who, track, state, step: drawn, words, next, labels }: C
           : placeCard(
               ring,
               { width: CARD_WIDTH, height: card.current?.offsetHeight ?? 200 },
-              { width: document.documentElement.clientWidth, height },
+              // (without the room kept for the scroll bar)
+              { width: document.body.getBoundingClientRect().right, height },
             ),
         side: phoneSide(ring, height),
       };
@@ -308,7 +309,7 @@ export function Coach({ who, track, state, step: drawn, words, next, labels }: C
           data-tutorial-ring=""
           className={cn(
             'border-accent-ink ring-accent-soft pointer-events-none fixed rounded-lg border-3 ring-6',
-            'motion-safe:transition-[top,left,width,height] motion-safe:duration-(--dur-base)',
+            'transition-[top,left,width,height] duration-(--dur-base) motion-reduce:transition-none',
             spot.ring.over ? 'z-[60]' : 'z-40',
           )}
           style={{

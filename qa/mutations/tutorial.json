@@ -1,0 +1,107 @@
+[
+  [
+    "tutorial: a write from a training page is not marked",
+    "src/proxy.ts",
+    "if (isPracticeWrite(request.method, pathname))",
+    "if (false)",
+    ["src/proxy.test.ts"]
+  ],
+  [
+    "tutorial: a marked request keeps the rights of the account",
+    "src/lib/auth/session.ts",
+    "if (await isPracticeRequest()) {",
+    "",
+    ["src/lib/tutorial/practice.test.ts"]
+  ],
+  [
+    "tutorial: only one language of the training pages is marked",
+    "src/lib/tutorial/practice.ts",
+    "(?:fr|en)",
+    "(?:fr)",
+    ["src/lib/tutorial/practice.test.ts"]
+  ],
+  [
+    "tutorial: a proposer's button opens the real form",
+    "src/lib/tutorial/tracks.ts",
+    "key: 'propose', target: ['create'], at: '/events', done: 'click', opens: 'event'",
+    "key: 'propose', target: ['create'], at: '/events', done: 'click'",
+    ["src/lib/tutorial/tracks.test.ts"]
+  ],
+  [
+    "tutorial: a step names an element that is gone",
+    "src/components/roles/role-form.tsx",
+    "data-tour=\"save-role\"",
+    "",
+    ["src/lib/tutorial/tracks.test.ts"]
+  ],
+  [
+    "tutorial: the progress of an account that waits is written",
+    "src/app/api/me/tutorial/route.ts",
+    "if (!session || !isApproved(session.user.status)) return answer(404);",
+    "if (!session) return answer(404);",
+    ["src/app/api/me/tutorial/route.test.ts"]
+  ],
+  [
+    "tutorial: another site writes the progress",
+    "src/app/api/me/tutorial/route.ts",
+    "if (fromAnotherSite(request)) return answer(403);",
+    "",
+    ["src/app/api/me/tutorial/route.test.ts"]
+  ],
+  [
+    "tutorial: a step outside the track is written",
+    "src/app/api/me/tutorial/route.ts",
+    "if (step >= TRACKS[track].length) return answer(400);",
+    "",
+    ["src/app/api/me/tutorial/route.test.ts"]
+  ],
+  [
+    "tutorial: the click goes to the real page too",
+    "src/components/tutorial/coach.tsx",
+    "        event.preventDefault();\n",
+    "",
+    ["src/components/tutorial/coach.test.tsx"]
+  ],
+  [
+    "tutorial: a click that opens a tab finishes the step",
+    "src/components/tutorial/coach.tsx",
+    "event.metaKey || event.ctrlKey || event.shiftKey || ",
+    "",
+    ["src/components/tutorial/coach.test.tsx"]
+  ],
+  [
+    "tutorial: an answer given early is forgotten",
+    "src/components/tutorial/coach.tsx",
+    "if (practised.current.has(done.practice)) {",
+    "if (false) {",
+    ["src/components/tutorial/coach.test.tsx"]
+  ],
+  [
+    "tutorial: finished as soon as the last step is done",
+    "src/components/tutorial/coach.tsx",
+    "if (target < steps.length) void",
+    "void",
+    ["src/components/tutorial/coach.test.tsx"]
+  ],
+  [
+    "tutorial: the step of somebody else who used the browser",
+    "src/lib/tutorial/progress.ts",
+    "owner === who && ",
+    "",
+    ["src/components/tutorial/coach.test.tsx"]
+  ],
+  [
+    "tutorial: a finished tutorial starts again at its last step",
+    "src/lib/tutorial/tracks.ts",
+    " || progress.state === 'DONE'",
+    "",
+    ["src/lib/tutorial/tracks.test.ts"]
+  ],
+  [
+    "tutorial: the card lies on the element",
+    "src/lib/tutorial/place.ts",
+    "target.top + target.height + GAP <= maxTop",
+    "true",
+    ["src/lib/tutorial/place.test.ts"]
+  ]
+]

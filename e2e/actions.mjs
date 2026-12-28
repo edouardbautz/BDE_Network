@@ -257,11 +257,11 @@ const discordIdOf = (login) =>
   `'1234567890' || lpad((hashtext('${login}') & 67108863)::text, 8, '0')`;
 const createPending = (login) =>
   sql(
-    `INSERT INTO "User" (id, login, "fullName", email, campus, status, "discordUserId", "updatedAt") VALUES ('u-${login}', '${login}', 'Person ${login}', '${login}@example.org', 'Nice', 'PENDING', ${discordIdOf(login)}, now())`,
+    `INSERT INTO "User" (id, login, "fullName", email, campus, status, "discordUserId", "tutorialState", "updatedAt") VALUES ('u-${login}', '${login}', 'Person ${login}', '${login}@example.org', 'Nice', 'PENDING', ${discordIdOf(login)}, 'DONE', now())`,
   );
 const createMember = (login) =>
   sql(
-    `INSERT INTO "User" (id, login, "fullName", email, campus, status, "discordUserId", "roleId", "updatedAt") SELECT 'u-${login}', '${login}', 'Person ${login}', '${login}@example.org', 'Nice', 'MEMBER', ${discordIdOf(login)}, id, now() FROM "Role" WHERE "isDefault"`,
+    `INSERT INTO "User" (id, login, "fullName", email, campus, status, "discordUserId", "roleId", "tutorialState", "updatedAt") SELECT 'u-${login}', '${login}', 'Person ${login}', '${login}@example.org', 'Nice', 'MEMBER', ${discordIdOf(login)}, id, 'DONE', now() FROM "Role" WHERE "isDefault"`,
   );
 const deleteUser = (login) => sql(`DELETE FROM "User" WHERE login = '${login}'`);
 const createRole = (name) =>

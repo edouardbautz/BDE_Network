@@ -31,6 +31,17 @@ You land on the **home page**: it starts with what concerns you, then come the n
 
 ![The home page](../images/en/dashboard.webp)
 
+### The tutorial
+
+On your first visit, the platform offers to show you around: five to seven steps, about two minutes. Each step circles a real button, says
+in one sentence what it is for, and waits for you to click it. The steps depend on what your role allows: see the events, propose, validate,
+publish on the intra, or set the platform up for an owner.
+
+- **It is a training.** The events, the requests and the roles you handle there are made up: nothing is created, nobody is notified, and neither
+  the calendar nor the history changes. A sentence says so at the top of each training page.
+- **You are never stuck.** **Skip this step** goes to the next one, **Quit the tutorial** closes it. The platform remembers where you were.
+- **To resume it or play it again**: open the menu of your picture, then **Tutorial**.
+
 ### Finding your way around
 
 On a computer or a tablet, the menu is a **column of icons on the left**, each with its name under it. On a phone it
@@ -48,7 +59,7 @@ A **number** on an entry says how many things wait for your answer. If your role
 the publication on the intra), that page is in the menu.
 
 At the foot of the column, your **round picture or initials** open the menu of your account: your name and role,
-**My profile**, the theme, the language and **Sign out**. On a phone the same picture is at the top right of the page.
+**My profile**, the **Tutorial**, the theme, the language and **Sign out**. On a phone the same picture is at the top right of the page.
 The **Privacy** link is at the bottom of the page.
 
 ### Changing the language

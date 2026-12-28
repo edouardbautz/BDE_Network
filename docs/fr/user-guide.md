@@ -33,6 +33,17 @@ Vous arrivez à l'**accueil** : il commence par ce qui vous concerne, puis vienn
 
 ![L'accueil](../images/fr/dashboard.webp)
 
+### Le tutoriel
+
+À votre première visite, la plateforme propose de vous faire visiter : cinq à sept étapes, environ deux minutes. Chaque étape entoure un
+vrai bouton, dit en une phrase à quoi il sert, et attend que vous cliquiez dessus. Les étapes dépendent de ce que votre rôle permet : voir les
+événements, proposer, valider, publier sur l'intra, ou régler la plateforme pour un propriétaire.
+
+- **C'est un entraînement.** Les événements, les demandes et les rôles que vous y manipulez sont inventés : rien n'est créé, personne n'est
+  prévenu, ni l'agenda ni l'historique ne changent. Une phrase le rappelle en haut de chaque page d'entraînement.
+- **Vous n'êtes jamais bloqué.** **Passer cette étape** va à la suivante, **Quitter le tutoriel** le ferme. La plateforme retient où vous en étiez.
+- **Le reprendre ou le refaire** : ouvrez le menu de votre photo, puis **Tutoriel**.
+
 ### Se repérer
 
 Sur ordinateur et sur tablette, le menu est une **colonne d'icônes à gauche**, chacune avec son nom dessous. Sur
@@ -50,7 +61,7 @@ Un **nombre** sur une entrée dit combien de choses attendent votre réponse. Si
 notifications, la publication sur l'intra), c'est elle qui est dans le menu.
 
 En bas de la colonne, votre **photo ronde ou vos initiales** ouvrent le menu de votre compte : votre nom et votre rôle,
-**Mon profil**, le thème, la langue et **Se déconnecter**. Sur téléphone, la même photo est en haut à droite de la page.
+**Mon profil**, le **Tutoriel**, le thème, la langue et **Se déconnecter**. Sur téléphone, la même photo est en haut à droite de la page.
 Le lien **Confidentialité** est en bas de la page.
 
 ### Changer de langue

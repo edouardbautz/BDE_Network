@@ -17,6 +17,21 @@ beforeEach(() => {
   mocks.intl.mockReturnValue(new NextResponse('intl'));
 });
 
+describe('a training page of the tutorial', () => {
+  const markOf = (path: string, method: string) => {
+    const asked = new NextRequest(`http://localhost:3000${path}`, { method });
+    proxy(asked);
+    expect(mocks.intl).toHaveBeenCalledWith(asked);
+    return asked.headers.get('x-bde-practice');
+  };
+
+  it('marks what it is asked to change, so that it is nobody’s request, and nothing else', () => {
+    expect(markOf('/fr/tutorial/event', 'POST')).toBe('1');
+    expect(markOf('/fr/tutorial/event', 'GET')).toBeNull();
+    expect(markOf('/fr/events/new', 'POST')).toBeNull();
+  });
+});
+
 describe('an address that cannot be read', () => {
   it.each([
     '/fr/events/%ff',

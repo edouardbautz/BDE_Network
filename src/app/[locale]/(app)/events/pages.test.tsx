@@ -34,7 +34,8 @@ vi.mock('next-intl/server', () => ({
   ),
 }));
 vi.mock('next-intl', () => ({
-  useTranslations: () => (key: string) => key,
+  useTranslations: () => (key: string, values?: Record<string, unknown>) =>
+    values ? `${key}${JSON.stringify(values)}` : key,
   useLocale: () => 'fr',
 }));
 vi.mock('@/i18n/navigation', () => ({

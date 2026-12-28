@@ -1140,6 +1140,25 @@ recurrenceUntil IS NULL`**, a CHECK of the migration (`Event_repeat_has_an_end`)
   - `NAV_ICONS`, its permissions (`<module>.view`/`.manage` are automatic; extras go in `MODULE_EXTRA_PERMISSIONS` with
     their `permissions.items.<module>.<name>` messages), audit entries for every mutation, FR/EN messages, `loading.tsx` per route, seed data, a `docs/en/<module>.md` and its twin `docs/fr/<module>.md`.
 
+## The tutorial (`src/lib/tutorial/`, `src/components/tutorial/`, `app/[locale]/(app)/tutorial/`)
+
+A guide on the first visit: each step circles a real element, says in a sentence what it is for, and is done when that element is used. Tests next to the files, `qa/browsers/tutorial.spec.ts` (each track in three engines, on a computer and
+a phone), `qa/security/practice.ts`, mutations `qa/mutations/tutorial.json`.
+
+- **The tracks are data** (`tracks.ts`, pure): 5 to 7 steps for an owner, somebody who validates, who proposes, the staff of the school, a member; `trackFor` chooses from the real rights of the moment (`access.ts`). A step names the `data-tour`
+  mark of its element, its page, and what finishes it: a click, something that shows up, or what a training page says was done (`signal.ts`). Its words are `tutorial.steps.<key>`; a test checks that the marks exist in the source and that a sentence that
+  names a button uses the words on that button. **A component that carries a `data-tour` keeps it** when it is rewritten.
+- **Nothing done in training is real, and it is held three times.** (1) The training pages (`/tutorial/<scene>`, a 404 for whoever does not have the scene on their track) draw the platform's own components with invented data and functions of
+  the browser: no request leaves. That is why `ChannelTiles` takes its `actions`, and why the rows of the proposals and of the intra are components that are given what to do: a test walks the imports and fails if a training page reaches a `'use server'` file. (2) **A
+  write that comes from a training page is nobody's** (`practice.ts`): the proxy marks every request but GET and HEAD sent to `/<locale>/tutorial…`, and `getEffectiveSession` answers a marked request like a visitor's, so every action refuses with no line
+  to remember, those of tomorrow included. A mark sent by hand can only take rights away. (3) The proof: `qa/security/practice.ts` sends **every** case of the access matrix to a training page as the owner and no row changes; the webhook suite sees no
+  connection for an approval asked from one; the journeys compare every table before and after, and list what the browser asked for.
+- **Where one stands** is three columns of the account (`tutorialState`, `tutorialStep`, `tutorialTrack`; they come with the session, and are in the export), written by `POST /api/me/tutorial` for the caller alone. It is a route and not an action: an action waits behind the navigation
+  that the same click started, and draws the page again. The tab remembers too (`progress.ts`), because a page can load before the account was written. The accounts that exist at the update are `NEW`: they are invited once, on Home.
+- **Nobody pays for it who is not in it.** The layout draws `<Tutorial>` only for `NEW` and `ACTIVE`, with the words of one track; the guide itself is a file fetched after the page, for whoever is in it or is invited, and one that does not come leaves the page as it is.
+- **It never holds anybody**: no veil, no focus trap, skip and quit on every step, a link back for whoever went elsewhere; the account menu resumes it, or starts it again once finished. The last screen is over when it is closed, not when the last step is done.
+- The accounts of the QA dataset and of the `e2e/` scripts are `DONE`, so that no other suite meets the invitation. A script that inserts an account says so.
+
 ## Automatic backups (`src/lib/backups/`, `qa/backup/`, `docs/en/backups.md`)
 
 The platform backs itself up every night at 03:00 in `bde.timezone`, with nobody there. The aim is one file that holds the data to start again on a
@@ -2197,7 +2216,7 @@ specification): **`docs/design.md`**. Read it before touching layout or adding U
   and `requiredIds` from the account's REAL access and, when an id is missing, returns the session of a **PENDING account** (`accessFor` PENDING, `realStatus` kept, like the dev simulation). Every `can()`, `isApproved`, `canManageSettings`
   and every action built on `getEffectiveSession` then refuses with no line to remember, and nothing needed a change in the 18 files that use it. Only the pages that ask for the ids look at the list: the `(app)` layout draws **only** `MentionIdsGate` (skeleton
   blocks and `MentionIdsWindow`, never `children`) for an approved account, and sends an account that waits to `/identifiers` (the step, before `/pending`); `homeFor` is the one place that says where an account belongs and `requireApprovedSession` answers
-  `notFound()` (not a redirect: it would loop) for an approved account covered by the window. **The ids come with the session** (the row `jwt`/`session` already read: no extra statement; so do the choices of display `homeStepsHidden` and `eventFormShowAll`, and whether there is a calendar link, never the link; the profile page lost its own query), `saveMentionIds` is open to any
+  `notFound()` (not a redirect: it would loop) for an approved account covered by the window. **The ids come with the session** (the row `jwt`/`session` already read: no extra statement; so do the choices of display `homeStepsHidden` and `eventFormShowAll`, where one stands in the tutorial, and whether there is a calendar link, never the link; the profile page lost its own query), `saveMentionIds` is open to any
   signed-in account (it is the way out), writes the account of the session only, refuses a blank or missing required id (`required`) and a malformed one (`invalid`, the strict formats of `members/mention-ids.ts`, `@everyone` and mentions refused), never
   touches a platform that is not asked, and writes `profile.mention_ids` in the same transaction (the platforms, never the ids). **One id, one account** (`lib/mention-ids/taken.ts`): an id another
   account already gave is refused (`taken`) and written in the history with who holds it (`profile.mention_id_taken`), which is how the owner the person is sent to finds whom to ask. There is **no unique

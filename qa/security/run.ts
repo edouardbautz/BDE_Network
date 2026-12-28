@@ -11,6 +11,7 @@ import { checkTemplates } from './templates';
 import { checkLogs } from './logs';
 import { checkUploads } from './uploads';
 import { checkHeaders } from './headers';
+import { checkPractice } from './practice';
 import { checkSessions } from './sessions';
 import { checkSql } from './sql';
 
@@ -33,6 +34,7 @@ export const SUITES: Record<string, (platform: Platform, report: Report) => Prom
   templates: checkTemplates,
   intra: checkIntra,
   creation: checkCreation,
+  practice: checkPractice,
   limits: checkLimits,
   sql: checkSql,
   logs: checkLogs,

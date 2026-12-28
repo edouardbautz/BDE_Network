@@ -71,6 +71,7 @@ chose dans cette documentation.
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | **Installateur**        | La page qui guide l'installation dans le navigateur. Elle disparaît définitivement une fois la plateforme installée.                   |
 | **Code d'installation** | Le code à 8 caractères (`K7QM-4XPD`) affiché dans le terminal, qui empêche une autre personne d'installer la plateforme à votre place. |
+| **Tutoriel**            | La visite guidée de la première connexion : on clique sur les vrais boutons, avec des informations inventées.                          |
 | **Réglages**            | La page où les propriétaires modifient les réglages : une liste courte, une ligne par sujet.                                           |
 | **Historique**          | La liste en lecture seule des actions sensibles (qui a fait quoi, quand). Réservé aux propriétaires.                                   |
 | **Volume « secrets »**  | Le volume Docker qui garde les clés de la plateforme. Il faut le **sauvegarder** avec la base de données.                              |

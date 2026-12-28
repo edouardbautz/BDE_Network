@@ -1394,6 +1394,7 @@ export function buildDataset(options: DatasetOptions = {}): Dataset {
       'updatedAt',
       'lastLoginAt',
       'calendarToken',
+      'tutorialState',
     ],
     people.map((person) => [
       person.id,
@@ -1407,6 +1408,7 @@ export function buildDataset(options: DatasetOptions = {}): Dataset {
       person.createdAt,
       person.lastLoginAt,
       person.calendarToken,
+      'DONE', // the invitation is played by the journeys of the tutorial, which ask for it
     ]),
   );
 
