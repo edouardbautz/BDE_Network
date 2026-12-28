@@ -78,7 +78,7 @@
   ],
   [
     "words: the button Copy has none",
-    "src/app/[locale]/(app)/profile/page.tsx",
+    "src/components/events/calendar-link.tsx",
     "'profile.calendar.copied', 'profile.calendar.copy'",
     "'profile.calendar.copied'",
     ["src/i18n/browser-messages.test.ts"]
