@@ -7,7 +7,7 @@ import { getEffectiveSession } from '@/lib/auth/session';
 import { can, permissionDefinitions, ROLES_MANAGE } from '@/lib/permissions';
 import { prisma } from '@/lib/prisma';
 import { ruleManageRole } from '@/lib/roles/guards';
-import { actorOf, roleFacts, visiblePermissions } from '@/lib/roles/view';
+import { actorOf, roleDescription, roleFacts, visiblePermissions } from '@/lib/roles/view';
 import { buildPermissionGroups } from '@/components/roles/permission-groups';
 import { RoleForm } from '@/components/roles/role-form';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -69,7 +69,7 @@ export default async function EditRolePage({
               action={updateRole.bind(null, role.id)}
               initial={{
                 name: role.name,
-                description: role.description ?? '',
+                description: roleDescription(role, t),
                 allPermissions: role.allPermissions,
                 permissions: [...granted],
               }}

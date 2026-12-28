@@ -1,0 +1,23 @@
+[
+  [
+    "admin role: the old words are shown again",
+    "src/lib/roles/view.ts",
+    "? t('adminDescription')\n    : description",
+    "? description\n    : description",
+    ["src/app/[locale]/(app)/roles/pages.test.tsx"]
+  ],
+  [
+    "admin role: what a BDE wrote is replaced",
+    "src/lib/roles/view.ts",
+    "role.id === 'role-admin' && ADMIN_DESCRIPTIONS.includes(description)",
+    "role.id === 'role-admin'",
+    ["src/lib/roles/view.test.ts"]
+  ],
+  [
+    "admin role: the text of the migration is not known",
+    "src/lib/roles/view.ts",
+    "ceux des futurs modules",
+    "ceux des modules",
+    ["src/lib/roles/view.test.ts"]
+  ]
+]

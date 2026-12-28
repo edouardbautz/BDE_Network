@@ -194,6 +194,27 @@ describe('roles list', () => {
     expect(treasurer.textContent).toContain('list.lockedOwn');
   });
 
+  it('describes the Admin role in the words of today, and leaves what a BDE wrote', async () => {
+    as(sessionFor('OWNER'));
+    const describedAs = async (description: string, id = 'role-admin') => {
+      const role = stored(id, 'Admin', [], { allPermissions: true, description });
+      vi.mocked(prisma.role.findMany).mockResolvedValue([role] as never);
+      vi.mocked(prisma.role.findUnique).mockResolvedValue(role as never);
+      return [await html(listPage()), await html(editPage(id))];
+    };
+    const old =
+      "Tous les droits, y compris ceux des futurs modules, sauf le journal d'audit (réservé aux propriétaires).";
+    for (const page of await describedAs(old)) {
+      expect(page).toContain('adminDescription');
+      expect(page).not.toContain('futurs modules');
+    }
+    for (const page of await describedAs('Le bureau')) {
+      expect(page).toContain('Le bureau');
+      expect(page).not.toContain('adminDescription');
+    }
+    for (const page of await describedAs(old, 'another')) expect(page).toContain('futurs modules');
+  });
+
   it('flags the default role', async () => {
     as(sessionFor('OWNER'));
     expect(await html(listPage())).toContain('list.default');

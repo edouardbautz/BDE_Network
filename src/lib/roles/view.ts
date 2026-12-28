@@ -31,6 +31,27 @@ export function roleFacts(
   return { id: role.id, set: resolveStoredPermissionSet(role, enabledModules) };
 }
 
+/**
+ * What the platform itself wrote as the description of the role "Admin": in the migration that made the roles, then in the demo data, and
+ * the two texts of the catalog (the form of a role is filled in with one of them, and saves it). `view.test.ts` holds the last two.
+ */
+const ADMIN_DESCRIPTIONS: readonly string[] = [
+  "Tous les droits, y compris ceux des futurs modules, sauf le journal d'audit (réservé aux propriétaires).",
+  "Tous les droits, y compris ceux qui seront ajoutés plus tard, sauf l'historique (réservé aux propriétaires).",
+  'All rights, including those added later, except the history (owners only).',
+];
+
+/** The description of a role as it is shown: in the words of today and the language of the reader while nobody changed the platform's own. */
+export function roleDescription(
+  role: { id: string; description: string | null },
+  t: (key: 'adminDescription') => string,
+): string {
+  const description = role.description ?? '';
+  return role.id === 'role-admin' && ADMIN_DESCRIPTIONS.includes(description)
+    ? t('adminDescription')
+    : description;
+}
+
 /** Which permissions a role stores that are offered today (those of a disabled module stay hidden). */
 export function visiblePermissions(
   role: { permissions: readonly string[] },

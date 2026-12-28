@@ -12,6 +12,7 @@
     "OWNER": "Propriétaire",
     "MEMBER": "Membre",
     "PENDING": "En attente",
+    "adminDescription": "Tous les droits, y compris ceux qui seront ajoutés plus tard, sauf l'historique (réservé aux propriétaires).",
     "page": {
       "title": "Rôles",
       "description": "Un rôle regroupe des droits. Chaque membre a un seul rôle, que vous lui donnez depuis la page Membres.",

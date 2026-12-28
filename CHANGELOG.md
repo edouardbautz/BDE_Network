@@ -53,6 +53,7 @@ All notable changes to this project are written here, in English. Format based o
 - **The profile of the school's staff no longer offers a calendar link that leads nowhere.** Somebody who may not see the events was given a personal link and told how to add it to their calendar, but the link answered nothing. The card is now there only for the people who see the events.
 - **Names are readable on a phone.** On the page of the roles, a long description squeezed the name beside it, written a few letters per line; in Settings, the name of a category was cut in its field, and an owner's login broken in two. The small icons beside a text of two lines keep their size.
 - **Settings no longer speaks like the installer.** It said "We took the address you are using right now" right above a warning that said the contrary, and "You can change it later" on the page where one changes it.
+- **The description of the Admin role uses the words of the interface.** It still spoke of the "audit log" and of "future modules", in French whatever the language. It now says "All rights, including those added later, except the history (owners only)", in the language of the reader. A description that a BDE wrote itself is not touched.
 
 ## [1.6.2] - 2026-12-24
 
