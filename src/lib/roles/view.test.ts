@@ -25,6 +25,17 @@ describe('the description of the role Admin', () => {
     expect(shown(en.roles.adminDescription)).toBe('today');
   });
 
+  it('is still known as the platform wrote it before', () => {
+    expect(
+      shown(
+        "Tous les droits, y compris ceux qui seront ajoutés plus tard, sauf l'historique (réservé aux propriétaires).",
+      ),
+    ).toBe('today');
+    expect(
+      shown('All rights, including those added later, except the history (owners only).'),
+    ).toBe('today');
+  });
+
   it('is what the BDE wrote as soon as it wrote something, and nothing when it is empty', () => {
     expect(shown('Le bureau')).toBe('Le bureau');
     expect(shown('')).toBe('');

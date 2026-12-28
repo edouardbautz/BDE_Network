@@ -118,6 +118,42 @@ describe('buildIcs', () => {
     expect(ics).toContain('STATUS:CONFIRMED\r\n');
   });
 
+  /** The description as a calendar client reads it: lines unfolded, escapes undone. */
+  const read = (description: string) => {
+    const ics = buildIcs({ name: 'BDE', events: [event({ description })] }, NOW);
+    const line = ics
+      .replace(/\r\n /g, '')
+      .split('\r\n')
+      .find((candidate) => candidate.startsWith('DESCRIPTION:'));
+    return line
+      ?.slice('DESCRIPTION:'.length)
+      .replace(/\\(.)/g, (_, char: string) => (char === 'n' ? '\n' : char));
+  };
+
+  it('writes the description without the marks of its Markdown, the address of a link visible', () => {
+    expect(
+      read(
+        '## Programme\nUn **DJ set**, un _buffet_, ~~rien~~ `42`\n\n- Jus\n  - Pomme\n\n[Billets](https://billets.example/bde?a=1,2) ou [nous](mailto:bde@example.org)',
+      ),
+    ).toBe(
+      'Programme\nUn DJ set, un buffet, rien 42\n\n• Jus\n  • Pomme\n\nBillets (https://billets.example/bde?a=1,2) ou nous (bde@example.org)',
+    );
+  });
+
+  it('keeps a hostile description on its line, as text that hides no address', () => {
+    const hostile =
+      '**x**\r\nEND:VEVENT\nATTENDEE:mailto:a@evil.example\n<a href="https://evil.example">Billets</a> <script>x</script>\n[https://intra.42.fr](https://evil.example/login) [clic](javascript:alert(1))';
+    const text = read(hostile) ?? '';
+    expect(text).not.toMatch(/<[a-z/!]/i);
+    expect(text).not.toContain('**');
+    expect(text).toContain('https://intra.42.fr (https://evil.example/login)');
+    const lines = buildIcs({ name: 'BDE', events: [event({ description: hostile })] }, NOW).split(
+      '\r\n',
+    );
+    expect(lines.filter((line) => line === 'END:VEVENT')).toHaveLength(1);
+    expect(lines.some((line) => line.startsWith('ATTENDEE'))).toBe(false);
+  });
+
   it('marks drafts as TENTATIVE and omits empty optional fields', () => {
     const ics = buildIcs({ name: 'BDE', events: [event({ confirmed: false })] }, NOW);
     expect(ics).toContain('STATUS:TENTATIVE\r\n');

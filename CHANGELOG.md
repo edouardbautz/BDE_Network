@@ -38,6 +38,7 @@ All notable changes to this project are written here, in English. Format based o
 
 ### Fixed
 
+- **The description of an event is readable in a calendar.** The calendar files (the personal link, the link of the BDE, "add to my calendar" and the file joined to an e-mail) showed its formatting marks as they were typed. It is now plain text, with the address of each link beside its words, and a tag typed by hand stays text in the calendars that read HTML.
 - **The description of an event is readable in the messages.** The e-mails showed its formatting marks as they were typed (`## Title`, `**bold**`, lists, links). They now draw it as the page of the event does, in the light and the dark theme, and the text version of the e-mail has no mark left. The Discord cards and the Slack messages write it with their own marks, a long description is no longer cut in the middle of a bold text or of an address, and `{description}` in a customised notification is plain text. As before, nothing a member types becomes HTML, only `http`, `https` and `mailto` links open, and on Discord and Slack the address of a link is always visible.
 - **Bold and italic together** (`***text***`, or a bold word inside an italic sentence) are drawn as both, in the description of an event: a star was left over. A number typed after an empty line no longer starts the list at 1 again, and an address that holds brackets is no longer cut.
 - **A passing message no longer covers the Save button** of the bar of unsaved changes: it slid in front of it when it came, and stayed on it at the end of the page.
@@ -53,7 +54,7 @@ All notable changes to this project are written here, in English. Format based o
 - **The profile of the school's staff no longer offers a calendar link that leads nowhere.** Somebody who may not see the events was given a personal link and told how to add it to their calendar, but the link answered nothing. The card is now there only for the people who see the events.
 - **Names are readable on a phone.** On the page of the roles, a long description squeezed the name beside it, written a few letters per line; in Settings, the name of a category was cut in its field, and an owner's login broken in two. The small icons beside a text of two lines keep their size.
 - **Settings no longer speaks like the installer.** It said "We took the address you are using right now" right above a warning that said the contrary, and "You can change it later" on the page where one changes it.
-- **The description of the Admin role uses the words of the interface.** It still spoke of the "audit log" and of "future modules", in French whatever the language. It now says "All rights, including those added later, except the history (owners only)", in the language of the reader. A description that a BDE wrote itself is not touched.
+- **The description of the Admin role uses the words of the interface.** It still spoke of the "audit log" and of "future modules", in French whatever the language. It now says "All rights, including those added later, except what is for owners only: Settings, linking the channels and the history", in the language of the reader. A description that a BDE wrote itself is not touched.
 
 ## [1.6.2] - 2026-12-24
 
