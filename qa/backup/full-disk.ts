@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { appendFileSync, chmodSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { JSDOM } from 'jsdom';
 import { callAction, locate, readManifest } from '../access/actions-run';
 import type { Platform } from '../access/http';
 import { tableCell } from '../markdown';
@@ -180,8 +181,10 @@ async function settingsPage(query = ''): Promise<string> {
   const response = await fetch(`${platform.base}/fr/settings?section=backups${query}`, {
     headers: { cookie },
   });
-  // The words are also in the catalog the page carries, between quotes: only what is drawn counts.
-  return (await response.text()).replace(/<script[\s\S]*?<\/script>/g, '');
+  // The words are also in the catalog the page carries, in its scripts: only what is drawn counts.
+  const { document } = new JSDOM(await response.text()).window;
+  document.querySelectorAll('script').forEach((script) => script.remove());
+  return (document.body.textContent ?? '').replace(/\s+/g, ' ');
 }
 
 async function backUpNow(): Promise<string> {
@@ -262,10 +265,7 @@ async function night(
   check(
     'the Settings page says that the backup failed, and why',
     page.includes(REASON),
-    page
-      .replace(/<[^>]+>/g, ' ')
-      .replace(/\s+/g, ' ')
-      .slice(300, 1500),
+    page.slice(0, 1200),
   );
 
   // What the page advises, followed: room is made, then "Back up now".
