@@ -157,9 +157,9 @@ the people who were signed in still signed in.
 ./scripts/restore.sh ~/bde-auto-2026-10-25_02-00-03Z.tar.gz.enc
 ```
 
-> **"L'image de la plateforme n'est pas sur cette machine et n'a pas pu être téléchargée"** (the platform's image is not on this machine and could not
-> be downloaded): the script reads the backups with this image. Your backup is not the problem and nothing was changed. Check the Internet
-> connection of the server, then run the same command again; the message also gives the steps for a server with no Internet.
+**"L'image de la plateforme n'est pas sur cette machine et n'a pas pu être téléchargée"** (the platform's image is not on this machine and could not
+be downloaded): the script reads the backups with this image. Your backup is not the problem and nothing was changed. Check the Internet
+connection of the server, then run the same command again; the message also gives the steps for a server with no Internet.
 
 > If the new server has an `AUTH_SECRET` in its `.env`, it overrides the restored session key and everyone must sign in
 > again. Leave it out.
