@@ -2323,7 +2323,7 @@
     "discord": {
       "title": "🎉  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
       "color": 14362487,
-      "description": "-# NEW EVENT CONFIRMED\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​",
+      "description": "-# NEW EVENT CONFIRMED\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> a (https://evil.example/) & \"q\" 's' _b_ _i_\n​",
       "fields": [
         {
           "name": "🏷️  Category",
@@ -2369,7 +2369,7 @@
           "type": "section",
           "text": {
             "type": "mrkdwn",
-            "text": "@​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; [a](https://evil.example) &amp; \"q\" 's' *b* _i_"
+            "text": "@​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; a (https://evil.example/) &amp; \"q\" 's' _b_ _i_"
           }
         },
         {
@@ -2430,10 +2430,10 @@
       ]
     },
     "email": {
-      "text": "BDE Nice\nNEW EVENT CONFIRMED\n\n@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\n@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\nWhen : Saturday, October 10, 2026 at 8:00 PM → 11:30 PM\nRepeats : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nWhere : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nCategory : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nMembers in charge : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\nThe attached file adds the event to your calendar.\n\n--\nYou are receiving this message because you are a member of BDE Nice.\nBDE_Network\n",
+      "text": "BDE Nice\nNEW EVENT CONFIRMED\n\n@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\n@everyone <!channel> <@123> <b>x</b> a (https://evil.example/) & \"q\" 's' b i\n\nWhen : Saturday, October 10, 2026 at 8:00 PM → 11:30 PM\nRepeats : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nWhere : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nCategory : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nMembers in charge : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\nThe attached file adds the event to your calendar.\n\n--\nYou are receiving this message because you are a member of BDE Nice.\nBDE_Network\n",
       "html": {
-        "sha256": "e38f647282cabe2a361e6a21f2f7de51085aa101981b7d822b473c3e856662b3",
-        "length": 10167
+        "sha256": "925a26772615c1d72c63c03e3db08fce6d61239da45b2fbce80d4f83a10bd8a6",
+        "length": 10320
       }
     }
   },
@@ -2441,7 +2441,7 @@
     "discord": {
       "title": "⏰  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
       "color": 14362487,
-      "description": "-# REMINDER · TOMORROW\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​",
+      "description": "-# REMINDER · TOMORROW\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> a (https://evil.example/) & \"q\" 's' _b_ _i_\n​",
       "fields": [
         {
           "name": "🏷️  Category",
@@ -2487,7 +2487,7 @@
           "type": "section",
           "text": {
             "type": "mrkdwn",
-            "text": "@​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; [a](https://evil.example) &amp; \"q\" 's' *b* _i_"
+            "text": "@​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; a (https://evil.example/) &amp; \"q\" 's' _b_ _i_"
           }
         },
         {
@@ -2548,10 +2548,10 @@
       ]
     },
     "email": {
-      "text": "BDE Nice\nREMINDER · TOMORROW\n\n@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\n@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\nWhen : Saturday, October 10, 2026 at 8:00 PM → 11:30 PM\nRepeats : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nWhere : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nCategory : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nMembers in charge : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\n--\nYou are receiving this message because you are a member of BDE Nice.\nBDE_Network\n",
+      "text": "BDE Nice\nREMINDER · TOMORROW\n\n@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\n@everyone <!channel> <@123> <b>x</b> a (https://evil.example/) & \"q\" 's' b i\n\nWhen : Saturday, October 10, 2026 at 8:00 PM → 11:30 PM\nRepeats : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nWhere : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nCategory : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nMembers in charge : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\n--\nYou are receiving this message because you are a member of BDE Nice.\nBDE_Network\n",
       "html": {
-        "sha256": "b051cf53a1d1eb3857474c7fff0b1ab05e8fbdbbb1fae007bdcaaf7000dcb3f8",
-        "length": 9934
+        "sha256": "793e0a379b057696646eb6375bb49d298d0dfe74e106b51bc9f39e2f93feed15",
+        "length": 10087
       }
     }
   },
@@ -2559,7 +2559,7 @@
     "discord": {
       "title": "🔔  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
       "color": 14362487,
-      "description": "-# REMINDER · TODAY\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​",
+      "description": "-# REMINDER · TODAY\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> a (https://evil.example/) & \"q\" 's' _b_ _i_\n​",
       "fields": [
         {
           "name": "🏷️  Category",
@@ -2605,7 +2605,7 @@
           "type": "section",
           "text": {
             "type": "mrkdwn",
-            "text": "@​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; [a](https://evil.example) &amp; \"q\" 's' *b* _i_"
+            "text": "@​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; a (https://evil.example/) &amp; \"q\" 's' _b_ _i_"
           }
         },
         {
@@ -2666,10 +2666,10 @@
       ]
     },
     "email": {
-      "text": "BDE Nice\nREMINDER · TODAY\n\n@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\n@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\nWhen : Saturday, October 10, 2026 at 8:00 PM → 11:30 PM\nRepeats : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nWhere : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nCategory : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nMembers in charge : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\n--\nYou are receiving this message because you are a member of BDE Nice.\nBDE_Network\n",
+      "text": "BDE Nice\nREMINDER · TODAY\n\n@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\n@everyone <!channel> <@123> <b>x</b> a (https://evil.example/) & \"q\" 's' b i\n\nWhen : Saturday, October 10, 2026 at 8:00 PM → 11:30 PM\nRepeats : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nWhere : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nCategory : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nMembers in charge : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\n--\nYou are receiving this message because you are a member of BDE Nice.\nBDE_Network\n",
       "html": {
-        "sha256": "beac84a362e590e52b8d39017766771cec2ff871c23f0611414e8dae633a9dfc",
-        "length": 9928
+        "sha256": "cd09f2baac3c8c25198b5748c6b5096d68b70228ac8b5ce2fe9532052db9384d",
+        "length": 10081
       }
     }
   },
@@ -2677,7 +2677,7 @@
     "discord": {
       "title": "📝  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
       "color": 14362487,
-      "description": "-# EVENT PROPOSED\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​",
+      "description": "-# EVENT PROPOSED\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> a (https://evil.example/) & \"q\" 's' _b_ _i_\n​",
       "fields": [
         {
           "name": "🏷️  Category",
@@ -2728,7 +2728,7 @@
           "type": "section",
           "text": {
             "type": "mrkdwn",
-            "text": "@​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; [a](https://evil.example) &amp; \"q\" 's' *b* _i_"
+            "text": "@​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; a (https://evil.example/) &amp; \"q\" 's' _b_ _i_"
           }
         },
         {
@@ -2793,10 +2793,10 @@
       ]
     },
     "email": {
-      "text": "BDE Nice\nEVENT PROPOSED\n\n@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\n@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\nWhen : Saturday, October 10, 2026 at 8:00 PM → 11:30 PM\nRepeats : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nWhere : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nCategory : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nMembers in charge : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nProposed by : Camille Martin\n\n--\nYou are receiving this message because you are a member of BDE Nice.\nBDE_Network\n",
+      "text": "BDE Nice\nEVENT PROPOSED\n\n@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\n@everyone <!channel> <@123> <b>x</b> a (https://evil.example/) & \"q\" 's' b i\n\nWhen : Saturday, October 10, 2026 at 8:00 PM → 11:30 PM\nRepeats : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nWhere : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nCategory : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nMembers in charge : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nProposed by : Camille Martin\n\n--\nYou are receiving this message because you are a member of BDE Nice.\nBDE_Network\n",
       "html": {
-        "sha256": "9ff770232303adbc15013170f105ecf8c3f5f8e1e714755a1b53998113025eed",
-        "length": 10497
+        "sha256": "00cb6c39b3cf6752cc1fc1df5f95f14181deb6e2c009c390f809640ae30c829a",
+        "length": 10650
       }
     }
   },
@@ -2804,7 +2804,7 @@
     "discord": {
       "title": "✅  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
       "color": 14362487,
-      "description": "-# PROPOSAL VALIDATED\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​",
+      "description": "-# PROPOSAL VALIDATED\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> a (https://evil.example/) & \"q\" 's' _b_ _i_\n​",
       "fields": [
         {
           "name": "🏷️  Category",
@@ -2860,7 +2860,7 @@
           "type": "section",
           "text": {
             "type": "mrkdwn",
-            "text": "@​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; [a](https://evil.example) &amp; \"q\" 's' *b* _i_"
+            "text": "@​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; a (https://evil.example/) &amp; \"q\" 's' _b_ _i_"
           }
         },
         {
@@ -2929,10 +2929,10 @@
       ]
     },
     "email": {
-      "text": "BDE Nice\nPROPOSAL VALIDATED\n\n@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\n@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\nWhen : Saturday, October 10, 2026 at 8:00 PM → 11:30 PM\nRepeats : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nWhere : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nCategory : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nMembers in charge : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nProposed by : Camille Martin\nValidated by : Paula Martin\n\n--\nYou are receiving this message because you are a member of BDE Nice.\nBDE_Network\n",
+      "text": "BDE Nice\nPROPOSAL VALIDATED\n\n@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\n@everyone <!channel> <@123> <b>x</b> a (https://evil.example/) & \"q\" 's' b i\n\nWhen : Saturday, October 10, 2026 at 8:00 PM → 11:30 PM\nRepeats : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nWhere : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nCategory : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nMembers in charge : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nProposed by : Camille Martin\nValidated by : Paula Martin\n\n--\nYou are receiving this message because you are a member of BDE Nice.\nBDE_Network\n",
       "html": {
-        "sha256": "e607acca768783c731b7d671a9ad1d4e2d854add50c6d4c0f1c185cdac0d80a2",
-        "length": 11077
+        "sha256": "2dadbac82626b4fdecdbfe3cf63b64fb7065d8726df5814ab39c36e73156b14a",
+        "length": 11230
       }
     }
   },
@@ -2940,7 +2940,7 @@
     "discord": {
       "title": "⛔  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
       "color": 14362487,
-      "description": "-# PROPOSAL REFUSED\n​\n### 💬  Reason\n> Le foyer est déjà réservé ce soir-là.\n> Merci de proposer une autre date.\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​",
+      "description": "-# PROPOSAL REFUSED\n​\n### 💬  Reason\n> Le foyer est déjà réservé ce soir-là.\n> Merci de proposer une autre date.\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> a (https://evil.example/) & \"q\" 's' _b_ _i_\n​",
       "fields": [
         {
           "name": "🏷️  Category",
@@ -3003,7 +3003,7 @@
           "type": "section",
           "text": {
             "type": "mrkdwn",
-            "text": "@​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; [a](https://evil.example) &amp; \"q\" 's' *b* _i_"
+            "text": "@​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; a (https://evil.example/) &amp; \"q\" 's' _b_ _i_"
           }
         },
         {
@@ -3083,7 +3083,7 @@
     "discord": {
       "title": "🧪  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
       "color": 14362487,
-      "description": "-# TEST MESSAGE\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​",
+      "description": "-# TEST MESSAGE\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​\n> @everyone <!channel> <@123> <b>x</b> a (https://evil.example/) & \"q\" 's' _b_ _i_\n​",
       "fields": [
         {
           "name": "🏷️  Category",
@@ -3129,7 +3129,7 @@
           "type": "section",
           "text": {
             "type": "mrkdwn",
-            "text": "@​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; [a](https://evil.example) &amp; \"q\" 's' *b* _i_"
+            "text": "@​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; a (https://evil.example/) &amp; \"q\" 's' _b_ _i_"
           }
         },
         {
@@ -3190,10 +3190,10 @@
       ]
     },
     "email": {
-      "text": "BDE Nice\nTEST MESSAGE\n\n@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\n@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\nWhen : Saturday, October 10, 2026 at 8:00 PM → 11:30 PM\nRepeats : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nWhere : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nCategory : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nMembers in charge : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\n--\nThis is a test message sent from the settings of BDE Nice.\nBDE_Network\n",
+      "text": "BDE Nice\nTEST MESSAGE\n\n@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\n@everyone <!channel> <@123> <b>x</b> a (https://evil.example/) & \"q\" 's' b i\n\nWhen : Saturday, October 10, 2026 at 8:00 PM → 11:30 PM\nRepeats : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nWhere : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nCategory : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nMembers in charge : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\n--\nThis is a test message sent from the settings of BDE Nice.\nBDE_Network\n",
       "html": {
-        "sha256": "e3be87571af72c938ccba14a771eff7137bfb3050920ad39da8ef681c0229964",
-        "length": 9910
+        "sha256": "5b088a176c383560b5bb5ff07e8cc44763586046a9d2dd0bdeefebbea4f1bb90",
+        "length": 10063
       }
     }
   }

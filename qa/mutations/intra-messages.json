@@ -214,7 +214,7 @@
   [
     "facts: a change is told without the old value",
     "src/lib/events/intra-facts.ts",
-    "      before: was === '' ? '—' : truncate(was, VALUE_PREVIEW),",
+    "      before: quoted(was),",
     "      before: '',",
     ["src/lib/events/intra-facts.test.ts", "src/lib/notifications/golden-intra.test.ts"]
   ],

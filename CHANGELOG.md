@@ -38,6 +38,7 @@ All notable changes to this project are written here, in English. Format based o
 
 ### Fixed
 
+- **The description of an event is readable in the messages.** The e-mails showed its formatting marks as they were typed (`## Title`, `**bold**`, lists, links). They now draw it as the page of the event does, in the light and the dark theme, and the text version of the e-mail has no mark left. The Discord cards and the Slack messages write it with their own marks, a long description is no longer cut in the middle of a bold text or of an address, and `{description}` in a customised notification is plain text. As before, nothing a member types becomes HTML, only `http`, `https` and `mailto` links open, and on Discord and Slack the address of a link is always visible.
 - **Bold and italic together** (`***text***`, or a bold word inside an italic sentence) are drawn as both, in the description of an event: a star was left over. A number typed after an empty line no longer starts the list at 1 again, and an address that holds brackets is no longer cut.
 - **A passing message no longer covers the Save button** of the bar of unsaved changes: it slid in front of it when it came, and stayed on it at the end of the page.
 - **Section titles are no longer taken for rows** in the table of the notifications of the installer ("Members", "Backups", "Events"): they lit up under the pointer like a notification. They are now in capitals, set apart by a line, and do not react. The Notifications page has the same titles

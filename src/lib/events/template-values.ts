@@ -1,10 +1,11 @@
+import { parseMarkdown } from '@/lib/markdown';
+import { clipMarkdown, markdownToText } from '@/lib/markdown-text';
 import {
   renderAbove,
   type MentionPlatform,
   type RenderedAbove,
 } from '@/lib/notifications/templates/mentions';
 import type { TemplateContext } from '@/lib/notifications/templates/types';
-import { truncate } from '@/lib/notifications/text';
 import type { EventCardKind, IntraCardKind } from './card-kind';
 import { whenLine, type NotificationEventData, type Translate } from './messages';
 
@@ -44,7 +45,7 @@ export function templateTypeOf(
 
 /**
  * What each `{variable}` of an event's template stands for. Plain text, as the notification would say it: the
- * dates are written in the language of the BDE and in its time zone. An absent fact is an empty string.
+ * dates are written in the language of the BDE and in its time zone, the description without the marks of its Markdown. An absent fact is an empty string.
  */
 export function eventValues(
   kind: EventCardKind,
@@ -66,7 +67,9 @@ export function eventValues(
     category: data.categoryLabel,
     assignees: data.assigneeNames.join(', '),
     repeat: data.repeat ?? '',
-    description: truncate(data.description?.trim() ?? '', DESCRIPTION_VARIABLE),
+    description: markdownToText(
+      clipMarkdown(parseMarkdown(data.description ?? ''), DESCRIPTION_VARIABLE),
+    ),
     link: data.url ?? '',
     bde: bdeName,
     day: kind === 'today' ? t('embed.day.today') : t('embed.day.tomorrow'),

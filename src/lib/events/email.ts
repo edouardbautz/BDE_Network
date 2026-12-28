@@ -1,3 +1,5 @@
+import { parseMarkdown, type Block } from '@/lib/markdown';
+import { clipMarkdown, markdownToText } from '@/lib/markdown-text';
 import { drawEmail } from '@/lib/notifications/email-layout';
 import type { EmailModel } from '@/lib/notifications/email-layout';
 import type { EmailContent } from '@/lib/notifications/types';
@@ -9,7 +11,6 @@ import {
   type Segment,
 } from '@/lib/notifications/templates/text';
 import type { TemplateContext } from '@/lib/notifications/templates/types';
-import { truncate } from '@/lib/notifications/text';
 import { whenLine, type NotificationEventData, type Translate } from './messages';
 import { KIND_LABEL_KEY, STAFF_KINDS, actionLabelKey, type EventCardKind } from './card-kind';
 import { intraParts } from './intra-card';
@@ -53,10 +54,11 @@ export function buildEventEmail(
   const { template } = context;
   const values = eventValues(kind, data, t, locale, timeZone, context.bdeName ?? brand.name);
   const say = (source: string) => renderPlain(source, values);
-  const description = data.description?.trim();
+  const description = clipMarkdown(parseMarkdown(data.description ?? ''), DESCRIPTION_PREVIEW);
   const parts = intraParts(kind, data, t);
 
   let lead: string | undefined;
+  let leadBlocks: Block[] | undefined;
   const paragraphs: Segment[][] = [];
   const fields: EmailModel['fields'] = [];
 
@@ -96,7 +98,10 @@ ${parts.reason.text}`;
         if (parts.link) fields.push({ label: label(parts.link.label), value: parts.link.url });
         break;
       case 'description':
-        if (lead === undefined && description) lead = truncate(description, DESCRIPTION_PREVIEW);
+        if (lead === undefined && description.length > 0) {
+          lead = markdownToText(description);
+          leadBlocks = description;
+        }
         break;
       case 'when':
         fields.push({
@@ -177,6 +182,7 @@ ${parts.reason.text}`;
     eyebrow,
     heading: say(template?.title ?? '{title}'),
     ...(lead && { lead }),
+    ...(leadBlocks && { leadBlocks }),
     ...(paragraphs.length > 0 && { paragraphs }),
     fields,
     ...(showButton && { action: { label: actionLabel, url: buttonUrl } }),

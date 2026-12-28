@@ -1,4 +1,5 @@
 import { deriveAccent } from '@/lib/color';
+import { safeHref, type Block, type Inline, type ListBlock } from '@/lib/markdown';
 import { EMAIL_TOKENS, normalizeHex } from './colors';
 import { PLATFORM_NAME } from './platform';
 import type { Segment } from './templates/text';
@@ -37,6 +38,8 @@ export interface EmailModel {
   heading: string;
   /** A paragraph under the heading. New lines are kept. */
   lead?: string;
+  /** The lead when it was written in Markdown (the description of an event): what the HTML draws, `lead` being the same without a mark. */
+  leadBlocks?: Block[];
   /** More paragraphs under the lead, with bold and italic: the free texts of a template. */
   paragraphs?: Segment[][];
   /** A person's picture, above the heading (the member a message is about). */
@@ -95,6 +98,89 @@ function richHtml(segments: readonly Segment[]): string {
       return html;
     })
     .join('');
+}
+
+type Tone = 'main' | 'muted';
+const ink = (tone: Tone) => (tone === 'main' ? LIGHT.text : LIGHT.muted);
+const MONO = "Consolas,Menlo,'Courier New',monospace";
+
+/** The words of a description. Built from the tree of the Markdown reader, each piece escaped: a tag that was typed is text. */
+function inlineHtml(nodes: readonly Inline[], tone: Tone): string {
+  return nodes
+    .map((node) => {
+      switch (node.type) {
+        case 'text':
+          return multiline(node.text);
+        case 'strong':
+          return `<strong>${inlineHtml(node.children, tone)}</strong>`;
+        case 'em':
+          return `<em>${inlineHtml(node.children, tone)}</em>`;
+        case 'strike':
+          return `<s>${inlineHtml(node.children, tone)}</s>`;
+        case 'code':
+          return `<code class="bg-page" style="font-family:${MONO};font-size:14px;background-color:${LIGHT.page};padding:1px 4px;border-radius:4px;word-break:break-word">${multiline(node.text)}</code>`;
+        case 'link': {
+          const words = inlineHtml(node.children, tone);
+          const href = safeHref(node.href);
+          return href
+            ? `<a class="t-${tone}" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" style="color:${ink(tone)};text-decoration:underline;word-break:break-word">${words}</a>`
+            : words;
+        }
+      }
+    })
+    .join('');
+}
+
+const linesHtml = (lines: readonly Inline[][], tone: Tone) =>
+  lines.map((line) => inlineHtml(line, tone)).join('<br>');
+
+/** The margin is on the list and not its padding: Outlook on the desktop reads only the first. */
+function listHtml(list: ListBlock, tone: Tone, inner = false): string {
+  const tag = list.ordered ? 'ol' : 'ul';
+  const start = list.ordered && list.start !== 1 ? ` start="${list.start}"` : '';
+  const items = list.items
+    .map(
+      (item) =>
+        `<li class="t-${tone}" style="margin:4px 0 0;font-family:${FONT};font-size:15px;line-height:23px;color:${ink(tone)}">${linesHtml(item.lines, tone)}${item.lists.map((child) => listHtml(child, tone, true)).join('')}</li>`,
+    )
+    .join('');
+  return `<${tag}${start} style="margin:${inner ? 0 : 10}px 0 0 24px;padding:0">${items}</${tag}>`;
+}
+
+/** The six sizes of Markdown in three looks, each under the title of the e-mail, as on the page of the event. */
+function headingHtml(level: number, words: string, tone: Tone): string {
+  const [tag, size] = level === 1 ? ['h2', 19] : level === 2 ? ['h3', 17] : ['h4', 15];
+  const shade = level > 2 ? 'muted' : tone;
+  return `<${tag} class="t-${shade}" style="margin:20px 0 0;font-family:${FONT};font-size:${size}px;line-height:24px;font-weight:700;color:${ink(shade)}">${words}</${tag}>`;
+}
+
+/** The description of an event. A quote and a block of code are tables: a border or a ground on anything else is lost in Outlook. */
+function blocksHtml(blocks: readonly Block[], tone: Tone = 'main'): string {
+  const table = (cell: string) =>
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:14px"><tr>${cell}</tr></table>`;
+  return blocks
+    .map((block) => {
+      switch (block.type) {
+        case 'heading':
+          return headingHtml(block.level, inlineHtml(block.children, tone), tone);
+        case 'paragraph':
+          return `<p class="t-${tone}" style="margin:14px 0 0;font-family:${FONT};font-size:15px;line-height:23px;color:${ink(tone)}">${linesHtml(block.lines, tone)}</p>`;
+        case 'list':
+          return listHtml(block, tone);
+        case 'quote':
+          return table(
+            `<td class="rule" style="border-left:3px solid ${LIGHT.rule};padding:0 0 4px 14px">${blocksHtml(block.blocks, 'muted')}</td>`,
+          );
+        case 'code':
+          // `white-space` is not read everywhere: the spaces of an indentation are written.
+          return table(
+            `<td class="bg-page t-main" bgcolor="${LIGHT.page}" style="background-color:${LIGHT.page};border-radius:8px;padding:12px;font-family:${MONO};font-size:13px;line-height:20px;color:${LIGHT.text};word-break:break-word">${multiline(block.text).replace(/ {2}/g, '&nbsp; ')}</td>`,
+          );
+        case 'rule':
+          return `<div class="rule" style="margin:18px 0 0;border-top:1px solid ${LIGHT.rule};font-size:1px;line-height:1px">&nbsp;</div>`;
+      }
+    })
+    .join('\n');
 }
 
 /** Characters that push the body text out of the inbox preview, after the preheader. */
@@ -197,6 +283,12 @@ export function renderEmail(model: EmailModel): RenderedEmail {
     )
     .join('');
 
+  const leadHtml = model.leadBlocks
+    ? blocksHtml(model.leadBlocks)
+    : model.lead
+      ? `<p class="t-main" style="margin:14px 0 0;font-family:${FONT};font-size:15px;line-height:23px;color:${LIGHT.text}">${multiline(model.lead)}</p>`
+      : '';
+
   const html = `<!doctype html>
 <html lang="${escapeHtml(model.lang)}" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
@@ -223,7 +315,7 @@ export function renderEmail(model: EmailModel): RenderedEmail {
 ${avatarUrl ? `<img src="${escapeHtml(avatarUrl)}" width="64" height="64" alt="" style="display:block;width:64px;height:64px;border-radius:32px;margin-bottom:16px">` : ''}
 <div class="t-muted" style="font-family:${FONT};font-size:12px;line-height:16px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${LIGHT.muted}">${escapeHtml(model.eyebrow)}</div>
 <h1 class="h1 t-main" style="margin:8px 0 0;font-family:${FONT};font-size:26px;line-height:32px;font-weight:800;color:${LIGHT.text}">${escapeHtml(model.heading)}</h1>
-${model.lead ? `<p class="t-main" style="margin:14px 0 0;font-family:${FONT};font-size:15px;line-height:23px;color:${LIGHT.text}">${multiline(model.lead)}</p>` : ''}${paragraphsHtml}
+${leadHtml}${paragraphsHtml}
 ${model.fields.length > 0 ? fieldRows(model.fields) : ''}
 ${action ? buttonHtml(action, buttonAccent) : ''}
 ${model.note ? `<p class="t-muted" style="margin:16px 0 0;font-family:${FONT};font-size:13px;line-height:19px;color:${LIGHT.muted}">${multiline(model.note)}</p>` : ''}

@@ -87,12 +87,13 @@ export function headingLine(icon: string, text: string): string {
   return `### ${icon}  ${oneLine(text)}`;
 }
 
-/** A block quote, every line of it (a blank one included, or the quote would stop there). */
-export function quoteBlock(text: string): string {
+/** A block quote, every line of it (a blank one included, or the quote would stop there). `keepIndent`: the spaces a line starts with
+ * stay, for a text whose lists have levels. */
+export function quoteBlock(text: string, keepIndent = false): string {
   return text
     .trim()
     .split(/\r?\n/)
-    .map((line) => `> ${line.trim() || BLANK_LINE}`)
+    .map((line) => `> ${(keepIndent ? line.trimEnd() : line.trim()) || BLANK_LINE}`)
     .join('\n');
 }
 

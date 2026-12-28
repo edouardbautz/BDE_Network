@@ -1,0 +1,121 @@
+[
+  [
+    "description: the words of an e-mail are not escaped",
+    "src/lib/notifications/email-layout.ts",
+    "          return multiline(node.text);\n        case 'strong'",
+    "          return node.text;\n        case 'strong'",
+    ["src/lib/notifications/golden-description.test.ts"]
+  ],
+  [
+    "description: the code of an e-mail is not escaped",
+    "src/lib/notifications/email-layout.ts",
+    "word-break:break-word\">${multiline(node.text)}</code>",
+    "word-break:break-word\">${node.text}</code>",
+    ["src/lib/notifications/golden-description.test.ts"]
+  ],
+  [
+    "description: a block of code of an e-mail is not escaped",
+    "src/lib/notifications/email-layout.ts",
+    "${multiline(block.text).replace(",
+    "${block.text.replace(",
+    ["src/lib/notifications/golden-description.test.ts"]
+  ],
+  [
+    "description: the address of a link is not escaped",
+    "src/lib/notifications/email-layout.ts",
+    "href=\"${escapeHtml(href)}\" target",
+    "href=\"${node.href}\" target",
+    ["src/lib/notifications/golden-description.test.ts"]
+  ],
+  [
+    "description: a link has no colour in the dark theme",
+    "src/lib/notifications/email-layout.ts",
+    "`<a class=\"t-${tone}\" href",
+    "`<a href",
+    ["src/lib/notifications/golden-description.test.ts"]
+  ],
+  [
+    "description: the text version is what was typed",
+    "src/lib/events/email.ts",
+    "lead = markdownToText(description);",
+    "lead = data.description ?? '';",
+    ["src/lib/notifications/golden-description.test.ts"]
+  ],
+  [
+    "description: the HTML is the text without its formatting",
+    "src/lib/events/email.ts",
+    "          leadBlocks = description;\n",
+    "",
+    ["src/lib/notifications/golden-description.test.ts"]
+  ],
+  [
+    "description: a Discord card draws a link that hides its address",
+    "src/lib/events/discord-embed.ts",
+    "const description = defuseDiscordLinks(\n    markdownToDiscord(clipMarkdown(parseMarkdown(facts.description ?? ''), DESCRIPTION_PREVIEW)),\n  );",
+    "const description = markdownToDiscord(\n    clipMarkdown(parseMarkdown(facts.description ?? ''), DESCRIPTION_PREVIEW),\n  );",
+    ["src/lib/notifications/golden-description.test.ts"]
+  ],
+  [
+    "description: the variable is read once its links are defused",
+    "src/lib/events/discord-embed.ts",
+    "const typed = { ...data, description: facts.description };",
+    "const typed = data;",
+    ["src/lib/notifications/golden-description.test.ts"]
+  ],
+  [
+    "description: a list loses its levels on Discord",
+    "src/lib/events/discord-embed.ts",
+    "quoteBlock(description, true)",
+    "quoteBlock(description)",
+    ["src/lib/notifications/golden-description.test.ts"]
+  ],
+  [
+    "description: Slack is not protected from what was typed",
+    "src/lib/events/slack-blocks.ts",
+    "text: neutralizeForSlack(description)",
+    "text: description",
+    ["src/lib/events/slack-blocks.test.ts"]
+  ],
+  [
+    "description: a link does not say where it goes",
+    "src/lib/markdown-text.ts",
+    ": `${writeInline(node.children, dialect, inside)} (${address})`",
+    ": writeInline(node.children, dialect, inside)",
+    ["src/lib/markdown-text.test.ts"]
+  ],
+  [
+    "description: an address is cut in two",
+    "src/lib/markdown-text.ts",
+    "      if (needed <= room.left) {",
+    "      if (room.left > 0) {",
+    ["src/lib/markdown-text.test.ts"]
+  ],
+  [
+    "description: a text one character too long loses its ellipsis",
+    "src/lib/markdown-text.ts",
+    "truncate(`${text}.`, room.left + 1)",
+    "truncate(text, room.left + 1)",
+    ["src/lib/markdown-text.test.ts"]
+  ],
+  [
+    "description: an escaped mark is one again on Discord",
+    "src/lib/markdown-text.ts",
+    "mark.replace(/./g, '\\\\$&')",
+    "mark",
+    ["src/lib/markdown-text.test.ts"]
+  ],
+  [
+    "description: a block of code is ended early",
+    "src/lib/markdown-text.ts",
+    "block.text.replace(/`(?=``)/g, `\\`${ZERO_WIDTH_SPACE}`)",
+    "block.text",
+    ["src/lib/markdown-text.test.ts"]
+  ],
+  [
+    "description: a change on the intra shows its marks",
+    "src/lib/events/intra-facts.ts",
+    "unmarked ? plainText(value) : value",
+    "value",
+    ["src/lib/notifications/golden-description.test.ts"]
+  ]
+]
