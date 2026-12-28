@@ -85,6 +85,55 @@ Si la page affiche une erreur 503 au lieu de la plateforme, elle dit ce qui ne v
 
 Enfin, **faites une nouvelle sauvegarde** : elle contient maintenant la base **et** les clés.
 
+## Depuis la 1.6.x
+
+La version 1.7.0 change ce que l'on voit, pas ce que vous avez : vos données, vos réglages et les sessions restent tels quels. Comptez **dix
+minutes**, dont moins d'une minute sans plateforme (davantage sur un serveur lent). Choisissez un moment où personne ne crée d'événement.
+
+1. Faites une sauvegarde, et copiez les fichiers de `backups/` hors du serveur :
+
+   ```text
+   ./scripts/backup.sh
+   ```
+
+2. Récupérez la nouvelle version :
+
+   ```text
+   git pull
+   ```
+
+3. Démarrez-la. La plateforme copie sa base toute seule avant de la modifier :
+
+   ```text
+   docker compose up -d
+   ```
+
+`BDE_VERSION` est écrit dans votre `.env` ? Mettez `1.7.0`, ou retirez la ligne. Vous construisez l'image vous-même ? Utilisez
+[votre commande](deployment.md#construire-limage-vous-même) à la place de la dernière.
+
+**Ce que vous verrez ensuite :**
+
+- **Le tutoriel invite chacun une fois**, à l'accueil : quelques étapes, environ deux minutes, uniquement des données inventées. « Plus tard » le
+  range dans le menu de sa photo.
+- **Le menu a quatre entrées** : Accueil, Événements, Membres, Réglages. Les demandes à valider et l'intra sont des onglets d'Événements, les rôles un
+  onglet de Membres, l'historique et les notifications des lignes de Réglages. Aucune adresse n'a changé.
+- **Réglages est une liste** : une ligne par sujet, avec ce qui est réglé aujourd'hui. Une barre en bas dit ce qui n'est pas encore enregistré.
+- **La page Notifications est nouvelle.** Vous aviez personnalisé des messages ? Ils sont repris tout seuls, ce qui est envoyé ne change pas, et un
+  bandeau vert « Vos réglages ont été repris » dit une fois ce qu'ils sont devenus.
+- **Un identifiant donné deux fois.** Un identifiant Discord ou Slack appartient maintenant à un seul membre. Si deux membres avaient déjà donné le
+  même, personne n'est bloqué : Réglages montre aux propriétaires de qui il s'agit, jusqu'à ce que l'un des deux le corrige dans **Mon profil**.
+
+**Ce qu'un propriétaire vérifie juste après**, en cinq minutes :
+
+1. **Réglages** : la phrase du haut dit « Tout fonctionne », et la version en bas est la 1.7.0.
+2. **Réglages → Sauvegardes** : cliquez sur **Sauvegarder maintenant**. La date change et la sauvegarde est vérifiée.
+3. **Réglages → Notifications** : vos canaux sont reliés, l'aperçu ressemble à vos messages ; envoyez-vous un test.
+4. **Réglages**, encore : pas d'alerte « Des membres ont donné le même identifiant ». S'il y en a une, écrivez aux personnes nommées.
+5. **Événements** et **Membres** : tout est là. Demandez à un membre de se connecter.
+
+Quelque chose ne va pas ? [Revenir en arrière](#revenir-en-arrière) ramène la 1.6.x avec vos messages tels que vous les aviez écrits. Ce qui a été
+saisi depuis la mise à jour est perdu : décidez-le le jour même.
+
 ## Si votre plateforme date d'avant l'installateur
 
 C'est le cas d'une plateforme installée avec `.env` et `bde.config.yml` (version 1.0.0). Au **premier démarrage**
