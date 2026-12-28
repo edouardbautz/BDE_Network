@@ -37,6 +37,7 @@ const open = async () => {
       image: null,
       roleLabel: 'Admin',
       placement: 'rail',
+    hasTutorial: true,
     }),
   );
   fireEvent.click(screen.getByRole('button', { name: /Alice Martin/ }));

@@ -2670,5 +2670,154 @@
     "badge": "Not saved",
     "saved": "Saved",
     "failed": "Nothing could be saved: the platform is not answering. What you typed is still here, try again."
+  },
+  "tutorial": {
+    "name": "Tutorial",
+    "welcome": "Welcome! Shall we show you around?",
+    "welcomeText": "{count} steps, about two minutes. You really click, but nothing is created or sent.",
+    "start": "Let's go",
+    "later": "Later",
+    "kept": "The tutorial is waiting for you in the menu of your picture.",
+    "progress": "Step {step} of {total}",
+    "find": "Go to the circled element",
+    "skip": "Skip this step",
+    "quit": "Quit the tutorial",
+    "resume": "Resume the tutorial",
+    "practice": "Training: this information is made up, nothing is created or sent.",
+    "practiceDone": "Done, for training: nothing was created or sent.",
+    "done": "Well done, you know the basics!",
+    "doneText": "Nothing you did was saved. Now it's your turn, for real:",
+    "close": "Close",
+    "next": {
+      "owner": "Link a real channel",
+      "ownerLinked": "See the members",
+      "validator": "See the real proposals",
+      "proposer": "Propose a real event",
+      "staff": "See the real requests",
+      "member": "Add the events to my calendar"
+    },
+    "examples": {
+      "role": "Treasurer",
+      "games": {
+        "title": "Board game night",
+        "description": "Bring your favourite games, we take care of the pizzas.",
+        "location": "Cafeteria"
+      },
+      "climbing": {
+        "title": "Climbing trip",
+        "description": "An afternoon to discover climbing, equipment lent.",
+        "location": "Climbing gym"
+      }
+    },
+    "steps": {
+      "events": {
+        "what": "All the BDE's events are here.",
+        "go": "Click Events."
+      },
+      "view": {
+        "what": "The whole month, or a simple list: it's up to you.",
+        "go": "Click the circled button."
+      },
+      "account": {
+        "what": "Your profile is behind your picture.",
+        "go": "Open your picture, then My profile."
+      },
+      "copyLink": {
+        "what": "This link puts the events in your phone's calendar.",
+        "go": "Click Copy."
+      },
+      "homeNews": {
+        "what": "Home shows the next event and what is waiting for you.",
+        "go": "Go back to Home."
+      },
+      "propose": {
+        "what": "An idea for an event? It all starts with this button.",
+        "go": "Click the circled button."
+      },
+      "formNext": {
+        "what": "What, when, where: the basics first. An example is already filled in.",
+        "go": "Click Continue."
+      },
+      "send": {
+        "what": "Your idea goes to the people who validate: nothing is published without them.",
+        "go": "Click Send the proposal."
+      },
+      "follow": {
+        "what": "You follow the answer here: waiting, validated or to correct.",
+        "go": "Click your proposal."
+      },
+      "homeProposals": {
+        "what": "Your proposals are always waiting for you on Home.",
+        "go": "Go back to Home."
+      },
+      "review": {
+        "what": "The events that members propose wait here.",
+        "go": "Click To validate."
+      },
+      "approve": {
+        "what": "You like a proposal? Validate it: every member sees it.",
+        "go": "Click Validate, then confirm."
+      },
+      "refuse": {
+        "what": "If not, refuse it with a word: its author can correct it.",
+        "go": "Click Refuse, say why, then confirm."
+      },
+      "create": {
+        "what": "You can also create an event yourself.",
+        "go": "Click the circled button."
+      },
+      "publish": {
+        "what": "When you confirm, every member sees the event.",
+        "go": "Click Create and confirm."
+      },
+      "settings": {
+        "what": "Everything about your platform is set here.",
+        "go": "Click Settings."
+      },
+      "notifications": {
+        "what": "Choose where the messages go: Discord, Slack or e-mail.",
+        "go": "Click Notifications."
+      },
+      "channel": {
+        "what": "Link a channel, and the BDE is told by itself.",
+        "go": "Click Discord, then link the example."
+      },
+      "members": {
+        "what": "Access requests arrive here: you approve them and choose a role.",
+        "go": "Click Members."
+      },
+      "roles": {
+        "what": "A role says what a person can do.",
+        "go": "Click Roles."
+      },
+      "createRole": {
+        "what": "President, treasurer, staff: create a role for each.",
+        "go": "Click Create a role."
+      },
+      "saveRole": {
+        "what": "Tick what the role allows: all of it can change later.",
+        "go": "Click Create the role."
+      },
+      "intra": {
+        "what": "The events to publish on the intra wait for you here.",
+        "go": "Click the circled entry."
+      },
+      "request": {
+        "what": "Each request holds everything the intra will ask you.",
+        "go": "Open the first request."
+      },
+      "copyField": {
+        "what": "Copy each piece of information, then paste it into the intra.",
+        "go": "Click a Copy button."
+      },
+      "published": {
+        "what": "Is the event on the intra? Tell the BDE.",
+        "go": "Click the circled button, then confirm."
+      },
+      "refuseRequest": {
+        "what": "Something missing? Refuse with a word: the BDE corrects it and sends it again.",
+        "go": "Click Refuse, say why, then confirm."
+      }
+    }
   }
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { LogOut, UserRound } from 'lucide-react';
+import { GraduationCap, LogOut, UserRound } from 'lucide-react';
 import type { MenuStart } from '@/components/on-demand/menu-button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -12,7 +12,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Link } from '@/i18n/navigation';
+import { useLocale } from 'next-intl';
+import { getPathname, Link } from '@/i18n/navigation';
+import { resumeTutorial } from '@/lib/tutorial/progress';
 import { AccountPreferenceGroups } from './account-preferences';
 import { ACCOUNT_BUTTON, type AccountMenuProps } from './account-button';
 
@@ -27,6 +29,14 @@ export function AccountMenu({
   defaultOpen,
   autoFocus,
 }: AccountMenuProps & MenuStart) {
+  const locale = useLocale();
+  // The page is loaded: the tutorial is not part of the one on screen for somebody who is not in it.
+  const openTutorial = () =>
+    void resumeTutorial().then(
+      (href) => window.location.assign(getPathname({ href, locale })),
+      () => window.location.reload(), // signed out meanwhile, or no network: the page says which
+    );
+
   return (
     <DropdownMenu defaultOpen={defaultOpen}>
       <DropdownMenuTrigger autoFocus={autoFocus} className={ACCOUNT_BUTTON}>
@@ -48,10 +58,16 @@ export function AccountMenu({
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem render={<Link href="/profile" />}>
+        <DropdownMenuItem data-tour="profile" render={<Link href="/profile" />}>
           <UserRound className="size-4" />
           {labels.profile}
         </DropdownMenuItem>
+        {labels.tutorial && (
+          <DropdownMenuItem onClick={openTutorial}>
+            <GraduationCap className="size-4" />
+            {labels.tutorial}
+          </DropdownMenuItem>
+        )}
         <DropdownMenuSeparator />
         <AccountPreferenceGroups />
         <DropdownMenuSeparator />

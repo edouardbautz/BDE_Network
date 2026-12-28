@@ -9,6 +9,8 @@ interface UserMenuProps extends Pick<
   'name' | 'login' | 'roleLabel' | 'placement'
 > {
   image: string | null;
+  /** Somebody with nothing to learn on this platform is not offered the tutorial. */
+  hasTutorial: boolean;
 }
 
 async function signOutAction() {
@@ -17,7 +19,14 @@ async function signOutAction() {
 }
 
 /** The account menu (spec 5.4): the avatar of the signed-in person, which opens profile, theme, language and sign-out. */
-export async function UserMenu({ name, login, image, roleLabel, placement }: UserMenuProps) {
+export async function UserMenu({
+  name,
+  login,
+  image,
+  roleLabel,
+  placement,
+  hasTutorial,
+}: UserMenuProps) {
   const t = await getTranslations();
   return (
     <AccountButton
@@ -25,7 +34,11 @@ export async function UserMenu({ name, login, image, roleLabel, placement }: Use
       login={login}
       roleLabel={roleLabel}
       placement={placement}
-      labels={{ profile: t('nav.profile'), logout: t('auth.logout') }}
+      labels={{
+        profile: t('nav.profile'),
+        logout: t('auth.logout'),
+        tutorial: hasTutorial ? t('tutorial.name') : null,
+      }}
       signOut={signOutAction}
     >
       <Avatar className="size-full after:hidden">

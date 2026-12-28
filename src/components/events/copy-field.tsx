@@ -33,7 +33,7 @@ export function CopyField({ id, value, label }: { id: string; value: string; lab
         onFocus={(event) => event.currentTarget.select()}
         className="font-mono text-small"
       />
-      <Button type="button" variant="outline" onClick={copy} className="shrink-0">
+      <Button type="button" variant="outline" onClick={copy} data-tour="copy" className="shrink-0">
         {copied ? <Check data-icon="inline-start" /> : <Copy data-icon="inline-start" />}
         <span aria-live="polite">{copied ? t('copied') : t('copy')}</span>
       </Button>

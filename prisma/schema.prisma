@@ -43,6 +43,14 @@ model Role {
 /// the 42 API on every login. Removing a member from the BDE deletes this row;
 /// business/audit records keep the author's login as plain text so history
 /// survives the deletion (see AuditLog.actorLogin).
+/// NEW: never answered. ACTIVE: on screen. LATER: left, to be taken up again. DONE: finished.
+enum TutorialState {
+  NEW
+  ACTIVE
+  LATER
+  DONE
+}
+
 model User {
   id            String     @id @default(cuid())
   /// 42 intra login, e.g. "jdoe"
@@ -88,6 +96,12 @@ model User {
 
   /// The person asked for the form of a new event on one page ("Show everything") instead of in steps.
   eventFormShowAll Boolean @default(false)
+
+  /// The interactive tutorial: where the person stands (see lib/tutorial). The track is written down because a step only means something
+  /// in it: somebody whose rights change starts the track of what they can do now.
+  tutorialState TutorialState @default(NEW)
+  tutorialStep  Int           @default(0)
+  tutorialTrack String?
 
   @@index([status])
   @@index([roleId])

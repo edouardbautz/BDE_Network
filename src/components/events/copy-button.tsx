@@ -68,6 +68,7 @@ export function CopyButton({
       variant="outline"
       size="sm"
       onClick={copy}
+      data-tour="copy"
       // the visible word first, then the field: the name contains what is seen
       aria-label={`${shown} ${fieldName}`}
     >

@@ -12,8 +12,8 @@ import { describe, expect, it } from 'vitest';
 const src = (path: string) => readFileSync(join(__dirname, '..', '..', path), 'utf8');
 
 const LISTS = {
-  'requests to publish on the intra': 'app/[locale]/(app)/events/intra/page.tsx',
-  'proposals to validate': 'app/[locale]/(app)/events/review/page.tsx',
+  'requests to publish on the intra': 'components/events/intra-request-parts.tsx',
+  'proposals to validate': 'components/events/proposal-row.tsx',
   events: 'components/events/event-list.tsx',
 } as const;
 
@@ -31,8 +31,8 @@ describe.each(Object.entries(LISTS))('the list of %s', (_name, path) => {
 
 describe('"View details"', () => {
   it.each([
-    'app/[locale]/(app)/events/intra/page.tsx',
-    'app/[locale]/(app)/events/review/page.tsx',
+    'components/events/intra-request-parts.tsx',
+    'components/events/proposal-row.tsx',
   ])('is on %s, in the words of the catalog', (path) => {
     expect(src(path)).toMatch(/<RowDetails label=\{t\('(?:list\.)?viewDetails'\)\}/);
   });
@@ -40,7 +40,7 @@ describe('"View details"', () => {
 
 describe('the actions of a proposal', () => {
   it('are lifted above the covering layer, so Refuse and Validate never open the row', () => {
-    const review = src('app/[locale]/(app)/events/review/page.tsx');
+    const review = src('components/events/proposal-row.tsx');
     const at = review.indexOf('rowAction,');
     expect(at, 'rowAction is imported').toBeGreaterThan(-1);
     const wrapper = review.search(/cn\(\s*rowAction\b/);

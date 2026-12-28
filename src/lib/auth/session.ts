@@ -7,6 +7,7 @@ import { getImpersonation, isDevImpersonationEnabled } from '@/lib/dev-impersona
 import { isKnownStatus } from '@/lib/permissions';
 import { prisma } from '@/lib/prisma';
 import { missingPlatforms, requiredFor, type MentionPlatform } from '@/lib/mention-ids/required';
+import { isPracticeRequest } from '@/lib/tutorial/practice';
 import { accessFor } from './access';
 
 export interface EffectiveSession {
@@ -61,8 +62,13 @@ function isCompleteSession(user: Session['user'] | undefined): user is Session['
  * Fails closed: a session that does not carry a real account is no session at
  * all. That is what a still-valid cookie looks like once its account has been
  * removed, and every permission check below this point assumes those fields
- * are there. */
+ * are there. A request to change something sent from a training page has none either
+ * (`lib/tutorial/practice.ts`). */
 async function resolveEffectiveSession(): Promise<EffectiveSession | null> {
+  // Asked from a training page of the tutorial: nobody's request, so that nothing it asks for can happen.
+  if (await isPracticeRequest()) {
+    return null;
+  }
   const session = await auth();
   const user = session?.user;
   if (!isCompleteSession(user)) {

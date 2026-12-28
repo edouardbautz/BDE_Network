@@ -74,7 +74,7 @@ export async function SettingsList({ states }: { states: Partial<Record<LineId, 
                 const state = states[id];
                 return (
                   <li key={id} className="border-line border-t first:border-t-0">
-                    <div className={linkRow}>
+                    <div data-tour={`line:${id}`} className={linkRow}>
                       <IconRow
                         icon={LINES[id].icon}
                         tone={state?.health === 'attention' ? 'warning' : 'accent'}

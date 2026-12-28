@@ -113,6 +113,7 @@ function Rail({
           <Link
             key={item.href}
             href={item.href}
+            data-tour={`nav:${item.id}`}
             aria-current={isActive ? 'page' : undefined}
             className={cn(
               'group relative flex w-22 flex-col items-center gap-1 rounded-lg px-0.5 py-2.5 text-center focus-visible:outline-offset-1',
@@ -170,6 +171,7 @@ function TabBar({
       <Link
         key={item.href}
         href={item.href}
+        data-tour={`nav:${item.id}`}
         aria-current={isActive ? 'page' : undefined}
         className={cn(
           'relative flex h-14.5 flex-col items-center justify-center gap-0.5 rounded-pill focus-visible:outline-offset-1',
@@ -197,6 +199,7 @@ function TabBar({
         {createAction && (
           <Link
             href={createAction.href}
+            data-tour="create"
             className="bg-accent-fill text-accent-on accent-edge mx-auto flex size-13.5 items-center justify-center rounded-pill active:bg-accent-fill-pressed focus-visible:outline-offset-3"
           >
             <Plus aria-hidden="true" className="size-7" />

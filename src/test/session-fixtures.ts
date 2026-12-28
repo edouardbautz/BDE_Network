@@ -70,6 +70,7 @@ function build(access: Access, login: string, id: string): Session {
       homeStepsHidden: false,
       eventFormShowAll: false,
       hasCalendarLink: false,
+      tutorial: { state: 'DONE', step: 0, track: null },
       ...access,
     },
     expires: '2099-01-01T00:00:00.000Z',

@@ -2,6 +2,7 @@ import createMiddleware from 'next-intl/middleware';
 import { NextResponse, type NextRequest } from 'next/server';
 import { routing } from '@/i18n/routing';
 import { isSetupMode } from '@/lib/setup/guard';
+import { isPracticeWrite, PRACTICE_HEADER } from '@/lib/tutorial/practice';
 
 const intl = createMiddleware(routing);
 
@@ -61,6 +62,8 @@ export default function proxy(request: NextRequest) {
 
   // The API has no language in its address.
   if (pathname.startsWith('/api/')) return NextResponse.next();
+  // A training page of the tutorial changes nothing: what is asked from one is asked by nobody (see lib/tutorial/practice.ts).
+  if (isPracticeWrite(request.method, pathname)) request.headers.set(PRACTICE_HEADER, '1');
   return intl(request);
 }
 
