@@ -1,3 +1,4 @@
+import type { LogoFile } from '@/lib/branding/message-logo';
 import type { DiscordPayload } from './discord-embed';
 import type { SlackPayload } from './slack-blocks';
 
@@ -11,6 +12,8 @@ export interface EmailContent {
   text: string;
   /** An iCalendar file: mail clients then offer "add to calendar". */
   ics?: { content: string; filename: string };
+  /** The BDE's logo, carried by the mail and shown by the HTML as `LOGO_CID`. */
+  logo?: LogoFile;
 }
 
 export interface NotificationMessage {

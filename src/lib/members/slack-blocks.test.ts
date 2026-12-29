@@ -129,13 +129,10 @@ describe('buildMemberSlack', () => {
     expect(types(build('pending', {}, null).blocks)).not.toContain('actions');
   });
 
-  it('ends with the BDE logo and name, then the platform name', () => {
+  it('ends with the BDE name, then the platform name, and no logo Slack would have to fetch', () => {
     expect(build('pending').blocks.at(-1)).toEqual({
       type: 'context',
-      elements: [
-        { type: 'image', image_url: 'https://bde.example.fr/logo.png', alt_text: 'BDE Nice' },
-        { type: 'mrkdwn', text: 'BDE Nice · BDE_Network' },
-      ],
+      elements: [{ type: 'mrkdwn', text: 'BDE Nice · BDE_Network' }],
     });
   });
 

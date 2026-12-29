@@ -2,11 +2,14 @@ import { notificationsConfig } from '@/test/notifications';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/config', () => ({ getConfig: vi.fn() }));
-vi.mock('./sender', () => ({
-  discordSender: vi.fn(async () => ({
-    username: 'BDE Nice',
-    avatarUrl: 'https://bde.example.fr/logo.png',
-  })),
+const logo = vi.hoisted(() => ({
+  filename: 'logo.png',
+  contentType: 'image/png',
+  bytes: Buffer.from('logo'),
+}));
+vi.mock('./sender', async (original) => ({
+  ...(await original<typeof import('./sender')>()),
+  discordSender: vi.fn(async () => ({ username: 'BDE Nice', logo })),
 }));
 
 const { getConfig } = await import('@/config');
@@ -25,8 +28,8 @@ const message = { subject: 'Sujet', body: 'Corps' };
 const embed = { title: 'Soirée' };
 const signedEmbed = {
   title: 'Soirée',
-  author: { name: 'BDE Nice', icon_url: 'https://bde.example.fr/logo.png' },
-  thumbnail: { url: 'https://bde.example.fr/logo.png' },
+  author: { name: 'BDE Nice', icon_url: 'attachment://logo.png' },
+  thumbnail: { url: 'attachment://logo.png' },
 };
 
 beforeEach(() => {
@@ -43,13 +46,13 @@ describe('withDiscordCard', () => {
       discord: {
         embeds: [signedEmbed],
         username: 'BDE Nice',
-        avatarUrl: 'https://bde.example.fr/logo.png',
+        files: [logo],
       },
     });
   });
 
   it.each(['email', 'slack', 'none'] as const)(
-    'builds nothing, and checks no logo, when the channel is %s',
+    'builds nothing, and reads no logo, when the channel is %s',
     async (channel) => {
       useChannel(channel);
       const card = vi.fn(() => embed);
@@ -71,13 +74,13 @@ describe('withDiscordCard', () => {
 });
 
 describe('signCard', () => {
-  const sender = { username: 'BDE Nice', avatarUrl: 'https://bde.example.fr/logo.png' };
+  const sender = { username: 'BDE Nice', logoUrl: 'attachment://logo.png' };
 
   it('puts the name and the logo of the BDE above the title, and the logo as the thumbnail', () => {
     expect(signCard({ title: 'Soirée' }, sender)).toEqual({
       title: 'Soirée',
-      author: { name: 'BDE Nice', icon_url: 'https://bde.example.fr/logo.png' },
-      thumbnail: { url: 'https://bde.example.fr/logo.png' },
+      author: { name: 'BDE Nice', icon_url: 'attachment://logo.png' },
+      thumbnail: { url: 'attachment://logo.png' },
     });
   });
 
@@ -87,7 +90,7 @@ describe('signCard', () => {
     expect(signCard({ title: 'Jean', thumbnail: photo }, sender).thumbnail).toEqual(photo);
   });
 
-  it('shows no logo, nowhere, when Discord cannot fetch it: the name alone, never a broken picture', () => {
+  it('shows no logo, nowhere, when there is none to show: the name alone, never a broken picture', () => {
     const signed = signCard({ title: 'Soirée' }, { username: 'BDE Nice' });
 
     expect(signed.author).toEqual({ name: 'BDE Nice' });

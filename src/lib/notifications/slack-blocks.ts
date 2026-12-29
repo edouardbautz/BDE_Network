@@ -176,14 +176,12 @@ export function fitSlackPayload(payload: SlackPayload): SlackPayload {
   };
 }
 
-/** The BDE's logo (when Slack can fetch it) and name, then the platform's, in the footer; `text` replaces the words. */
-export function slackFooter(brand: { name: string; logoUrl?: string }, text?: string): SlackBlock {
+/** The BDE's name, then the platform's, in the footer; `text` replaces the words. No logo: a webhook takes no file and Slack would have
+ * to reach the platform, which it often cannot. The picture beside the message is the one of the Slack application. */
+export function slackFooter(brand: { name: string }, text?: string): SlackBlock {
   return {
     type: 'context',
     elements: [
-      ...(brand.logoUrl
-        ? [{ type: 'image' as const, image_url: brand.logoUrl, alt_text: brand.name }]
-        : []),
       {
         type: 'mrkdwn',
         text:

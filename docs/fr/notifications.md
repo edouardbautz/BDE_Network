@@ -89,7 +89,7 @@ pour l'envoyer à plusieurs endroits. **Aucun bouton allumé : rien n'est envoy�
 - **Proposition validée** et **Proposition refusée** sont personnelles : elles vont droit à leur auteur, par e-mail seulement.
 - **Membre retiré** n'a pas d'e-mail : la personne retirée ne reçoit jamais rien.
 - Les notifications des événements ne s'affichent que si les événements sont activés (ce que vous aviez choisi est conservé).
-- **Tester** envoie la notification telle qu'elle est, sur ses canaux, avec un événement inventé et sans mentionner personne.
+- **Tester** envoie la notification telle qu'elle est, sur ses canaux, avec un événement inventé, et ne mentionne que vous.
 
 Une configuration écrite avant la version 1.5.0, avec **un canal par notification**, est lue comme elle était voulue. Rien ne se perd, et
 rien ne change tant que vous n'enregistrez pas (voir [Configuration](configuration.md#notifications)).
@@ -134,7 +134,7 @@ Quand la plateforme **publie les événements sur l'intra** (un propriétaire l'
 - **Mentionner le staff.** Dans la personnalisation des trois messages pour le staff, cochez **Staff de l'intra** sous
   **Qui mentionner ?** : cela notifie les membres du staff qui ont donné leur **identifiant Discord et/ou Slack** dans leur profil,
   et personne d'autre (Discord reçoit exactement cette liste). Un message de
-  test l'écrit en texte simple, sauf si vous demandez des mentions réelles.
+  test vous mentionne à leur place, sauf si vous demandez des mentions réelles.
 - Comme toute notification, elles partent **après** l'action, ne la bloquent jamais, et se personnalisent dans **Notifications**. La **date** affichée est la prochaine à venir ; une
   série dit combien elle a de dates, et la page du staff les liste.
 
@@ -257,7 +257,9 @@ quoi qu'elle contienne : seules les cases cochées le peuvent. Un nom encore uti
 marquée « Message de test », avec un événement inventé. L'e-mail part vers **votre propre adresse**.
 
 - Un test est limité à **un toutes les dix secondes par canal**.
-- Dans un test, **les mentions sont écrites en clair et ne préviennent personne**. Pour prévenir pour de vrai, activez **Prévenir vraiment
+- Un test **ne mentionne que vous**, à la place de chaque mention, et dit qui le message mentionnera en vrai (« En vrai, ce message
+  mentionnera les personnes qui valident les événements »). Il lui faut l'identifiant Discord ou Slack de votre profil : sans lui,
+  personne n'est mentionné et le message le dit. Pour prévenir pour de vrai, activez **Prévenir vraiment
   les personnes mentionnées pendant ce test** dans **Plus d'options**, et confirmez.
 
 ### Historique, revenir en arrière
@@ -349,10 +351,9 @@ police, selon le thème de chaque lecteur._
   l'adresse de la plateforme est renseignée).
 - **Des dates au format Discord** : chaque lecteur les voit **dans son fuseau horaire et sa langue**, avec un compte à
   rebours (« dans 3 jours ») qui se met à jour tout seul.
-- **La signature du BDE** : le message arrive au nom du BDE avec son logo en avatar, et la carte porte son nom et son
-  logo au-dessus du titre. Le logo sert aussi de **vignette** aux événements ; pour un membre, c'est sa **photo 42**
-  (le logo à défaut). Si le logo n'est pas public, il n'y a ni icône ni vignette : le nom seul, jamais une image
-  cassée.
+- **La signature du BDE** : le message arrive au nom du BDE, et la carte porte son nom et son logo au-dessus du titre.
+  Le logo sert aussi de **vignette** aux événements ; pour un membre, c'est sa **photo 42** (le logo à défaut). Le logo
+  voyage avec le message : il s'affiche même quand la plateforme n'est accessible que depuis le réseau de votre école.
 - **Un pied de carte** discret : `BDE_Network`.
 - **Le rappel** dit « Rappel · demain » en temps normal, et « Rappel · aujourd'hui » quand il part le jour même de
   l'événement (voir [le rappel de la veille](events.md#comment-fonctionne-le-rappel-de-la-veille)).
@@ -370,7 +371,8 @@ comme dans le nom de l'expéditeur. Chaque envoi interdit en plus toute mention.
 
 ## Le logo de l'expéditeur
 
-Discord va **chercher lui-même** l'image : elle doit donc être publique et dans un format qu'il accepte.
+La plateforme **envoie le logo avec le message** : Discord n'a rien à aller chercher, et la carte l'affiche même quand
+l'adresse de la plateforme est locale ou n'est accessible que depuis le réseau de votre école.
 
 |                       |                                                                               |
 | --------------------- | ----------------------------------------------------------------------------- |
@@ -383,18 +385,16 @@ Pour mettre le logo de votre BDE : **Réglages** → **Nom, logo et couleur**. L
 1. le logo que vous avez envoyé dans Réglages, s'il y en a un ;
 2. sinon, le logo fourni avec la plateforme (un monogramme « BDE » neutre).
 
-Si Discord ne peut pas récupérer l'image, **le message part quand même**, au nom du BDE et sans avatar : jamais
-d'image cassée. C'est le cas quand :
+**L'image ronde à côté du nom de l'expéditeur** est celle du webhook, que vous choisissez dans Discord : paramètres du salon,
+**Intégrations** → **Webhooks**, cliquez sur le webhook, puis sur son image. La plateforme ne peut pas envoyer celle-là avec un
+message.
 
-- l'adresse de la plateforme n'est pas renseignée, ou n'est pas publique (`localhost`, un réseau privé : Discord ne
-  les voit pas). Renseignez-la dans **Réglages**, ligne Adresse et connexion avec 42 ;
-- le serveur ne répond pas, ou ne sert pas le fichier comme une image.
+Le **même logo** est dans les e-mails, pour la même raison : il s'affiche dans toutes les messageries, où que soit la personne.
+Un logo de plus de 256 Ko envoyé avant que la plateforme ne dessine ses petites tailles est laissé hors des e-mails :
+envoyez-le de nouveau et il revient.
 
-La plateforme vérifie l'image (une requête rapide, retenue dix minutes) avant d'envoyer, pour ne pas afficher un
-avatar cassé.
-
-Le **même logo** sert à l'en-tête des e-mails. Là, l'adresse n'a pas besoin d'être publique : c'est le logiciel de
-messagerie de la personne qui charge l'image.
+**Slack** n'accepte aucune image d'un webhook, donc ses messages portent le nom du BDE seul : mettez votre logo comme icône de
+l'application Slack (voir plus bas).
 
 ## Slack
 
@@ -414,7 +414,7 @@ messagerie de la personne qui charge l'image.
    **Notifications** → **Slack** → **Relier**, collez-la, puis **Tester et relier**. Cette adresse est un
    secret : ne la publiez jamais.
 
-Facultatif : dans **Basic Information** de l'application Slack, vous pouvez déposer le logo de votre BDE comme
+Conseillé : dans **Basic Information** de l'application Slack, vous pouvez déposer le logo de votre BDE comme
 icône.
 
 Le lien est le même pour tous les BDE : le manifeste ne contient rien de personnel. S'il ne s'ouvre pas, allez sur
@@ -432,7 +432,7 @@ Comme sur Discord, chaque notification est une **carte** (Block Kit).
 - **Des dates au format Slack** : chaque lecteur les voit dans son fuseau horaire, avec « aujourd'hui » ou « demain »
   quand c'est le cas. Slack n'a pas de compte à rebours.
 - **Un bouton** « Voir l'événement » (ou « Approuver ou refuser » pour une demande d'accès).
-- **Un pied** avec le logo du BDE (s'il est public, comme pour Discord), son nom et `BDE_Network`.
+- **Un pied** avec le nom du BDE et `BDE_Network`.
 - **Pour un membre** : la photo 42 à côté du message, le rôle, et **qui** a approuvé ou retiré.
 - **Une notification lisible sur téléphone** : un résumé (« Nouvel événement confirmé : Soirée de rentrée — samedi
   10 octobre 2026 à 20:00 · Foyer du campus »). Il n'apparaît jamais dans le salon, au-dessus de la carte.
@@ -450,7 +450,7 @@ HTML.
 
 _Confirmation d'un événement. À gauche en mode clair, à droite le même e-mail en mode sombre._
 
-- **L'en-tête** : le logo du BDE et son nom (le nom seul, sans logo accessible).
+- **L'en-tête** : le logo du BDE, porté par l'e-mail lui-même, et son nom.
 - **Une barre de la couleur de la catégorie** (ambre, vert ou rouge pour une demande, une approbation, un retrait) et **un
   bouton arrondi de la couleur de votre BDE**, comme sur la plateforme ; le texte du bouton est noir ou blanc selon la
   couleur, pour rester lisible. La page, la carte et le texte suivent la palette claire ou sombre de la plateforme.
@@ -479,5 +479,5 @@ votre adresse avant d'enregistrer.
 
 ## Un problème ?
 
-Un message n'arrive pas, pas d'avatar, un titre qui n'est pas un lien : voir
+Un message n'arrive pas, une mauvaise image, un titre qui n'est pas un lien : voir
 [Problèmes fréquents](troubleshooting.md#les-notifications).

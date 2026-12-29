@@ -4,7 +4,6 @@ vi.mock('@/config', () => ({ getConfig: vi.fn() }));
 vi.mock('@/lib/notifications', () => ({ notify: vi.fn(), notifyMany: vi.fn() }));
 vi.mock('@/lib/notifications/sender', () => ({
   discordSender: vi.fn(async () => ({ username: 'BDE Test' })),
-  resolveLogoUrl: vi.fn(async () => undefined),
 }));
 vi.mock('next-intl', () => ({ createTranslator: vi.fn(() => (key: string) => key) }));
 vi.mock('@/lib/prisma', () => ({
@@ -335,12 +334,11 @@ describe('notifyEventConfirmed', () => {
       expect(sentTo()[0]?.email).toBeDefined();
     });
 
-    it('shows the logo of the BDE when it can be loaded', async () => {
-      const { resolveLogoUrl } = await import('@/lib/notifications/sender');
-      vi.mocked(resolveLogoUrl).mockResolvedValueOnce('https://bde.example.fr/logo.png');
+    it('carries the logo of the BDE, and shows that one', async () => {
       await notifyEventConfirmed('evt1');
 
-      expect(sentTo()[0]?.email?.html).toContain('src="https://bde.example.fr/logo.png"');
+      expect(sentTo()[0]?.email?.html).toContain('src="cid:bde-logo"');
+      expect(sentTo()[0]?.email?.logo?.contentType).toBe('image/png');
     });
   });
 
@@ -377,17 +375,6 @@ describe('notifyEventConfirmed', () => {
 
       expect(posted()).not.toHaveProperty('discord');
       expect(posted()).not.toHaveProperty('email');
-    });
-
-    it('shows the logo of the BDE in the footer when Slack can fetch it', async () => {
-      useChannel('slack');
-      const { resolveLogoUrl } = await import('@/lib/notifications/sender');
-      vi.mocked(resolveLogoUrl).mockResolvedValueOnce('https://bde.example.fr/logo.png');
-      await notifyEventConfirmed('evt1');
-
-      expect(JSON.stringify(posted()?.slack?.blocks.at(-1))).toContain(
-        'https://bde.example.fr/logo.png',
-      );
     });
 
     it('decides on the channel of eventConfirmed, not of the reminder', async () => {

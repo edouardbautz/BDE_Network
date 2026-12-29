@@ -18,6 +18,10 @@ import { httpUrl } from './text';
  * that goes in is escaped here, once, so that nothing a member typed can become markup.
  */
 
+/** The name of the BDE's logo inside a mail that carries it (`cid:`). */
+export const LOGO_CID = 'bde-logo';
+export const LOGO_IN_MAIL = `cid:${LOGO_CID}`;
+
 export interface EmailField {
   label: string;
   value: string;
@@ -29,7 +33,7 @@ export interface EmailModel {
   /** `fr` or `en`: the language of the e-mail, for screen readers and hyphenation. */
   lang: string;
   preheader: string;
-  /** The BDE: its name, its logo when a client can load it, and its colour (which colours the button, as everywhere on the platform). */
+  /** The BDE: its name, its logo (`LOGO_IN_MAIL` in a mail, an address in the editor's picture), and its colour (which colours the button, as everywhere on the platform). */
   brand: { name: string; logoUrl?: string; accent?: string };
   /** The colour of the bar, a hex colour: the category of an event, the kind of a member notification. */
   accent: string;
@@ -221,7 +225,7 @@ function styles(): string {
 
 function logoHtml(brand: EmailModel['brand']): string {
   const name = escapeHtml(brand.name);
-  const logoUrl = httpUrl(brand.logoUrl);
+  const logoUrl = brand.logoUrl === LOGO_IN_MAIL ? LOGO_IN_MAIL : httpUrl(brand.logoUrl);
   const nameCell = `<td class="t-main" style="font-family:${FONT};font-size:16px;font-weight:700;line-height:20px;color:${LIGHT.text};padding-left:${logoUrl ? 12 : 0}px" valign="middle">${name}</td>`;
   const logoCell = logoUrl
     ? `<td valign="middle" width="40" style="width:40px"><img class="logo" src="${escapeHtml(logoUrl)}" width="40" height="40" alt="" style="display:block;width:40px;height:40px;border-radius:${RADIUS.logo}px"></td>`

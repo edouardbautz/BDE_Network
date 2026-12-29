@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { GROUPS_OF } from './mention-groups';
 import { directoryKey, type MentionDirectory } from './mentions';
 import type { NotificationMessage } from '../types';
 
@@ -34,12 +35,18 @@ vi.mock('@/config', () => ({
 }));
 vi.mock('@/lib/public-address', () => ({ registeredAddress: () => 'https://bde.example.fr' }));
 vi.mock('@/lib/settings/runtime', () => ({ setting: (key: string) => mocks.settings[key] }));
-vi.mock('../sender', () => ({ resolveLogoUrl: async () => undefined }));
+vi.mock('../sender', async (original) => ({
+  ...(await original<typeof import('../sender')>()),
+  resolveLogoUrl: async () => undefined,
+}));
 vi.mock('./store', () => ({
   loadMentions: async () => ({ rows: [], directory: mocks.directory }),
 }));
 
 const { sendTemplateTest, isChannelConfigured, TEST_EVERY_MS } = await import('./test-send');
+
+/** The account of the person who asks for the test. */
+const PAULA = { discordUserId: '111111111111111111', slackUserId: 'U0PAULA0001' };
 
 const DIRECTORY: MentionDirectory = {
   [directoryKey('discord', 'bureau')]: {
@@ -60,6 +67,7 @@ beforeEach(() => {
     SMTP_HOST: 'smtp.example.fr',
   };
   mocks.notify.mockResolvedValue(undefined);
+  mocks.people.mockResolvedValue([]);
   mocks.audience.mockResolvedValue({
     emails: [],
     discordIds: ['348291047563210241'],
@@ -150,21 +158,27 @@ describe('what is sent', () => {
     expect(String(sent().slack?.above)).toContain('Message de test');
   });
 
-  it('writes the mentions as plain names, so nobody is notified', async () => {
+  it('mentions the person who asks in the place of a role and of everyone, and says whom it will be', async () => {
+    mocks.people.mockResolvedValue([PAULA]);
     await sendTemplateTest({
       type: 'eventConfirmed',
       channel: 'discord',
-      drafts: { own: { above: 'Allô {@everyone} {@role:bureau}' } },
+      drafts: { own: { above: 'Allô {@everyone} et {@role:bureau}' } },
       withMentions: false,
       login: 'paula',
     });
     const above = sent().discord!.above!;
-    // the text is defused like every text sent to a chat: the name reads the same, and cannot ping
-    expect(above.text).not.toContain('@everyone');
-    expect(above.text.replaceAll('​', '')).toContain('@everyone');
-    expect(above.text).not.toContain('<@&');
-    expect(above.text.replaceAll('​', '')).toContain('@Bureau');
-    expect(above.mentions).toEqual({ everyone: false, roles: [], users: [] });
+    expect(above.text).toBe(
+      '🧪 Message de test\n' +
+        '-# En vrai, ce message mentionnera tout le monde et le rôle « Bureau ». ' +
+        'Dans ce test, seule la personne qui teste est mentionnée.\n' +
+        'Allô <@111111111111111111> et <@111111111111111111>',
+    );
+    expect(above.mentions).toEqual({
+      everyone: false,
+      roles: [],
+      users: ['111111111111111111'],
+    });
   });
 
   it('notifies for real only when asked to', async () => {
@@ -280,12 +294,13 @@ describe('the messages that speak to the school’s staff', () => {
     expect(mocks.notify.mock.calls[0]).toHaveLength(2);
   });
 
-  it('write {@staff} as a plain name by default, so nobody is notified', async () => {
+  it('call nobody of the staff by default', async () => {
+    mocks.people.mockResolvedValue([PAULA]);
     await sendTemplateTest(input);
     const above = sent().discord!.above!;
-    expect(above.text).not.toContain('<@');
-    expect(above.text.replaceAll('​', '')).toContain("@Staff de l'intra");
-    expect(above.mentions).toEqual({ everyone: false, roles: [], users: [] });
+    expect(above.text).toContain("En vrai, ce message mentionnera le staff de l'intra.");
+    expect(above.text).toMatch(/Allô <@111111111111111111>$/);
+    expect(above.mentions.users).toEqual(['111111111111111111']);
     expect(mocks.audience).not.toHaveBeenCalled();
   });
 
@@ -311,11 +326,72 @@ describe('the groups of accounts in a test', () => {
     login: 'paula',
   } as const;
 
-  it('are written by their name, and nobody is looked up', async () => {
+  it('are the person who asks, the only one looked up', async () => {
+    mocks.people.mockResolvedValue([PAULA]);
     await sendTemplateTest({ ...input, withMentions: false });
     const above = sent().discord!.above!;
-    expect(above.text).toContain('Membres en charge');
-    expect(above.mentions.users).toEqual([]);
+    expect(above.text).toContain(
+      'mentionnera les membres en charge et les personnes qui valident les événements.',
+    );
+    expect(above.mentions.users).toEqual(['111111111111111111']);
+    expect(mocks.people).toHaveBeenCalledOnce();
+    expect(mocks.people.mock.calls[0]![0].where.login).toEqual({ in: ['paula'] });
+  });
+
+  it('are the person who asks on Slack too, by their Slack id', async () => {
+    mocks.people.mockResolvedValue([PAULA]);
+    await sendTemplateTest({ ...input, channel: 'slack', withMentions: false });
+    expect(sent().slack?.above).toBe(
+      '🧪 Message de test\n' +
+        'En vrai, ce message mentionnera les membres en charge et les personnes qui valident les événements. ' +
+        'Dans ce test, seule la personne qui teste est mentionnée.\n<@U0PAULA0001>',
+    );
+  });
+
+  it.each(['discord', 'slack'] as const)(
+    'never look like a mention that is broken on %s when that person gave no id',
+    async (channel) => {
+      await sendTemplateTest({ ...input, channel, withMentions: false });
+      const text = String(sent().discord?.above?.text ?? sent().slack?.above);
+      expect(text).not.toContain('@');
+      expect(text).toContain('En vrai, ce message mentionnera les membres en charge');
+      expect(text).toContain("Dans ce test, personne n'est mentionné.");
+    },
+  );
+
+  // every group a notification can mention, on both chats: the words exist, and nobody else is called
+  it.each(
+    Object.entries(GROUPS_OF).flatMap(([type, groups]) =>
+      groups.flatMap((group) =>
+        (['discord', 'slack'] as const).map((channel) => [type, group, channel] as const),
+      ),
+    ),
+  )(
+    '%s with {@%s} on %s calls the person who asks and nobody else',
+    async (type, group, channel) => {
+      mocks.people.mockResolvedValue([PAULA]);
+      await sendTemplateTest({
+        type: type as keyof typeof GROUPS_OF,
+        channel,
+        drafts: { own: { above: `{@${group}}` } },
+        withMentions: false,
+        login: 'paula',
+      });
+      const text = String(sent().discord?.above?.text ?? sent().slack?.above);
+      expect(text).toMatch(/mentionnera (les|le|l')/);
+      expect(text.match(/<@[^>]+>/g)).toEqual([
+        channel === 'discord' ? '<@111111111111111111>' : '<@U0PAULA0001>',
+      ]);
+    },
+  );
+
+  it('say nothing in a message that mentions nobody', async () => {
+    await sendTemplateTest({
+      ...input,
+      drafts: { all: { above: 'Bonsoir' } },
+      withMentions: false,
+    });
+    expect(sent().discord!.above!.text).toBe('🧪 Message de test\nBonsoir');
     expect(mocks.people).not.toHaveBeenCalled();
   });
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { composeDrafts, inertMentions } from './compose';
-import { directoryKey, type MentionDirectory } from './mentions';
+import { composeDrafts, testMentions } from './compose';
+import { directoryKey, type MentionDirectory, type MentionToken } from './mentions';
 
 const DIRECTORY: MentionDirectory = {
   [directoryKey('discord', 'bureau')]: {
@@ -74,36 +74,48 @@ describe('the drafts on screen, as the template a channel would be sent with', (
   });
 });
 
-const groupName = (group: string) => `<${group}>`;
+const words = ({ kind }: MentionToken, name: string) => `<${kind}${name && ` ${name}`}>`;
+const withId = { words, hasId: true };
+const withoutId = { words, hasId: false };
 
-describe('a test message’s mentions', () => {
-  it('writes each mention as the plain name it stands for, so nobody is notified', () => {
-    expect(
-      inertMentions(
-        'Bonjour {@everyone} {@here} {@role:bureau} !',
-        DIRECTORY,
-        'discord',
-        groupName,
-      ),
-    ).toBe('Bonjour @everyone @here @Le Bureau !');
-    expect(inertMentions('{@channel} et {@user:paula}', DIRECTORY, 'slack', groupName)).toBe(
-      '@channel et @Paula',
-    );
+describe('the mentions of a test message', () => {
+  it('are the person who asks, and say whom the message will really mention', () => {
+    expect(testMentions('Allô {@role:bureau}, {title}', DIRECTORY, 'discord', withId)).toEqual({
+      above: 'Allô {@user:tester}, {title}',
+      real: ['<role Le Bureau>'],
+    });
+    expect(testMentions('{@channel} et {@user:paula}', DIRECTORY, 'slack', withId)).toEqual({
+      above: '{@user:tester} et {@user:tester}',
+      real: ['<channel>', '<user Paula>'],
+    });
   });
 
-  it('calls a group by its name', () => {
-    expect(inertMentions('{@assignees}, {@owners}', DIRECTORY, 'discord', groupName)).toBe(
-      '@<assignees>, @<owners>',
-    );
+  it('are written once when they stand side by side', () => {
+    expect(testMentions('{@assignees}, {@owners} !', DIRECTORY, 'discord', withId)).toEqual({
+      above: '{@user:tester} !',
+      real: ['<assignees>', '<owners>'],
+    });
   });
 
-  it('leaves out what the platform does not know, as the real message does', () => {
-    expect(inertMentions('{@role:inconnu}', DIRECTORY, 'discord', groupName)).toBe('');
+  it('are words, without an "@", when that person gave no id, and nothing when they stand alone', () => {
+    expect(testMentions('Allô {@everyone} !', DIRECTORY, 'discord', withoutId)).toEqual({
+      above: 'Allô (<everyone>) !',
+      real: ['<everyone>'],
+    });
+    expect(testMentions('{@validators}', DIRECTORY, 'discord', withoutId)).toEqual({
+      above: '',
+      real: ['<validators>'],
+    });
   });
 
-  it('leaves variables and everything else alone', () => {
-    expect(inertMentions('{title} à {place} {{x}}', DIRECTORY, 'discord', groupName)).toBe(
-      '{title} à {place} {{x}}',
-    );
+  it('leave out what the platform does not know, as the real message does', () => {
+    for (const source of ['{@role:inconnu}', '{@channel}', '{@user:paula}']) {
+      expect(testMentions(source, DIRECTORY, 'discord', withId)).toEqual({ above: '', real: [] });
+    }
+  });
+
+  it('leave variables and everything else alone', () => {
+    const source = '{title} à {place} {{x}}';
+    expect(testMentions(source, DIRECTORY, 'discord', withId)).toEqual({ above: source, real: [] });
   });
 });

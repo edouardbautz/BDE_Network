@@ -24,7 +24,6 @@ vi.mock('@/lib/notifications/translate', () => ({
 }));
 vi.mock('@/lib/notifications/sender', () => ({
   discordSender: vi.fn(async () => ({ username: 'BDE Test' })),
-  resolveLogoUrl: vi.fn(async () => undefined),
 }));
 vi.mock('@/lib/prisma', () => ({
   prisma: { user: { findMany: vi.fn(), findUnique: vi.fn() } },

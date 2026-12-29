@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { useTranslations } from 'next-intl';
 import type { DiscordEmbed } from '@/lib/notifications/discord-embed';
 import type { SlackBlock, SlackPayload } from '@/lib/notifications/slack-blocks';
@@ -19,7 +19,6 @@ interface PreviewProps {
   preview: Preview;
   locale: string;
   bdeName: string;
-  logoUrl?: string;
   labels: MentionLabels;
 }
 
@@ -27,19 +26,9 @@ const decimalToCss = (value: number | undefined): string | undefined =>
   value === undefined ? undefined : `#${value.toString(16).padStart(6, '0')}`;
 
 /** A picture of the BDE or the platform: when the address does not answer (a local installation, a private network), it is left out, never drawn broken. */
-function Picture({
-  src,
-  alt,
-  className,
-  fallback = null,
-}: {
-  src: string;
-  alt: string;
-  className: string;
-  fallback?: ReactNode;
-}) {
+function Picture({ src, alt, className }: { src: string; alt: string; className: string }) {
   const [failed, setFailed] = useState(false);
-  if (failed) return <>{fallback}</>;
+  if (failed) return null;
   return (
     // eslint-disable-next-line @next/next/no-img-element -- a plain address, drawn as the platform would post it
     <img
@@ -52,27 +41,16 @@ function Picture({
   );
 }
 
-function Sender({ name, logoUrl }: { name: string; logoUrl?: string }) {
-  const initial = (
-    <span
-      aria-hidden="true"
-      className="bg-accent-fill text-accent-on flex size-8 items-center justify-center rounded-pill text-small font-semibold"
-    >
-      {name.slice(0, 1).toUpperCase()}
-    </span>
-  );
+/** Who the message comes from: the picture beside it is the one of the webhook or of the Slack application, which only they know. */
+function Sender({ name }: { name: string }) {
   return (
     <div className="flex items-center gap-2">
-      {logoUrl ? (
-        <Picture
-          src={logoUrl}
-          alt=""
-          className="size-8 rounded-pill object-cover"
-          fallback={initial}
-        />
-      ) : (
-        initial
-      )}
+      <span
+        aria-hidden="true"
+        className="bg-accent-fill text-accent-on flex size-8 items-center justify-center rounded-pill text-small font-semibold"
+      >
+        {name.slice(0, 1).toUpperCase()}
+      </span>
       <span className="text-body-strong">{name}</span>
     </div>
   );
@@ -83,7 +61,6 @@ function DiscordCard({
   above,
   locale,
   bdeName,
-  logoUrl,
   labels,
 }: {
   embed: DiscordEmbed;
@@ -92,7 +69,7 @@ function DiscordCard({
   const barColor = decimalToCss(embed.color);
   return (
     <div className="bg-surface-2 flex flex-col gap-2 rounded-lg p-3" data-testid="preview-discord">
-      <Sender name={bdeName} logoUrl={logoUrl} />
+      <Sender name={bdeName} />
       {above && above.text && (
         <p className="text-body whitespace-pre-wrap">{discordInline(above.text, locale, labels)}</p>
       )}
@@ -215,12 +192,11 @@ function SlackBlocks({ blocks, labels }: { blocks: SlackBlock[]; labels: Mention
 function SlackCard({
   message,
   bdeName,
-  logoUrl,
   labels,
 }: { message: SlackPayload } & Omit<PreviewProps, 'preview' | 'locale'>) {
   return (
     <div className="bg-surface-2 flex flex-col gap-2 rounded-lg p-3" data-testid="preview-slack">
-      <Sender name={bdeName} logoUrl={logoUrl} />
+      <Sender name={bdeName} />
       {message.above && (
         <p className="text-body whitespace-pre-wrap">{slackInline(message.above, labels)}</p>
       )}

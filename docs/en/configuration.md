@@ -44,7 +44,7 @@ The page never sends a secret back to the browser: leave the field empty to keep
 
 ### The logo
 
-The logo appears in the menu, on the sign-in page and in messages (Discord, Slack, email).
+The logo appears in the menu, on the sign-in page and in messages (Discord, email).
 
 - Formats: PNG, JPEG, GIF or WebP. **No SVG**: Discord, Slack and mail apps do not display it.
 - Size: 2 MB at most, 64 to 4096 pixels on a side. A square of at least 512 pixels is ideal.
