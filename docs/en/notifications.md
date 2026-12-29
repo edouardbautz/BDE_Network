@@ -89,7 +89,7 @@ several on to send it to several places. **No button on: nothing is sent.**
 - **Proposal validated** and **Proposal refused** are personal: they go straight to their author, by email only.
 - **Member removed** has no email: the removed person never receives anything.
 - The notifications of events only show when events are on (what you had chosen is kept).
-- **Test** sends the notification as it is, on its channels, with an invented event and without mentioning anybody.
+- **Test** sends the notification as it is, on its channels, with an invented event, and mentions only you.
 
 A configuration written before version 1.5.0, with **one channel per notification**, is read as it was meant. Nothing is lost, and nothing
 changes until you save (see [Configuration](configuration.md#notifications-1)).
@@ -131,7 +131,7 @@ When the platform **publishes the events on the intra** (an owner turns it on in
   staff go there; without a webhook, they go to the BDE's room. The messages for the author always go to the BDE's room.
 - **Mentioning the staff.** In the customisation of the three messages for the staff, tick **Intra staff** under
   **Whom to mention?**: it pings the staff members who gave their **Discord id and/or Slack id** on their profile, and nobody
-  else (Discord is told exactly those people). A test message writes it as plain text unless you ask for
+  else (Discord is told exactly those people). A test message mentions you in their place unless you ask for
   the mentions to be live.
 - Like every notification, these are sent **after** the action, never block it, and can be customised in **Notifications**. The **date** shown is the next one still to come; a series says how many
   dates it has and the staff's page lists them.
@@ -247,7 +247,9 @@ contains: only the ticked boxes can. A name still used by a notification cannot 
 message", with an invented event. The email goes to **your own address**.
 
 - A test is limited to **one every ten seconds per channel**.
-- In a test, **mentions are written as plain names and notify nobody**. To notify for real, turn on **Really notify the people mentioned during this test** in **More options**, and
+- A test **mentions only you**, in the place of every mention, and says whom the message will mention for real ("For real, this
+  message will mention the people who validate events"). It needs the Discord or Slack id of your profile: without it, nobody is
+  mentioned and the message says so. To notify for real, turn on **Really notify the people mentioned during this test** in **More options**, and
   confirm.
 
 ### History, going back

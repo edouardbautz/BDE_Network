@@ -2322,7 +2322,7 @@
       "invalid": "The template has an error: fix it before testing.",
       "liveMentions": "Really notify the people mentioned during this test",
       "liveTitle": "Really mention the people?",
-      "liveDescription": "During tests, mentions are written as plain text and notify nobody. Turning them on, the people and roles mentioned will get a notification, like a real message.",
+      "liveDescription": "A test mentions only you, and says who will be mentioned for real. Turning mentions on, the people and roles mentioned will get a notification, like a real message.",
       "liveConfirm": "Turn mentions on"
     },
     "banners": {
@@ -2568,6 +2568,25 @@
         "emoji": "the title emoji",
         "signature": "the signature",
         "mention": "the mentions"
+      }
+    },
+    "testMentions": {
+      "real": "For real, this message will mention {people}.",
+      "onlyYou": "In this test, only the person testing is mentioned.",
+      "nobody": "In this test, nobody is mentioned.",
+      "who": {
+        "everyone": "everyone",
+        "here": "the people online",
+        "channel": "the whole channel",
+        "role": "the role \"{name}\"",
+        "group": "the group \"{name}\"",
+        "user": "{name}",
+        "assignees": "the members in charge",
+        "author": "the author of the event",
+        "validators": "the people who validate events",
+        "managers": "the people who manage members",
+        "staff": "the intra staff",
+        "owners": "the owners"
       }
     }
   },

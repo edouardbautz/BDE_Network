@@ -2322,7 +2322,7 @@
       "invalid": "Le modèle contient une erreur : corriger avant de tester.",
       "liveMentions": "Prévenir vraiment les personnes mentionnées pendant ce test",
       "liveTitle": "Mentionner vraiment les personnes ?",
-      "liveDescription": "Pendant les tests, les mentions sont écrites en clair et ne préviennent personne. En les activant, les personnes et rôles mentionnés recevront une notification, comme pour un vrai message.",
+      "liveDescription": "Un test ne mentionne que vous, et dit qui sera mentionné en vrai. En activant les mentions, les personnes et rôles mentionnés recevront une notification, comme pour un vrai message.",
       "liveConfirm": "Activer les mentions"
     },
     "banners": {
@@ -2568,6 +2568,25 @@
         "emoji": "l'emoji du titre",
         "signature": "la signature",
         "mention": "les mentions"
+      }
+    },
+    "testMentions": {
+      "real": "En vrai, ce message mentionnera {people}.",
+      "onlyYou": "Dans ce test, seule la personne qui teste est mentionnée.",
+      "nobody": "Dans ce test, personne n'est mentionné.",
+      "who": {
+        "everyone": "tout le monde",
+        "here": "les personnes en ligne",
+        "channel": "tout le salon",
+        "role": "le rôle « {name} »",
+        "group": "le groupe « {name} »",
+        "user": "{name}",
+        "assignees": "les membres en charge",
+        "author": "l'auteur de l'événement",
+        "validators": "les personnes qui valident les événements",
+        "managers": "les personnes qui gèrent les membres",
+        "staff": "le staff de l'intra",
+        "owners": "les propriétaires"
       }
     }
   },

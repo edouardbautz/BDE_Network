@@ -89,7 +89,7 @@ pour l'envoyer à plusieurs endroits. **Aucun bouton allumé : rien n'est envoy�
 - **Proposition validée** et **Proposition refusée** sont personnelles : elles vont droit à leur auteur, par e-mail seulement.
 - **Membre retiré** n'a pas d'e-mail : la personne retirée ne reçoit jamais rien.
 - Les notifications des événements ne s'affichent que si les événements sont activés (ce que vous aviez choisi est conservé).
-- **Tester** envoie la notification telle qu'elle est, sur ses canaux, avec un événement inventé et sans mentionner personne.
+- **Tester** envoie la notification telle qu'elle est, sur ses canaux, avec un événement inventé, et ne mentionne que vous.
 
 Une configuration écrite avant la version 1.5.0, avec **un canal par notification**, est lue comme elle était voulue. Rien ne se perd, et
 rien ne change tant que vous n'enregistrez pas (voir [Configuration](configuration.md#notifications)).
@@ -134,7 +134,7 @@ Quand la plateforme **publie les événements sur l'intra** (un propriétaire l'
 - **Mentionner le staff.** Dans la personnalisation des trois messages pour le staff, cochez **Staff de l'intra** sous
   **Qui mentionner ?** : cela notifie les membres du staff qui ont donné leur **identifiant Discord et/ou Slack** dans leur profil,
   et personne d'autre (Discord reçoit exactement cette liste). Un message de
-  test l'écrit en texte simple, sauf si vous demandez des mentions réelles.
+  test vous mentionne à leur place, sauf si vous demandez des mentions réelles.
 - Comme toute notification, elles partent **après** l'action, ne la bloquent jamais, et se personnalisent dans **Notifications**. La **date** affichée est la prochaine à venir ; une
   série dit combien elle a de dates, et la page du staff les liste.
 
@@ -257,7 +257,9 @@ quoi qu'elle contienne : seules les cases cochées le peuvent. Un nom encore uti
 marquée « Message de test », avec un événement inventé. L'e-mail part vers **votre propre adresse**.
 
 - Un test est limité à **un toutes les dix secondes par canal**.
-- Dans un test, **les mentions sont écrites en clair et ne préviennent personne**. Pour prévenir pour de vrai, activez **Prévenir vraiment
+- Un test **ne mentionne que vous**, à la place de chaque mention, et dit qui le message mentionnera en vrai (« En vrai, ce message
+  mentionnera les personnes qui valident les événements »). Il lui faut l'identifiant Discord ou Slack de votre profil : sans lui,
+  personne n'est mentionné et le message le dit. Pour prévenir pour de vrai, activez **Prévenir vraiment
   les personnes mentionnées pendant ce test** dans **Plus d'options**, et confirmez.
 
 ### Historique, revenir en arrière

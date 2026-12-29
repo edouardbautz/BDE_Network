@@ -1,7 +1,12 @@
 import { cascade } from './apply';
 import { sharedChannels } from './catalog';
-import { mentionRanges, type MentionDirectory } from './mentions';
-import type { MentionGroup } from './mention-groups';
+import {
+  directoryKey,
+  mentionRanges,
+  spell,
+  type MentionDirectory,
+  type MentionToken,
+} from './mentions';
 import { validateTemplate, type TemplateIssue } from './schema';
 import type { TemplateChannel, TemplateContent, TemplateType } from './types';
 
@@ -43,27 +48,44 @@ export function composeDrafts(
   return { ok: true, template: cascade(shared, own) };
 }
 
+/** The name of whoever asks for a test, in the directory of that test alone. */
+export const TESTER = 'tester';
+
 /**
- * The source of a message above a card with its mentions made inert: each one becomes the plain name it goes by (the group's, or the
- * one the BDE gave), so a test shows where the mention goes without notifying anybody. One the platform does not know is left out, as it
- * is when the message is really sent.
+ * The source of a message above a card as a test sends it: each mention becomes the one of the person who asks (`{@user:tester}`), so
+ * that they see a real mention and nobody else is notified, and `real` says whom the message will mention, in its order. Without an
+ * id for that person, a mention inside a sentence is the words for whom it stands for, and one that stands alone goes: a name behind an
+ * "@" that notifies nobody looks like a mention that is broken. One the platform does not know is left out, as it is when the message
+ * is really sent.
  */
-export function inertMentions(
+export function testMentions(
   source: string,
   directory: MentionDirectory,
   platform: 'discord' | 'slack',
-  groupName: (group: MentionGroup) => string,
-): string {
-  let out = '';
+  { words, hasId }: { words: (token: MentionToken, name: string) => string; hasId: boolean },
+): { above: string; real: string[] } {
+  const ranges = mentionRanges(source);
+  const alone = ranges
+    .reduceRight((text, { start, end }) => text.slice(0, start) + text.slice(end), source)
+    .trim();
+  const real: string[] = [];
+  let above = '';
   let last = 0;
-  for (const { token, start, end } of mentionRanges(source)) {
-    let name: string | undefined;
-    if ('key' in token) name = directory[`${platform}:${token.key}`]?.label;
-    else if (token.kind === 'everyone' || token.kind === 'here' || token.kind === 'channel')
-      name = token.kind;
-    else name = groupName(token.kind);
-    out += source.slice(last, start) + (name ? `@${name}` : '');
+  for (const { token, start, end } of ranges) {
+    const between = source.slice(last, start);
     last = end;
+    const name = 'key' in token ? directory[directoryKey(platform, token.key)]?.label : '';
+    if (name === undefined || (token.kind === 'channel' && platform === 'discord')) {
+      above += between;
+      continue;
+    }
+    // two mentions side by side are one: the same person
+    const beside = real.length > 0 && /^[\s,]*$/.test(between);
+    const who = words(token, name);
+    if (!real.includes(who)) real.push(who);
+    if (hasId) above += beside ? '' : `${between}${spell({ kind: 'user', key: TESTER })}`;
+    else above += between + (alone ? `(${who.replaceAll('{', '{{').replaceAll('}', '}}')})` : '');
   }
-  return out + source.slice(last);
+  above += source.slice(last);
+  return { above: above.trim(), real };
 }

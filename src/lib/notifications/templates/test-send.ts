@@ -6,13 +6,20 @@ import { describeSendError } from '@/lib/setup/notify-test';
 import { notify } from '..';
 import { LOGO_IN_MAIL } from '../email-layout';
 import { webhookOf } from '../rooms';
+import { neutralizeForDiscord, neutralizeForSlack } from '../sanitize';
 import { attachmentUrl, discordSender, resolveLogoUrl } from '../sender';
 import { getNotificationTranslate } from '../translate';
 import type { NotificationMessage } from '../types';
-import { EXAMPLE_PEOPLE, GROUPS_OF, MENTION_GROUPS, type MentionGroup } from './mention-groups';
+import { EXAMPLE_PEOPLE, GROUPS_OF, MENTION_GROUPS } from './mention-groups';
 import { peopleOf } from './mention-people';
-import { mentionsIn, type MentionPeople, type TrustedText } from './mentions';
-import { composeDrafts, inertMentions, type Drafts } from './compose';
+import {
+  directoryKey,
+  mentionsIn,
+  type MentionDirectory,
+  type MentionPeople,
+  type TrustedText,
+} from './mentions';
+import { composeDrafts, TESTER, testMentions, type Drafts } from './compose';
 import { STAFF_TYPES } from './kinds';
 import { renderPreview, type PreviewOptions } from './preview';
 import type { TemplateIssue } from './schema';
@@ -27,8 +34,9 @@ import type { TemplateChannel, TemplateContent, TemplateType } from './types';
  * it is a test, uses example data, and does not notify anybody unless the person asks for the mentions to be live.
  *
  * - **A test is rate limited** (one for a channel every ten seconds): a mention-rich template must not be a way to flood a channel.
- * - **Mentions are inert by default**: each one is written as the plain name the BDE gave it, so the test shows where it goes
- *   without pinging. The person can ask for them live, after a confirmation the page asks for.
+ * - **A test mentions only the person who asks**, by the id of their profile, in the place of every mention, and says in a sentence whom
+ *   the message will mention for real. Without an id it mentions nobody, and says so. The person can ask for the real mentions, after a
+ *   confirmation the page asks for.
  * - What goes wrong is a code, and a short reason with no address and no secret.
  */
 
@@ -104,15 +112,52 @@ export async function previewOptions(): Promise<PreviewOptions> {
   };
 }
 
-/** The template with the message above its card written without any live mention. */
-function withInertAbove(
+interface SafeTest {
+  template: TemplateContent | undefined;
+  directory: MentionDirectory;
+  /** Whom the message will mention for real, as a sentence for the channel; absent when it mentions nobody. */
+  note?: string;
+}
+
+/** The template with every mention standing for the person who asks, and the sentence that says whom it will really mention. */
+async function withTesterOnly(
   template: TemplateContent | undefined,
-  directory: Parameters<typeof inertMentions>[1],
+  directory: MentionDirectory,
   channel: TemplateChannel,
-  groupName: (group: MentionGroup) => string,
-): TemplateContent | undefined {
-  if (!template?.above || channel === 'email') return template;
-  return { ...template, above: inertMentions(template.above, directory, channel, groupName) };
+  login: string,
+  locale: string,
+): Promise<SafeTest> {
+  const source = template?.above ?? '';
+  if (channel === 'email' || mentionsIn(source).length === 0) return { template, directory };
+
+  const t = await getNotificationTranslate(locale, 'templates.testMentions');
+  const id = (await peopleOf(['author'], { author: login })).author?.[channel][0];
+  const { above, real } = testMentions(source, directory, channel, {
+    hasId: id !== undefined,
+    words: ({ kind }, name) => t(`who.${kind}`, { name }),
+  });
+  const people = new Intl.ListFormat(locale, { type: 'conjunction' }).format(real);
+  const sentence = `${t('real', { people })} ${t(id ? 'onlyYou' : 'nobody')}`;
+  return {
+    template: { ...template, above },
+    directory: id
+      ? {
+          ...directory,
+          [directoryKey(channel, TESTER)]: {
+            platform: channel,
+            kind: 'user',
+            label: login,
+            externalId: id,
+          },
+        }
+      : directory,
+    ...(real.length > 0 && {
+      note:
+        channel === 'discord'
+          ? `-# ${neutralizeForDiscord(sentence)}`
+          : neutralizeForSlack(sentence),
+    }),
+  };
 }
 
 export async function sendTemplateTest(
@@ -156,26 +201,27 @@ export async function sendTemplateTest(
       ...(await previewOptions()),
       logoUrl: logo && (channel === 'email' ? LOGO_IN_MAIL : attachmentUrl(logo)),
     };
-    // A group pings the people it stands for only when the person asked for live mentions; the event being an example, whoever asks is
-    // its author and the member in charge of it.
-    const groups = await getNotificationTranslate(options.locale, 'templates.mentions.groups');
-    const spelled = mentionsIn(content?.above ?? '').map((token) => token.kind);
-    options.people = input.withMentions
-      ? await peopleOf(
-          GROUPS_OF[type].filter((group) => (spelled as string[]).includes(group)),
-          { author: input.login, assignees: [input.login] },
-        )
-      : {};
-    const template = input.withMentions
-      ? content
-      : withInertAbove(content, directory, channel, (group) => groups(group));
-    const preview = await renderPreview(type, channel, template, {
+    // The groups are the people they really stand for only when the person asked for that; the event being an example, whoever asks is its
+    // author and the member in charge of it.
+    let safe: SafeTest = { template: content, directory };
+    options.people = {};
+    if (input.withMentions) {
+      const spelled = mentionsIn(content?.above ?? '').map((token) => token.kind as string);
+      options.people = await peopleOf(
+        GROUPS_OF[type].filter((group) => spelled.includes(group)),
+        { author: input.login, assignees: [input.login] },
+      );
+    } else {
+      safe = await withTesterOnly(content, directory, channel, input.login, options.locale);
+    }
+    const preview = await renderPreview(type, channel, safe.template, {
       ...options,
-      mentions: directory,
+      mentions: safe.directory,
     });
     const test = (await getNotificationTranslate(options.locale, 'events.notifications'))(
       'embed.kind.test',
     );
+    const head = `🧪 ${test}${safe.note ? `\n${safe.note}` : ''}`;
 
     let message: NotificationMessage;
     if (preview.channel === 'discord') {
@@ -188,7 +234,7 @@ export async function sendTemplateTest(
           ...(sender?.username && { username: sender.username }),
           ...(logo && { files: [logo] }),
           above: {
-            text: `🧪 ${test}${above ? `\n${above.text}` : ''}` as TrustedText,
+            text: `${head}${above ? `\n${above.text}` : ''}` as TrustedText,
             mentions: above?.mentions ?? { everyone: false, roles: [], users: [] },
           },
         },
@@ -200,7 +246,7 @@ export async function sendTemplateTest(
         slack: {
           ...preview.message,
           above:
-            `🧪 ${test}${preview.message.above ? `\n${preview.message.above}` : ''}` as TrustedText,
+            `${head}${preview.message.above ? `\n${preview.message.above}` : ''}` as TrustedText,
         },
       };
     } else {
