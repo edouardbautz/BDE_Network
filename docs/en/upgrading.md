@@ -116,8 +116,11 @@ the platform is away for less than a minute (longer on a slow server). Do it whe
 - **The menu has four entries**: Home, Events, Members, Settings. The requests to validate and the intra are tabs of Events, the roles a tab of
   Members, the history and the notifications lines of Settings. No address has changed.
 - **Settings is a list**: a line for each subject, with what is set today. A bar at the bottom says what is not saved yet.
-- **The Notifications page is new.** You had customised some messages? They are carried over by themselves, what is sent does not change, and a green
+- **The Notifications page is new.** You had customised some messages? They are carried over by themselves, what they say does not change, and a green
   notice "Your settings were carried over" says once what became of them.
+- **The logo travels with the messages.** It shows in the Discord cards and the e-mails even when your platform can only be reached from the school. The
+  round picture beside the sender's name on Discord is now the one of the webhook: choose it in Discord ([how](notifications.md#the-senders-logo)). Slack
+  messages have the BDE's name alone.
 - **An id given twice.** A Discord or Slack id now belongs to one member. If two members had already given the same one, nobody is locked out:
   Settings shows the owners who they are, until one of them corrects it in **My profile**.
 
@@ -125,7 +128,8 @@ the platform is away for less than a minute (longer on a slow server). Do it whe
 
 1. **Settings**: the sentence at the top says "Everything works", and the version at the bottom is 1.7.0.
 2. **Settings → Backups**: press **Back up now**. The date changes and the backup is checked.
-3. **Settings → Notifications**: your channels are linked, the preview looks like your messages; send yourself a test.
+3. **Settings → Notifications**: your channels are linked, the preview looks like your messages; send yourself a test. It
+   mentions only you and says whom the message will mention for real.
 4. **Settings**, again: no alert "Some members gave the same id". If there is one, write to the people it names.
 5. **Events** and **Members**: everything is there. Ask one member to sign in.
 

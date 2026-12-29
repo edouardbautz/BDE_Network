@@ -118,8 +118,11 @@ minutes**, dont moins d'une minute sans plateforme (davantage sur un serveur len
 - **Le menu a quatre entrées** : Accueil, Événements, Membres, Réglages. Les demandes à valider et l'intra sont des onglets d'Événements, les rôles un
   onglet de Membres, l'historique et les notifications des lignes de Réglages. Aucune adresse n'a changé.
 - **Réglages est une liste** : une ligne par sujet, avec ce qui est réglé aujourd'hui. Une barre en bas dit ce qui n'est pas encore enregistré.
-- **La page Notifications est nouvelle.** Vous aviez personnalisé des messages ? Ils sont repris tout seuls, ce qui est envoyé ne change pas, et un
+- **La page Notifications est nouvelle.** Vous aviez personnalisé des messages ? Ils sont repris tout seuls, ce qu'ils disent ne change pas, et un
   bandeau vert « Vos réglages ont été repris » dit une fois ce qu'ils sont devenus.
+- **Le logo voyage avec les messages.** Il s'affiche dans les cartes Discord et les e-mails même quand votre plateforme n'est accessible que depuis
+  l'école. L'image ronde à côté du nom de l'expéditeur sur Discord est maintenant celle du webhook : choisissez-la dans Discord
+  ([comment](notifications.md#le-logo-de-lexpéditeur)). Les messages Slack portent le nom du BDE seul.
 - **Un identifiant donné deux fois.** Un identifiant Discord ou Slack appartient maintenant à un seul membre. Si deux membres avaient déjà donné le
   même, personne n'est bloqué : Réglages montre aux propriétaires de qui il s'agit, jusqu'à ce que l'un des deux le corrige dans **Mon profil**.
 
@@ -127,7 +130,8 @@ minutes**, dont moins d'une minute sans plateforme (davantage sur un serveur len
 
 1. **Réglages** : la phrase du haut dit « Tout fonctionne », et la version en bas est la 1.7.0.
 2. **Réglages → Sauvegardes** : cliquez sur **Sauvegarder maintenant**. La date change et la sauvegarde est vérifiée.
-3. **Réglages → Notifications** : vos canaux sont reliés, l'aperçu ressemble à vos messages ; envoyez-vous un test.
+3. **Réglages → Notifications** : vos canaux sont reliés, l'aperçu ressemble à vos messages ; envoyez-vous un test. Il ne
+   mentionne que vous et dit qui le message mentionnera en vrai.
 4. **Réglages**, encore : pas d'alerte « Des membres ont donné le même identifiant ». S'il y en a une, écrivez aux personnes nommées.
 5. **Événements** et **Membres** : tout est là. Demandez à un membre de se connecter.
 
