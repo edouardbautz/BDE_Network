@@ -1,0 +1,44 @@
+[
+  [
+    "pictures: a test sends the address the editor's browser shows",
+    "src/lib/notifications/templates/test-send.ts",
+    "logoUrl: logo && (channel === 'email' ? LOGO_IN_MAIL : attachmentUrl(logo)),",
+    "",
+    ["src/lib/notifications/outgoing-pictures.test.ts"]
+  ],
+  [
+    "pictures: the card names a file that is not sent",
+    "src/lib/notifications/discord-card.ts",
+    "...(logo && { files: [logo] }),",
+    "",
+    ["src/lib/notifications/outgoing-pictures.test.ts"]
+  ],
+  [
+    "pictures: the mail names a logo it does not carry",
+    "src/lib/notifications/email-card.ts",
+    "...build(brand), ...(logo && { logo })",
+    "...build(brand)",
+    ["src/lib/notifications/outgoing-pictures.test.ts"]
+  ],
+  [
+    "pictures: a file no card shows is sent",
+    "src/lib/notifications/adapters/discord.ts",
+    "shown.has(`attachment://${file.filename}`)",
+    "true",
+    ["src/lib/notifications/adapters/webhooks.test.ts"]
+  ],
+  [
+    "pictures: a heavy logo goes to everybody",
+    "src/lib/branding/message-logo.ts",
+    "logo.bytes.length <= ICON_MAX_BYTES",
+    "true",
+    ["src/lib/branding/message-logo.test.ts"]
+  ],
+  [
+    "pictures: a named picture may be anywhere on the disk",
+    "src/lib/branding/message-logo.ts",
+    "PUBLIC_PICTURE.test(logoPath)",
+    "logoPath.endsWith('.png')",
+    ["src/lib/branding/message-logo.test.ts"]
+  ]
+]

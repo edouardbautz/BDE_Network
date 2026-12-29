@@ -4,10 +4,10 @@ import { buildEventEmail } from '@/lib/events/email';
 import type { NotificationEventData } from '@/lib/events/messages';
 import { buildEventSlack } from '@/lib/events/slack-blocks';
 import { deriveAccent } from '@/lib/color';
-import { signCard } from './discord-card';
-import { emailBrand } from './email-card';
+import { signedPayload } from './discord-card';
+import { signedEmail } from './email-card';
+import type { EmailModel } from './email-layout';
 import { discordSender, type DiscordSender } from './sender';
-import { slackBrand } from './slack-card';
 import { getNotificationTranslate } from './translate';
 import type { NotificationMessage } from './types';
 
@@ -21,8 +21,7 @@ export interface TestMessageContext {
   /** The platform's address, for the button, when there is one. */
   appUrl?: string | null;
   /**
-   * Whether the platform is installed. Then the card is signed with the BDE's logo as the real ones are (and only when the
-   * channel can fetch it); in the installer, which has no logo yet, it carries the name alone.
+   * Whether the platform is installed. Then the card is signed with the BDE's logo as the real ones are; in the installer, which has no logo yet, it carries the name alone.
    */
   installed: boolean;
 }
@@ -67,19 +66,18 @@ export async function buildTestMessage(
     const sender: DiscordSender = context.installed ? await discordSender() : { username: name };
     return {
       ...message,
-      discord: {
-        embeds: [signCard(buildEventEmbed('test', data, t, timeZone), sender)],
-        username: sender.username,
-        avatarUrl: sender.avatarUrl,
-      },
+      discord: signedPayload(buildEventEmbed('test', data, t, timeZone), sender),
     };
   }
 
   if (channel === 'slack') {
-    const brand = context.installed ? await slackBrand() : { name };
-    return { ...message, slack: buildEventSlack('test', data, t, locale, timeZone, brand) };
+    return { ...message, slack: buildEventSlack('test', data, t, locale, timeZone, { name }) };
   }
 
-  const brand = context.installed ? await emailBrand() : { name, accent: context.accent };
-  return { ...message, email: buildEventEmail('test', data, t, locale, timeZone, brand) };
+  const build = (brand: EmailModel['brand']) =>
+    buildEventEmail('test', data, t, locale, timeZone, brand);
+  const email = context.installed
+    ? await signedEmail(build)
+    : build({ name, accent: context.accent });
+  return { ...message, email };
 }

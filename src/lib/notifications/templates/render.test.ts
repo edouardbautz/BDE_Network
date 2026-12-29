@@ -207,7 +207,7 @@ describe('the Slack message of an event', () => {
     const footer = message.blocks[message.blocks.length - 1];
     expect(footer).toMatchObject({
       type: 'context',
-      elements: [{ type: 'image' }, { type: 'mrkdwn', text: 'Made by BDE Nice' }],
+      elements: [{ type: 'mrkdwn', text: 'Made by BDE Nice' }],
     });
     expect(message.color).toBe('#00ff00');
     expect(message.fallback).toContain('Party time : Soirée de rentrée!');

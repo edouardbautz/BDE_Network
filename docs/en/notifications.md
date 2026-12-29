@@ -337,10 +337,10 @@ reader's theme._
   platform is set).
 - **Discord-format dates**: each reader sees them **in their own time zone and language**, with a countdown ("in 3
   days") that updates by itself.
-- **The BDE's signature**: the message arrives under the BDE's name with its logo as the avatar, and the card carries
-  its name and logo above the title. The logo is also the **thumbnail** of events; for a member, it is their **42
-  photo** (the logo if there is none). If the logo is not public, there is no icon and no thumbnail: the name alone,
-  never a broken image.
+- **The BDE's signature**: the message arrives under the BDE's name, and the card carries its name and logo above the
+  title. The logo is also the **thumbnail** of events; for a member, it is their **42 photo** (the logo if there is
+  none). The logo travels with the message: it shows even when the platform can only be reached from your school's
+  network.
 - **A discreet card footer**: `BDE_Network`.
 - **The reminder** says "Reminder · tomorrow" normally, and "Reminder · today" when it goes out on the day of the
   event (see [the day-before reminder](events.md#how-the-day-before-reminder-works)).
@@ -356,7 +356,8 @@ Every send also forbids any mention. A location or a login fits on **one line**:
 
 ## The sender's logo
 
-Discord **fetches the image itself**: it must therefore be public and in a format it accepts.
+The platform **sends the logo with the message**: Discord has nothing to fetch, so the card shows it even when the address
+of the platform is local or can only be reached from your school's network.
 
 |                      |                                                                                       |
 | -------------------- | ------------------------------------------------------------------------------------- |
@@ -369,18 +370,14 @@ To set your BDE's logo: **Settings** → **Name, logo and colour**. The platform
 1. the logo you uploaded in Settings, if there is one;
 2. otherwise, the logo that ships with the platform (a neutral "BDE" monogram).
 
-If Discord cannot fetch the image, **the message still goes out**, under the BDE's name and without an avatar: never a
-broken image. This happens when:
+**The round picture beside the sender's name** is the one of the webhook, which you choose in Discord: the channel's settings,
+**Integrations** → **Webhooks**, click the webhook, then its picture. The platform cannot send that one with a message.
 
-- the address of the platform is not set, or not public (`localhost`, a private network: Discord cannot see them).
-  Set it in **Settings**, Address and sign-in with 42 line;
-- the server does not answer, or does not serve the file as an image.
+The **same logo** is inside emails, for the same reason: it shows in every mail app, wherever the reader is. A logo over 256 KB
+that was uploaded before the platform drew its smaller sizes is left out of emails: upload it again and it comes back.
 
-The platform checks the image (a quick request, remembered for ten minutes) before sending, so as not to show a broken
-avatar.
-
-The **same logo** is used in the header of emails. There, the address does not need to be public: it is the reader's
-mail app that loads the image.
+**Slack** takes no picture from a webhook, so its messages carry the BDE's name alone: put your logo as the icon of the Slack
+application (see below).
 
 ## Slack
 
@@ -398,7 +395,7 @@ mail app that loads the image.
 3. Copy the **webhook URL** (it starts with `https://hooks.slack.com/services/`). In the platform: **Notifications** →
    **Slack** → **Link**, paste it, then **Test and link**. This address is a secret: never publish it.
 
-Optional: in the Slack application's **Basic Information**, you can upload your BDE's logo as its icon.
+Advised: in the Slack application's **Basic Information**, you can upload your BDE's logo as its icon.
 
 The link is the same for every BDE: the manifest contains nothing personal. If it does not open, go to
 <https://api.slack.com/apps>, **Create New App**, **From a manifest**, and paste the content of
@@ -415,7 +412,7 @@ Like Discord, each notification is a **card** (Block Kit).
 - **Slack-format dates**: each reader sees them in their own time zone, with "today" or "tomorrow" when it applies.
   Slack has no countdown.
 - **A button** "View the event" (or "Approve or refuse" for an access request).
-- **A footer** with the BDE's logo (if it is public, as for Discord), its name and `BDE_Network`.
+- **A footer** with the BDE's name and `BDE_Network`.
 - **For a member**: the 42 photo next to the message, the role, and **who** approved or removed.
 - **A readable phone notification**: a summary ("New event confirmed: Back-to-school party — Saturday, October 10,
   2026 at 8:00 PM · Student lounge"). It never appears in the channel, above the card.
@@ -431,7 +428,7 @@ An email is a real formatted page, with a **text version** for mail apps that do
 
 _An event confirmation. On the left in light mode, on the right the same email in dark mode._
 
-- **The header**: the BDE's logo and name (the name alone if no logo can be reached).
+- **The header**: the BDE's logo, carried by the email itself, and its name.
 - **A bar in the category's color** (amber, green or red for a request, an approval, a removal) and **a rounded button in your
   BDE's color**, as on the platform; the button's text is black or white depending on the color, to stay readable. The page,
   the card and the text follow the light or the dark palette of the platform.
@@ -459,5 +456,5 @@ address before anything is saved.
 
 ## A problem?
 
-A message does not arrive, no avatar, a title that is not a link: see
+A message does not arrive, a wrong picture, a title that is not a link: see
 [Troubleshooting](troubleshooting.md#notifications).

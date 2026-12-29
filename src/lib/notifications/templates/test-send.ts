@@ -1,10 +1,12 @@
 import { getConfig } from '@/config';
+import { mailLogo } from '@/lib/branding/message-logo';
 import { registeredAddress } from '@/lib/public-address';
 import { setting } from '@/lib/settings/runtime';
 import { describeSendError } from '@/lib/setup/notify-test';
 import { notify } from '..';
+import { LOGO_IN_MAIL } from '../email-layout';
 import { webhookOf } from '../rooms';
-import { resolveLogoUrl } from '../sender';
+import { attachmentUrl, discordSender, resolveLogoUrl } from '../sender';
 import { getNotificationTranslate } from '../translate';
 import type { NotificationMessage } from '../types';
 import { EXAMPLE_PEOPLE, GROUPS_OF, MENTION_GROUPS, type MentionGroup } from './mention-groups';
@@ -86,11 +88,11 @@ const examplePeople: MentionPeople = Object.fromEntries(
   ]),
 );
 
-/** The context a preview is drawn in: the BDE as it signs its messages. */
+/** The context a preview is drawn in, for the browser of the person who edits: the logo is an address of the platform. */
 export async function previewOptions(): Promise<PreviewOptions> {
   const { bde } = getConfig();
   const appUrl = registeredAddress();
-  const logoUrl = await resolveLogoUrl(appUrl ?? undefined, bde.logoPath, { requirePublic: false });
+  const logoUrl = await resolveLogoUrl(appUrl ?? undefined, bde.logoPath);
   return {
     locale: bde.defaultLocale as 'fr' | 'en',
     timeZone: bde.timezone,
@@ -147,7 +149,13 @@ export async function sendTemplateTest(
   clock().set(channel, now);
 
   try {
-    const options = await previewOptions();
+    // What leaves the platform carries the logo itself, as a real message does: never the address the editor's browser shows.
+    const sender = channel === 'discord' ? await discordSender() : undefined;
+    const logo = channel === 'email' ? await mailLogo(getConfig().bde.logoPath) : sender?.logo;
+    const options: PreviewOptions = {
+      ...(await previewOptions()),
+      logoUrl: logo && (channel === 'email' ? LOGO_IN_MAIL : attachmentUrl(logo)),
+    };
     // A group pings the people it stands for only when the person asked for live mentions; the event being an example, whoever asks is
     // its author and the member in charge of it.
     const groups = await getNotificationTranslate(options.locale, 'templates.mentions.groups');
@@ -177,8 +185,8 @@ export async function sendTemplateTest(
         body: test,
         discord: {
           embeds: [preview.embed],
-          username: options.bdeName,
-          ...(options.logoUrl && { avatarUrl: options.logoUrl }),
+          ...(sender?.username && { username: sender.username }),
+          ...(logo && { files: [logo] }),
           above: {
             text: `🧪 ${test}${above ? `\n${above.text}` : ''}` as TrustedText,
             mentions: above?.mentions ?? { everyone: false, roles: [], users: [] },
@@ -201,7 +209,7 @@ export async function sendTemplateTest(
         subject,
         body: preview.mail.text,
         to: input.to!,
-        email: { ...preview.mail, subject },
+        email: { ...preview.mail, subject, ...(logo && { logo }) },
       };
     }
     const webhookUrl = STAFF_TYPES.includes(type) ? webhookOf(channel, 'staff') : undefined;

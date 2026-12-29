@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/config', () => ({ getConfig: vi.fn() }));
+vi.mock('@/lib/branding/message-logo', () => ({ messageLogo: vi.fn(async () => undefined) }));
 
 const { getConfig } = await import('@/config');
-const { DEFAULT_AVATAR_PATH, discordSender, forgetCheckedLogos, isPublicHost, resolveLogoUrl } =
+const { messageLogo } = await import('@/lib/branding/message-logo');
+const { DEFAULT_AVATAR_PATH, discordSender, forgetCheckedLogos, resolveLogoUrl } =
   await import('./sender');
 
 const fetchMock = vi.fn();
@@ -35,44 +37,6 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
-});
-
-describe('isPublicHost', () => {
-  it.each([
-    'bde.example.fr',
-    'www.bde-nice.org',
-    '8.8.8.8',
-    '172.15.0.1',
-    '172.32.0.1',
-    '169.253.1.1',
-    '2606:4700::1111',
-  ])('%s can be reached from the Internet', (host) => {
-    expect(isPublicHost(host)).toBe(true);
-  });
-
-  it.each([
-    'localhost',
-    'app.localhost',
-    'LOCALHOST',
-    'bde.local',
-    'nas.lan',
-    'app.internal',
-    'intranet',
-    '127.0.0.1',
-    '10.1.2.3',
-    '172.16.0.1',
-    '172.31.255.255',
-    '192.168.1.20',
-    '169.254.1.1',
-    '0.0.0.0',
-    '::1',
-    '[::1]',
-    'fd12:3456::1',
-    'fc00::1',
-    'fe80::1',
-  ])('%s cannot', (host) => {
-    expect(isPublicHost(host)).toBe(false);
-  });
 });
 
 describe('resolveLogoUrl', () => {
@@ -140,20 +104,13 @@ describe('resolveLogoUrl', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('gives nothing, without even asking, when the site is not on the Internet', async () => {
-    for (const appUrl of ['http://localhost:3000', 'http://192.168.1.20', 'http://nas.local']) {
-      await expect(resolveLogoUrl(appUrl, '/logo.svg')).resolves.toBeUndefined();
-    }
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it('accepts a private address when the reader fetches the logo from its own machine (e-mail)', async () => {
+  it('accepts a private address: the browser of whoever edits is on the platform already', async () => {
     const url = 'http://192.168.1.20/logo.png';
     serve({ [url]: 'image/png' });
     for (const appUrl of ['http://localhost:3000', 'http://192.168.1.20', 'http://nas.local']) {
       forgetCheckedLogos();
       serve({ [`${new URL(appUrl).origin}/logo.png`]: 'image/png' });
-      await expect(resolveLogoUrl(appUrl, '/logo.svg', { requirePublic: false })).resolves.toBe(
+      await expect(resolveLogoUrl(appUrl, '/logo.svg')).resolves.toBe(
         `${new URL(appUrl).origin}/logo.png`,
       );
     }
@@ -161,9 +118,7 @@ describe('resolveLogoUrl', () => {
 
   it('still checks that a private address answers as an image', async () => {
     serve({});
-    await expect(
-      resolveLogoUrl('http://localhost:3000', '/logo.svg', { requirePublic: false }),
-    ).resolves.toBeUndefined();
+    await expect(resolveLogoUrl('http://localhost:3000', '/logo.svg')).resolves.toBeUndefined();
   });
 
   it('gives nothing when the picture is missing, is not an image or the server is down', async () => {
@@ -226,21 +181,15 @@ describe('resolveLogoUrl', () => {
 });
 
 describe('discordSender', () => {
-  it("is the BDE's name and its logo when Discord can show it", async () => {
-    serve({ 'https://bde.example.fr/logo.png': 'image/png' });
-    await expect(discordSender()).resolves.toEqual({
-      username: 'BDE Nice',
-      avatarUrl: 'https://bde.example.fr/logo.png',
-    });
+  it("is the BDE's name and its logo as a file, and asks nothing of the network", async () => {
+    const logo = { filename: 'logo.png', contentType: 'image/png', bytes: Buffer.from('logo') };
+    vi.mocked(messageLogo).mockResolvedValueOnce(logo);
+    await expect(discordSender()).resolves.toEqual({ username: 'BDE Nice', logo });
+    expect(messageLogo).toHaveBeenCalledWith('/logo.svg');
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('is the name alone when the logo cannot be shown (local install)', async () => {
-    vi.stubEnv('APP_URL', 'http://localhost:3000');
-    await expect(discordSender()).resolves.toEqual({ username: 'BDE Nice' });
-  });
-
-  it('is the name alone when APP_URL is not set', async () => {
-    vi.stubEnv('APP_URL', '');
+  it('is the name alone when there is no logo to show', async () => {
     await expect(discordSender()).resolves.toEqual({ username: 'BDE Nice' });
   });
 

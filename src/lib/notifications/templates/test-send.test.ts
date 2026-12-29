@@ -34,7 +34,10 @@ vi.mock('@/config', () => ({
 }));
 vi.mock('@/lib/public-address', () => ({ registeredAddress: () => 'https://bde.example.fr' }));
 vi.mock('@/lib/settings/runtime', () => ({ setting: (key: string) => mocks.settings[key] }));
-vi.mock('../sender', () => ({ resolveLogoUrl: async () => undefined }));
+vi.mock('../sender', async (original) => ({
+  ...(await original<typeof import('../sender')>()),
+  resolveLogoUrl: async () => undefined,
+}));
 vi.mock('./store', () => ({
   loadMentions: async () => ({ rows: [], directory: mocks.directory }),
 }));

@@ -46,7 +46,7 @@ vide pour garder celui qui est enregistré.
 
 ### Le logo
 
-Le logo apparaît dans le menu, sur la page de connexion et dans les messages (Discord, Slack, e-mail).
+Le logo apparaît dans le menu, sur la page de connexion et dans les messages (Discord, e-mail).
 
 - Formats : PNG, JPEG, GIF ou WebP. **Pas de SVG** : Discord, Slack et les messageries ne l'affichent pas.
 - Taille : 2 Mo au plus, de 64 à 4096 pixels de côté. Un carré d'au moins 512 pixels est idéal.

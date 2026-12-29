@@ -1,24 +1,26 @@
 import { getConfig } from '@/config';
 import type { NotificationEvent } from '@/config/names';
 import { channelsFor } from '@/config/schema';
-import type { EmailModel } from './email-layout';
-import { resolveLogoUrl } from './sender';
+import { mailLogo } from '@/lib/branding/message-logo';
+import { LOGO_IN_MAIL, type EmailModel } from './email-layout';
 import type { EmailContent, NotificationMessage } from './types';
-import { registeredAddress } from '@/lib/public-address';
 
-/** The BDE as the header of an e-mail shows it: its name and, when it can be loaded, its logo. */
-export async function emailBrand(): Promise<EmailModel['brand']> {
+/**
+ * An e-mail as the BDE signs it: built with its name, its colour and its logo, which the mail carries (a webmail loads pictures from its
+ * own servers, which may not reach the platform). Without a logo that can be shown, the header has the name alone.
+ */
+export async function signedEmail(
+  build: (brand: EmailModel['brand']) => EmailContent,
+): Promise<EmailContent> {
   const { bde } = getConfig();
-  // A mail client loads the logo itself, from the reader's machine: a private address is fine.
-  const logoUrl = await resolveLogoUrl(registeredAddress() ?? undefined, bde.logoPath, {
-    requirePublic: false,
-  });
-  return { name: bde.name, accent: bde.accentColor, ...(logoUrl && { logoUrl }) };
+  const logo = await mailLogo(bde.logoPath);
+  const brand = { name: bde.name, accent: bde.accentColor, ...(logo && { logoUrl: LOGO_IN_MAIL }) };
+  return { ...build(brand), ...(logo && { logo }) };
 }
 
 /**
  * Adds the designed e-mail to a notification, when (and only when) its channel is e-mail: the
- * e-mail, and the check of the BDE's logo that goes with it, cost nothing for Discord or Slack. The
+ * e-mail, and the reading of the BDE's logo that goes with it, cost nothing for Discord or Slack. The
  * plain `subject` and `body` stay, as what every other channel sends.
  */
 export async function withEmailContent(
@@ -30,5 +32,5 @@ export async function withEmailContent(
     return message;
   }
 
-  return { ...message, email: build(await emailBrand()) };
+  return { ...message, email: await signedEmail(build) };
 }

@@ -382,6 +382,22 @@ describe('EmailAdapter with a designed e-mail', () => {
     expect(decodeBodies(data)).toContain('BEGIN:VCALENDAR');
   });
 
+  it('carries the logo inside the mail, tied to the HTML that shows it, next to the calendar file', async () => {
+    const logo = { filename: 'logo.png', contentType: 'image/png', bytes: Buffer.from('the logo') };
+    await new EmailAdapter().send({
+      to: 'alice@example.org',
+      subject: 's',
+      body: 'b',
+      email: { html: '<img src="cid:bde-logo">', text: 't', ics, logo },
+    });
+    const data = delivered();
+    expect(data).toContain('multipart/related');
+    expect(data).toMatch(/^Content-ID: <bde-logo>/m);
+    expect(data).toMatch(/^Content-Disposition: inline; filename=logo\.png/m);
+    expect(data).toContain(Buffer.from('the logo').toString('base64'));
+    expect(data).toContain('text/calendar');
+  });
+
   it('keeps sending plain text for a message with no designed e-mail', async () => {
     await new EmailAdapter().send({ to: 'alice@example.org', subject: 's', body: 'Corps simple' });
 
