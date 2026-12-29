@@ -115,6 +115,27 @@ describe('a step', () => {
     expect(nav.push).not.toHaveBeenCalled();
   });
 
+  it('does not move its card between the press and the release of a button, and follows its element afterwards', () => {
+    render(<Coach {...props('proposer', 'ACTIVE')} />);
+    act(() => vi.advanceTimersByTime(200));
+    const card = screen.getByRole('region');
+    const corner = card.style.cssText;
+    expect(corner).not.toBe('');
+
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'quit' }));
+    // the page arrives under the finger
+    const events = onPage('nav:events');
+    events.getBoundingClientRect = () => new DOMRect(10, 80, 100, 50);
+    act(() => vi.advanceTimersByTime(1000));
+    expect(card.style.cssText).toBe(corner);
+
+    fireEvent.pointerUp(document.body);
+    act(() => vi.advanceTimersByTime(100));
+    expect(card.style.cssText, 'the click of a finger is still on its way').toBe(corner);
+    act(() => vi.advanceTimersByTime(500));
+    expect(card.style.cssText).not.toBe(corner);
+  });
+
   it('leads to a training page in place of the real one, before the link is followed', () => {
     nav.pathname = '/events';
     const create = onPage('create', 'a');
