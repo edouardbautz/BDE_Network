@@ -39,6 +39,8 @@ export interface CoachProps {
 }
 
 const LOOK_MS = 120;
+/** A finger that is lifted makes its click a moment later. */
+const PRESS_MS = 300;
 /** A page that is on its way is not somebody who went elsewhere. */
 const AWAY_MS = 1500;
 const PHONE = 640;
@@ -87,6 +89,7 @@ export function Coach({ who, track, state, step: drawn, words, next, labels }: C
   const [spot, setSpot] = useState<Spot>({ ring: null, card: null, side: 'bottom' });
   const card = useRef<HTMLElement>(null);
   const practised = useRef(new Set<string>());
+  const pressed = useRef(false);
 
   const step = index === null || closed ? undefined : steps[index];
   const finished = !closed && index === steps.length;
@@ -153,6 +156,28 @@ export function Coach({ who, track, state, step: drawn, words, next, labels }: C
     return () => document.removeEventListener('click', onClick, true);
   }, [step, here, goOn, router]);
 
+  // A button that moves between the press and the release gets no click from the browser: the card stays where it is meanwhile.
+  useEffect(() => {
+    let timer: number | undefined;
+    const press = (event: PointerEvent) => {
+      window.clearTimeout(timer);
+      pressed.current = event.target instanceof Node && !!card.current?.contains(event.target);
+    };
+    const release = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => (pressed.current = false), PRESS_MS);
+    };
+    window.addEventListener('pointerdown', press, true);
+    window.addEventListener('pointerup', release, true);
+    window.addEventListener('pointercancel', release, true);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('pointerdown', press, true);
+      window.removeEventListener('pointerup', release, true);
+      window.removeEventListener('pointercancel', release, true);
+    };
+  }, []);
+
   // Where the element is: looked at a few times a second, since a page moves under it (a menu, a picture that arrives, a scroll).
   useEffect(() => {
     if (!step || !here) return;
@@ -160,7 +185,7 @@ export function Coach({ who, track, state, step: drawn, words, next, labels }: C
     let last = '';
     let over = false;
     const watch = () => {
-      if (over) return;
+      if (over || pressed.current) return;
       const { done } = step;
       if (typeof done === 'object' && 'appears' in done && visible(done.appears)) {
         over = true;
