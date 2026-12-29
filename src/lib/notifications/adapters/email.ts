@@ -1,4 +1,5 @@
 import { createTransport, type Transporter } from 'nodemailer';
+import { LOGO_CID } from '../email-layout';
 import type { NotificationAdapter, NotificationMessage, SendOutcome } from '../types';
 import { setting } from '@/lib/settings/runtime';
 import { SMTP_TIMEOUTS } from '../timeouts';
@@ -86,6 +87,18 @@ export class EmailAdapter implements NotificationAdapter {
             subject: email?.subject ?? message.subject,
             text: email?.text ?? message.body,
             ...(email && { html: email.html }),
+            // Inside the mail, next to the HTML that shows it: no mail client has an address to reach.
+            ...(email?.logo && {
+              attachments: [
+                {
+                  cid: LOGO_CID,
+                  filename: email.logo.filename,
+                  contentType: email.logo.contentType,
+                  content: email.logo.bytes,
+                  contentDisposition: 'inline' as const,
+                },
+              ],
+            }),
             // Sent as the calendar part of the message, which mail clients turn into an "add to
             // calendar" offer, and as a file for those that do not.
             ...(email?.ics && {

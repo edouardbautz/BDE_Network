@@ -2,11 +2,11 @@ import { notificationsConfig } from '@/test/notifications';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/config', () => ({ getConfig: vi.fn() }));
-vi.mock('./sender', () => ({ resolveLogoUrl: vi.fn() }));
+vi.mock('@/lib/branding/message-logo', () => ({ mailLogo: vi.fn() }));
 
 const { getConfig } = await import('@/config');
-const { resolveLogoUrl } = await import('./sender');
-const { emailBrand, withEmailContent } = await import('./email-card');
+const { mailLogo } = await import('@/lib/branding/message-logo');
+const { signedEmail, withEmailContent } = await import('./email-card');
 
 type Channel = 'email' | 'discord' | 'slack' | 'none';
 
@@ -19,36 +19,27 @@ function useChannel(channel: Channel) {
 
 const message = { subject: 'Sujet', body: 'Corps' };
 const content = { html: '<p>x</p>', text: 'x' };
+const logo = { filename: 'logo.png', contentType: 'image/png', bytes: Buffer.from('logo') };
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.stubEnv('APP_URL', 'https://bde.example.fr');
-  vi.mocked(resolveLogoUrl).mockResolvedValue('https://bde.example.fr/logo.png');
+  vi.mocked(mailLogo).mockResolvedValue(logo);
 });
 
-describe('emailBrand', () => {
-  it('is the name and the logo of the BDE', async () => {
+describe('signedEmail', () => {
+  it('is drawn with the logo it carries, not with an address', async () => {
     useChannel('email');
-    await expect(emailBrand()).resolves.toEqual({
-      name: 'BDE Nice',
-      logoUrl: 'https://bde.example.fr/logo.png',
-    });
+    const build = vi.fn(() => content);
+    await expect(signedEmail(build)).resolves.toEqual({ ...content, logo });
+    expect(build).toHaveBeenCalledWith({ name: 'BDE Nice', logoUrl: 'cid:bde-logo' });
   });
 
-  it('asks for a logo a mail client can load, which need not be public', async () => {
+  it('has the name alone when there is no logo to show', async () => {
     useChannel('email');
-    await emailBrand();
-    expect(resolveLogoUrl).toHaveBeenCalledWith('https://bde.example.fr', '/logo.svg', {
-      requirePublic: false,
-    });
-  });
-
-  it('is the name alone when there is no logo to show', async () => {
-    useChannel('email');
-    vi.mocked(resolveLogoUrl).mockResolvedValue(undefined);
-    const brand = await emailBrand();
-    expect(brand).toEqual({ name: 'BDE Nice' });
-    expect(brand).not.toHaveProperty('logoUrl');
+    vi.mocked(mailLogo).mockResolvedValue(undefined);
+    const build = vi.fn(() => content);
+    await expect(signedEmail(build)).resolves.toEqual(content);
+    expect(build).toHaveBeenCalledWith({ name: 'BDE Nice' });
   });
 });
 
@@ -60,23 +51,23 @@ describe('withEmailContent', () => {
     await expect(withEmailContent('eventConfirmed', message, build)).resolves.toEqual({
       subject: 'Sujet',
       body: 'Corps',
-      email: content,
+      email: { ...content, logo },
     });
     expect(build).toHaveBeenCalledWith({
       name: 'BDE Nice',
-      logoUrl: 'https://bde.example.fr/logo.png',
+      logoUrl: 'cid:bde-logo',
     });
   });
 
   it.each(['discord', 'slack', 'none'] as const)(
-    'builds nothing, and checks no logo, when the channel is %s',
+    'builds nothing, and reads no logo, when the channel is %s',
     async (channel) => {
       useChannel(channel);
       const build = vi.fn(() => content);
 
       await expect(withEmailContent('eventConfirmed', message, build)).resolves.toBe(message);
       expect(build).not.toHaveBeenCalled();
-      expect(resolveLogoUrl).not.toHaveBeenCalled();
+      expect(mailLogo).not.toHaveBeenCalled();
     },
   );
 

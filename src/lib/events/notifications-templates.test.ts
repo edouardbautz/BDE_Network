@@ -16,7 +16,6 @@ vi.mock('@/lib/notifications/recipients', () => ({
 vi.mock('@/lib/public-address', () => ({ registeredAddress: () => 'https://bde.example' }));
 vi.mock('@/lib/notifications/sender', () => ({
   discordSender: vi.fn(async () => ({ username: 'BDE Test' })),
-  resolveLogoUrl: vi.fn(async () => undefined),
 }));
 vi.mock('next-intl', () => ({ createTranslator: vi.fn(() => (key: string) => key) }));
 vi.mock('@/lib/prisma', () => ({

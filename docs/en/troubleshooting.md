@@ -208,13 +208,13 @@ page and its log names the case and the path it checked. If a **folder** named `
 
 ## Notifications
 
-| What you see                                                  | Likely cause                                                                                                                                                                                |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A message does not arrive                                     | Look at `docker compose logs app`: the `[events]` and `[members]` lines say why. A failing send never blocks the action (creating an event, approving a member).                            |
-| Every message fails                                           | The channel link (webhook) is missing, badly copied, or the webhook was deleted in the channel. An owner enters it again on the **Notifications** page.                                     |
-| The card's title is not clickable, or the email has no button | The address of the platform is not set.                                                                                                                                                     |
-| No avatar on Discord, but the BDE's name                      | The address of the platform is missing or local (`localhost`, a private network), or the logo is not an image Discord can read. See [The sender's logo](notifications.md#the-senders-logo). |
-| Email without a logo                                          | The address of the platform is missing, or the logo is not served as an image. The BDE's name is shown instead.                                                                             |
+| What you see                                                  | Likely cause                                                                                                                                                           |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A message does not arrive                                     | Look at `docker compose logs app`: the `[events]` and `[members]` lines say why. A failing send never blocks the action (creating an event, approving a member).       |
+| Every message fails                                           | The channel link (webhook) is missing, badly copied, or the webhook was deleted in the channel. An owner enters it again on the **Notifications** page.                |
+| The card's title is not clickable, or the email has no button | The address of the platform is not set.                                                                                                                                |
+| The wrong picture beside the sender's name on Discord         | That picture is the webhook's own: change it in Discord. The logo inside the card is sent by the platform. See [The sender's logo](notifications.md#the-senders-logo). |
+| Email without a logo                                          | The logo is over 256 KB and was uploaded with an older version: upload it again in **Settings** → **Name, logo and colour**.                                           |
 
 ## Events and calendars
 

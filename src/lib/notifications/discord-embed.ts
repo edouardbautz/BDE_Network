@@ -6,6 +6,7 @@
  * What each notification says lives next to it (events/discord-embed.ts, members/discord-embed.ts).
  */
 
+import type { LogoFile } from '@/lib/branding/message-logo';
 import type { RenderedAbove } from './templates/mentions';
 import { truncate } from './text';
 
@@ -39,8 +40,8 @@ export interface DiscordPayload {
   above?: RenderedAbove;
   /** The sender's name (the BDE's), overriding the webhook's own. */
   username?: string;
-  /** The sender's picture: a public PNG, JPEG, GIF or WebP, never an SVG. */
-  avatarUrl?: string;
+  /** The pictures the cards show by `attachment://<filename>`, sent with the message. */
+  files?: LogoFile[];
 }
 
 /** Discord's documented limits for an embed. */

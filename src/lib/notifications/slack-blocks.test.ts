@@ -295,19 +295,6 @@ describe('fitSlackPayload: sections', () => {
 });
 
 describe('fitSlackPayload: context blocks (the footer)', () => {
-  it('keeps the logo and the text, in this order', () => {
-    const out = fit([slackFooter({ name: 'BDE Nice', logoUrl: 'https://bde.example.fr/logo.png' })])
-      .blocks[0];
-    if (out?.type !== 'context') throw new Error('no context');
-    expect(out.elements.map((element) => element.type)).toEqual(['image', 'mrkdwn']);
-  });
-
-  it('drops a logo that is not an http(s) address, and keeps the text', () => {
-    const out = fit([slackFooter({ name: 'BDE Nice', logoUrl: 'javascript:alert(1)' })]).blocks[0];
-    if (out?.type !== 'context') throw new Error('no context');
-    expect(out.elements.map((element) => element.type)).toEqual(['mrkdwn']);
-  });
-
   it('is dropped when nothing is left in it', () => {
     expect(fit([{ type: 'context', elements: [{ type: 'mrkdwn', text: '  ' }] }]).blocks).toEqual(
       [],
@@ -362,15 +349,6 @@ describe('slackFooter and slackButton', () => {
     expect(block).toEqual({
       type: 'context',
       elements: [{ type: 'mrkdwn', text: `BDE &lt;!channel&gt; &amp; Co · BDE_Network` }],
-    });
-  });
-
-  it('show the logo before the text when there is one', () => {
-    const block = slackFooter({ name: 'BDE Nice', logoUrl: 'https://bde.example.fr/logo.png' });
-    expect(block.type === 'context' && block.elements[0]).toEqual({
-      type: 'image',
-      image_url: 'https://bde.example.fr/logo.png',
-      alt_text: 'BDE Nice',
     });
   });
 

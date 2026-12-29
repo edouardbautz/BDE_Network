@@ -19,7 +19,6 @@ vi.mock('@/lib/notifications/templates/resolve', () => ({
 }));
 vi.mock('@/lib/notifications/sender', () => ({
   discordSender: vi.fn(async () => ({ username: 'BDE Test' })),
-  resolveLogoUrl: vi.fn(async () => undefined),
 }));
 vi.mock('@/lib/public-address', () => ({
   registeredAddress: vi.fn(() => 'https://bde.example.fr'),

@@ -4,8 +4,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/config', () => ({ getConfig: vi.fn() }));
 vi.mock('./sender', () => ({
   discordSender: vi.fn(async () => ({ username: 'BDE Nice' })),
-  resolveLogoUrl: vi.fn(async () => undefined),
+  attachmentUrl: () => 'attachment://logo.png',
 }));
+vi.mock('@/lib/branding/message-logo', () => ({ mailLogo: async () => undefined }));
 
 const { getConfig } = await import('@/config');
 const { withRichMessage } = await import('./rich');

@@ -8,16 +8,10 @@ import { PreviewPane } from './preview-pane';
 
 afterEach(cleanup);
 
-const show = (preview: Preview, labels: Record<string, string> = {}, logoUrl?: string) =>
+const show = (preview: Preview, labels: Record<string, string> = {}) =>
   render(
     <NextIntlClientProvider locale="fr" messages={fr}>
-      <PreviewPane
-        preview={preview}
-        locale="fr"
-        bdeName="BDE Nice"
-        labels={labels}
-        {...(logoUrl && { logoUrl })}
-      />
+      <PreviewPane preview={preview} locale="fr" bdeName="BDE Nice" labels={labels} />
     </NextIntlClientProvider>,
   );
 
@@ -43,21 +37,21 @@ describe('a Discord card', () => {
   };
 
   it('draws everything the card holds, with the colour of its bar', () => {
-    const view = show(card, { '123': 'Bureau' }, 'https://bde.example.fr/logo.png');
+    const view = show(card, { '123': 'Bureau' });
     const root = screen.getByTestId('preview-discord');
     expect(root).toHaveTextContent('Salut @Bureau');
     expect(root).toHaveTextContent('Soirée');
     expect(root).toHaveTextContent('NOUVEL ÉVÉNEMENT');
     expect(root).toHaveTextContent('Chaque semaine');
     expect(root).toHaveTextContent('BDE_Network');
-    expect(view.container.querySelectorAll('img').length).toBe(3);
+    expect(view.container.querySelectorAll('img').length).toBe(2);
     const bar = [...root.querySelectorAll<HTMLElement>('div')].find(
       (el) => el.style.borderInlineStartColor,
     );
     expect(bar?.style.borderInlineStartColor).toBe('rgb(219, 39, 119)');
   });
 
-  it('draws the initial of the BDE when it has no logo, and nothing above a card that has no message', () => {
+  it('draws the initial of the BDE beside its name, and nothing above a card that has no message', () => {
     show({ channel: 'discord', embed: { title: 'T' } });
     expect(screen.getByText('B')).toBeInTheDocument();
   });
@@ -73,21 +67,17 @@ describe('a Discord card', () => {
 });
 
 describe('a picture that does not load', () => {
-  it('is left out, never drawn broken, and the BDE falls back on its initial', () => {
-    const view = show(
-      {
-        channel: 'discord',
-        embed: {
-          author: { name: 'BDE Nice', icon_url: 'https://bde.example.fr/logo.png' },
-          thumbnail: { url: 'https://bde.example.fr/logo.png' },
-          title: 'T',
-        },
+  it('is left out, never drawn broken', () => {
+    const view = show({
+      channel: 'discord',
+      embed: {
+        author: { name: 'BDE Nice', icon_url: 'https://bde.example.fr/logo.png' },
+        thumbnail: { url: 'https://bde.example.fr/logo.png' },
+        title: 'T',
       },
-      {},
-      'https://bde.example.fr/logo.png',
-    );
+    });
     const pictures = [...view.container.querySelectorAll('img')];
-    expect(pictures).toHaveLength(3);
+    expect(pictures).toHaveLength(2);
     for (const picture of pictures) fireEvent.error(picture);
     expect(view.container.querySelectorAll('img')).toHaveLength(0);
     expect(screen.getByText('B')).toBeInTheDocument();

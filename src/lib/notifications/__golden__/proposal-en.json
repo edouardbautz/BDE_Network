@@ -112,11 +112,6 @@
           "type": "context",
           "elements": [
             {
-              "type": "image",
-              "image_url": "https://bde.example.fr/logo.png",
-              "alt_text": "BDE Nice"
-            },
-            {
               "type": "mrkdwn",
               "text": "BDE Nice · BDE_Network"
             }
@@ -240,11 +235,6 @@
         {
           "type": "context",
           "elements": [
-            {
-              "type": "image",
-              "image_url": "https://bde.example.fr/logo.png",
-              "alt_text": "BDE Nice"
-            },
             {
               "type": "mrkdwn",
               "text": "BDE Nice · BDE_Network"

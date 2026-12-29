@@ -77,29 +77,67 @@ describe('DiscordAdapter with cards', () => {
     ...overrides,
   });
 
-  it('posts the cards, under the BDE name and logo, instead of the plain text', async () => {
+  it('posts the cards, under the BDE name, instead of the plain text', async () => {
     await new DiscordAdapter().send({
       subject: 'Sujet',
       body: 'Corps',
       discord: {
         embeds: [card()],
         username: 'BDE Nice',
-        avatarUrl: 'https://bde.example.fr/logo.png',
       },
     });
 
     const body = posted();
     expect(body.content).toBeUndefined();
     expect(body.username).toBe('BDE Nice');
-    expect(body.avatar_url).toBe('https://bde.example.fr/logo.png');
+    expect(body).not.toHaveProperty('avatar_url');
     expect(body.embeds).toEqual([card()]);
   });
 
-  it('sends no sender fields when there is no name or logo (the webhook keeps its own)', async () => {
+  it('sends no sender fields when there is no name (the webhook keeps its own)', async () => {
     await new DiscordAdapter().send({ subject: 's', body: 'b', discord: { embeds: [card()] } });
 
     expect(posted()).not.toHaveProperty('username');
     expect(posted()).not.toHaveProperty('avatar_url');
+  });
+
+  const logo = { filename: 'logo.png', contentType: 'image/png', bytes: Buffer.from('the logo') };
+
+  it('sends the logo its card shows as a file, once, with the same JSON', async () => {
+    const signed = card({
+      author: { name: 'BDE Nice', icon_url: 'attachment://logo.png' },
+      thumbnail: { url: 'attachment://logo.png' },
+    });
+    await new DiscordAdapter().send({
+      subject: 's',
+      body: 'b',
+      discord: { embeds: [signed], username: 'BDE Nice', files: [logo] },
+    });
+    const [, init] = fetchMock.mock.calls[0] as [string, { headers?: unknown; body: FormData }];
+    // the form writes its own content type, with its boundary
+    expect(init.headers).toBeUndefined();
+    expect([...init.body.keys()]).toEqual(['payload_json', 'files[0]']);
+    expect(JSON.parse(String(init.body.get('payload_json')))).toEqual({
+      username: 'BDE Nice',
+      embeds: [signed],
+      allowed_mentions: { parse: [] },
+      attachments: [{ id: 0, filename: 'logo.png' }],
+    });
+    const file = init.body.get('files[0]') as File;
+    expect([file.name, file.type, await file.text()]).toEqual([
+      'logo.png',
+      'image/png',
+      'the logo',
+    ]);
+  });
+
+  it('leaves out a file no card shows: Discord would draw it under the message', async () => {
+    await new DiscordAdapter().send({
+      subject: 's',
+      body: 'b',
+      discord: { embeds: [card()], files: [logo] },
+    });
+    expect(posted()).not.toHaveProperty('attachments');
   });
 
   it('still allows no mention at all', async () => {

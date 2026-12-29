@@ -18,7 +18,7 @@ import { getNotificationTranslate } from './translate';
 
 const NOW = new Date('2026-10-27T03:40:00Z');
 const PARIS = 'Europe/Paris';
-const BRAND = { name: 'BDE Nice', logoUrl: 'https://bde.example.fr/logo.png', accent: '#2f5bea' };
+const BRAND = { name: 'BDE Nice', logoUrl: 'cid:bde-logo', accent: '#2f5bea' };
 const BARE_BRAND = { name: 'BDE Nice', accent: '#2f5bea' };
 
 const digest = (text: string) => createHash('sha256').update(text).digest('hex');

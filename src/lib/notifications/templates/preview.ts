@@ -38,7 +38,7 @@ export interface PreviewOptions {
   bdeName: string;
   /** The colour of the BDE: the button of an e-mail. */
   accent: string;
-  /** The BDE's logo, when the channel can show it. */
+  /** The BDE's logo: an address for the editor's browser, the file of the message for a test that is sent. */
   logoUrl?: string;
   /** The platform's address, so that there is a button to show. */
   appUrl?: string | null;
@@ -88,7 +88,7 @@ export async function renderPreview(
     mentions: options.mentions,
     ...(options.people && { people: options.people }),
   };
-  const sender = { username: bdeName, avatarUrl: options.logoUrl };
+  const sender = { username: bdeName, logoUrl: options.logoUrl };
   const link = (path: string) => (options.appUrl ? `${options.appUrl}/${locale}${path}` : null);
 
   const eventKind = EVENT_KIND_OF[type];

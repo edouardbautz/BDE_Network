@@ -1,3 +1,4 @@
+import type { LogoFile } from '@/lib/branding/message-logo';
 import { fitEmbed } from '../discord-embed';
 import { neutralizeEmbedForDiscord, neutralizeForDiscord } from '../sanitize';
 import type { NotificationAdapter, NotificationMessage } from '../types';
@@ -14,10 +15,9 @@ function payloadOf(message: NotificationMessage): Record<string, unknown> {
   const noMention = { parse: [] };
 
   if (message.discord && message.discord.embeds.length > 0) {
-    const { embeds, username, avatarUrl, above } = message.discord;
+    const { embeds, username, above } = message.discord;
     return {
       ...(username && { username: neutralizeForDiscord(username) }),
-      ...(avatarUrl && { avatar_url: avatarUrl }),
       // The message above the cards is made harmless by the template, which spells the mentions the BDE asked for: Discord is told
       // exactly those and no others.
       ...(above && { content: above.text }),
@@ -41,6 +41,36 @@ function payloadOf(message: NotificationMessage): Record<string, unknown> {
   };
 }
 
+/** The files a card really shows: Discord draws any other one under the message, as a picture of its own. */
+function filesOf({ discord }: NotificationMessage): LogoFile[] {
+  if (!discord?.files) return [];
+  const shown = new Set(
+    discord.embeds.flatMap((embed) => [embed.author?.icon_url, embed.thumbnail?.url]),
+  );
+  return discord.files.filter((file) => shown.has(`attachment://${file.filename}`));
+}
+
+/** The request: JSON, or a form with the same JSON and the files its cards show. */
+function requestOf(message: NotificationMessage): Pick<RequestInit, 'headers' | 'body'> {
+  const payload = payloadOf(message);
+  const files = filesOf(message);
+  if (files.length === 0) {
+    return { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) };
+  }
+  const form = new FormData();
+  form.set(
+    'payload_json',
+    JSON.stringify({
+      ...payload,
+      attachments: files.map(({ filename }, id) => ({ id, filename })),
+    }),
+  );
+  files.forEach(({ filename, contentType, bytes }, id) =>
+    form.set(`files[${id}]`, new Blob([new Uint8Array(bytes)], { type: contentType }), filename),
+  );
+  return { body: form };
+}
+
 export class DiscordAdapter implements NotificationAdapter {
   /** `webhookUrl`: the address to post to, when it is not the one of the settings (the test of a channel not saved yet). */
   constructor(private readonly webhookUrl?: string) {}
@@ -55,8 +85,7 @@ export class DiscordAdapter implements NotificationAdapter {
 
     const response = await fetch(webhookUrl, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payloadOf(message)),
+      ...requestOf(message),
       signal: AbortSignal.timeout(WEBHOOK_TIMEOUT_MS),
     });
 

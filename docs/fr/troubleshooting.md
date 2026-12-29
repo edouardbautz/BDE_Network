@@ -210,13 +210,13 @@ corriger » et son journal nomme le cas et le chemin vérifié. Si un **dossier*
 
 ## Les notifications
 
-| Constat                                                                 | Cause probable                                                                                                                                                                                               |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Un message n'arrive pas                                                 | Regardez `docker compose logs app` : les lignes `[events]` et `[members]` disent pourquoi. Un envoi qui échoue n'empêche jamais l'action (créer un événement, approuver un membre).                          |
-| Tous les messages échouent                                              | Le lien du salon (webhook) est absent, mal copié, ou le webhook a été supprimé dans le salon. Un propriétaire la renseigne de nouveau sur la page **Notifications**.                                         |
-| Le titre de la carte n'est pas cliquable, ou l'e-mail n'a pas de bouton | L'adresse de la plateforme n'est pas renseignée.                                                                                                                                                             |
-| Pas d'avatar sur Discord, mais le nom du BDE                            | L'adresse de la plateforme est absente ou locale (`localhost`, réseau privé), ou le logo n'est pas une image que Discord peut lire. Voir [Le logo de l'expéditeur](notifications.md#le-logo-de-lexpéditeur). |
-| E-mail sans logo                                                        | L'adresse de la plateforme est absente, ou le logo n'est pas servi comme une image. Le nom du BDE s'affiche à la place.                                                                                      |
+| Constat                                                                 | Cause probable                                                                                                                                                                           |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Un message n'arrive pas                                                 | Regardez `docker compose logs app` : les lignes `[events]` et `[members]` disent pourquoi. Un envoi qui échoue n'empêche jamais l'action (créer un événement, approuver un membre).      |
+| Tous les messages échouent                                              | Le lien du salon (webhook) est absent, mal copié, ou le webhook a été supprimé dans le salon. Un propriétaire la renseigne de nouveau sur la page **Notifications**.                     |
+| Le titre de la carte n'est pas cliquable, ou l'e-mail n'a pas de bouton | L'adresse de la plateforme n'est pas renseignée.                                                                                                                                         |
+| Une mauvaise image à côté du nom de l'expéditeur sur Discord            | Cette image est celle du webhook : changez-la dans Discord. Le logo dans la carte est envoyé par la plateforme. Voir [Le logo de l'expéditeur](notifications.md#le-logo-de-lexpéditeur). |
+| E-mail sans logo                                                        | Le logo dépasse 256 Ko et a été envoyé avec une ancienne version : envoyez-le de nouveau dans **Réglages** → **Nom, logo et couleur**.                                                   |
 
 ## Les événements et les agendas
 

@@ -699,14 +699,12 @@ app` shows it); warnings (placeholder owner `votre-login-42`, public `http://` `
   **anything a member typed that lands in a heading goes through `oneLine`** (a place or a login must not open a
   second heading), a quote keeps every line (a blank one as `> ​`). `withDiscordCard` signs the card (`signCard`: the
   BDE's name and logo as `author`, its logo as the thumbnail of a card without a picture of its own — an event; a member
-  keeps their 42 photo — and neither logo when Discord cannot fetch it); a new card follows this layout and leaves the
+  keeps their 42 photo — and no logo when none can be read); a new card follows this layout and leaves the
   signature to it. `withDiscordCard` (`discord-card.ts`) adds the card to
   a message **only when Discord is one of the event's channels** — email and Slack never build one and keep their
   plain `subject`/`body`, which Discord also falls back to. The adapter neutralizes **every text of the card**
   (`neutralizeEmbedForDiscord`) and always sends `allowed_mentions: { parse: [] }`. The sender (`sender.ts`)
-  is `bde.name` + an avatar Discord must be able to fetch: `bde.logoPath` if it is a PNG/JPEG/GIF/WebP, else
-  `public/logo.png`, only when `APP_URL` is a public address (not localhost / a private range) **and** a HEAD
-  request shows an image (cached 10 min); otherwise name only, never a broken picture. A new notification
+  is `bde.name`; its picture is the webhook's own (see "A picture is carried, never an address"). A new notification
   that should be a card gets a builder + a `withDiscordCard` call; who did an action is passed by the action
   (`ctx.actor.login`), the row being deleted before the message goes out.
 - **Slack cards** (`docs/en/notifications.md`, Block Kit). Built like the Discord ones (`events/slack-blocks.ts`,
@@ -720,14 +718,20 @@ app` shows it); warnings (placeholder owner `votre-login-42`, public `http://` `
   strict markup (every other `<…>` becomes text), cuts to Slack's limits, drops blocks Slack refuses. The app
   that posts is the BDE_Network Slack app created from `docs/slack-app-manifest.yml` (a test ties the docs link to it):
   name and icon are the app's, a webhook cannot change them per message.
+- **A picture is carried, never an address** (`lib/branding/message-logo.ts`, `outgoing-pictures.test.ts`, mutations `qa/mutations/message-pictures.json`). Discord, Slack and most webmails load a picture from **their own** servers. The
+  platform of a BDE is often reachable from its school's network only, and **a request the server makes to its own address succeeds there**: it proves nothing, and the card showed a broken picture. So no message holds an address of the
+  platform for an image. A Discord card gets the file (`multipart/form-data`, `attachment://logo.png` for the author's icon and the thumbnail; the adapter sends only the files a card shows, since Discord draws the others under the message); an
+  e-mail carries it inside (`cid:bde-logo`, `LOGO_CID`), 256 KiB at most because each person gets a copy; a Slack webhook takes no file, so the footer has the name alone; the avatar of a Discord webhook can only be replaced by
+  an address (`avatar_url`), so it is not. The file is the 192 px icon of the logo, else the logo, else the platform's. The one picture given by its address is the 42 photo of a member, on the public site of 42. `resolveLogoUrl` is for the
+  browser of whoever edits a notification, and for nothing that leaves: the test of a template once went out with it, `localhost` included.
 - **Designed e-mails** (`docs/en/notifications.md`). On the `email` channel a notification carries an
-  `EmailContent` (`html` + `text` + optional `.ics`) next to its plain `subject`/`body`: built by
+  `EmailContent` (`html` + `text` + optional logo and `.ics`) next to its plain `subject`/`body`: built by
   `events/email.ts` / `members/email.ts` from the one layout `notifications/email-layout.ts` (`renderEmail`, a
   pure function of a model) and added by `withEmailContent` **only when e-mail is one of the event's channels**. The
   layout is for the worst clients, not browsers: tables, inline styles, `bgcolor`, a VML button for desktop
   Outlook, a hidden preheader, a `<style>` only for dark mode / narrow screens. **Everything inserted goes
   through `escapeHtml` / `httpUrl` / `normalizeHex` in that file** (never concatenate a member's text into the
-  HTML elsewhere). The logo is `resolveLogoUrl(…, { requirePublic: false })` (a mail client loads it itself).
+  HTML elsewhere). The logo is inside the mail (`signedEmail`).
   **The look is the interface's, written out** (a mail client has no stylesheet of ours): the grounds and inks of each theme are
   `EMAIL_TOKENS` (`notifications/colors.ts`: `--bg`, `--surface`, `--ink`, `--muted`, `--line` of the light and the dark theme), the
   corners are the radii of the interface (card 24, logo 12, a pill for the button), the **button is the BDE's colour** worked out by
@@ -758,7 +762,7 @@ app` shows it); warnings (placeholder owner `votre-login-42`, public `http://` `
   image) under a name made of its SHA-256 (`logo-<16 hex>`), written to a temporary name and renamed; the route
   answers `404` for anything that is not an image **when read back**, with `nosniff` and
   `Content-Security-Policy: default-src 'none'; sandbox`, and never builds a path from the request (the version must
-  match `^[a-f0-9]{16}$`). It is public on purpose (login page, Discord, Slack, mail clients). `bde.logoPath` is
+  match `^[a-f0-9]{16}$`). It is public on purpose (login page, the preview of a shared link). `bde.logoPath` is
   `/logo.svg` (the default) or `/api/logo?v=<version>`: a new logo is a new address, so nothing keeps showing the old
   one (see `resolveLogoUrl`, which knows that path is an image). `scripts/backup.sh` puts the file in the database
   archive (`logo.tar`: it holds nothing secret) and `restore.sh` puts it back. Anything else that needs uploads
