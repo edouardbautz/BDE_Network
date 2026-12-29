@@ -30,8 +30,8 @@
   [
     "groups: a test pings the people without being asked",
     "src/lib/notifications/templates/test-send.ts",
-    "options.people = input.withMentions",
-    "options.people = true",
+    "if (input.withMentions) {",
+    "if (type) {",
     ["src/lib/notifications/templates/test-send.test.ts"]
   ],
   [

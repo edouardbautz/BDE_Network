@@ -650,8 +650,9 @@ app` shows it); warnings (placeholder owner `votre-login-42`, public `http://` `
       change goes to the template for all channels; a channel that already had its own text keeps it until somebody takes the common one: no new text for one channel is created here.
     - **Saving**: `saveNotification` takes every changed scope with the version the page read. Each is one transaction; what was saved before a refusal is said with its version, so that saving again is not a conflict with
       oneself. A version somebody else saved is a notice, never an overwrite. Restoring a version and marking an improvement as seen load the page again (`ActionTarget`, `?notice=`); `e2e/actions.mjs` plays each.
-    - **The test message** (`test-send.ts`): the channel's real adapter, what is on screen, one per channel every ten seconds (a failed one counts), the e-mail to the address of the person who asked. Mentions are plain
-      names unless the person turns them on and confirms (they then stand for the author and the members in charge); a failure is a short reason with no address (`describeSendError`).
+    - **The test message** (`test-send.ts`): the channel's real adapter, what is on screen, one per channel every ten seconds (a failed one counts), the e-mail to the address of the person who asked. A test mentions
+      **only the person who asks**, by the id of their profile, in the place of every mention (`testMentions`, `withTesterOnly`), and one sentence says whom the message will mention for real (`templates.testMentions`): the plain name
+      of a group behind an "@" looked like a mention that was broken. Without an id nobody is mentioned, no "@" is written and the sentence says it. The person can turn the real mentions on and confirm (they then stand for the author and the members in charge); a failure is a short reason with no address (`describeSendError`).
     - **The directory of mentions** (`mention-tools.tsx`): names are made from the label (`mentionKeyFor`), the identifier is checked by the service, a name still used cannot be removed (`mentionInUse`).
     - Tests: the pure files next to them, `notifications-home.test.tsx` and `notification-editor.test.tsx` (real French messages, mocked actions), `actions.test.ts`, `pages.test.tsx`; `qa/access`,
       `qa/security/templates.ts`, `qa/browsers/notifications.spec.ts` and `templates.spec.ts` (three engines, a phone; `channels.ts` links a channel through the action, since the page wants a real one), axe and the
@@ -1029,7 +1030,7 @@ recurrenceUntil IS NULL`**, a CHECK of the migration (`Event_repeat_has_an_end`)
   - **`{@staff}`** (a group of `mention-groups.ts`): the mention of the staff, written in the message above the card of the three messages for the staff only (`mentionNotForType`
     elsewhere, `notForEmail` for an e-mail, as for every mention). It stands for the people who gave their Discord or Slack id (`staffAudience` ids, read when the message is sent
     through `templatesFor`), each pinged by that id, and Discord is told exactly those (`allowed_mentions.users`); nobody who gave none is pinged, and a mention cut off by the limit of a
-    message does not ping. A test message writes it as plain text unless the person asks for live mentions.
+    message does not ping. A test message mentions the person who asks in their place, unless they ask for live mentions.
   - **Privacy**: the four person columns (`requestedById/Login`, `answeredById/Login`) are classified in `personal-data.test.ts` and exported (`events.intraRequestsSent`,
     `intraRequestsAnswered`), the foreign keys are `SetNull`, and `publishedContent` (which names the organizer, like the intra does) is among the places the login stays, as the
     policy says.
