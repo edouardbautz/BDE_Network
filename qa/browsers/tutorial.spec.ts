@@ -206,6 +206,44 @@ for (const [screen, viewport] of Object.entries(SCREENS)) {
   });
 }
 
+test('a button of the card that is pressed while the page arrives gets its click', async ({
+  as,
+}) => {
+  await invite('member', 'ACTIVE', 1);
+  const page = await as('member', { viewport: SCREENS.computer });
+  // the calendar is held back: its loading screen has nothing to point at, and the card waits in the corner
+  let arrive = () => {};
+  const held = new Promise<void>((resolve) => (arrive = resolve));
+  try {
+    await page.goto('/en/dashboard');
+    const back = page.getByRole('link', { name: `${en.tutorial.resume} · 2/5` });
+    await expect(back).toBeVisible();
+    await page.route(/\/en\/events\?.*_rsc=/, async (route) => {
+      if (!route.request().headers()['next-router-prefetch']) await held;
+      await route.continue();
+    });
+    await back.click();
+    const quit = guide(page).getByRole('button', { name: en.tutorial.quit });
+    await expect(quit).toBeVisible();
+    await expect(marked(page, 'view')).toHaveCount(0);
+    const at = (await quit.boundingBox())!;
+    await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+    await page.mouse.down();
+    arrive();
+    await expect(marked(page, 'view')).toBeVisible();
+    // the guide looks for its element eight times a second
+    await page.waitForTimeout(500);
+    await page.mouse.up();
+    await expect(guide(page)).toHaveCount(0);
+    await expect
+      .poll(() => progressOf('member'))
+      .toEqual({ state: 'LATER', step: 1, track: 'member' });
+  } finally {
+    arrive();
+    await invite('member', 'DONE');
+  }
+});
+
 test('the tutorial is done with the keyboard alone, and says what it shows', async ({ as }) => {
   await invite('member');
   const page = await as('member');

@@ -103,5 +103,26 @@
     "target.top + target.height + GAP <= maxTop",
     "true",
     ["src/lib/tutorial/place.test.ts"]
+  ],
+  [
+    "tutorial: the card moves under a press",
+    "src/components/tutorial/coach.tsx",
+    "if (over || pressed.current) return;",
+    "if (over) return;",
+    ["src/components/tutorial/coach.test.tsx"]
+  ],
+  [
+    "tutorial: the card moves before the click of a finger",
+    "src/components/tutorial/coach.tsx",
+    "timer = window.setTimeout(() => (pressed.current = false), PRESS_MS);",
+    "pressed.current = false;",
+    ["src/components/tutorial/coach.test.tsx"]
+  ],
+  [
+    "tutorial: the card never moves again after a press",
+    "src/components/tutorial/coach.tsx",
+    "(pressed.current = false), PRESS_MS",
+    "undefined, PRESS_MS",
+    ["src/components/tutorial/coach.test.tsx"]
   ]
 ]
