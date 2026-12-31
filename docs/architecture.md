@@ -2329,7 +2329,10 @@ specification): **`docs/design.md`**. Read it before touching layout or adding U
   `rimraf` or a file explorer on a worktree by hand, never `git worktree add` in a new script. The worktrees of the campaign
   (`qa/mutate.mjs`, `qa/mutate-image.mjs`, the update suite `qa/upgrade/run.ts`) borrow the project's `node_modules` and the
   generated Prisma client through a **junction**, and on Windows `git worktree remove --force` follows a junction and deletes what
-  it points to: it emptied the real `node_modules` of the project **twice** (nothing tracked was lost, `npm ci` restored it).
+  it points to: it emptied the real `node_modules` of the project **three times** (nothing tracked was lost, `npm ci` restored it).
+  **The third time nobody had typed the command**: `gh pr merge --delete-branch` runs `git worktree remove` by itself when the branch is checked out in a worktree, and a
+  script that removes in the right order protects nothing when it is not the one that is called. So `addWorktree` makes the worktree **locked** (`git worktree add --lock`): git then refuses to
+  remove it, whoever asks, even with `--force` (`gh` merges, says it could not remove the worktree, and leaves it with the local branch), and `removeWorktree` unlocks it once its links are gone.
   `addWorktree(project, dir, ref, { links })` makes the worktree and its links; `removeWorktree(project, dir)` removes **every**
   link of the worktree as a link (a scan that never goes into one, so a link nobody declared is found too), checks none is left,
   and only then asks git to remove the worktree. It refuses, and deletes nothing, for the project itself, a folder that is not a
