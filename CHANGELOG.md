@@ -35,6 +35,7 @@ All notable changes to this project are written here, in English. Format based o
 
 ### Security
 
+- **A crafted request could slow the platform down for everybody, without an account.** The address of the platform with no language in it chooses one from the languages the browser asks for, and a request naming thousands of them kept the server busy for about a third of a second: a few at a time made everybody wait for seconds. next-intl is updated to 4.17.5, which has the fix for its part (GHSA-xg96-vg5r-gpm6), and the platform now reads no more languages than a browser sends. Nothing could be read or changed. Every version up to 1.6.2 is concerned.
 - **A Discord or Slack id belongs to one member.** An id that another account already gave is refused, on the profile, at the first sign-in and in the window that asks for it: somebody else would have been mentioned in that person's place. The history says who holds it, for the owners. A platform that already has the same id twice locks nobody out; the Settings page tells the owners who they are.
 
 ### Fixed
