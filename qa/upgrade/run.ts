@@ -36,6 +36,7 @@ import {
   archiveHolds,
   archivesOf,
   CLOCK,
+  clockAt,
   eventually,
   keysOf,
   leftovers,
@@ -51,6 +52,7 @@ import {
   startFortyTwo,
 } from './server';
 import { NOTIFICATION_BOXES, run, SECRETS_ALERT, Stack } from './stack';
+import { backupFileName } from '../../docker/safe-update.mjs';
 import { addWorktree, removeWorktree } from '../worktree.mjs';
 
 /**
@@ -237,18 +239,18 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
   const nights = hasNights(from);
   const templated = hasTemplates(from);
   const fortyTwo = nights ? startFortyTwo(project) : null;
-  /** The folder at the old version or at the one under test, the platform's clock at a moment (a server that has lived only). */
+  /** The folder at the old version or at the one under test, the platform's clock at a moment. */
   const prepareOld = (now: string = CLOCK.noon) =>
     stack.prepare({
       mountsConfig: from !== '1.0.0',
       build: false,
-      ...(nights ? { app: appAt(project, now) } : {}),
+      app: nights ? appAt(project, now) : clockAt(project, now),
     });
   const prepareNew = (now: string = CLOCK.noon) =>
     stack.prepare({
       mountsConfig: true,
       build: true,
-      ...(nights ? { app: appAt(project, now) } : {}),
+      app: nights ? appAt(project, now) : clockAt(project, now),
     });
 
   try {
@@ -383,7 +385,8 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
 
     // A copy before an update that the old version left in its volume `backups` (the versions that have one): the update must bring it
     // along, into the folder of the backups, without anybody doing anything.
-    const LEGACY_COPY = `pre-update_20261001T000000Z_v${from}.sql.gz`;
+    // Its date is counted from the platform's clock, which deletes a copy older than 90 days.
+    const LEGACY_COPY = backupFileName(new Date(Date.parse(CLOCK.noon) - 30 * 86_400_000), from);
     const legacyVolume = stack.compose('exec', '-T', 'app', 'test', '-d', '/backups').ok;
     if (legacyVolume) {
       const made = stack.compose(

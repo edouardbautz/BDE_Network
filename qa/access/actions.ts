@@ -47,6 +47,9 @@ const WEEK = 7 * 86_400_000;
 const nobody = () => false;
 const events = FIXTURES.events;
 
+/** A day two months from now: an event to come, whenever the matrix is played. */
+const SOON = new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10);
+
 /** The form of an event, as the page sends it. */
 export function eventForm(overrides: Record<string, string> = {}): FormData {
   const form = new FormData();
@@ -55,8 +58,8 @@ export function eventForm(overrides: Record<string, string> = {}): FormData {
     description: 'Written by a test',
     location: 'Salle B',
     categoryKey: 'soiree',
-    startsAt: '2026-12-20T20:00',
-    endsAt: '2026-12-20T22:00',
+    startsAt: `${SOON}T20:00`,
+    endsAt: `${SOON}T22:00`,
     repeat: 'NONE',
     repeatEnd: 'until',
     recurrenceUntil: '',
