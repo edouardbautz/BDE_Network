@@ -22,12 +22,38 @@ permissions:
   contents: read
 
 jobs:
+  # The image, built once, from nothing, for every job of this run (see "One image for a campaign" in docs/architecture.md): never a layer
+  # cache that jobs share. The layers of two builds came out of one mixed, and a page asked for a script the image did not have. It also
+  # gives the scan the packages of today: a cached layer keeps the `apk upgrade` of the day it was made (red every night from 2026-11-13).
+  image:
+    name: the image
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-qa')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      # The second name is the one `docker-compose.build.yml` gives the image built from the folder.
+      - name: Build the production image
+        run: docker build --no-cache -t bde-network -t bde-network:local .
+
+      - name: Keep the image for the other jobs
+        run: docker save bde-network bde-network:local | gzip -1 > "$RUNNER_TEMP/image.tar.gz"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: image
+          path: ${{ runner.temp }}/image.tar.gz
+          compression-level: 0
+          retention-days: 1
+
   # Is a platform made by qa/platform.sh up, does it tell the personas apart, does its database hold the invariants.
   # Every later suite starts from this platform.
   baseline:
     name: baseline and access matrix (${{ matrix.variant }})
     # A pull request runs it only when it carries the label.
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-qa')
+    needs: image
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -46,17 +72,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
-
-      # The image of the pull request or of main, built once for both variants (the second finds it in the cache).
-      - name: Build the production image
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+      - uses: actions/download-artifact@v4
         with:
-          context: .
-          load: true
-          tags: bde-network
-          cache-from: type=gha,scope=qa-image
-          cache-to: type=gha,mode=max,scope=qa-image
+          name: image
+          path: ${{ runner.temp }}
+
+      - name: Load the image of the campaign
+        run: docker load --input "$RUNNER_TEMP/image.tar.gz"
 
       - name: Start the platform with the QA dataset
         run: sh qa/platform.sh up --image bde-network --variant "${{ matrix.variant }}"
@@ -119,22 +141,19 @@ jobs:
   image-scan:
     name: image scan (known vulnerabilities)
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-qa')
+    needs: image
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
-
-      - name: Build the production image
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+      - uses: actions/download-artifact@v4
         with:
-          context: .
-          load: true
-          tags: bde-network
-          # No layer cache: the scan must see the packages of today. A cached layer keeps the `apk upgrade` of the day it was made,
-          # and the nightly scan failed on busybox fixes that were published since (red every night from 2026-11-13).
-          no-cache: true
+          name: image
+          path: ${{ runner.temp }}
+
+      - name: Load the image of the campaign
+        run: docker load --input "$RUNNER_TEMP/image.tar.gz"
 
       - name: What nobody can fix yet (for information)
         run: |
@@ -155,6 +174,7 @@ jobs:
   zap:
     name: ZAP (${{ github.event_name == 'schedule' && 'baseline and active scan' || 'baseline' }})
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-qa')
+    needs: image
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -168,16 +188,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
-
-      - name: Build the production image
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+      - uses: actions/download-artifact@v4
         with:
-          context: .
-          load: true
-          tags: bde-network
-          cache-from: type=gha,scope=qa-image
-          cache-to: type=gha,mode=max,scope=qa-image
+          name: image
+          path: ${{ runner.temp }}
+
+      - name: Load the image of the campaign
+        run: docker load --input "$RUNNER_TEMP/image.tar.gz"
 
       - name: Start the platform with the QA dataset
         run: sh qa/platform.sh up --image bde-network --dataset small
@@ -248,6 +265,7 @@ jobs:
   browsers:
     name: browsers (${{ matrix.engine }})
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-qa')
+    needs: image
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -265,16 +283,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
-
-      - name: Build the production image
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+      - uses: actions/download-artifact@v4
         with:
-          context: .
-          load: true
-          tags: bde-network
-          cache-from: type=gha,scope=qa-image
-          cache-to: type=gha,mode=max,scope=qa-image
+          name: image
+          path: ${{ runner.temp }}
+
+      - name: Load the image of the campaign
+        run: docker load --input "$RUNNER_TEMP/image.tar.gz"
 
       - name: Start the platform with the QA dataset
         run: sh qa/platform.sh up --image bde-network
@@ -323,6 +338,7 @@ jobs:
   visual:
     name: visual references (Chromium)
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-qa')
+    needs: image
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -356,16 +372,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
-
-      - name: Build the production image
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+      - uses: actions/download-artifact@v4
         with:
-          context: .
-          load: true
-          tags: bde-network
-          cache-from: type=gha,scope=qa-image
-          cache-to: type=gha,mode=max,scope=qa-image
+          name: image
+          path: ${{ runner.temp }}
+
+      - name: Load the image of the campaign
+        run: docker load --input "$RUNNER_TEMP/image.tar.gz"
 
       - name: Start the platform, with the clock of the dataset
         run: sh qa/platform.sh up --image bde-network --now 2026-10-16T12:00:00Z
@@ -404,6 +417,7 @@ jobs:
   performance:
     name: performance and load
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-qa')
+    needs: image
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -417,16 +431,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
-
-      - name: Build the production image
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+      - uses: actions/download-artifact@v4
         with:
-          context: .
-          load: true
-          tags: bde-network
-          cache-from: type=gha,scope=qa-image
-          cache-to: type=gha,mode=max,scope=qa-image
+          name: image
+          path: ${{ runner.temp }}
+
+      - name: Load the image of the campaign
+        run: docker load --input "$RUNNER_TEMP/image.tar.gz"
 
       - name: Start the platform with the QA dataset
         run: sh qa/platform.sh up --image bde-network --now 2026-10-16T12:00:00Z
@@ -477,6 +488,7 @@ jobs:
   resilience:
     name: resilience
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-qa')
+    needs: image
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -490,16 +502,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
-
-      - name: Build the production image
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+      - uses: actions/download-artifact@v4
         with:
-          context: .
-          load: true
-          tags: bde-network
-          cache-from: type=gha,scope=qa-image
-          cache-to: type=gha,mode=max,scope=qa-image
+          name: image
+          path: ${{ runner.temp }}
+
+      - name: Load the image of the campaign
+        run: docker load --input "$RUNNER_TEMP/image.tar.gz"
 
       - name: Start the platform, its notifications going to a webhook that will not answer
         # At the clock of the dataset (see `--now` in docs/architecture.md): with the real one, a run after the reminder hour (18:00) found the
@@ -542,6 +551,7 @@ jobs:
   upgrade:
     name: update from ${{ matrix.from }}
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-qa')
+    needs: image
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -562,17 +572,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
-
-      # The name `docker-compose.build.yml` gives the image built from the folder.
-      - name: Build the image of the version under test
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+      - uses: actions/download-artifact@v4
         with:
-          context: .
-          load: true
-          tags: bde-network:local
-          cache-from: type=gha,scope=qa-image
-          cache-to: type=gha,mode=max,scope=qa-image
+          name: image
+          path: ${{ runner.temp }}
+
+      - name: Load the image of the campaign
+        run: docker load --input "$RUNNER_TEMP/image.tar.gz"
 
       - name: Update from ${{ matrix.from }}, back up, restore, go back
         run: npx tsx qa/upgrade/run.ts --from ${{ matrix.from }} --report upgrade-report.json
@@ -590,6 +596,7 @@ jobs:
   backups:
     name: backups
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-qa')
+    needs: image
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -603,17 +610,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
-
-      # The name `docker-compose.build.yml` gives the image built from the folder.
-      - name: Build the image
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+      - uses: actions/download-artifact@v4
         with:
-          context: .
-          load: true
-          tags: bde-network:local
-          cache-from: type=gha,scope=qa-image
-          cache-to: type=gha,mode=max,scope=qa-image
+          name: image
+          path: ${{ runner.temp }}
+
+      - name: Load the image of the campaign
+        run: docker load --input "$RUNNER_TEMP/image.tar.gz"
 
       - name: Back up at night, lose every volume, restore on a new server
         run: npx tsx qa/backup/run.ts --report backups-report.json
@@ -638,21 +641,19 @@ jobs:
   backups-rootless:
     name: backups (rootless Docker)
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-qa')
+    needs: image
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
-
-      - name: Build the image
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+      - uses: actions/download-artifact@v4
         with:
-          context: .
-          load: true
-          tags: bde-network:local
-          cache-from: type=gha,scope=qa-image
-          cache-to: type=gha,mode=max,scope=qa-image
+          name: image
+          path: ${{ runner.temp }}
+
+      - name: Load the image of the campaign
+        run: docker load --input "$RUNNER_TEMP/image.tar.gz"
 
       # Ubuntu 24.04 refuses user namespaces to unprivileged programs by default, which a rootless daemon needs (even inside a container).
       - name: Allow user namespaces
@@ -747,6 +748,7 @@ jobs:
     name: tell the maintainer when the night fails
     if: always() && github.event_name == 'schedule'
     needs:
+      - image
       - baseline
       - image-scan
       - zap

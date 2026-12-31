@@ -14,6 +14,12 @@ RUN [ -f bde.config.yml ] || cp bde.config.example.yml bde.config.yml
 # next.config.ts sets `output: 'standalone'`: .next/standalone is a self-contained
 # server (server.js + only the node_modules it uses).
 RUN npm run build
+# The other half of the same build (the scripts of the pages) and the public files, put with the server here so that the image takes the
+# whole in ONE layer. In two layers, a cache that has lost some of its layers can give the server of one build with the scripts of another
+# (their names change with each build): the pages then ask for files the image does not have.
+RUN mkdir -p .next/standalone/.next/static .next/standalone/public \
+ && cp -r .next/static/. .next/standalone/.next/static/ \
+ && cp -r public/. .next/standalone/public/
 # The version of this image (package.json): the start-up command reads it, the application shows it, and the copies of
 # the database made before an update carry it.
 RUN node -p "require('./package.json').version" > /app/.bde-version
@@ -85,8 +91,6 @@ RUN apk upgrade --no-cache && apk add --no-cache libstdc++ postgresql17-client o
  && adduser --system --uid 1001 nextjs
 
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
-COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
-COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 # bde.config.yml: the seed of an installation that has not been imported into the database yet (the first start
 # copies it there, src/lib/settings/store.ts, and the database is the only source from then on). It comes from
 # the build context (which the docker client sends itself, so it works whatever the daemon can see of the host's

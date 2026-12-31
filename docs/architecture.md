@@ -1295,7 +1295,13 @@ server with nothing, that **has been read again** before it is trusted, and that
   a library of Alpine (OpenSSL, for `psql` and `pg_dump`) is published before it reaches the next Node image. The `docker image` job
   of CI then scans the image with Trivy and **fails on a HIGH or CRITICAL vulnerability that has a fix** (`--ignore-unfixed`:
   what nobody can fix yet stops nobody). What is accepted is in `.trivyignore`, each with its reason and the same wording as
-  `scripts/audit-allowlist.json`. **The nightly scan of `qa.yml` builds the image with no layer cache** (`no-cache: true`): with the cache its `apk upgrade` layer kept the packages of the day it was first built, and the scan was red every night from 2026-11-13 on busybox fixes published since (the CI of a pull request and the release build use no cache).
+  `scripts/audit-allowlist.json`. **The image of `qa.yml` is built with no layer cache** (`--no-cache`): with the cache its `apk upgrade` layer kept the packages of the day it was first built, and the scan was red every night from 2026-11-13 on busybox fixes published since (the CI of a pull request and the release build use no cache).
+- **One image for a campaign** (`scripts/workflows.test.ts`; the `image` job of `qa.yml`, `measures.yml` and `browsers-stress.yml`). Each job used to build the image over a layer cache of
+  GitHub that the twenty of them wrote to at once. On 2026-12-31 the WebKit journeys failed 241 times out of 248 on a sound version: `webpack-….js` was named by every page and was not in the image. The
+  log of another job says how: some layers of the cache were gone (`blob … not found`), so BuildKit took the `standalone` layer (the server, which names the scripts) from the cache, ran `npm run build` again because
+  the layer of the build was among the missing, copied the `static` of **that** build (the names of the scripts change with each build), and put the mix back in the cache, where three other jobs took it. So: the image is
+  built once, from nothing, and handed to the jobs as a file, and **the two halves of a build go into the image in one layer** (the Dockerfile puts `static` and `public` with the server before
+  the copy), so that no cache can mix them, that of a BDE that builds from its folder included. No workflow keeps the layers of an image in a shared cache.
 - **The `docker image` check is the sum of its jobs** (`ci.yml`; it used to be one job of 15 minutes, 10 of them the browser scripts one
   after the other). `docker build` builds the image once (and checks that the build file of Docker Compose builds the same one) and
   keeps it as a file for the others; `docker checks` scans it, starts it against PostgreSQL and tries the safe update and the start-up

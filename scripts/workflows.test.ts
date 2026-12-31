@@ -103,6 +103,57 @@ describe('the tests that need a database', () => {
 });
 
 /**
+ * A campaign tests ONE image. Its jobs used to build it each for themselves over a layer cache they all wrote to at once: layers went missing
+ * from it, a job took the server of one build from the cache, built the application again (the names of its scripts change with each build)
+ * and added the scripts of that one, then put the mix back in the cache, where the WebKit journeys found it (241 failures of 248 on a sound
+ * version). So the image is built once, from nothing, and handed over as a file.
+ */
+describe('the image of a campaign', () => {
+  const campaigns = ['qa.yml', 'measures.yml', 'browsers-stress.yml'];
+  const read = (name: string) => readFileSync(join(dir, name), 'utf8');
+  /** A line that is a comment says nothing of what runs. */
+  const code = (text: string) => text.replace(/^\s*#.*$/gm, '');
+  const jobsOf = (text: string) =>
+    [
+      ...code(text)
+        .slice(code(text).indexOf('\njobs:'))
+        .matchAll(/\n {2}([a-z-]+):\n([\s\S]*?)(?=\n {2}[a-z-]+:\n|$)/g),
+    ].map((match) => ({ id: match[1]!, body: match[2]! }));
+
+  it.each(files)('%s keeps no layer of an image in a cache that jobs share', (name) => {
+    expect(code(read(name))).not.toMatch(/cache-from|cache-to|type=gha/);
+  });
+
+  it.each(campaigns)('%s builds it once, from nothing', (name) => {
+    const builders = jobsOf(read(name)).filter(({ body }) =>
+      /docker build |build-push-action/.test(body),
+    );
+    expect(builders.map(({ id }) => id)).toEqual(['image']);
+    expect(builders[0]!.body.match(/docker build /g)).toHaveLength(1);
+    expect(builders[0]!.body).toContain('docker build --no-cache');
+  });
+
+  it.each(campaigns)('%s gives that one to every job that uses it', (name) => {
+    const users = jobsOf(read(name)).filter(
+      ({ id, body }) =>
+        id !== 'image' && /bde-network|platform\.sh up|qa\/(upgrade|backup)\/run/.test(body),
+    );
+    expect(users.length).toBeGreaterThan(0);
+    for (const { id, body } of users) {
+      expect(body, id).toMatch(/^ {4}needs: image$/m);
+      expect(body, id).toContain('docker load --input "$RUNNER_TEMP/image.tar.gz"');
+    }
+  });
+
+  it('takes both halves of a build of Next.js in one layer', () => {
+    const copies = readFileSync(join(process.cwd(), 'Dockerfile'), 'utf8')
+      .split('\n')
+      .filter((line) => /^COPY --from=builder/.test(line) && /\/app\/(\.next|public)/.test(line));
+    expect(copies).toEqual(['COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./']);
+  });
+});
+
+/**
  * The workflow that makes the reference pictures runs the code of a pull request (`npm ci`, the browser tests). A token that can write,
  * left in `.git/config` by the checkout, would be readable by that code (the audit of v1.6.0). So the job that runs it holds a token that
  * only reads and keeps none (`persist-credentials: false`), and the one that writes to the branch of pictures runs nothing of the project.

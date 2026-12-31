@@ -29,8 +29,32 @@ permissions:
   contents: read
 
 jobs:
+  # The image, built once, from nothing, for every job of this run (see "One image for a campaign" in docs/architecture.md): never a layer
+  # cache that jobs share. The layers of two builds came out of one mixed, and a page asked for a script the image did not have.
+  image:
+    name: the image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      # The second name is the one `docker-compose.build.yml` gives the image built from the folder.
+      - name: Build the production image
+        run: docker build --no-cache -t bde-network -t bde-network:local .
+
+      - name: Keep the image for the other jobs
+        run: docker save bde-network bde-network:local | gzip -1 > "$RUNNER_TEMP/image.tar.gz"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: image
+          path: ${{ runner.temp }}/image.tar.gz
+          compression-level: 0
+          retention-days: 1
+
   measure:
     name: measures (${{ matrix.dataset }})
+    needs: image
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -48,16 +72,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
-
-      - name: Build the production image
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+      - uses: actions/download-artifact@v4
         with:
-          context: .
-          load: true
-          tags: bde-network
-          cache-from: type=gha,scope=qa-image
-          cache-to: type=gha,mode=max,scope=qa-image
+          name: image
+          path: ${{ runner.temp }}
+
+      - name: Load the image of the campaign
+        run: docker load --input "$RUNNER_TEMP/image.tar.gz"
 
       - name: Start the platform with the dataset
         env:
