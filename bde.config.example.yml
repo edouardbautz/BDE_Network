@@ -94,7 +94,6 @@ notifications:
   intraPublished: [] # le staff a publié l'événement sur l'intra : e-mail à son auteur, et message dans le salon
   intraRefused: [] # le staff a refusé la demande, avec la raison : e-mail à l'auteur, et message dans le salon
 
-
 # Facultatif. Prévenir les propriétaires (bandeau du tableau de bord et de la page Paramètres) quand une nouvelle
 # version de la plateforme est publiée. La plateforme demande alors la dernière version à GitHub, sans rien envoyer
 # de votre BDE (voir docs/fr/configuration.md). Défaut : true. Se règle aussi dans Paramètres.
