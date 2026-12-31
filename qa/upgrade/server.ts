@@ -12,7 +12,11 @@ import { PASSWORD, sleep, type PrepareOptions, type Stack } from './stack';
  * of 1.6.0 carry `secrets.tar`, the keys in clear. `run.ts` plays the update around this; what is here is what such a server adds.
  */
 
-/** In Paris in winter (UTC+1): 01:00, before the hour of the backup; two nights at 03:10; the noon of the update; the night after. */
+/**
+ * In Paris in winter (UTC+1): 01:00, before the hour of the backup; two nights at 03:10; the noon of the update; the night after.
+ * Every platform of the suite runs at these moments, whatever the day it is played: the dates of the fixtures are written down (a series that
+ * crosses the change of clock needs real ones), and with the clock of the machine their reminders would fall due, then the dates be past.
+ */
 export const CLOCK = {
   early: '2026-12-20T00:00:00Z',
   firstNight: '2026-12-20T02:10:00Z',
@@ -33,8 +37,8 @@ export const MOCK_CLIENT = {
   FORTYTWO_CLIENT_SECRET: MOCK.clientSecret,
 };
 
-/** The application of the override file, with its clock at a moment and the stand-in 42 behind the sign-in. */
-export function appAt(project: string, now: string): NonNullable<PrepareOptions['app']> {
+/** The application of the override file, with its clock at a moment. */
+export function clockAt(project: string, now: string) {
   const clock = resolve(project, 'qa', 'fake-clock.cjs').split('\\').join('/');
   return {
     volumes: [`${clock}:/qa/fake-clock.cjs:ro`],
@@ -42,6 +46,17 @@ export function appAt(project: string, now: string): NonNullable<PrepareOptions[
       BDE_QA_NOW: now,
       NODE_OPTIONS:
         '--require=/qa/fake-clock.cjs --max-old-space-size=384 --max-semi-space-size=32',
+    },
+  } satisfies PrepareOptions['app'];
+}
+
+/** The same, with the stand-in 42 behind the sign-in. */
+export function appAt(project: string, now: string): NonNullable<PrepareOptions['app']> {
+  const { volumes, environment } = clockAt(project, now);
+  return {
+    volumes,
+    environment: {
+      ...environment,
       FORTYTWO_API_URL: `http://host.docker.internal:${MOCK.port}`,
     },
     extraHosts: ['host.docker.internal:host-gateway'],

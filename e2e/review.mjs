@@ -119,7 +119,7 @@ const insertProposal = (id, title) =>
     INSERT INTO "Event" (id, title, description, location, "categoryKey", status, "startsAt", "endsAt",
       "schoolYear", "authorLogin", "proposedAt", "updatedAt")
     VALUES (${quote(id)}, ${quote(title)}, 'Proposed in a test', 'Room', 'soiree', 'PROPOSED', now() + interval '12 days',
-      now() + interval '12 days 2 hours', '2026-2027', ${quote(PROPOSER)}, now(), now())
+      now() + interval '12 days 2 hours', to_char((now() + interval '12 days') - interval '8 months', 'YYYY') || '-' || to_char((now() + interval '12 days') + interval '4 months', 'YYYY'), ${quote(PROPOSER)}, now(), now())
   `);
 const eventRow = (id) =>
   sql(
