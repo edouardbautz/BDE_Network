@@ -169,16 +169,20 @@ ok "a compose file older than the image (stack 3, the one before the single back
 
 # ---- 5b. the copies of the old volume `backups` (stacks before 4) are carried into the folder, at the first start ------------------
 # An installation that updates keeps its copies: the old volume is mounted read only on /legacy-backups, and nothing is deleted from it.
+# Their dates are counted from today: the platform deletes a copy older than 90 days (safe-update.mjs), which a date written here becomes one day.
+days_ago() { date -u -d "@$(($(date +%s) - $1 * 86400))" +%Y%m%dT000000Z; }
+OLDER_COPY="pre-update_$(days_ago 45)_v1.0.0.sql.gz"
+NEWER_COPY="pre-update_$(days_ago 30)_v1.5.0.sql.gz"
 docker rm -f bdeupd-app >/dev/null 2>&1
 docker volume rm -f bdeupd-backups >/dev/null 2>&1
-docker run --rm -v bdeupd-legacy:/legacy-backups --entrypoint sh "$IMAGE" -c '
-  printf "%s\n" "-- legacy copy" "-- PostgreSQL database dump complete" | gzip > /legacy-backups/pre-update_20261001T000000Z_v1.0.0.sql.gz
-  printf "%s\n" "-- newest legacy copy" "-- PostgreSQL database dump complete" | gzip > /legacy-backups/pre-update_20261014T000000Z_v1.5.0.sql.gz'
+docker run --rm -e OLDER_COPY="$OLDER_COPY" -e NEWER_COPY="$NEWER_COPY" -v bdeupd-legacy:/legacy-backups --entrypoint sh "$IMAGE" -c '
+  printf "%s\n" "-- legacy copy" "-- PostgreSQL database dump complete" | gzip > "/legacy-backups/$OLDER_COPY"
+  printf "%s\n" "-- newest legacy copy" "-- PostgreSQL database dump complete" | gzip > "/legacy-backups/$NEWER_COPY"'
 app '' -v bdeupd-legacy:/legacy-backups:ro
 wait_for 90 "the platform to answer" serving
 wait_for 60 "a healthy platform" sh -c "[ \"\$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:${PORT}/api/health)\" = 200 ]"
 KEPT="$(backups)"
-for legacy in pre-update_20261001T000000Z_v1.0.0.sql.gz pre-update_20261014T000000Z_v1.5.0.sql.gz; do
+for legacy in "$OLDER_COPY" "$NEWER_COPY"; do
   printf '%s\n' "$KEPT" | grep -qx "$legacy" || fail "$legacy was not carried over, found: $KEPT"
 done
 docker logs bdeupd-app 2>&1 | grep -q "ancien volume" || fail "the log does not say the copies were carried over"

@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { JSDOM } from 'jsdom';
+import { schoolYearOf } from '@/lib/events/time';
 import { changedTables, snapshot, withDatabase, type Platform } from '../access/http';
 import { persona } from '../personas';
 import { Report, redirectOf, send, type Response2 } from './core';
@@ -173,7 +174,7 @@ export async function checkInjection(platform: Platform, report: Report): Promis
         const id = `${tag}-e${index}`;
         await db.query(
           `INSERT INTO "Event" ("id","title","description","location","categoryKey","status","startsAt","endsAt","schoolYear","authorLogin","proposedAt","updatedAt")
-           VALUES ($1,$2,$3,$4,$5,$6::"EventStatus",$7::timestamp,$8::timestamp,'2026-2027',$9,$10::timestamp,now())`,
+           VALUES ($1,$2,$3,$4,$5,$6::"EventStatus",$7::timestamp,$8::timestamp,$11,$9,$10::timestamp,now())`,
           [
             id,
             `${payload} ${tag}`,
@@ -185,6 +186,7 @@ export async function checkInjection(platform: Platform, report: Report): Promis
             `${day}T20:00:00`,
             index % 2 === 0 ? author : (persona('proposer').login as string),
             index % 2 === 0 ? null : `${day}T08:00:00`,
+            schoolYearOf(new Date(`${day}T18:00:00Z`), 'UTC'),
           ],
         );
         const roleId = `${tag}-r${index}`;

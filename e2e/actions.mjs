@@ -307,7 +307,7 @@ async function setIntraPublication(on) {
 // the request that the staff finds in its list (what is on the page is computed from the event: the hash stored with it is not read).
 function createIntraEvent(eventId, title, waitingRequest = false) {
   sql(
-    `INSERT INTO "Event" (id, title, "categoryKey", status, "startsAt", "endsAt", "schoolYear", "authorLogin", "updatedAt", "intraOrganizerLogin", "intraAudience", "intraMaxPeople", "intraWaitingList", "intraKind", "intraUnsubscribeHours", "intraKeywords") VALUES ('${eventId}', '${title}', 'soiree', 'CONFIRMED', (now() at time zone 'utc') + interval '10 days', (now() at time zone 'utc') + interval '10 days 2 hours', '2026-2027', '${OWNER}', now(), '${OWNER}', 'BOTH', 30, false, 'Association', 0, ARRAY['bde']::text[])`,
+    `INSERT INTO "Event" (id, title, "categoryKey", status, "startsAt", "endsAt", "schoolYear", "authorLogin", "updatedAt", "intraOrganizerLogin", "intraAudience", "intraMaxPeople", "intraWaitingList", "intraKind", "intraUnsubscribeHours", "intraKeywords") VALUES ('${eventId}', '${title}', 'soiree', 'CONFIRMED', (now() at time zone 'utc') + interval '10 days', (now() at time zone 'utc') + interval '10 days 2 hours', to_char((now() + interval '10 days') - interval '8 months', 'YYYY') || '-' || to_char((now() + interval '10 days') + interval '4 months', 'YYYY'), '${OWNER}', now(), '${OWNER}', 'BOTH', 30, false, 'Association', 0, ARRAY['bde']::text[])`,
   );
   if (waitingRequest) {
     sql(

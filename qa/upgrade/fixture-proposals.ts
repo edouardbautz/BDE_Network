@@ -7,8 +7,8 @@
  * of a series, a refusal with its comment, a draft, and a series still a draft whose one date was confirmed alone.
  *
  * Loaded into the old version's database after it started and before the update, like `fixture.ts` (which is the schema of 1.0.0 to
- * 1.2.0). The dates are in 2027, and after the change of clock of 28 March, so a date whose hour moved would show; they must be moved
- * before 2027-01-30, when the first reminder falls due, as those of `fixture.ts` must.
+ * 1.2.0). The dates are in 2027, and after the change of clock of 28 March, so a date whose hour moved would show; the platform
+ * runs at a clock of December 2026 (`CLOCK`, server.ts), so they are always to come, like those of `fixture.ts`.
  */
 
 export const CURRENT = {
