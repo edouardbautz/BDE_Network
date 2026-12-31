@@ -14,5 +14,12 @@
     "path": ".*",
     "proven": "sql",
     "reason": "SQL injection reported on the forms that are server actions (every field of the event form, and the internal fields of the action, $ACTION_REF_1 and $ACTION_1:0). The rule compares the page for a condition that is true and one that is false, with no evidence of its own (the report has an empty evidence and medium confidence), and the answer of a server action carries data that changes from one call to the next. Nothing in src/ builds SQL from a string (Prisma binds every value, qa-rules forbids the rest), and the sql suite of qa/security plays the same pairs, and hostile statements, against the real image in every string, number and boolean of the arguments of EVERY server action (the cases of the access matrix, so a new action is attacked without anybody listing it): the outcome never depends on whether the condition is true, and no table changes that the action does not change. The entry accepts the rule ONLY where the suite attacked (\"proven\": the page must hold an attacked action and the field be one it was attacked through, sql-proven.ts and zap-gate.mjs): an alert anywhere else fails the job."
+  },
+  {
+    "plugin": "40024",
+    "path": "/en/events",
+    "params": ["view", "category"],
+    "proven": "query",
+    "reason": "\"SQL Injection - SQLite (Time Based)\", reported on some nights on these two parameters. The rule sends `case randomblob(<size>) when not null then 1 else 1 end` with a growing size and says injection when the answers get slower, from one measure of each while its other threads load the server (100,000 then 1,000,000: 288 then 532 ms). The database is PostgreSQL, which has no randomblob. `view` and `category` are compared with a closed list in src/lib/events/search-params.ts and are never given to the database: a value that is not in the list draws the page with no choice made (the calendar and the list, or every category), which takes longer than the original whatever the value is. The sql-query suite of qa/security attacks these two parameters on this page on every run (a test holds its list equal to this entry): sizes from 1 byte to 1 GB and pg_sleep(2) do not change the time, a true and a false condition give the same page as a word that means nothing, and the statements PostgreSQL writes down hold no trace of the text sent. Any other page or parameter fails the job."
   }
 ]

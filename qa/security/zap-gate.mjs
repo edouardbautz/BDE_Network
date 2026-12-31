@@ -8,6 +8,9 @@
 // An entry with `"proven": "sql"` is accepted only where the `sql` suite of qa/security has attacked what the alert is about: the page must hold an
 // action that was attacked, and the field the alert altered be one of the fields it was attacked through (`--proven <file>`, made by
 // qa/security/sql-proven.ts from the image and the cases of the access matrix). An alert anywhere else is not accepted, whatever the path says.
+//
+// An entry with `"proven": "query"` is accepted for the parameters it lists (`params`) and no other: the `sql-query` suite attacks each of them, on that page
+// (a test holds its list equal to this one).
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -68,7 +71,8 @@ export function judge(rows, accepted, proven = { pages: [] }) {
       (entry) =>
         entry.plugin === row.plugin &&
         new RegExp(`^(?:${entry.path})$`).test(path) &&
-        (!entry.proven || isProven(proven, path, row.param)),
+        (!entry.params || entry.params.includes(row.param)) &&
+        (entry.proven !== 'sql' || isProven(proven, path, row.param)),
     );
     if (index !== -1) {
       used.add(index);
@@ -103,6 +107,10 @@ function main() {
   }
   const accepted = existsSync(acceptedPath) ? JSON.parse(readFileSync(acceptedPath, 'utf8')) : [];
   for (const entry of accepted) {
+    if (entry.proven === 'query' && !(Array.isArray(entry.params) && entry.params.length > 0)) {
+      console.error(`an alert proven on an address needs its parameters: ${JSON.stringify(entry)}`);
+      process.exit(1);
+    }
     if (!entry.plugin || !entry.path || !entry.reason) {
       console.error(
         `an accepted alert needs a plugin, a path and a reason: ${JSON.stringify(entry)}`,
@@ -111,7 +119,7 @@ function main() {
     }
   }
 
-  if (accepted.some((entry) => entry.proven) && !(provenPath && existsSync(provenPath))) {
+  if (accepted.some((entry) => entry.proven === 'sql') && !(provenPath && existsSync(provenPath))) {
     console.error(
       'an accepted alert is accepted only where it is proven ("proven"): the gate needs --proven <file> (qa/security/sql-proven.ts)',
     );
@@ -143,7 +151,11 @@ function main() {
       `✗ ${names[row.risk]} [${row.plugin}] ${row.name} — ${row.uri}${row.param ? ` (${row.param})` : ''}${row.evidence ? ` evidence: ${JSON.stringify(row.evidence)}` : ''}`,
     );
   for (const entry of unused)
-    console.error(`! accepted but not seen any more, to remove: [${entry.plugin}] ${entry.path}`);
+    console.error(
+      entry.proven === 'query'
+        ? `accepted and not seen this time (it comes and goes, the suite still attacks it): [${entry.plugin}] ${entry.path}`
+        : `! accepted but not seen any more, to remove: [${entry.plugin}] ${entry.path}`,
+    );
 
   if (process.env.GITHUB_STEP_SUMMARY) {
     appendFileSync(
