@@ -1,0 +1,30 @@
+[
+  [
+    "languages: the routing is given the whole header",
+    "src/proxy.ts",
+    "limitAcceptLanguage(languages)",
+    "languages",
+    ["src/i18n/accept-language.test.ts"]
+  ],
+  [
+    "languages: nothing is cut",
+    "src/i18n/accept-language.ts",
+    "header.length <= MAX_ACCEPT_LANGUAGE",
+    "true",
+    ["src/i18n/accept-language.test.ts"]
+  ],
+  [
+    "languages: a language is cut in two",
+    "src/i18n/accept-language.ts",
+    "Math.max(0, kept.lastIndexOf(','))",
+    "MAX_ACCEPT_LANGUAGE",
+    ["src/i18n/accept-language.test.ts"]
+  ],
+  [
+    "languages: the last one that fits is lost",
+    "src/i18n/accept-language.ts",
+    "header.slice(0, MAX_ACCEPT_LANGUAGE + 1)",
+    "header.slice(0, MAX_ACCEPT_LANGUAGE)",
+    ["src/i18n/accept-language.test.ts"]
+  ]
+]

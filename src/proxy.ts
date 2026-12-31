@@ -1,5 +1,6 @@
 import createMiddleware from 'next-intl/middleware';
 import { NextResponse, type NextRequest } from 'next/server';
+import { limitAcceptLanguage } from '@/i18n/accept-language';
 import { routing } from '@/i18n/routing';
 import { isSetupMode } from '@/lib/setup/guard';
 import { isPracticeWrite, PRACTICE_HEADER } from '@/lib/tutorial/practice';
@@ -64,6 +65,8 @@ export default function proxy(request: NextRequest) {
   if (pathname.startsWith('/api/')) return NextResponse.next();
   // A training page of the tutorial changes nothing: what is asked from one is asked by nobody (see lib/tutorial/practice.ts).
   if (isPracticeWrite(request.method, pathname)) request.headers.set(PRACTICE_HEADER, '1');
+  const languages = request.headers.get('accept-language');
+  if (languages) request.headers.set('accept-language', limitAcceptLanguage(languages));
   return intl(request);
 }
 

@@ -36,6 +36,55 @@ const percentile = (values: number[], share: number) =>
     Math.min(values.length - 1, Math.floor(values.length * share))
   ] ?? 0;
 
+/** The most a request that names thousands of languages may take over an ordinary one, in milliseconds (see `checkLanguages`). */
+const LANGUAGES_LIMIT = 60;
+
+/** A header of 15 kB (the server refuses more than 16) that names languages of three letters, never the same twice: an answer is kept by header. */
+function manyLanguages(seed: number): string {
+  const letters = [...'abcdefghijklmnopqrstuvwxyz'];
+  const tags: string[] = [];
+  for (let index = seed; tags.length < 3750; index += 1)
+    tags.push([index / 676, index / 26, index].map((n) => letters[Math.floor(n) % 26]).join(''));
+  return tags.join(',');
+}
+
+/**
+ * The address of the platform with no language in it chooses one from `Accept-Language`, before anybody signs in. The version of next-intl that
+ * 1.6.2 ships compared every language of the header with every one of ours (GHSA-xg96-vg5r-gpm6), which held the one thread of the server. The
+ * requests are sent one after the other, so what is measured is the work of one, and the median is judged.
+ */
+async function checkLanguages(platform: Platform, report: Report): Promise<void> {
+  const ask = (language: string) =>
+    send(platform, '/', { headers: { 'accept-language': language } });
+  const usual: number[] = [];
+  const long: number[] = [];
+  const statuses = new Set<number>();
+  for (let index = 0; index < 30; index += 1) {
+    usual.push((await ask('en-GB,en;q=0.9,fr;q=0.8')).ms);
+    const answer = await ask(manyLanguages(index * 53));
+    statuses.add(answer.status);
+    long.push(answer.ms);
+  }
+  // What somebody else waits meanwhile: an ordinary visitor, while eight of these requests are always on their way.
+  let attacking = true;
+  let sent = 0;
+  const attackers = Array.from({ length: 8 }, async (_, lane) => {
+    while (attacking) await ask(manyLanguages(5000 + lane * 997 + (sent += 1) * 31));
+  });
+  const waited: number[] = [];
+  for (let index = 0; index < 20; index += 1) waited.push((await ask('fr')).ms);
+  attacking = false;
+  await Promise.all(attackers);
+
+  const extra = percentile(long, 0.5) - percentile(usual, 0.5);
+  report.check(
+    'limits',
+    `a header that names 3,750 languages costs less than ${LANGUAGES_LIMIT} ms more than an ordinary one`,
+    extra < LANGUAGES_LIMIT && [...statuses].every((status) => status === 307),
+    `${percentile(usual, 0.5).toFixed(1)} ms usually, ${percentile(long, 0.5).toFixed(1)} ms with it (p95 ${percentile(long, 0.95).toFixed(1)}), status ${[...statuses].join(',')}; a visitor waits ${percentile(waited, 0.5).toFixed(0)} ms while eight are sent at a time`,
+  );
+}
+
 export async function checkLimits(platform: Platform, report: Report): Promise<void> {
   const alive = async (name: string) => {
     const health = await send(platform, '/api/health');
@@ -153,6 +202,9 @@ export async function checkLimits(platform: Platform, report: Report): Promise<v
     );
   }
   await alive('the oversized headers');
+
+  await checkLanguages(platform, report);
+  await alive('thousands of languages');
 
   // What is NOT done, written down: the sign-in page can be asked as often as one likes.
   const started = performance.now();
