@@ -23,7 +23,7 @@
   [
     "worktree: any folder is removed, registered or not",
     "qa/worktree.mjs",
-    "if (!registeredWorktrees(project, git).includes(normalized(dir)))",
+    "if (!known)",
     "if (false)",
     ["qa/worktree.test.ts"]
   ],
@@ -32,6 +32,34 @@
     "qa/worktree.mjs",
     "if (normalized(dir) === normalized(project))",
     "if (false)",
+    ["qa/worktree.test.ts"]
+  ],
+  [
+    "worktree: made without a lock",
+    "qa/worktree.mjs",
+    "'--lock', '--reason', LOCK_REASON, '--detach'",
+    "'--detach'",
+    ["qa/worktree.test.ts"]
+  ],
+  [
+    "worktree: never unlocked by the script",
+    "qa/worktree.mjs",
+    "if (known.locked) git(project, ['worktree', 'unlock', dir]);",
+    "",
+    ["qa/worktree.test.ts"]
+  ],
+  [
+    "worktree: unlocked before its links are gone",
+    "qa/worktree.mjs",
+    "  if (existsSync(dir)) {\n    for",
+    "  if (known.locked) git(project, ['worktree', 'unlock', dir]);\n  known.locked = false;\n  if (existsSync(dir)) {\n    for",
+    ["qa/worktree.test.ts"]
+  ],
+  [
+    "worktree: left without a lock when it could not be removed",
+    "qa/worktree.mjs",
+    "if (existsSync(dir)) git(project, ['worktree', 'lock', '--reason', LOCK_REASON, dir]);",
+    "",
     ["qa/worktree.test.ts"]
   ]
 ]

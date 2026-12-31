@@ -81,6 +81,63 @@ describe('addWorktree', () => {
   });
 });
 
+describe('a worktree somebody else tries to remove', () => {
+  // What `gh pr merge --delete-branch` runs when the branch is checked out in a worktree (cli/cli, git/client.go), and what a person
+  // would add when it is refused. On Windows either emptied the project's `node_modules` through the link.
+  it.each([
+    ['as gh does', ['worktree', 'remove', '--']],
+    ['with --force', ['worktree', 'remove', '--force']],
+  ])('is refused by git %s, and nothing is deleted', (_, command) => {
+    addWorktree(project, tree, 'HEAD', { links: ['node_modules', join('src', 'generated')] });
+    git(tree, 'switch', '-q', '-c', 'topic');
+
+    expect(() => git(project, ...command, tree)).toThrow(/locked[\s\S]*qa\/worktree\.mjs/);
+
+    expect(readFileSync(join(tree, 'src', 'a.txt'), 'utf8')).toBe('tracked');
+    expect(isLink(join(tree, 'node_modules'))).toBe(true);
+    targetsIntact();
+    // the script, which removes the links first, still removes it
+    removeWorktree(project, tree);
+    expect(existsSync(tree)).toBe(false);
+    expect(worktrees()).not.toContain('topic');
+    targetsIntact();
+  });
+
+  it('is locked before the first link is made', () => {
+    addWorktree(project, tree, 'HEAD', {
+      links: ['node_modules'],
+      git: (cwd: string, args: string[]) => {
+        const out = git(cwd, ...args);
+        expect(existsSync(join(tree, 'node_modules'))).toBe(false);
+        expect(worktrees()).toMatch(/^locked /m);
+        return out;
+      },
+    });
+    expect(isLink(join(tree, 'node_modules'))).toBe(true);
+    expect.assertions(3);
+  });
+
+  it('is unlocked only once its links are gone', () => {
+    addWorktree(project, tree, 'HEAD', { links: ['node_modules'] });
+    const left: number[] = [];
+    removeWorktree(project, tree, {
+      git: (cwd: string, args: string[]) => {
+        if (args.includes('unlock')) left.push(findLinks(tree).length);
+        return git(cwd, ...args);
+      },
+    });
+    expect(left).toEqual([0]);
+  });
+
+  it('that has no lock (made before there was one) is still removed by the script', () => {
+    addWorktree(project, tree, 'HEAD', { links: ['node_modules'] });
+    git(project, 'worktree', 'unlock', tree);
+    removeWorktree(project, tree);
+    expect(existsSync(tree)).toBe(false);
+    targetsIntact();
+  });
+});
+
 describe('removeWorktree', () => {
   it('removes the links as links BEFORE git is asked to remove the worktree, and never touches what they point to', () => {
     addWorktree(project, tree, 'HEAD', { links: ['node_modules', join('src', 'generated')] });
@@ -162,6 +219,7 @@ describe('removeWorktree', () => {
     expect(asked.some((args) => args.includes('remove'))).toBe(false);
     expect(isLink(join(tree, 'node_modules'))).toBe(true);
     expect(existsSync(join(tree, 'src', 'a.txt'))).toBe(true);
+    expect(worktrees()).toMatch(/^locked /m);
     targetsIntact();
   });
 
@@ -205,6 +263,8 @@ describe('removeWorktree', () => {
 
     expect(existsSync(join(tree, 'src', 'a.txt'))).toBe(true);
     expect(readFileSync(join(outside, 'precious.txt'), 'utf8')).toBe('keep');
+    // it holds a link again: nobody else may remove it
+    expect(worktrees()).toMatch(/^locked /m);
   });
 
   it('refuses the project itself', () => {
