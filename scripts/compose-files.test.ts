@@ -13,7 +13,11 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join, sep } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+// Each test runs the real scripts, one of them twice: a restore takes 2.6 s on the Windows machines of the CI, and the usual limit of
+// 5 s was passed.
+vi.setConfig({ testTimeout: 30_000 });
 
 /**
  * A platform is started again with the compose files that started it. `docker compose up -d` alone starts the published image: on a
