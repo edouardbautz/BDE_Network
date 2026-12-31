@@ -1,0 +1,30 @@
+[
+  [
+    "one image: the build takes layers from a cache",
+    ".github/workflows/qa.yml",
+    "docker build --no-cache",
+    "docker build",
+    ["scripts/workflows.test.ts"]
+  ],
+  [
+    "one image: a job does not wait for the image",
+    ".github/workflows/qa.yml",
+    "    needs: image\n",
+    "",
+    ["scripts/workflows.test.ts"]
+  ],
+  [
+    "one image: a job does not load the image of the campaign",
+    ".github/workflows/qa.yml",
+    "        run: docker load --input \"$RUNNER_TEMP/image.tar.gz\"",
+    "        run: docker build -t bde-network .",
+    ["scripts/workflows.test.ts"]
+  ],
+  [
+    "one image: the scripts of the pages are a layer of their own",
+    "Dockerfile",
+    "/app/.next/standalone ./\n",
+    "/app/.next/standalone ./\nCOPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static\n",
+    ["scripts/workflows.test.ts"]
+  ]
+]
