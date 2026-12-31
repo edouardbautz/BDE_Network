@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { QUERY_TARGETS, withoutValue } from './sql-query';
 import { findings, isProven, judge } from './zap-gate.mjs';
 import { contentSecurityPolicy } from '../../src/lib/security-headers';
 import { OWN_POLICY, cspProblems, missingEverywhere, parseCsp } from './headers';
@@ -319,6 +321,55 @@ describe('the gate accepts the SQL injection rule only where the sql suite attac
     };
     expect(judge(findings({ site: [{ alerts: [other] }] }), accepted, proven).failing).toHaveLength(
       1,
+    );
+  });
+});
+
+describe('the gate accepts an alert on an address only for the parameters that are attacked', () => {
+  const alert = (uri: string, param: string, pluginid = '40024') => ({
+    pluginid,
+    name: 'SQL Injection - SQLite (Time Based)',
+    riskcode: '3',
+    instances: [{ uri, param, method: 'GET' }],
+  });
+  const entries = JSON.parse(readFileSync('qa/security/zap-accepted.json', 'utf8')) as {
+    plugin: string;
+    path: string;
+    params?: string[];
+    proven?: string;
+  }[];
+  const failing = (row: ReturnType<typeof alert>) =>
+    judge(findings({ site: [{ alerts: [row] }] }), entries).failing.length;
+
+  it('accepts the two parameters of the events page', () => {
+    expect(failing(alert('http://x/en/events?month=2026-12&view=1', 'view'))).toBe(0);
+    expect(failing(alert('http://x/en/events?category=1&month=2026-12', 'category'))).toBe(0);
+  });
+
+  it.each([
+    ['another parameter', alert('http://x/en/events?month=1', 'month')],
+    ['no parameter', alert('http://x/en/events', '')],
+    ['a page under it', alert('http://x/en/events/new?view=1', 'view')],
+    ['the page in the other language', alert('http://x/fr/events?view=1', 'view')],
+    ['another rule', alert('http://x/en/events?view=1', 'view', '40018')],
+  ])('refuses %s', (_, row) => {
+    expect(failing(row)).toBe(1);
+  });
+
+  it('attacks exactly what the list accepts', () => {
+    const listed = entries.filter((entry) => entry.proven === 'query');
+    expect(QUERY_TARGETS).toEqual(listed.map(({ path, params }) => ({ path, params })));
+  });
+});
+
+describe('withoutValue', () => {
+  it('takes the value out of the page however it is written, and leaves a difference that is not the value', () => {
+    const value = "x' AND '1'='1' -- ";
+    const page = (text: string, more = '') =>
+      `<p>${text}</p><a href="?v=${encodeURIComponent(text)}">${more}</a><script>${text}</script>`;
+    expect(withoutValue(page(value), value)).toBe(withoutValue(page('nonsense'), 'nonsense'));
+    expect(withoutValue(page(value, 'one more event'), value)).not.toBe(
+      withoutValue(page('nonsense'), 'nonsense'),
     );
   });
 });

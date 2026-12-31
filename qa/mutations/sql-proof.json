@@ -2,7 +2,7 @@
   [
     "sql proof: the gate accepts the rule wherever the path says, with or without proof",
     "qa/security/zap-gate.mjs",
-    "(!entry.proven || isProven(proven, path, row.param))",
+    "(entry.proven !== 'sql' || isProven(proven, path, row.param))",
     "true",
     ["qa/security/detectors.test.ts"]
   ],
@@ -82,5 +82,26 @@
     "[...direct, ...named]",
     "[...direct]",
     ["qa/security/sql-coverage.test.ts"]
+  ],
+  [
+    "query proof: the gate accepts the rule on any parameter of the page",
+    "qa/security/zap-gate.mjs",
+    "(!entry.params || entry.params.includes(row.param))",
+    "true",
+    ["qa/security/detectors.test.ts"]
+  ],
+  [
+    "query proof: the page differs only by the value that was sent",
+    "qa/security/sql-query.ts",
+    "text.replaceAll(spelling, '<value>')",
+    "text",
+    ["qa/security/detectors.test.ts"]
+  ],
+  [
+    "query proof: a parameter that is accepted is not attacked",
+    "qa/security/sql-query.ts",
+    "params: ['view', 'category']",
+    "params: ['view']",
+    ["qa/security/detectors.test.ts"]
   ]
 ]
