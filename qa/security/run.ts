@@ -14,6 +14,7 @@ import { checkHeaders } from './headers';
 import { checkPractice } from './practice';
 import { checkSessions } from './sessions';
 import { checkSql } from './sql';
+import { checkSqlQuery } from './sql-query';
 
 /**
  * The attacks: what somebody who is not a member (or is, and wants more) can try against a running platform
@@ -37,6 +38,7 @@ export const SUITES: Record<string, (platform: Platform, report: Report) => Prom
   practice: checkPractice,
   limits: checkLimits,
   sql: checkSql,
+  'sql-query': checkSqlQuery,
   logs: checkLogs,
 };
 
