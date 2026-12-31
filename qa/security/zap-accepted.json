@@ -21,5 +21,12 @@
     "params": ["view", "category"],
     "proven": "query",
     "reason": "\"SQL Injection - SQLite (Time Based)\", reported on some nights on these two parameters. The rule sends `case randomblob(<size>) when not null then 1 else 1 end` with a growing size and says injection when the answers get slower, from one measure of each while its other threads load the server (100,000 then 1,000,000: 288 then 532 ms). The database is PostgreSQL, which has no randomblob. `view` and `category` are compared with a closed list in src/lib/events/search-params.ts and are never given to the database: a value that is not in the list draws the page with no choice made (the calendar and the list, or every category), which takes longer than the original whatever the value is. The sql-query suite of qa/security attacks these two parameters on this page on every run (a test holds its list equal to this entry): sizes from 1 byte to 1 GB and pg_sleep(2) do not change the time, a true and a false condition give the same page as a word that means nothing, and the statements PostgreSQL writes down hold no trace of the text sent. Any other page or parameter fails the job."
+  },
+  {
+    "plugin": "40024",
+    "path": "/fr/events",
+    "params": ["view"],
+    "proven": "query",
+    "reason": "The same page as /en/events in French, reported on 2026-12-31 on `view`: the same false positive, for the reason given there. The sql-query suite attacks this address too, on every run."
   }
 ]
