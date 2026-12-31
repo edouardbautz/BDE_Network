@@ -1403,9 +1403,20 @@ vX.Y.Z`. **The GitHub release is created by the maintainer, not by the workflow*
   mind when it does not, with any Compose v2), to be copied into the database once. A one-shot `secrets` service
   (`postgres:17-alpine`, already pulled) writes the password of PostgreSQL into the `secrets` volume the first time
   (or copies the `POSTGRES_PASSWORD` of an existing `.env`, because the database exists with it), `postgres` reads
-  it with `POSTGRES_PASSWORD_FILE`, and the supervisor reads it to build `DATABASE_URL`. `APP_PORT` and `APP_BIND`
+  it with `POSTGRES_PASSWORD_FILE`; the supervisor builds `DATABASE_URL` from the application's own role (next point). `APP_PORT` and `APP_BIND`
   are the only settings left to `.env`: they are the daemon's, the application cannot change them. `/secrets` exists
   in the image (owned by uid 1001) so that `docker run` without the volume (the CI) still works.
+- **The application is not the administrator of its database** (`docker-compose.yml`, service `database-role`; point 10 of the audit of v1.6.0; **stack 5**). It used to connect as
+  `POSTGRES_USER`, the superuser that the image of PostgreSQL makes: an SQL injection would have read files of the server and started programs (`COPY … TO PROGRAM`). It connects as **`bde_app`**, which has `CREATEDB` (the
+  nightly backup is read again in a scratch database) and nothing else, and **owns** the database, the schema and what it holds, because it applies the migrations.
+  - **Who holds which password.** The `secrets` service makes both, once: `app_password` belongs to uid 1001, `postgres_password` to root (`0600`), so that a program started in the application's container cannot read the
+    administrator's either. The step cannot be the supervisor's, which is the application's user: it is a one-shot service, root, that runs at every `up` after PostgreSQL is healthy, in one transaction, and changes nothing when all is in
+    place. It never fails the start: the application then says what is wrong on its page (`database-auth`).
+  - **Existing installations and restored copies** arrive with everything owned by the administrator. `REASSIGN OWNED` refuses the bootstrap superuser, so the step hands over each table, view, sequence, enum and function of `public`; `restore.sh`, which
+    restores as the administrator, runs the step again itself. **Every dump is made with `--no-owner --no-privileges`** (`backup.sh`, the nightly backup, the copy before an update): it loads on a server that has not the role, and with the scripts of an older version.
+  - **The way back needs nothing**: the `secrets` service of an older compose file gives `postgres_password` back to uid 1001, and that version connects as the superuser, who may use what another role owns.
+  - **A `DATABASE_URL` or `POSTGRES_*` given to `docker run`** is used as it is (the CI, a managed PostgreSQL). `qa/platform.sh` and `e2e/safe-update.sh` make the role themselves, so every suite plays the platform without the administrator's rights.
+  - Held by `scripts/compose.test.ts`, the `docker compose` job (a fresh installation, a restore), and the update suite from every version (`ordinaryRole` in `qa/upgrade/run.ts`: the role, the owner of each object, who the open sessions are, the password that cannot be read; after the update and after each restore).
 - **A startup problem is shown, not looped** (`docker/start.mjs`, `docker/startup-problems.mjs`; tests next to
   them). `restart: unless-stopped` turned every fixable mistake (a typo in `.env`, a changed
   `POSTGRES_PASSWORD`, a database that is not up yet, a failing migration) into a silent restart loop whose only

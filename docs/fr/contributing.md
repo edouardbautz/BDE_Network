@@ -11,8 +11,8 @@ avant toute modification structurelle) et [le système de design](../design.md).
 
 ## Comment c'est construit
 
-Une plateforme tient dans trois conteneurs Docker : l'application Next.js, PostgreSQL, et un petit conteneur qui
-crée une fois le mot de passe de la base. L'application garde ses clés dans le volume `secrets`, le logo envoyé dans
+Une plateforme tient dans deux conteneurs Docker, l'application Next.js et PostgreSQL, et deux petits qui font leur travail
+au démarrage puis s'arrêtent : l'un crée une fois les mots de passe de la base, l'autre prépare le rôle avec lequel l'application se connecte. L'application garde ses clés dans le volume `secrets`, le logo envoyé dans
 le volume `uploads`, et tous ses réglages dans la base.
 
 ```mermaid

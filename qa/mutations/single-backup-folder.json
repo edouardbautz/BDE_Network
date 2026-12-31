@@ -35,10 +35,10 @@
     ["docker/start.test.ts"]
   ],
   [
-    "single folder: the stack number of the image falls back to 3",
+    "single folder: the stack number of the image falls back to 4",
     "docker/safe-update.mjs",
+    "export const STACK_VERSION = 5;",
     "export const STACK_VERSION = 4;",
-    "export const STACK_VERSION = 3;",
     ["scripts/compose.test.ts", "docker/safe-update.test.ts"]
   ]
 ]

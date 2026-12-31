@@ -184,8 +184,8 @@
   [
     "backups: the stack number is not raised in the image",
     "docker/safe-update.mjs",
+    "export const STACK_VERSION = 5;",
     "export const STACK_VERSION = 4;",
-    "export const STACK_VERSION = 3;",
     ["scripts/compose.test.ts"]
   ],
   [

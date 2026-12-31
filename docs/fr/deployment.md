@@ -102,6 +102,11 @@ proxy. **La base de données n'a aucun port publié** : seule l'application, dan
 Docker, peut lui parler. Pour y jeter un œil depuis le serveur :
 `docker compose exec postgres psql -U bde bde_network` (ce sont les valeurs par défaut).
 
+**La plateforme n'est pas l'administrateur de sa base.** Elle se connecte avec un rôle ordinaire, `bde_app`, qui possède
+les données de la plateforme et rien d'autre : il ne peut ni lire les fichiers du serveur de base de données, ni y lancer un programme,
+ni créer un compte. `bde`, l'administrateur, ne sert qu'à Docker Compose (un petit service, `database-role`, prépare le rôle à chaque
+démarrage) et aux scripts de sauvegarde et de restauration, et la plateforme ne peut pas lire son mot de passe.
+
 ## 3. Reverse proxy HTTPS
 
 Placez un reverse proxy devant le port `3000` pour gérer le TLS. Deux options courantes :

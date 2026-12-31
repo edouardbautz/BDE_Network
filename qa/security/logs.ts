@@ -11,7 +11,8 @@ import { Report } from './core';
 /** What an operator must never be asked to scrub from a log. */
 const KNOWN_SECRETS: [string, string][] = [
   ['the 42 client secret', 'qa-client-secret'],
-  ['the database password', 'qa-password'],
+  ['the database password of the application', 'qa-app-password'],
+  ['the database password of the administrator', 'qa-password'],
 ];
 
 /** Lines that say something went wrong in the platform itself. */

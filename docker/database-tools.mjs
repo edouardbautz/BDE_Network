@@ -115,10 +115,13 @@ export function createDatabaseTools({
       const path = join(backupsDir, name);
       const partial = `${path}.partial`;
       try {
-        const dump = spawn('pg_dump', ['--clean', '--if-exists', '--no-password'], {
-          env: pgEnv,
-          stdio: ['ignore', 'pipe', 'pipe'],
-        });
+        // No owner and no right in the dump: it then loads for whoever puts it back, the administrator (restore.sh, on a server that may
+        // not have the role yet) or the application's role (`restore` below).
+        const dump = spawn(
+          'pg_dump',
+          ['--clean', '--if-exists', '--no-owner', '--no-privileges', '--no-password'],
+          { env: pgEnv, stdio: ['ignore', 'pipe', 'pipe'] },
+        );
         let stderr = '';
         dump.stderr.on('data', (chunk) => (stderr = (stderr + chunk).slice(-MAX_OUTPUT)));
         const exited = new Promise((resolve) => {

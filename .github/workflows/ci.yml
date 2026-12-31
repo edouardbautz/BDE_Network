@@ -543,7 +543,7 @@ jobs:
           [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3100/api/health)" = 200 ]
           # the container knows it was built from the folder: its messages give the command that builds, not the published image
           [ "$(docker compose exec -T app printenv BDE_IMAGE_SOURCE)" = local ]
-          docker compose exec -T app ls /secrets | sort | tr '\n' ' ' | grep -q 'auth_secret postgres_password settings_key'
+          docker compose exec -T app ls /secrets | sort | tr '\n' ' ' | grep -q 'app_password auth_secret postgres_password settings_key'
           # What the application container is allowed to be (docker-compose.yml): no new privilege, no capability, an image that cannot be
           # written to, and the places it must write (its volumes, the two scratch folders) that can.
           docker compose exec -T app sh -c '
@@ -556,6 +556,17 @@ jobs:
           '
           # A backup and a restore by somebody who did not write COMPOSE_FILE anywhere: the platform comes back with the image built from the
           # folder, not the published one. Once its containers are gone, nothing says which it was: the script does not start any.
+          # In the database, the application is an ordinary role that owns everything it uses, before and after a restore.
+          as_ordinary_role() {
+            for attempt in $(seq 1 45); do curl -fsS http://127.0.0.1:3100/api/health >/dev/null && break; sleep 2; done
+            curl -fsS http://127.0.0.1:3100/api/health >/dev/null
+            ask() { docker compose exec -T postgres psql -U bde -d bde_network -tAc "$1"; }
+            [ "$(ask "SELECT rolsuper FROM pg_roles WHERE rolname = 'bde_app'")" = f ]
+            [ "$(ask "SELECT string_agg(DISTINCT usename, ',') FROM pg_stat_activity WHERE client_addr IS NOT NULL")" = bde_app ]
+            [ "$(ask "SELECT count(*) FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relowner <> 'bde_app'::regrole")" = 0 ]
+            ! docker compose exec -T app cat /secrets/postgres_password >/dev/null 2>&1
+          }
+          as_ordinary_role
           (
             unset COMPOSE_FILE COMPOSE_PATH_SEPARATOR
             image() { docker compose ps -a app --format '{{.Image}}'; }
@@ -564,6 +575,7 @@ jobs:
             backup="$(ls backups/bde-backup-*.tar.gz)"
             ./scripts/restore.sh "$backup" --yes
             [ "$(image)" = bde-network:local ] || { echo "restored on another image: $(image)"; exit 1; }
+            as_ordinary_role
             docker compose down
             status=0
             ./scripts/restore.sh "$backup" --yes > "$RUNNER_TEMP/restore.log" || status=$?

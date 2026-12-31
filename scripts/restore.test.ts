@@ -152,6 +152,23 @@ describe.skipIf(!hasShell || process.platform === 'win32')(
       expect(startsOfTheApp()).toHaveLength(1);
     });
 
+    it("hands the restored database, which belongs to the administrator, back to the application's role before it starts", () => {
+      restore('backup.tar.gz', '--yes');
+      const lines = docker();
+      const replaced = lines.findIndex((line) => line.includes('psql'));
+      const handed = lines.findIndex((line) => /compose run .*\bdatabase-role\b/.test(line));
+      const started = lines.findIndex((line) => /compose up .*\bapp\b/.test(line));
+      expect(handed).toBeGreaterThan(replaced);
+      expect(started).toBeGreaterThan(handed);
+    });
+
+    it('makes a safety copy that names no owner: it loads on a server that has not the role', () => {
+      restore('backup.tar.gz', '--yes');
+      const dump = docker().find((line) => line.includes('pg_dump'));
+      expect(dump).toContain('--no-owner');
+      expect(dump).toContain('--no-privileges');
+    });
+
     it('leaves the application stopped with --no-start, and says what to do next', () => {
       const result = restore('backup.tar.gz', '--no-start', '--yes');
       expect(result.status, result.stderr).toBe(0);

@@ -14,7 +14,7 @@ NET=bdeupd-net
 DB=bdeupd-db
 PASSWORD=bdeupd-password
 PORT="${BDEUPD_PORT:-3107}"
-URL="postgresql://bde:${PASSWORD}@${DB}:5432/bde?schema=public"
+URL="postgresql://bde_app:${PASSWORD}@${DB}:5432/bde?schema=public"
 
 fail() {
   echo "✗ $*" >&2
@@ -49,7 +49,10 @@ wait_for() { # <seconds> <description> <command...>
 docker network create "$NET" >/dev/null
 docker run -d --name "$DB" --network "$NET" -e POSTGRES_USER=bde -e POSTGRES_PASSWORD="$PASSWORD" -e POSTGRES_DB=bde \
   postgres:17-alpine >/dev/null
-wait_for 60 "the database" sh -c "docker exec $DB pg_isready -U bde -d bde"
+wait_for 60 "the database" sh -c "docker exec $DB pg_isready -h 127.0.0.1 -U bde -d bde"
+# The application is an ordinary role that owns the database, as docker-compose.yml makes it: the copy, the migrations and the copy put
+# back are all done without the rights of the administrator.
+sql -c "CREATE ROLE bde_app LOGIN CREATEDB PASSWORD '${PASSWORD}'" -c 'ALTER DATABASE bde OWNER TO bde_app' >/dev/null
 
 # One run of the image. Extra arguments go to `docker run` (before the image); what is in $SCRIPT runs first.
 app() { # <script-before> [docker run options...]
@@ -57,7 +60,7 @@ app() { # <script-before> [docker run options...]
   shift
   docker rm -f bdeupd-app >/dev/null 2>&1 || true
   docker run -d --name bdeupd-app --network "$NET" -p "127.0.0.1:${PORT}:3000" \
-    -v bdeupd-backups:/auto-backups -e DATABASE_URL="$URL" -e BDE_STACK=4 "$@" \
+    -v bdeupd-backups:/auto-backups -e DATABASE_URL="$URL" -e BDE_STACK=5 "$@" \
     --entrypoint sh "$IMAGE" -c "$script exec node /opt/start/start.mjs" >/dev/null
 }
 page() { curl -s -H "Accept-Language: $1" "http://127.0.0.1:${PORT}/" | sed "s/&#39;/'/g"; }
@@ -109,7 +112,7 @@ ok "a restart with nothing to apply makes no copy"
 # ---- 3. a migration that fails: the copy is put back, the platform stays stopped and says so ----------------------------
 # Back to the previous version again (drop everything, apply all but the newest), then a migration that cannot work.
 docker rm -f bdeupd-app >/dev/null 2>&1
-sql -c 'DROP SCHEMA public CASCADE; CREATE SCHEMA public;' >/dev/null
+sql -c 'DROP SCHEMA public CASCADE; CREATE SCHEMA public AUTHORIZATION bde_app;' >/dev/null
 docker run --rm --network "$NET" -e DATABASE_URL="$URL" --entrypoint sh "$IMAGE" -c '
   newest="$(ls -d /app/prisma/migrations/2* | sort | tail -n 1)"
   mkdir /tmp/m && cp -r /app/prisma/migrations/. /tmp/m/ && rm -rf "/tmp/m/$(basename "$newest")"
@@ -156,16 +159,16 @@ sql -c "DELETE FROM _prisma_migrations WHERE id = 'future'" >/dev/null
 
 # ---- 5. the compose file and the image do not belong together -----------------------------------------------------------
 docker rm -f bdeupd-app >/dev/null 2>&1
-app '' -e BDE_STACK=5
+app '' -e BDE_STACK=6
 wait_for 90 "the explanation page" serving
 page fr | grep -q "L'image est plus ancienne que docker-compose.yml" || fail "no page for an image older than the compose file"
 ok "an image older than docker-compose.yml: explained instead of looping"
 
 docker rm -f bdeupd-app >/dev/null 2>&1
-app '' -e BDE_STACK=3
+app '' -e BDE_STACK=4
 wait_for 90 "the explanation page" serving
 page fr | grep -q "docker-compose.yml est plus ancien que l'image" || fail "no page for a compose file older than the image"
-ok "a compose file older than the image (stack 3, the one before the single backup folder): explained instead of looping"
+ok "a compose file older than the image (stack 4, the one before the role of the application): explained instead of looping"
 
 # ---- 5b. the copies of the old volume `backups` (stacks before 4) are carried into the folder, at the first start ------------------
 # An installation that updates keeps its copies: the old volume is mounted read only on /legacy-backups, and nothing is deleted from it.
@@ -194,7 +197,7 @@ ok "a restart carries nothing over a second time"
 
 # ---- 6. no database address at all (the incident: "Connection url is empty") --------------------------------------------
 docker rm -f bdeupd-app >/dev/null 2>&1
-docker run -d --name bdeupd-app --network "$NET" -p "127.0.0.1:${PORT}:3000" -e DATABASE_URL= -e BDE_STACK=4 "$IMAGE" >/dev/null
+docker run -d --name bdeupd-app --network "$NET" -p "127.0.0.1:${PORT}:3000" -e DATABASE_URL= -e BDE_STACK=5 "$IMAGE" >/dev/null
 wait_for 90 "the explanation page" serving
 page fr | grep -q "L'adresse de la base de données est invalide" || fail "no page for a missing database address"
 ok "no database address: explained instead of 'Connection url is empty' in a loop"
