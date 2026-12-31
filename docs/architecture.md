@@ -2348,6 +2348,11 @@ specification): **`docs/design.md`**. Read it before touching layout or adding U
   looked for "Oct 16" at 01:00 on the 17th in Auckland); it reads the moment back instead. `TZ=Pacific/Auckland npm run test` works on every system, Windows
   included (`vitest.setup.ts`: Node on Windows ignores a `TZ` given at launch and only honours one assigned while it runs), but a child process the
   test starts does not inherit that on Windows: the arbiter is Linux, where CI runs it (a `node:22` container with the folder mounted does the same locally).
+- **A test does not expire.** The CI was red everywhere on 2026-12-30 with nothing changed: two scripts wrote a copy of the database dated 2026-10-01, and
+  the platform, rightly, deletes a copy older than 90 days. A date that is compared with "now" (a retention, a reminder, an event to come, a school year)
+  is counted from the clock (`days_ago` in `e2e/safe-update.sh`, `now() + interval` in SQL, `schoolYearOf`). When the dates must be real ones (a series that crosses
+  a change of clock: the fixtures of `qa/upgrade`), the platform runs at a fixed clock instead (`qa/fake-clock.cjs`, `--now`). To look for one: move the
+  clock of the machine a year ahead (`sudo date -s "+400 days"`, once the image is there) and play the suite.
 - **A test that needs a database must be run by a job that has one.** It skips itself without `MIGRATION_TEST_DATABASE_URL`, so on a computer and in a job
   without the database it passes by running nothing: `scripts/workflows.test.ts` lists every test file that reads that variable (or `qa/test-database`) and fails
   for one that no `vitest run` of `ci.yml` (`migrations` job) or `qa.yml` names, directly or by its folder. It was found by reading the workflow: the storage of the
