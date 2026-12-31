@@ -20,7 +20,10 @@ import { PAIRS } from './sql';
  */
 
 /** The pages and the parameters attacked here. `detectors.test.ts` holds this list equal to the one of the gate (`zap-accepted.json`, `"proven": "query"`). */
-export const QUERY_TARGETS = [{ path: '/en/events', params: ['view', 'category'] }];
+export const QUERY_TARGETS = [
+  { path: '/en/events', params: ['view', 'category'] },
+  { path: '/fr/events', params: ['view'] },
+];
 
 /** The rest of the address the alert was reported on: the parameter that is attacked replaces its own. */
 const AROUND = { month: '2026-12', view: 'calendar', category: 'soiree' };

@@ -6,6 +6,9 @@
 // points to: it emptied the real `node_modules` of the project, twice. So a worktree is removed in this order, always:
 //   1. every link (symbolic link or junction) in the worktree is removed as a link, never followed, and none may be left;
 //   2. only then is the worktree removed by git, which has nothing left to follow.
+// And a worktree is LOCKED from the moment it exists until its links are gone: this script is not the only one that removes worktrees.
+// `gh pr merge --delete-branch` runs `git worktree remove` by itself on the worktree that holds the branch, and emptied `node_modules`
+// a third time. Git refuses to remove a locked worktree, whoever asks, even with `--force`.
 // Whatever the links pointed to is never touched. When a link cannot be removed, or the folder is not a worktree of this
 // repository, nothing is deleted and the error says why.
 //
@@ -29,6 +32,10 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const runGit = (cwd, args) => execFileSync('git', args, { cwd, stdio: 'pipe' }).toString();
+
+/** Shown by git, and by whatever asked it to remove the worktree (`gh` repeats it). */
+const LOCK_REASON =
+  'it may borrow node_modules through a link: remove it with node qa/worktree.mjs remove';
 
 /** The same folder written two ways (slashes, case on Windows, a short name like EDOUAR~1) compares equal. */
 const normalized = (path) => {
@@ -83,13 +90,17 @@ function lstatExists(path) {
 /** The folders git knows as worktrees of the repository of `project`. */
 function registeredWorktrees(project, git) {
   return git(project, ['worktree', 'list', '--porcelain'])
-    .split('\n')
-    .filter((line) => line.startsWith('worktree '))
-    .map((line) => normalized(line.slice('worktree '.length)));
+    .split(/\r?\n\r?\n/)
+    .map((record) => record.split(/\r?\n/))
+    .filter(([first]) => first.startsWith('worktree '))
+    .map(([first, ...rest]) => ({
+      path: normalized(first.slice('worktree '.length)),
+      locked: rest.some((line) => /^locked\b/.test(line)),
+    }));
 }
 
 /**
- * Makes a worktree of `ref` in `dir` (an empty folder or one that does not exist) and links `links` (paths of the project
+ * Makes a locked worktree of `ref` in `dir` (an empty folder or one that does not exist) and links `links` (paths of the project
  * that a worktree does not have: `node_modules`, `src/generated`) into it. A link whose source does not exist is skipped.
  */
 /**
@@ -99,7 +110,7 @@ function registeredWorktrees(project, git) {
  * @param {{ links?: string[], git?: (cwd: string, args: string[]) => string }} [options]
  */
 export function addWorktree(project, dir, ref = 'HEAD', { links = [], git = runGit } = {}) {
-  git(project, ['worktree', 'add', '--detach', dir, ref]);
+  git(project, ['worktree', 'add', '--lock', '--reason', LOCK_REASON, '--detach', dir, ref]);
   for (const link of links) {
     const source = join(project, link);
     if (!existsSync(source)) continue;
@@ -122,8 +133,8 @@ export function removeWorktree(
 ) {
   if (normalized(dir) === normalized(project))
     throw new Error('that is the project, not a worktree');
-  if (!registeredWorktrees(project, git).includes(normalized(dir)))
-    throw new Error(`${dir} is not a worktree of this repository: nothing was removed`);
+  const known = registeredWorktrees(project, git).find(({ path }) => path === normalized(dir));
+  if (!known) throw new Error(`${dir} is not a worktree of this repository: nothing was removed`);
 
   if (existsSync(dir)) {
     for (const link of findLinks(dir)) removeLink(link, unlink, rmdir);
@@ -131,12 +142,17 @@ export function removeWorktree(
     if (left.length > 0)
       throw new Error(`links are left in ${dir} (${left.join(', ')}): nothing was removed`);
   }
+  // Only now that nothing is left to follow. (A worktree made before the lock existed has none.)
+  if (known.locked) git(project, ['worktree', 'unlock', dir]);
   try {
     git(project, ['worktree', 'remove', '--force', dir]);
   } catch (error) {
     // Git can fail on a path Windows finds too long (the cache of a Next.js build): it deletes what it can and stops. The links are
     // gone (checked above), so removing the folder by hand reaches nothing outside it; anything else is still an error.
-    if (!existsSync(dir) || findLinks(dir).length > 0) throw error;
+    if (!existsSync(dir) || findLinks(dir).length > 0) {
+      if (existsSync(dir)) git(project, ['worktree', 'lock', '--reason', LOCK_REASON, dir]);
+      throw error;
+    }
     rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
   }
   git(project, ['worktree', 'prune']);
