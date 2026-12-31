@@ -344,13 +344,17 @@ describe('the gate accepts an alert on an address only for the parameters that a
   it('accepts the two parameters of the events page', () => {
     expect(failing(alert('http://x/en/events?month=2026-12&view=1', 'view'))).toBe(0);
     expect(failing(alert('http://x/en/events?category=1&month=2026-12', 'category'))).toBe(0);
+    expect(failing(alert('http://x/fr/events?view=1', 'view'))).toBe(0);
   });
 
   it.each([
     ['another parameter', alert('http://x/en/events?month=1', 'month')],
     ['no parameter', alert('http://x/en/events', '')],
     ['a page under it', alert('http://x/en/events/new?view=1', 'view')],
-    ['the page in the other language', alert('http://x/fr/events?view=1', 'view')],
+    [
+      'a parameter of the French page that was not reported',
+      alert('http://x/fr/events?category=1', 'category'),
+    ],
     ['another rule', alert('http://x/en/events?view=1', 'view', '40018')],
   ])('refuses %s', (_, row) => {
     expect(failing(row)).toBe(1);
