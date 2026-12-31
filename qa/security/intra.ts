@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { JSDOM } from 'jsdom';
+import { schoolYearOf } from '@/lib/events/time';
 import { callAction, locate, readManifest } from '../access/actions-run';
 import { changedTables, snapshot, withDatabase, type Platform } from '../access/http';
 import { FIXTURES } from '../dataset';
@@ -120,7 +121,7 @@ export async function checkIntra(platform: Platform, report: Report): Promise<vo
       await db.query(
         `INSERT INTO "Event" ("id","title","description","location","categoryKey","status","startsAt","endsAt","schoolYear","authorLogin","updatedAt",
            "intraOrganizerLogin","intraAudience","intraMaxPeople","intraWaitingList","intraKind","intraUnsubscribeHours","intraKeywords")
-         VALUES ($1,$2,$3,$4,$5,'CONFIRMED',$6::timestamp,$7::timestamp,'2026-2027',$8,now(),$9,'BOTH',50,true,'Association',24,ARRAY[$10]::text[])`,
+         VALUES ($1,$2,$3,$4,$5,'CONFIRMED',$6::timestamp,$7::timestamp,$11,$8,now(),$9,'BOTH',50,true,'Association',24,ARRAY[$10]::text[])`,
         [
           id,
           `${text} ${tag}`,
@@ -132,6 +133,7 @@ export async function checkIntra(platform: Platform, report: Report): Promise<vo
           author,
           author,
           text.slice(0, 30),
+          schoolYearOf(new Date(`${day}T18:00:00Z`), 'UTC'),
         ],
       );
       const published = {
