@@ -126,6 +126,23 @@ export const test = base.extend<Fixtures>({
           },
         ]);
       }
+      // The browser at the time of the platform (see playwright.config.ts). Only `Date`: the timers keep their meaning.
+      const ahead = /^\+(\d+)d$/.exec(process.env.BDE_QA_NOW ?? '');
+      if (ahead && ahead[1] !== '0') {
+        await context.addInitScript(
+          (shift) => {
+            const RealDate = Date;
+            const now = () => RealDate.now() + shift;
+            window.Date = new Proxy(RealDate, {
+              construct: (target, args, self) =>
+                Reflect.construct(target, args.length === 0 ? [now()] : args, self),
+              apply: (target) => new target(now()).toString(),
+              get: (target, property) => (property === 'now' ? now : Reflect.get(target, property)),
+            });
+          },
+          Number(ahead[1]) * 86_400_000,
+        );
+      }
       const page = await context.newPage();
       const report = (what: string) => problems.list.push(`[${who}] ${page.url()}: ${what}`);
       const cancellations: number[] = [];

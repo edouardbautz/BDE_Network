@@ -1,4 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
+// The clock of the platform, when it is not the machine's (BDE_QA_NOW, given by `qa/platform.sh env`): the journeys work out their
+// dates and sign their cookies at that time. This file is read by every process of the run. It does nothing otherwise.
+import '../fake-clock.cjs';
 
 /**
  * The journeys of the platform played in the three engines people use (Chromium, Firefox, WebKit), against a platform made

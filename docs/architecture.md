@@ -2378,6 +2378,12 @@ specification): **`docs/design.md`**. Read it before touching layout or adding U
   is counted from the clock (`days_ago` in `e2e/safe-update.sh`, `now() + interval` in SQL, `schoolYearOf`). When the dates must be real ones (a series that crosses
   a change of clock: the fixtures of `qa/upgrade`), the platform runs at a fixed clock instead (`qa/fake-clock.cjs`, `--now`). To look for one: move the
   clock of the machine a year ahead (`sudo date -s "+400 days"`, once the image is there) and play the suite.
+  **The browser journeys do it every night**, in Chromium, at 100, 250 and 400 days from today (the `browsers` job of `qa.yml`). `qa/platform.sh up --now +400d`
+  moves the clock of the application and builds the dataset around that day; `platform.sh env` hands the same clock to Playwright (`BDE_QA_NOW`), which moves the
+  process of the journeys (their dates, the cookies they sign) and the `Date` of the pages. PostgreSQL keeps the clock of the machine. The three engines run at `+0d`: the
+  dataset of a fixed date has no event to come after June 2027. Several dates and not one, because of the red night of 2027-01-01: the check of
+  2026-12-31 was made by hand, once, on the scripts it corrected, and the journeys were not among them; and the defect showed only on a day when the first event of the
+  list had the title of one of the member's own. A journey never takes "the first of the list" for an event of somebody else: it looks for one.
 - **A test that needs a database must be run by a job that has one.** It skips itself without `MIGRATION_TEST_DATABASE_URL`, so on a computer and in a job
   without the database it passes by running nothing: `scripts/workflows.test.ts` lists every test file that reads that variable (or `qa/test-database`) and fails
   for one that no `vitest run` of `ci.yml` (`migrations` job) or `qa.yml` names, directly or by its folder. It was found by reading the workflow: the storage of the

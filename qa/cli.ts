@@ -7,6 +7,7 @@ import { PERSONAS, cookieHeaderFor, persona, type PersonaKey } from './personas'
  * The command line of the quality harness, for the workflows and for a person at a terminal:
  *
  *   tsx qa/cli.ts load  --database <url> [--seed n] [--members n] [--events-per-year n]   write the dataset
+ *                         [--now <ISO date>|+<days>d]                                    built around that moment
  *   tsx qa/cli.ts sql   [--seed n] ...                                                     print it instead
  *   tsx qa/cli.ts check --database <url> [--tz Europe/Paris]                               the invariants (exit 1 on a violation)
  *   tsx qa/cli.ts cookie --persona <key> --secret <AUTH_SECRET>                            the Cookie header of a persona
@@ -44,6 +45,12 @@ function datasetOptions(flags: Map<string, string>): DatasetOptions {
   if (members !== undefined) wanted.members = members;
   if (eventsPerYear !== undefined) wanted.eventsPerYear = eventsPerYear;
   if (schoolYears !== undefined) wanted.schoolYears = schoolYears;
+  const now = flags.get('now');
+  if (now !== undefined) {
+    const ahead = /^\+(\d{1,4})d$/.exec(now);
+    wanted.now = new Date(ahead ? Date.now() + Number(ahead[1]) * 86_400_000 : now);
+    if (Number.isNaN(wanted.now.getTime())) throw new Error(`--now is not a date: ${now}`);
+  }
   const timeZone = flags.get('tz');
   if (timeZone) wanted.timeZone = timeZone;
   return wanted;

@@ -78,6 +78,17 @@ describe('the dataset', () => {
     expect(digest(buildDataset({ seed: 1 }).sql)).not.toBe(digest(dataset.sql));
   });
 
+  it.each([0, 100, 250, 400, 800])(
+    'has events to come and fixtures around the day it is built for (%i days later)',
+    (days) => {
+      const now = new Date(Date.parse('2027-01-01T12:00:00Z') + days * 86_400_000);
+      const { stats, sql } = buildDataset({ now });
+      expect(stats.Event).toBeGreaterThanOrEqual(550);
+      const later = new Date(now.getTime() + 16 * 86_400_000).toISOString().slice(0, 10);
+      expect(sql).toContain(later);
+    },
+  );
+
   it('is the size of a BDE that has run for two years', () => {
     expect(dataset.stats.User).toBeGreaterThanOrEqual(300);
     expect(dataset.stats.Event).toBeGreaterThanOrEqual(550);

@@ -19,6 +19,8 @@
 #
 # `--now` sets the clock of the application to the moment of the dataset (qa/fake-clock.cjs, which runs from there at the normal
 # speed): the dates to come, the day marked as today and the reminders are then the same whenever the platform is made.
+# `--now +400d` is the clock of the machine, that many days ahead, with the dataset built around that moment (the ISO date keeps the
+# dataset where it is): `+0d` is today, with events to come whatever the year.
 #
 # `QA_ACCENT=#E4572E` in the environment gives the platform that accent colour (default #0f766e): the pictures of a change of look are taken with several.
 # `--webhook` sends the notifications of the events to that address as Discord messages, so that a suite can make the other
@@ -226,12 +228,15 @@ case "$command" in
       "$IMAGE" >/dev/null
     wait_for 180 'the platform did not answer /api/health' curl -sf "http://127.0.0.1:$PORT/api/health"
 
+    # A clock counted in days from today takes the dataset with it.
+    set --
+    case "$NOW" in +*d) set -- --now "$NOW" ;; esac
     case "$DATASET" in
       none) ;;
-      full) npx tsx qa/cli.ts load --database "$(database_url)" ;;
-      club) npx tsx qa/cli.ts load --database "$(database_url)" --members 139 --events-per-year 80 ;;
-      large) npx tsx qa/cli.ts load --database "$(database_url)" --members 1500 --events-per-year 300 --school-years 5 ;;
-      small) npx tsx qa/cli.ts load --database "$(database_url)" --members 40 --events-per-year 40 ;;
+      full) npx tsx qa/cli.ts load --database "$(database_url)" "$@" ;;
+      club) npx tsx qa/cli.ts load --database "$(database_url)" --members 139 --events-per-year 80 "$@" ;;
+      large) npx tsx qa/cli.ts load --database "$(database_url)" --members 1500 --events-per-year 300 --school-years 5 "$@" ;;
+      small) npx tsx qa/cli.ts load --database "$(database_url)" --members 40 --events-per-year 40 "$@" ;;
       *) echo "unknown dataset $DATASET" >&2; exit 2 ;;
     esac
     echo "platform up: http://127.0.0.1:$PORT ($VARIANT, dataset $DATASET)"
@@ -240,6 +245,9 @@ case "$command" in
     printf 'export QA_BASE_URL=http://127.0.0.1:%s\n' "$PORT"
     printf "export QA_AUTH_SECRET='%s'\n" "$AUTH_SECRET_VALUE"
     printf "export QA_DATABASE_URL='%s'\n" "$(database_url)"
+    # The clock of a platform made with `--now +<days>d`, for the suites that follow it (qa/browsers).
+    docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$APP_CONTAINER" 2>/dev/null |
+      sed -n 's/^BDE_QA_NOW=\(+[0-9]*d\)$/export BDE_QA_NOW=\1/p'
     ;;
   logs)
     docker logs "$APP_CONTAINER" 2>&1
