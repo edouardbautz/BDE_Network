@@ -1711,7 +1711,7 @@ start from the same three things, so that what one finds the others can replay.
   member, member who proposes, member who validates, member with a custom role, **member of the school's staff (the right to publish on the intra and nothing else)**,
   member with the Admin role, owner, and a removed member whose cookie is still valid. "Module disabled" and "publication on the intra turned on" are not somebody but ways of
   running the platform (`PLATFORM_VARIANTS`: `events-enabled`, `events-disabled`, and `events-intra`, which `platform.sh --variant events-intra` makes with `intraPublication: true`, and `events-form`, the same with a staff that has a form of its own; the access
-  matrix runs on all three, the other suites on the first). `cookieHeaderFor` forges the session cookie of a persona with the platform's own secret, exactly
+  matrix runs on all four, the other suites on the first). `cookieHeaderFor` forges the session cookie of a persona with the platform's own secret, exactly
   as Auth.js writes it (the same technique as the `e2e/` scripts: nobody signs in through 42 in a test). A new suite uses
   these, it does not invent accounts.
 - **The dataset** (`qa/dataset.ts`): about 300 members, 600 events over two school years — single events, series of

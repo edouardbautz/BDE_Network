@@ -37,7 +37,7 @@ vi.mock('@/lib/prisma', () => ({
         const inState =
           typeof wanted === 'string' ? row.status === wanted : row.status !== 'PUBLISHED';
         const start = (data as { remindedFor?: Date }).remindedFor;
-        const free = !start || !row.remindedFor || (row.remindedFor as Date) < start;
+        const free = !where.OR || !start || !row.remindedFor || (row.remindedFor as Date) < start;
         if (!inState || !free) return { count: 0 };
         Object.assign(row, data);
         return { count: 1 };
