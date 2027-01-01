@@ -86,7 +86,7 @@ jobs:
         run: docker load --input "$RUNNER_TEMP/image.tar.gz"
 
       - name: Start the platform with the QA dataset
-        run: sh qa/platform.sh up --image bde-network
+        run: sh qa/platform.sh up --image bde-network --now +0d
 
       - name: Install the browser
         run: npx playwright install --with-deps "$ENGINE"
