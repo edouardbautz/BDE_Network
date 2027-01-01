@@ -886,7 +886,9 @@ const SCENARIOS = [
         if (turnedOn !== 'ok') return turnedOn;
         createIntraEvent(eventId, `Formulaire ${id}`, true);
         await goto(`/events/${eventId}`);
-        await page.waitForFunction(() => document.body.innerText.includes('Ouvrir le formulaire rempli'));
+        await page.waitForFunction(() =>
+          document.body.innerText.includes('Ouvrir le formulaire rempli'),
+        );
         await clickAndLoad("Je l'ai déjà envoyé");
         const shown = await expectPage(
           () =>
