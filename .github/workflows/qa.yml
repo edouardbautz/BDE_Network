@@ -262,8 +262,10 @@ jobs:
   # own, against the real image and the QA dataset (qa/browsers; see "Browsers" in docs/architecture.md). What a page raises,
   # an exception, a console error, a violation of the content policy, a server error, fails the journey that raised it.
   # The accessibility of every page (axe, WCAG 2.2 AA) is checked in the Chromium job, and the keyboard in all three.
+  # The journeys are also played in Chromium at other dates (`clock`: days ahead of today; see "A test does not expire" in
+  # docs/architecture.md), without axe and the walk through the interface, which do not depend on the day.
   browsers:
-    name: browsers (${{ matrix.engine }})
+    name: browsers (${{ matrix.engine }}${{ matrix.clock != '+0d' && format(', {0}', matrix.clock) || '' }})
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-qa')
     needs: image
     runs-on: ubuntu-latest
@@ -272,6 +274,12 @@ jobs:
       fail-fast: false
       matrix:
         engine: [chromium, firefox, webkit]
+        # (written here so that each line of `include` is a job of its own: without it they would all be added to the Chromium one)
+        clock: ['+0d']
+        include:
+          - { engine: chromium, clock: '+100d' }
+          - { engine: chromium, clock: '+250d' }
+          - { engine: chromium, clock: '+400d' }
     steps:
       - uses: actions/checkout@v4
 
@@ -292,7 +300,7 @@ jobs:
         run: docker load --input "$RUNNER_TEMP/image.tar.gz"
 
       - name: Start the platform with the QA dataset
-        run: sh qa/platform.sh up --image bde-network
+        run: sh qa/platform.sh up --image bde-network --now "${{ matrix.clock }}"
 
       - name: Install the browser
         run: npx playwright install --with-deps ${{ matrix.engine }}
@@ -300,16 +308,20 @@ jobs:
       - name: Play the journeys
         run: |
           eval "$(sh qa/platform.sh env)"
-          npx playwright test -c qa/browsers --project=${{ matrix.engine }}
+          files=""
+          [ "$CLOCK" != +0d ] && files="$(ls qa/browsers/*.spec.ts | grep -vE '/(a11y|explore|visual)\.')"
+          # shellcheck disable=SC2086
+          npx playwright test -c qa/browsers --project=${{ matrix.engine }} $files
         env:
           CI: 'true'
+          CLOCK: ${{ matrix.clock }}
 
       # The traces and screenshots of a failure, and the report: open the trace with `npx playwright show-trace`.
       - name: Keep what a failure left
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: browsers-${{ matrix.engine }}
+          name: browsers-${{ matrix.engine }}${{ matrix.clock }}
           path: |
             test-results
             playwright-report
@@ -323,7 +335,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: browsers-${{ matrix.engine }}-platform-logs
+          name: browsers-${{ matrix.engine }}${{ matrix.clock }}-platform-logs
           path: ${{ runner.temp }}/platform.log
           if-no-files-found: ignore
 

@@ -81,6 +81,11 @@ describe('the clock of a QA platform', () => {
     expect(Math.abs(seen.now - Date.now())).toBeLessThan(10_000);
   });
 
+  it('is a number of days ahead of the machine when it is given one, the same for a process that starts later', async () => {
+    const seen = (await inProcess('console.log(JSON.stringify(Date.now()))', '+400d')) as number;
+    expect(Math.abs(seen - (Date.now() + 400 * 86_400_000))).toBeLessThan(10_000);
+  });
+
   it('refuses a moment that is not a date, rather than run at a wrong time', async () => {
     await expect(inProcess('console.log("{}")', 'next tuesday')).rejects.toThrow(
       /BDE_QA_NOW is not a date/,
