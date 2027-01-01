@@ -886,12 +886,12 @@ const SCENARIOS = [
         if (turnedOn !== 'ok') return turnedOn;
         createIntraEvent(eventId, `Formulaire ${id}`, true);
         await goto(`/events/${eventId}`);
-        await page.waitForFunction(() => document.body.innerText.includes('Pas encore envoyé'));
+        await page.waitForFunction(() => document.body.innerText.includes('Ouvrir le formulaire rempli'));
         await clickAndLoad("Je l'ai déjà envoyé");
         const shown = await expectPage(
           () =>
-            document.body.innerText.includes('Envoyé au staff') &&
-            !document.body.innerText.includes('Pas encore envoyé'),
+            document.body.innerText.includes('Envoyé au staff par') &&
+            !document.body.innerText.includes('Ouvrir le formulaire rempli'),
           undefined,
           'staff-form-sent',
         );
