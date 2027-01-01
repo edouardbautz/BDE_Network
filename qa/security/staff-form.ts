@@ -97,7 +97,7 @@ export async function checkStaffForm(platform: Platform, report: Report): Promis
       report.check(
         'staff-form',
         'a member who cannot send is given neither the link nor the state of the sending',
-        !seen.body.includes('forms.example.org'),
+        !seen.body.includes(new URL(FORM).hostname),
         `status ${seen.status}`,
       );
     } finally {
