@@ -3,6 +3,8 @@
 //
 //   sh qa/platform.sh up --now 2026-10-16T12:00:00Z
 //
+// or a number of days ahead of the machine (`+0d`, `+400d`): two processes given the same one agree on the time, whenever each started.
+//
 // From that moment the clock runs at the normal speed (timers and timeouts keep their meaning), so the application sees the
 // "now" of the dataset, which is what makes a page the same today and in a month: the dates "to come", the day marked as today,
 // the reminder due the day before. Only `Date` is changed: `new Date()`, `Date.now()` and `Date()`; a date built from arguments
@@ -13,7 +15,8 @@
 
 const moment = process.env.BDE_QA_NOW;
 if (moment) {
-  const base = Date.parse(moment);
+  const ahead = /^\+(\d{1,4})d$/.exec(moment);
+  const base = ahead ? Date.now() + Number(ahead[1]) * 86_400_000 : Date.parse(moment);
   if (Number.isNaN(base)) {
     throw new Error(`BDE_QA_NOW is not a date: ${moment}`);
   }

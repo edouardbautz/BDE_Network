@@ -8,6 +8,12 @@ import { atRest } from './rest';
  * events (found by Lighthouse, fixed by not prefetching the events of the calendar); this holds it.
  */
 
+/** The October of the school year the platform is in: a full month of the dataset, whenever the suite runs. */
+const october = () => {
+  const today = new Date();
+  return `${today.getMonth() >= 8 ? today.getFullYear() : today.getFullYear() - 1}-10`;
+};
+
 /** The requests a browser makes to load the page of its own accord (Next.js marks a prefetch with a header). */
 async function prefetchesOf(
   page: import('@playwright/test').Page,
@@ -32,7 +38,7 @@ test.describe('what a page asks of the platform', () => {
     // today (each prefetched), so the count moved with the date the suite ran on (16 on a day with four events, against a limit of 15).
     const prefetches = await prefetchesOf(
       page,
-      '/en/events?view=calendar&month=2026-10&day=2026-10-01',
+      `/en/events?view=calendar&month=${october()}&day=${october()}-01`,
     );
     // The events of the selected day are prefetched (each by two links: its title and its date); the menu and the other view are a
     // handful. Counted apart, so that a day with more events than another does not move the count of the rest. Not the page of each of

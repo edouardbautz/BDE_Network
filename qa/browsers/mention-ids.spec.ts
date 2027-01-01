@@ -281,8 +281,12 @@ test.describe('the ids of the members, for everybody', () => {
       // what the member could read before
       await member.goto('/en/events?view=list');
       await atRest(member);
-      const title = (await member.locator('a[data-row-link]').first().innerText()).trim();
-      expect(title.length).toBeGreaterThan(2);
+      // An event that is not the member's own: their copy of their data rightly names theirs, and which event comes first in the
+      // list changes with the day (the first of 2027-01-01 had the title of one of theirs).
+      const own = await (await member.request.get('/api/me/export')).text();
+      const titles = await member.locator('a[data-row-link]').allInnerTexts();
+      const title = titles.map((text) => text.trim()).find((text) => !own.includes(text)) ?? '';
+      expect(title.length, `none of ${titles.join(', ')}`).toBeGreaterThan(2);
 
       await configure(['discord']);
 
