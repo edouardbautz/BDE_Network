@@ -48,6 +48,7 @@ The words of the platform, as they appear in the interface. One word always mean
 | **Staff**                  | The school's staff who publish the BDE's events on the 42 intra. They have an account like any member, with a role that allows it.                 |
 | **Request to publish**     | What the platform sends to the staff for a confirmed event: the fields to copy onto the intra. One per event, a series being one event.            |
 | **To update**              | A published event that changed since: the staff has to change it on the intra too, then confirm.                                                   |
+| **Sending to the staff**   | For a staff that has its own form: a member opens the form already filled, checks it and sends it, then says so on the platform.                   |
 | **BDE calendar link**      | One link for the whole BDE, to paste once into a shared calendar. It is managed under **Shared calendar**.                                         |
 
 ## Messages

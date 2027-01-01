@@ -274,6 +274,37 @@ the intra holds is no longer what they say.
 Everything is in the [history](#history): who asked, who answered, and, for an event that changed, that its request is
 _To update_.
 
+## When the staff has its own form
+
+Some schools ask for the events through a **form** (Airtable, Google Forms…) and do not work on the platform. An owner says so in Settings,
+line Events, **How does the staff receive the events?** (see [Configuration](configuration.md#the-form-of-the-staff)). The platform then
+fills the form for you; **you check it and you send it**. The platform never sends it: it cannot, and it does not know whether you did.
+
+1. Confirm the event, as usual. It appears in **Sending to the staff** (a tab of Events, with a counter) and under "To do" on the home page.
+2. On the page of the event, press **Open the filled form**. The form opens in another tab with everything the event says.
+3. Check it, then send it.
+4. Back on the platform, answer **Yes, it is sent**. If you had sent it some other way, press **I have already sent it**.
+
+| State             | What it means                                                                          |
+| ----------------- | -------------------------------------------------------------------------------------- |
+| **To send**       | The event is confirmed and nobody has said that it was sent.                           |
+| **Sent**          | The staff has the event as it is. The page says who sent it, and when.                 |
+| **To send again** | The event changed since: the page lists what changed.                                  |
+| **Partly sent**   | For an event that repeats, when each date has its own sending: some are still to send. |
+
+- **Who can send.** Those who validate events, and those who hold the right **Ask for a publication on the intra**. An author who only proposes
+  sees neither the button nor the state.
+- **An event that repeats** makes one sending, with the list of its dates in the description, or one sending for each date. It is a choice of the owners:
+  ask the staff which one it prefers.
+- **An event that changes.** A form cannot correct an answer: sending again makes **a new line** on the staff's side. When the change is small, write to
+  the staff and press **The staff already knows**.
+- **An event that is taken back** (draft, deleted, cancelled date) cannot be announced by a form. The platform reminds you to tell the staff yourself.
+- **A long description** may not fit in the address. The form then opens without it, and the page gives you the text to copy and paste.
+- **A reminder** is sent when an event comes close and was not sent (7 days before by default, an owner chooses). See
+  [Notifications](notifications.md#when-the-staff-has-its-own-form).
+- **What leaves the platform.** Opening the form passes what it is filled with (the login of the organizer and what the event says) to the site of
+  the form, even if you do not send it in the end. Nothing is passed before you open it.
+
 ## Events that repeat
 
 In the form, **Repeat** offers the usual choices, **worded from the start date** you typed. For an event that starts on

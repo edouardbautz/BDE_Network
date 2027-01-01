@@ -117,6 +117,26 @@ A person removed from the list becomes a member with the **default role**.
   See [Notifications](notifications.md#messages-about-publishing-on-the-intra). The addresses are secrets, like the BDE's: never shown again,
   and kept encrypted.
 
+### The form of the staff
+
+Shown on the **Events** line once **Publish events on the 42 intra** is on. **How does the staff receive the events?** has two answers:
+**On the platform** (the staff signs in and copies the fields, the default) or **By its own form** (see
+[When the staff has its own form](events.md#when-the-staff-has-its-own-form)). For the second:
+
+1. **Address of the form**: the public address, in `https`.
+   - **Airtable**: the address of the shared form. The fields of 42 Nice's form are already written below.
+   - **Google Forms**: in the form, menu "⋮", **Get pre-filled link**, fill each field, copy the link and paste it. The platform reads the fields in
+     it: choose what goes in each one.
+2. **Fields of the form**: on the left the name of the field **exactly as in the form** (the name of the column for Airtable, which may differ from the
+   question), on the right what the platform puts in it. **Choices** gives the words of a list.
+3. **"Waiting list" box**: as the event says, or **Always ticked**, for a form that refuses a required box that is not ticked.
+4. **Event that repeats**: one sending with the list of the dates, or one sending for each date.
+5. **Reminder when forgotten**: how many days before the event, or never.
+6. **Try the form** opens it with an invented event. See that every field is filled, then **close the tab without sending it**: a field that stays
+   empty has a name or a choice that is not written as in the form.
+
+The form must be one that takes a **pre-filled address**. The platform gives it nothing else, and never sends it.
+
 ### How a secret is shown
 
 The 42 application's secret, the webhooks of Discord and Slack (the BDE's and the staff's) and the mail password are **secrets**. The platform
@@ -234,11 +254,13 @@ with no effect.
 
 Required **only** if `events` is in `modules.enabled`. See [Events](events.md).
 
-| Field              | Type                | Description                                                                                                                       |
-| ------------------ | ------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `categories`       | list (at least one) | Each entry: `key` (stable identifier, lowercase, digits and hyphens, unique), `label` (displayed name) and `color` (hexadecimal). |
-| `reminderHour`     | integer, 0 to 23    | Local hour of the day-before reminder. Default: `18`.                                                                             |
-| `intraPublication` | `true` or `false`   | The events are published on the intra by the school's staff: the form asks for the intra's fields. Default: `false`.              |
+| Field              | Type                 | Description                                                                                                                       |
+| ------------------ | -------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `categories`       | list (at least one)  | Each entry: `key` (stable identifier, lowercase, digits and hyphens, unique), `label` (displayed name) and `color` (hexadecimal). |
+| `reminderHour`     | integer, 0 to 23     | Local hour of the day-before reminder. Default: `18`.                                                                             |
+| `intraPublication` | `true` or `false`    | The events are published on the intra by the school's staff: the form asks for the intra's fields. Default: `false`.              |
+| `staffDelivery`    | `platform` or `form` | How the staff receives the events: on the platform, or by its own form. Default: `platform`.                                      |
+| `staffForm`        | form                 | The form of the staff, required with `form`. See [The form of the staff](#the-form-of-the-staff), where it is easier to fill in.  |
 
 ```yaml
 events:
@@ -282,6 +304,7 @@ Before version 1.5.0 a notification had **one** channel (`"email"`, `"discord"`,
 | `intraCancelled` | an event is taken back        | See [Notifications](notifications.md#messages-about-publishing-on-the-intra); only while `events.intraPublication` is on. |
 | `intraPublished` | published on the intra        | See [Notifications](notifications.md#messages-about-publishing-on-the-intra); only while `events.intraPublication` is on. |
 | `intraRefused`   | publication refused           | See [Notifications](notifications.md#messages-about-publishing-on-the-intra); only while `events.intraPublication` is on. |
+| `intraReminder`  | not sent to the staff         | See [Notifications](notifications.md#when-the-staff-has-its-own-form); only when the staff has its own form.              |
 | `backupFailed`   | the nightly backup fails      | Email: every owner. Discord or Slack: the channel. See [Notifications](notifications.md#messages-about-the-backups).      |
 | `backupStale`    | no backup for two days        | The same, once a day. See [Notifications](notifications.md#messages-about-the-backups).                                   |
 

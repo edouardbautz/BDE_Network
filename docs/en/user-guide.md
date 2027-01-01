@@ -48,12 +48,12 @@ On a computer or a tablet, the menu is a **column of icons on the left**, each w
 is a **bar at the bottom of the screen**, with the same entries and, if you can create events, a round **+** button that opens the form.
 It only shows what **your role** allows, in four entries at most:
 
-| Entry        | What is there                                                                                                                   | Who sees it                                      |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| **Home**     | What concerns you today.                                                                                                        | Everyone.                                        |
-| **Events**   | The calendar. Under the title, **To validate** for those who validate, and **To publish on the intra** for those who follow it. | Those who can view events, if the BDE uses them. |
-| **Members**  | The people and their access requests. Under the title, the **Roles**.                                                           | Those who have the "Manage members" right.       |
-| **Settings** | A [short list](configuration.md#the-settings-page), with the **Notifications** and the **History**.                             | Owners.                                          |
+| Entry        | What is there                                                                                                                                                                              | Who sees it                                      |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
+| **Home**     | What concerns you today.                                                                                                                                                                   | Everyone.                                        |
+| **Events**   | The calendar. Under the title, **To validate** for those who validate, and **To publish on the intra** for those who follow it (**Sending to the staff** when the staff has its own form). | Those who can view events, if the BDE uses them. |
+| **Members**  | The people and their access requests. Under the title, the **Roles**.                                                                                                                      | Those who have the "Manage members" right.       |
+| **Settings** | A [short list](configuration.md#the-settings-page), with the **Notifications** and the **History**.                                                                                        | Owners.                                          |
 
 A **number** on an entry says how many things wait for your answer. If your role opens only one of these pages (the roles, the notifications,
 the publication on the intra), that page is in the menu.

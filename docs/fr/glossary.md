@@ -49,6 +49,7 @@ chose dans cette documentation.
 | **Staff**                   | Le staff de l'école, qui publie les événements du BDE sur l'intra 42. Il a un compte comme tout membre, avec un rôle qui l'y autorise.                                      |
 | **Demande de publication**  | Ce que la plateforme envoie au staff pour un événement confirmé : les champs à recopier sur l'intra. Une par événement, une série étant un seul événement.                  |
 | **À mettre à jour**         | Un événement publié qui a changé depuis : le staff doit le modifier aussi sur l'intra, puis confirmer.                                                                      |
+| **Envoi au staff**          | Pour un staff qui a son propre formulaire : un membre ouvre le formulaire déjà rempli, le vérifie et l'envoie, puis le dit à la plateforme.                                 |
 | **Lien d'agenda du BDE**    | Un seul lien pour tout le BDE, à coller une fois dans un agenda partagé. Il se gère dans **Agenda partagé**.                                                                |
 
 ## Les messages

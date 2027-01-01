@@ -281,6 +281,38 @@ si ce que contient l'intra n'est plus ce qu'elles disent.
 Tout est dans l'[historique](#historique) : qui a demandé, qui a répondu, et, pour un événement qui a changé, que sa
 demande est _À mettre à jour_.
 
+## Quand le staff a son propre formulaire
+
+Certaines écoles demandent les événements par un **formulaire** (Airtable, Google Forms…) et ne travaillent pas sur la plateforme. Un
+propriétaire l'indique dans Réglages, ligne Événements, **Comment le staff reçoit-il les événements ?** (voir
+[Configuration](configuration.md#le-formulaire-du-staff)). La plateforme remplit alors le formulaire pour vous ; **vous le vérifiez et vous
+l'envoyez**. Elle ne l'envoie jamais : elle ne le peut pas, et elle ne sait pas si vous l'avez fait.
+
+1. Confirmez l'événement, comme d'habitude. Il apparaît dans **Envoi au staff** (un onglet d'Événements, avec un compteur) et dans « À faire » sur l'accueil.
+2. Sur la page de l'événement, appuyez sur **Ouvrir le formulaire rempli**. Le formulaire s'ouvre dans un autre onglet avec tout ce que dit l'événement.
+3. Vérifiez-le, puis envoyez-le.
+4. De retour sur la plateforme, répondez **Oui, c'est envoyé**. Si vous l'aviez envoyé autrement, appuyez sur **Je l'ai déjà envoyé**.
+
+| État                 | Ce que cela veut dire                                                                   |
+| -------------------- | --------------------------------------------------------------------------------------- |
+| **À envoyer**        | L'événement est confirmé et personne n'a dit l'avoir envoyé.                            |
+| **Envoyé**           | Le staff a l'événement tel qu'il est. La page dit qui l'a envoyé, et quand.             |
+| **À renvoyer**       | L'événement a changé depuis : la page liste ce qui a changé.                            |
+| **En partie envoyé** | Pour un événement qui se répète, quand chaque date a son envoi : il en reste à envoyer. |
+
+- **Qui peut envoyer.** Ceux qui valident les événements, et ceux qui ont le droit **Demander une publication sur l'intra**. Un auteur qui ne fait que
+  proposer ne voit ni le bouton ni l'état.
+- **Un événement qui se répète** fait un seul envoi, avec la liste de ses dates dans la description, ou un envoi par date. C'est un choix des
+  propriétaires : demandez au staff ce qu'il préfère.
+- **Un événement qui change.** Un formulaire ne corrige pas une réponse : renvoyer crée **une nouvelle ligne** chez le staff. Pour un petit changement,
+  écrivez au staff et appuyez sur **Le staff est déjà prévenu**.
+- **Un événement retiré** (brouillon, suppression, date annulée) ne s'annonce pas par un formulaire. La plateforme vous rappelle de prévenir le staff vous-même.
+- **Une longue description** peut ne pas tenir dans l'adresse. Le formulaire s'ouvre alors sans elle, et la page vous donne le texte à copier et coller.
+- **Un rappel** part quand un événement approche et n'a pas été envoyé (7 jours avant par défaut, un propriétaire choisit). Voir
+  [Notifications](notifications.md#quand-le-staff-a-son-propre-formulaire).
+- **Ce qui sort de la plateforme.** Ouvrir le formulaire transmet ce qui le remplit (le login de l'organisateur et ce que dit l'événement) au site du
+  formulaire, même si vous ne l'envoyez pas ensuite. Rien n'est transmis avant que vous l'ouvriez.
+
 ## Les événements qui se répètent
 
 Dans le formulaire, **Répétition** propose les choix usuels, **formulés d'après la date de début** saisie. Pour un

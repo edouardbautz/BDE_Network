@@ -1040,6 +1040,20 @@ recurrenceUntil IS NULL`**, a CHECK of the migration (`Event_repeat_has_an_end`)
     `access-intra.test.ts`, `intra-circuit.test.ts` (the whole circuit on the in-memory database: made on confirmation, follows the event, "to update", the cut of a series, every
     answer and who may give it), `intra/pages.test.tsx`, `copy-button.test.tsx`, `test/migrations/intra-requests.test.ts` (a real PostgreSQL), `qa/access` (two pages, four actions,
     nine personas), mutation-checked (`qa/mutations/intra-circuit.json`). The messages: `intra-notifications.test.ts` (whom, which room, when nothing is sent), `golden-intra.test.ts` (every card, in both languages), `staff-mention.test.ts`, `intra-audience.test.ts`, `rooms.test.ts`, the rows of the table (`step-notifications.test.tsx`) and who is told after the response (`intra-circuit.test.ts`), mutation-checked (`qa/mutations/intra-messages.json`).
+- **The staff's own form** (`events.staffDelivery: 'form'`, `events.staffForm`; `lib/events/staff-form.ts` pure, `staff-form-state.ts` pure, `staff-form-reminders.ts`; `components/events/staff-form-card.tsx`,
+  `staff-form-sending.tsx`, `components/settings/staff-form-section.tsx`; migration `20270101120000_staff_form_reminder`; `qa/security/staff-form.ts`, `qa/browsers/staff-form.spec.ts`; mutations `qa/mutations/staff-form.json`).
+  A school that asks for the events through a form (42 Nice: Airtable) has nobody on the platform to answer. `staffForm()` (`intra-config.ts`) is the one question: null is the staff on the platform, and nothing changed for it.
+  - **The platform fills an address and never sends anything.** `fillStaffForm` builds `https://…?prefill_<name>=…` (Airtable: the name of the column, not the question) or `entry.<number>=…` (Google Forms, read from a pre-filled link by `readFilledAddress`);
+    it is a link the person follows, in a tab that is not told where it was opened from. **No test ever sends a real form**: the site is played by `page.route`, and a check by hand on a real one lets only GET requests through.
+    What was learnt on Airtable: an unknown name or a choice that is not written exactly is dropped **with no message** (hence "Try the form"), dates are `YYYY-MM-DD` whatever the language, and an address over about 8,000 characters is refused (`MAX_FORM_ADDRESS`;
+    the description, then the keywords, are left out and given to copy).
+  - **The same row as the requests to the staff** (`IntraRequest`), with another reading: `PENDING` to send, `PUBLISHED` sent, `OUTDATED` to send again, `publishedContent` what was sent. A member says it (`markSentToStaff`: compare-and-set on the version of the page,
+    audit `intra.send`), since the platform cannot know. `canSend` is validating or `events.intra_request`; an author who only proposes sees nothing of it, and `canPublish` is false for everybody: the three answers of the staff throw.
+  - **Sent a date at a time** (`staffForm.series: 'date'`, the other answer a staff may give): `publishedContent` holds the dates sent, and a date keeps in `sentAs` what the series was when that date was sent, so that sending one again after a change does not hide the others.
+    A date that is over no longer counts (`staffIsUpToDate`), and the loop of the reminders closes such a request.
+  - **Nothing is said to the staff by message**: with a form, the five notifications of the circuit send nothing and `intraReminder` is the only one (`send()` of `intra-notifications.ts`). It is claimed on the request (`remindedFor`, the start of the date) before it goes, once for each date, never within a day of a change
+    (an hour on the last day). Whoever takes back an event that was sent is told to tell the staff (`?notice=staffToTell`).
+  - The platform variant `events-form` of `qa/platform.sh` plays it: the access matrix and the attacks (what a member types stays one value of one field of that one address).
 - **Visibility is decided in one place, date by date.** `expandEvents` (`occurrences.ts`) drops the dates that are not
   published (a draft or a proposal) unless `includeDrafts`, or unless the event is the reader's own (`ownLogin`; a series
   can be confirmed with one date back to draft, or a draft with one date confirmed alone); the queries also exclude them in
@@ -1696,7 +1710,7 @@ start from the same three things, so that what one finds the others can replay.
 - **The personas** (`qa/personas.ts`): the ten profiles every suite plays — visitor, account waiting for approval,
   member, member who proposes, member who validates, member with a custom role, **member of the school's staff (the right to publish on the intra and nothing else)**,
   member with the Admin role, owner, and a removed member whose cookie is still valid. "Module disabled" and "publication on the intra turned on" are not somebody but ways of
-  running the platform (`PLATFORM_VARIANTS`: `events-enabled`, `events-disabled`, and `events-intra`, which `platform.sh --variant events-intra` makes with `intraPublication: true`; the access
+  running the platform (`PLATFORM_VARIANTS`: `events-enabled`, `events-disabled`, and `events-intra`, which `platform.sh --variant events-intra` makes with `intraPublication: true`, and `events-form`, the same with a staff that has a form of its own; the access
   matrix runs on all three, the other suites on the first). `cookieHeaderFor` forges the session cookie of a persona with the platform's own secret, exactly
   as Auth.js writes it (the same technique as the `e2e/` scripts: nobody signs in through 42 in a test). A new suite uses
   these, it does not invent accounts.
