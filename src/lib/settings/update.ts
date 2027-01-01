@@ -1,3 +1,4 @@
+import { checkStaffForm, type StaffForm } from '@/lib/events/staff-form';
 import { validateEnvironment } from '@/config/env';
 import { EVENTS_MODULE_KEY, NOTIFICATION_EVENTS } from '@/config/names';
 import { bdeConfigSchema, channelsFor, type BdeConfig } from '@/config/schema';
@@ -61,6 +62,8 @@ export type SettingsChange =
       intraPublication?: boolean;
       reassign?: Record<string, string>;
     }
+  /** How the staff receives the events: on the platform, or through a form of its own. `form` null keeps the saved one. */
+  | { section: 'staff-form'; delivery: 'platform' | 'form'; form: StaffForm | null }
   | { section: 'address'; address: string; acceptInsecure?: boolean }
   /** `clientSecret` blank keeps the saved one. */
   | { section: 'oauth'; clientId: string; clientSecret: string }
@@ -302,6 +305,38 @@ function apply(change: SettingsChange, state: State, actor: SettingsActor): Appl
       };
     }
 
+    case 'staff-form': {
+      const { events } = config;
+      if (!events?.intraPublication || !config.modules.enabled.includes(EVENTS_MODULE_KEY)) {
+        return fail('invalid');
+      }
+      const form = change.form ?? events.staffForm;
+      if (change.delivery === 'form') {
+        const problem = form ? checkStaffForm(form) : 'staffFormAddress';
+        if (problem) {
+          return fail(problem, {
+            field: problem === 'staffFormAddress' ? 'url' : 'fields',
+          });
+        }
+      }
+      const host = (url: string | undefined) => (url ? new URL(url).host : null);
+      return {
+        config: {
+          ...config,
+          events: { ...events, staffDelivery: change.delivery, staffForm: form },
+        },
+        values,
+        audit: {
+          action: 'settings.staff_form.update',
+          metadata: {
+            delivery: { from: events.staffDelivery, to: change.delivery },
+            // the site alone: the address of a shared form is enough to fill it
+            form: { from: host(events.staffForm?.url), to: host(form?.url) },
+          },
+        },
+      };
+    }
+
     case 'address': {
       const address = validate.validateAddress(change.address);
       if (!address.ok) return fail(address.error, { field: 'address' });
@@ -443,7 +478,12 @@ function apply(change: SettingsChange, state: State, actor: SettingsActor): Appl
           events:
             config.events ??
             (change.events
-              ? { categories: DEFAULT_CATEGORIES, reminderHour: 18, intraPublication: false }
+              ? {
+                  categories: DEFAULT_CATEGORIES,
+                  reminderHour: 18,
+                  intraPublication: false,
+                  staffDelivery: 'platform' as const,
+                }
               : undefined),
         },
         values,

@@ -69,7 +69,7 @@
   [
     "request: a change is compared with the wrong thing (the hash alone decides)",
     "src/lib/events/intra-sync.ts",
-    "  const unchanged = sameContent(published, readiness.content);",
+    "  const unchanged = staffHas(published, readiness.content);",
     "  const unchanged = false;",
     ["src/app/[locale]/(app)/events/intra-circuit.test.ts"]
   ],
@@ -293,8 +293,8 @@
   [
     "content: the category is part of the version",
     "src/lib/events/intra-request.ts",
-    "    title: content.title,\n    description: content.description,\n    location: content.location,\n    fields: {",
-    "    title: content.title,\n    description: content.description,\n    location: content.location,\n    category: 'x',\n    fields: {",
+    "    title,\n    description,\n    location,\n    fields: {\n      organizerLogin",
+    "    title,\n    description,\n    location,\n    category: 'x',\n    fields: {\n      organizerLogin",
     ["src/lib/events/intra-request.test.ts"]
   ],
   [

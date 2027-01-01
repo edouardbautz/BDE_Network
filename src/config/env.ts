@@ -1,3 +1,4 @@
+import { STAFF_FORM_NOTIFICATION_EVENTS } from './names';
 import { channelsFor, EVENTS_MODULE_KEY, KNOWN_MODULE_KEYS, type BdeConfig } from './schema';
 import { isUnspecifiedHost } from '@/lib/public-address';
 import { REBUILD_COMMAND, START_COMMAND, startCommand } from './rebuild';
@@ -80,7 +81,8 @@ function channelsInUse(config: BdeConfig): Set<string> {
       for (const channel of channelsFor(config, event)) channels.add(channel);
     }
     if (config.events?.intraPublication) {
-      for (const event of INTRA_NOTIFICATIONS) {
+      const byForm = config.events.staffDelivery === 'form';
+      for (const event of byForm ? STAFF_FORM_NOTIFICATION_EVENTS : INTRA_NOTIFICATIONS) {
         for (const channel of config.notifications[event]) channels.add(channel);
       }
     }

@@ -17,6 +17,12 @@ export const INTRA_NOTIFICATION_EVENTS = [
 ] as const;
 
 /**
+ * The notification about an event the staff has not received yet, for the people who send them (only while the staff receives the events
+ * through its own form, `events.staffDelivery`).
+ */
+export const STAFF_FORM_NOTIFICATION_EVENTS = ['intraReminder'] as const;
+
+/**
  * The notifications about the backups, for the owners: the nightly backup failed, or none has succeeded for two days. They exist whatever
  * the modules, and a page drawn before they existed does not know them (what is saved for them is kept).
  */
@@ -36,6 +42,7 @@ export const NOTIFICATION_EVENTS = [
   'eventApproved',
   'eventRefused',
   ...INTRA_NOTIFICATION_EVENTS,
+  ...STAFF_FORM_NOTIFICATION_EVENTS,
   ...BACKUP_NOTIFICATION_EVENTS,
 ] as const;
 

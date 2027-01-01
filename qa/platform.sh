@@ -3,7 +3,7 @@
 # imported from files, so no browser is needed), and the QA dataset. The same script runs in the workflows and on a
 # developer's machine; only Docker, Node (for `npm ci` and `tsx`) and `curl` are needed.
 #
-#   sh qa/platform.sh up   [--image bde-network] [--port 3100] [--variant events-enabled|events-disabled|events-intra]
+#   sh qa/platform.sh up   [--image bde-network] [--port 3100] [--variant events-enabled|events-disabled|events-intra|events-form]
 #                          [--dataset full|club|large|small|none] [--keep-config] [--now 2026-10-16T12:00:00Z] [--stats]
 #                          [--webhook https://qa-hang:8443/hook]
 #   sh qa/platform.sh env  [--port 3100]     the variables the suites read (QA_BASE_URL, QA_AUTH_SECRET, QA_DATABASE_URL)
@@ -76,8 +76,36 @@ write_config() {
     events-enabled) modules='[events]'; intra=false ;;
     events-disabled) modules='[]'; intra=false ;;
     events-intra) modules='[events]'; intra=true ;;
+    events-form) modules='[events]'; intra=true; form=true ;;
     *) echo "unknown variant $VARIANT" >&2; exit 2 ;;
   esac
+  # The staff has a form of its own: an address that answers nothing (a journey answers it itself), and every field the platform can fill.
+  delivery='platform'
+  staff_form=''
+  if [ "${form:-}" = true ]; then
+    delivery='form'
+    staff_form="
+  staffForm:
+    url: 'https://forms.example.org/qa/staff'
+    provider: 'airtable'
+    fields:
+      - { info: 'organizerLogin', name: 'Login' }
+      - { info: 'title', name: 'Nom' }
+      - { info: 'audience', name: 'Public' }
+      - { info: 'startDate', name: 'Date de début' }
+      - { info: 'startTime', name: 'Heure de début' }
+      - { info: 'endDate', name: 'Date de fin' }
+      - { info: 'endTime', name: 'Heure de fin' }
+      - { info: 'description', name: 'Description' }
+      - { info: 'location', name: 'Lieu' }
+      - { info: 'maxPeople', name: 'Places' }
+      - { info: 'waitingList', name: 'Attente' }
+      - { info: 'keywords', name: 'Mots' }
+    audiences: { STUDENTS: 'Etudiants', PISCINERS: 'Piscineux', BOTH: 'Les deux' }
+    kinds: {}
+    yes: 'true'
+    no: 'false'"
+  fi
   channels='[]'
   [ -n "$WEBHOOK" ] && channels='[discord]'
   cat >"$1" <<EOF
@@ -102,6 +130,7 @@ events:
     - { key: 'partenariat', label: 'Partenariat', color: '#2563eb' }
   reminderHour: 18
   intraPublication: $intra
+  staffDelivery: $delivery$staff_form
 notifications:
   memberPending: []
   memberApproved: []
@@ -116,6 +145,7 @@ notifications:
   intraCancelled: $channels
   intraPublished: $channels
   intraRefused: $channels
+  intraReminder: $channels
 updates:
   check: false
 EOF

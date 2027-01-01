@@ -98,7 +98,12 @@ export default async function DashboardPage() {
 
   // What waits for an answer. The staff, who sees no calendar, has its requests as its whole page (below).
   const [{ proposals: waiting, requests, intra }, proposals] = await Promise.all([
-    waitingFor(canValidate, canManageMembers, intraAccess?.canPublish ?? false),
+    waitingFor(
+      canValidate,
+      canManageMembers,
+      intraAccess !== null && (intraAccess.canPublish || intraAccess.canSend),
+      intraAccess?.canSend ?? false,
+    ),
     canPropose && !canValidate ? listOwnProposals(session.user.login, now) : [],
   ]);
   const toPublish = intra ?? 0;
@@ -128,8 +133,10 @@ export default async function DashboardPage() {
     toDo.push({
       id: 'intra',
       href: '/events/intra',
-      title: t('toDo.intra.title', { count: toPublish }),
-      detail: t('toDo.intra.detail'),
+      title: t(intraAccess?.canSend ? 'toDo.staffForm.title' : 'toDo.intra.title', {
+        count: toPublish,
+      }),
+      detail: t(intraAccess?.canSend ? 'toDo.staffForm.detail' : 'toDo.intra.detail'),
     });
   }
   const answers = toDo.length;

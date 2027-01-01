@@ -1,5 +1,16 @@
 import '../lib/zod-config';
 import { z } from 'zod';
+import { INTRA_KINDS } from '../lib/events/intra';
+import {
+  checkStaffForm,
+  STAFF_FORM_DATES,
+  STAFF_FORM_INFOS,
+  STAFF_FORM_MAX_FIELDS,
+  STAFF_FORM_MAX_REMINDER_DAYS,
+  STAFF_FORM_MAX_TEXT,
+  STAFF_FORM_PROVIDERS,
+  type StaffForm,
+} from '../lib/events/staff-form';
 import { SUPPORTED_LOCALES } from './locales';
 import {
   DEFAULT_ACCENT,
@@ -126,6 +137,7 @@ const notificationsSection = z.preprocess(
     intraRefused: notificationChannels('intraRefused'),
     backupFailed: notificationChannels('backupFailed'),
     backupStale: notificationChannels('backupStale'),
+    intraReminder: notificationChannels('intraReminder'),
   }),
 );
 
@@ -149,6 +161,35 @@ const eventCategory = z.object({
   color: hexColor,
 });
 
+const formText = z.string().trim().max(STAFF_FORM_MAX_TEXT);
+
+/** The staff's own form (Airtable, Google Forms...): how the platform opens it already filled. It never sends it. */
+export const staffFormSection = z
+  .object({
+    url: z.string().trim(),
+    provider: z.enum(STAFF_FORM_PROVIDERS),
+    fields: z
+      .array(z.object({ info: z.enum(STAFF_FORM_INFOS), name: formText }))
+      .max(STAFF_FORM_MAX_FIELDS),
+    dates: z.enum(STAFF_FORM_DATES).default('iso'),
+    audiences: z.object({ STUDENTS: formText, PISCINERS: formText, BOTH: formText }),
+    kinds: z.partialRecord(z.enum(INTRA_KINDS), formText),
+    yes: formText,
+    no: formText,
+    waitingList: z.enum(['event', 'always']).default('event'),
+    series: z.enum(['series', 'date']).default('series'),
+    reminderDays: z.number().int().min(0).max(STAFF_FORM_MAX_REMINDER_DAYS).default(7),
+  })
+  .transform((form): StaffForm => ({
+    ...form,
+    // a field without a name is a line nobody filled
+    fields: form.fields.filter((field) => field.name !== ''),
+    kinds: Object.fromEntries(Object.entries(form.kinds).filter(([, name]) => name)) as Record<
+      string,
+      string
+    >,
+  }));
+
 const eventsSection = z.object({
   categories: z
     .array(eventCategory)
@@ -166,6 +207,10 @@ const eventsSection = z.object({
   // The platform publishes the events on the intra 42 through the school's staff: every event then carries the fields of
   // the intra's form, and confirming one asks the staff to publish it. Off unless the BDE turns it on.
   intraPublication: z.boolean().default(false),
+  // How the staff receives them: on the platform (it has accounts and answers the requests), or through a form of its own that a member
+  // opens already filled and sends.
+  staffDelivery: z.enum(['platform', 'form']).default('platform'),
+  staffForm: staffFormSection.optional(),
 });
 
 export const bdeConfigSchema = z
@@ -185,6 +230,16 @@ export const bdeConfigSchema = z
         path: ['events'],
         message: 'ce champ est requis quand le module "events" est activé (voir categories)',
       });
+    }
+    if (config.events?.staffDelivery === 'form') {
+      const problem = config.events.staffForm ? checkStaffForm(config.events.staffForm) : 'missing';
+      if (problem) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['events', 'staffForm'],
+          message: `le formulaire du staff est incomplet ou son adresse n'est pas une adresse https (${problem})`,
+        });
+      }
     }
   });
 

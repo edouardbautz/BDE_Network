@@ -101,6 +101,9 @@ export async function checkIntra(platform: Platform, report: Report): Promise<vo
     return;
   }
 
+  // The staff that has a form of its own is shown none of these pages: `staff-form.ts` plays that platform.
+  if (isNotFoundPage(await send(platform, '/fr/events/intra', { as: 'staff' }))) return;
+
   const manifest = readManifest();
   const author = persona('validator').login as string;
 

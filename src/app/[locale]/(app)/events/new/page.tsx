@@ -11,7 +11,7 @@ import { lastIntraOf } from '@/lib/events/form-start';
 import { copiedFields, dateToCopy, sourceIdOf } from '@/lib/events/duplicate';
 import { formatDateTimeRange } from '@/lib/events/format';
 import { rawIntraFromLast, rawIntraOf } from '@/lib/events/intra';
-import { intraPublicationEnabled } from '@/lib/events/intra-config';
+import { intraPublicationEnabled, staffForm } from '@/lib/events/intra-config';
 import { getVisibleEvent, listAssignableMembers } from '@/lib/events/queries';
 import { isRepeating } from '@/lib/events/repeat';
 import { NO_REPEAT } from '@/lib/events/repeat-input';
@@ -118,6 +118,7 @@ export default async function NewEventPage({
               : undefined
           }
           intra={intra}
+          byForm={staffForm() !== null}
           intraPrefilled={!source && lastIntra !== null}
           view={{ showAll: user.eventFormShowAll, save: saveEventFormView }}
           statusChoices={choices}

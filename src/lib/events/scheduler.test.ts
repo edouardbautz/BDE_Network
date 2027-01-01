@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const mocks = vi.hoisted(() => ({ enabled: vi.fn(), tick: vi.fn() }));
+const mocks = vi.hoisted(() => ({ enabled: vi.fn(), tick: vi.fn(), formTick: vi.fn() }));
 vi.mock('./access', () => ({ isEventsModuleEnabled: mocks.enabled }));
 vi.mock('./reminders', () => ({ runReminderTick: mocks.tick }));
+vi.mock('./staff-form-reminders', () => ({ runStaffFormTick: mocks.formTick }));
 
 const { startEventReminderScheduler, stopEventReminderScheduler } = await import('./scheduler');
 
@@ -11,6 +12,7 @@ beforeEach(() => {
   vi.spyOn(console, 'log').mockImplementation(() => undefined);
   mocks.enabled.mockReturnValue(true);
   mocks.tick.mockResolvedValue({ claimed: 0 });
+  mocks.formTick.mockResolvedValue({ claimed: 0 });
 });
 afterEach(() => {
   stopEventReminderScheduler();
@@ -26,6 +28,18 @@ describe('the reminder scheduler', () => {
     expect(mocks.tick).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(5 * 60_000);
     expect(mocks.tick).toHaveBeenCalledTimes(2);
+  });
+
+  it('looks at the forms of the staff too, and one that fails holds back neither the other nor the next tick', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    mocks.tick.mockRejectedValueOnce(new Error('down'));
+    mocks.formTick.mockRejectedValueOnce(new Error('down'));
+    startEventReminderScheduler();
+    await vi.advanceTimersByTimeAsync(15_000);
+    expect(mocks.formTick).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(5 * 60_000);
+    expect(mocks.tick).toHaveBeenCalledTimes(2);
+    expect(mocks.formTick).toHaveBeenCalledTimes(2);
   });
 
   it('starts one loop however many times it is asked', async () => {

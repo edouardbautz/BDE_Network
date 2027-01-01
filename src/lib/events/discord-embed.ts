@@ -37,6 +37,7 @@ export const KIND_ICON: Record<EventCardKind, string> = {
   intraCancelled: '🗑️',
   intraPublished: '📢',
   intraRefused: '⛔',
+  intraReminder: '📨',
   test: '🧪',
 };
 export const ICON = {

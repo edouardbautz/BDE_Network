@@ -38,6 +38,7 @@ const EVENT_SUBJECT: Record<string, string> = {
   intraCancelled: 'intra.intraCancelled.subject',
   intraPublished: 'intra.intraPublished.subject',
   intraRefused: 'intra.intraRefused.subject',
+  intraReminder: 'intra.intraReminder.subject',
 };
 
 /** What the platform says, in the language of the BDE, for a type and a channel. */

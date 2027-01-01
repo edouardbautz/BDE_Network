@@ -158,7 +158,7 @@ describe('(app) layout — the counter of the people asking for access', () => {
   it('is not read for the others', async () => {
     mockAuth.mockResolvedValue(memberWith(['events.view', 'roles.manage']));
     expect(await offered('/members')).toBeUndefined();
-    expect(waitingFor).toHaveBeenCalledWith(false, false, false);
+    expect(waitingFor).toHaveBeenCalledWith(false, false, false, false);
   });
 });
 
@@ -203,14 +203,21 @@ describe('(app) layout — the entry that counts the proposals to validate', () 
   ])('is not offered to a member %s, and nothing is counted', async (_label, permissions) => {
     mockAuth.mockResolvedValue(memberWith(permissions));
     expect(await entry()).toBeUndefined();
-    expect(waitingFor).toHaveBeenCalledWith(false, permissions.includes('members.manage'), false);
+    expect(waitingFor).toHaveBeenCalledWith(
+      false,
+      permissions.includes('members.manage'),
+      false,
+      false,
+    );
   });
 });
 
 describe('(app) layout — the entry that counts what the staff has to publish on the intra', () => {
   const entry = () => offered('/events/intra');
   const access = (canPublish: boolean) =>
-    ({ canPublish, canRequest: false }) as Awaited<ReturnType<typeof getIntraAccess>>;
+    ({ canPublish, canRequest: false, canSend: false }) as Awaited<
+      ReturnType<typeof getIntraAccess>
+    >;
 
   it('is offered to the staff, with how many requests wait', async () => {
     mockAuth.mockResolvedValue(memberWith(['events.intra_publish']));

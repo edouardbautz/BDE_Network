@@ -143,6 +143,7 @@ describe('settingsExtras: what only the settings page shows', () => {
         usage: { soiree: 7 },
         reminderHour: 18,
         intraPublication: false,
+        staffForm: { delivery: 'platform', form: null, timezone: 'Europe/Paris' },
         staffChannel: {
           hasDiscordWebhook: false,
           hasSlackWebhook: false,

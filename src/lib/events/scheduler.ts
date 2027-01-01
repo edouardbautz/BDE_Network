@@ -1,5 +1,6 @@
 import { isEventsModuleEnabled } from './access';
 import { runReminderTick } from './reminders';
+import { runStaffFormTick } from './staff-form-reminders';
 
 const TICK_INTERVAL_MS = 5 * 60 * 1000;
 const FIRST_TICK_DELAY_MS = 15 * 1000;
@@ -46,6 +47,12 @@ export function startEventReminderScheduler(): void {
       await runReminderTick();
     } catch (error) {
       console.error('[events] reminder tick failed', error);
+    }
+    // on its own: what fails in one does not hold back the other
+    try {
+      await runStaffFormTick();
+    } catch (error) {
+      console.error('[events] staff form tick failed', error);
     } finally {
       running = false;
     }

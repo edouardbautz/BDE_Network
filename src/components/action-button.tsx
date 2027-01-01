@@ -15,10 +15,11 @@ export function ActionButton({
   children,
   variant = 'secondary',
   size = 'sm',
+  'aria-label': name,
 }: {
   action: () => Promise<ActionTarget>;
   children: ReactNode;
-} & Pick<ComponentProps<typeof Button>, 'variant' | 'size'>) {
+} & Pick<ComponentProps<typeof Button>, 'variant' | 'size' | 'aria-label'>) {
   const [isPending, startTransition] = useTransition();
   // Busy until the browser replaces the page, not only until the action answers.
   const [leaving, setLeaving] = useState(false);
@@ -44,6 +45,7 @@ export function ActionButton({
       disabled={busy}
       focusableWhenDisabled
       aria-busy={busy || undefined}
+      aria-label={name}
     >
       {busy && <Spinner />}
       {children}

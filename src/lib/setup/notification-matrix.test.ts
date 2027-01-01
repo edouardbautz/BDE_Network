@@ -20,12 +20,13 @@ const ALL: Configured = { discord: true, slack: true, email: true };
 const NOT_EMAIL: Configured = { discord: true, slack: true, email: false };
 
 describe('the rows of the table', () => {
-  it('are every type of notification, once, in four groups', () => {
+  it('are every type of notification, once, in five groups', () => {
     const rows = [
       ...MATRIX_GROUPS.members,
       ...MATRIX_GROUPS.backups,
       ...MATRIX_GROUPS.events,
       ...MATRIX_GROUPS.intra,
+      ...MATRIX_GROUPS.staffForm,
     ];
     expect([...rows].sort()).toEqual([...NOTIFICATION_EVENTS].sort());
   });

@@ -6,6 +6,7 @@
 // covers: notifications.saveNotificationsPage, notifications.saveNotification, notifications.acknowledgeConversion
 // covers: notifications.restoreVersion, notifications.addMention, notifications.removeMention
 // covers: shared-calendar.enableSharedCalendar, shared-calendar.regenerateSharedCalendar, shared-calendar.disableSharedCalendar
+// covers: intra.markSentToStaff, settings.saveStaffForm
 // covers: intra.requestOnIntra, intra.publishOnIntra, intra.refuseOnIntra, intra.markIntraUpdated
 // End-to-end test of what the page shows AFTER an action that stays on it, for every such action of the platform
 // (members, roles, settings, profile, shared calendar, language, sign-out), in a real browser, on the real image.
@@ -301,6 +302,35 @@ async function setIntraPublication(on) {
   await click('Enregistrer', '[data-save-bar]');
   await during('the answer of the settings page to its save', answered);
   await during('the network at rest after the save', network.rests({ idleTime: 500 }));
+}
+
+// How the staff receives the events, in the same panel: on the platform, or by a form of its own (an address nobody opens here).
+async function setStaffForm(on) {
+  await goto('/settings?section=events');
+  const radio = `input[name="staff-delivery"][value="${on ? 'form' : 'platform'}"]`;
+  await during('the choice of how the staff receives the events', page.waitForSelector(radio));
+  if (await page.$eval(radio, (el) => el.checked)) return 'ok';
+  await page.click(radio);
+  if (on) {
+    await page.waitForSelector('#staff-form-url');
+    if (!(await page.$eval('#staff-form-url', (el) => el.value))) {
+      await page.type('#staff-form-url', 'https://forms.example.org/e2e');
+    }
+  }
+  const answered = page.waitForResponse(
+    (r) => r.request().method() === 'POST' && r.url().includes('/settings'),
+  );
+  await click('Enregistrer', '[data-save-bar]');
+  await during('the answer of the settings page to its save', answered);
+  await during('the network at rest after the save', network.rests({ idleTime: 500 }));
+  // the bar leaves when nothing is left to save, and the page that is loaded again shows the choice
+  const saved = await expectPage(
+    () => !document.querySelector('[data-save-bar]'),
+    undefined,
+    'staff-form-settings',
+  );
+  await goto('/settings?section=events');
+  return (await page.$eval(radio, (el) => el.checked)) ? saved : 'FAILED';
 }
 
 // A confirmed event with every field of the intra, ten days from now, written with SQL as the form would; `waitingRequest` also gives it
@@ -842,6 +872,34 @@ const SCENARIOS = [
         return shown;
       } finally {
         sql(`DELETE FROM "Event" WHERE id = '${eventId}'`);
+        await setIntraPublication(false);
+      }
+    },
+  },
+  {
+    name: 'staff form: turn it on, say an event is sent (the page of the event then says so), turn it off',
+    async run({ id }) {
+      const eventId = `e2e-staff-form-${id}`;
+      try {
+        await setIntraPublication(true);
+        const turnedOn = await setStaffForm(true);
+        if (turnedOn !== 'ok') return turnedOn;
+        createIntraEvent(eventId, `Formulaire ${id}`, true);
+        await goto(`/events/${eventId}`);
+        await page.waitForFunction(() => document.body.innerText.includes('Pas encore envoyé'));
+        await clickAndLoad("Je l'ai déjà envoyé");
+        const shown = await expectPage(
+          () =>
+            document.body.innerText.includes('Envoyé au staff') &&
+            !document.body.innerText.includes('Pas encore envoyé'),
+          undefined,
+          'staff-form-sent',
+        );
+        const status = sql(`SELECT status FROM "IntraRequest" WHERE "eventId" = '${eventId}'`);
+        return shown === 'ok' && status !== 'PUBLISHED' ? 'FAILED' : shown;
+      } finally {
+        sql(`DELETE FROM "Event" WHERE id = '${eventId}'`);
+        await setStaffForm(false);
         await setIntraPublication(false);
       }
     },

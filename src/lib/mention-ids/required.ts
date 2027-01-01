@@ -1,6 +1,6 @@
 import { getConfig } from '@/config';
 import { EVENTS_INTRA_PUBLISH } from '@/lib/events/access';
-import { intraPublicationEnabled } from '@/lib/events/intra-config';
+import { intraPublicationEnabled, staffForm } from '@/lib/events/intra-config';
 import { can, type PermissionHolder } from '@/lib/permissions';
 import { setting } from '@/lib/settings/runtime';
 
@@ -28,7 +28,8 @@ export interface PostingFacts {
 
 /** Read from the settings of the moment (they change without a restart). */
 export function postingFacts(): PostingFacts {
-  const staffRoom = getConfig().modules.enabled.includes('events') && intraPublicationEnabled();
+  const staffRoom =
+    getConfig().modules.enabled.includes('events') && intraPublicationEnabled() && !staffForm();
   return {
     main: { discord: !!setting('DISCORD_WEBHOOK_URL'), slack: !!setting('SLACK_WEBHOOK_URL') },
     staff: {

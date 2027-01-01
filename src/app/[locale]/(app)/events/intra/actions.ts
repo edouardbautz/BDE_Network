@@ -5,11 +5,16 @@ import { after } from 'next/server';
 import { getLocale } from 'next-intl/server';
 import { getPathname } from '@/i18n/navigation';
 import type { ActionTarget } from '@/lib/action-target';
-import { requireIntraPublisher, requireIntraRequester } from '@/lib/events/access';
+import {
+  requireIntraPublisher,
+  requireIntraRequester,
+  requireStaffFormSender,
+} from '@/lib/events/access';
 import { auditIntraAction } from '@/lib/events/intra-audit';
 import { notifyIntraAnswered, notifyIntraRequested } from '@/lib/events/intra-notifications';
 import { parseIntraUrl } from '@/lib/events/intra-request';
 import {
+  markRequestSent,
   markRequestUpdated,
   publishRequest,
   refuseRequest,
@@ -201,4 +206,48 @@ export async function requestOnIntra(
   afterResponse('intraRequested', () => notifyIntraRequested(id, actorOf(access).login));
   revalidatePath('/events');
   return { href: await addressOf(returnTo === 'event' ? `/events/${id}` : `/events/intra/${id}`) };
+}
+
+/** An instant as the pages write it: `2027-01-31T17:30:00.000Z`. */
+const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+
+/**
+ * "It is sent": the member filled and sent the staff's own form, for the event as the page showed it (`expectedHash`), or for one of its
+ * dates (`dateStart`). The platform has no way to know: it writes down what the person says.
+ */
+export async function markSentToStaff(
+  eventId: string,
+  expectedHash: string,
+  dateStart: string | null = null,
+): Promise<ActionTarget> {
+  const access = await requireStaffFormSender();
+  const id = requireEventId(eventId);
+  const hash = requireHash(expectedHash);
+  if (dateStart !== null && (typeof dateStart !== 'string' || !INSTANT.test(dateStart))) {
+    throw new Error('Invalid date');
+  }
+
+  const outcome = await inSeriesTransaction(async (tx) => {
+    const answer = await markRequestSent(tx, id, {
+      expectedHash: hash,
+      dateStart,
+      actor: actorOf(access),
+    });
+    if (!answer.ok) return answer;
+    await auditIntraAction(
+      access,
+      'intra.send',
+      { id, title: answer.title },
+      { dates: answer.dates, ...(dateStart === null ? {} : { date: dateStart }) },
+      tx,
+    );
+    return answer;
+  });
+  const notice = !outcome ? 'busy' : outcome.ok ? null : outcome.notice;
+  revalidatePath('/events');
+  return {
+    href: await addressOf(
+      notice ? { pathname: `/events/${id}`, query: { intra: notice } } : `/events/${id}`,
+    ),
+  };
 }

@@ -9,7 +9,7 @@ import {
   type PermissionHolder,
 } from '@/lib/permissions';
 
-import { intraPublicationEnabled } from './intra-config';
+import { intraPublicationEnabled, staffForm } from './intra-config';
 
 export { EVENTS_MODULE_KEY };
 
@@ -132,6 +132,8 @@ export interface IntraAccess {
   canPublish: boolean;
   /** May send a request (again). */
   canRequest: boolean;
+  /** The staff has a form of its own, and this account sends it the events (nobody answers on the platform then). */
+  canSend: boolean;
 }
 
 /** The entry point of the pages and actions about publishing on the intra. Null when the module or the publication on the intra is
@@ -140,10 +142,17 @@ export async function getIntraAccess(): Promise<IntraAccess | null> {
   if (!isEventsModuleEnabled() || !intraPublicationEnabled()) return null;
   const session = await getEffectiveSession();
   if (!session || !canFollowIntra(session.user)) return null;
+  const canRequest = canRequestOnIntra(session.user);
+  if (staffForm()) {
+    // The staff does not work on the platform: its own right opens nothing, and who follows the sendings are members of the BDE.
+    if (!canRequest && !can(session.user, EVENTS_INTRA_VIEW)) return null;
+    return { session, canPublish: false, canRequest, canSend: canRequest };
+  }
   return {
     session,
     canPublish: canPublishOnIntra(session.user),
-    canRequest: canRequestOnIntra(session.user),
+    canRequest,
+    canSend: false,
   };
 }
 
@@ -158,5 +167,12 @@ export async function requireIntraPublisher(): Promise<IntraAccess> {
 export async function requireIntraRequester(): Promise<IntraAccess> {
   const access = await getIntraAccess();
   if (!access?.canRequest) throw new Error('Forbidden');
+  return access;
+}
+
+/** Same, for saying that an event was sent to the staff by its own form. */
+export async function requireStaffFormSender(): Promise<IntraAccess> {
+  const access = await getIntraAccess();
+  if (!access?.canSend) throw new Error('Forbidden');
   return access;
 }

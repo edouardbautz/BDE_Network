@@ -60,6 +60,10 @@ export const APPROVED: readonly PersonaKey[] = [
 export const isApproved = (who: PersonaKey): boolean => APPROVED.includes(who);
 export const isOwner = (who: PersonaKey): boolean => who === 'owner';
 
+/** Whether the platform publishes the events on the intra, whatever way the staff receives them. */
+export const publishesOnIntra = (variant: PlatformVariant): boolean =>
+  variant === 'events-intra' || variant === 'events-form';
+
 /** Whether a persona holds a right on a platform run in this way (the rights of a module that is off are ignored). */
 export function can(
   who: PersonaKey,
@@ -69,7 +73,9 @@ export function can(
   if (!isApproved(who)) return false;
   if (right.startsWith('events.') && variant === 'events-disabled') return false;
   // the rights of the intra do nothing until the platform publishes on the intra
-  if (right.startsWith('events.intra_') && variant !== 'events-intra') return false;
+  if (right.startsWith('events.intra_') && !publishesOnIntra(variant)) return false;
+  // the staff that has a form of its own does not work on the platform: its right opens nothing there
+  if (right === 'events.intra_publish' && variant === 'events-form') return false;
   return RIGHTS[who].includes(right);
 }
 

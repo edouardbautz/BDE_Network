@@ -53,7 +53,11 @@ export function NotificationTable({
   const t = useTranslations('setup.notifications');
   const groups = (Object.keys(MATRIX_GROUPS) as MatrixGroup[]).filter(
     (group) =>
-      group === 'members' || group === 'backups' || (events && (group !== 'intra' || intra)),
+      group === 'members' ||
+      group === 'backups' ||
+      (events && group === 'events') ||
+      // the installer asks nothing about a form of the staff: that is for the settings
+      (events && intra && group === 'intra'),
   );
   const rows = groups.flatMap((group) => MATRIX_GROUPS[group]) as NotificationEvent[];
 

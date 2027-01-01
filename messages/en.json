@@ -183,9 +183,11 @@
       "calendar": "Calendar",
       "eventsReview": "To validate",
       "eventsIntra": "Intra",
-      "members": "People"
+      "members": "People",
+      "staffForm": "Sending to the staff"
     },
-    "membersCount": "{count, plural, one {# person asks for access} other {# people ask for access}}"
+    "membersCount": "{count, plural, one {# person asks for access} other {# people ask for access}}",
+    "staffFormCount": "{count, plural, =0 {Nothing to send to the staff} one {# event to send to the staff} other {# events to send to the staff}}"
   },
   "dashboard": {
     "title": "Home",
@@ -246,6 +248,11 @@
         "title": "Nobody receives a message",
         "detail": "Neither Discord, nor Slack, nor e-mail is linked.",
         "action": "Link"
+      },
+      "staffForm": {
+        "title": "{count, plural, one {# event to send to the staff} other {# events to send to the staff}}",
+        "detail": "Open its form, already filled, from the page of the event.",
+        "action": "Send"
       }
     },
     "steps": {
@@ -472,7 +479,8 @@
         "request": "Asked for publication on the intra",
         "publish": "Published an event on the intra",
         "refuse": "Refused to publish an event on the intra",
-        "update": "Updated an event on the intra"
+        "update": "Updated an event on the intra",
+        "send": "Said an event was sent to the staff"
       },
       "calendar_feed": {
         "enable": "Turned the BDE's shared calendar on",
@@ -528,6 +536,9 @@
         },
         "updates": {
           "update": "Changed the notice of new versions"
+        },
+        "staff_form": {
+          "update": "Changed how the staff receives the events"
         }
       },
       "notification_template": {
@@ -593,7 +604,7 @@
     },
     "notifications": {
       "title": "Emails and notifications",
-      "description": "Your email address is also used to write to you: if your club has turned on email, you may receive one when your access is approved, when an event is confirmed, or the day before an event you are in charge of. Owners and the members who can approve access receive new requests. Messages may also be posted in the club's Discord or Slack channel: they mention the name and login of the people concerned (new request, member approved or removed). For each platform the BDE uses (Discord, Slack), you are asked for your id on it, when you first sign in and in your profile: it is only used to mention you in the messages that concern you (an event you proposed or are in charge of, what your role lets you deal with such as a proposal to validate or an access request, the state of the backups for the owners, and the messages for the staff when the platform publishes events on the intra), it is required while the BDE posts on that platform, nobody else sees it, it is deleted with your account and is part of the copy of your data you can download."
+      "description": "Your email address is also used to write to you: if your club has turned on email, you may receive one when your access is approved, when an event is confirmed, or the day before an event you are in charge of. Owners and the members who can approve access receive new requests. Messages may also be posted in the club's Discord or Slack channel: they mention the name and login of the people concerned (new request, member approved or removed). For each platform the BDE uses (Discord, Slack), you are asked for your id on it, when you first sign in and in your profile: it is only used to mention you in the messages that concern you (an event you proposed or are in charge of, what your role lets you deal with such as a proposal to validate or an access request, the state of the backups for the owners, and the messages for the staff when the platform publishes events on the intra), it is required while the BDE posts on that platform, nobody else sees it, it is deleted with your account and is part of the copy of your data you can download. If the school's staff receives the events by its own form, a member of the club sends it the confirmed ones: the login of the organizer and what the event says are then passed to the site of that form."
     },
     "calendar": {
       "title": "Personal calendar link",
@@ -637,7 +648,8 @@
           "intraChanged": "Event changed: update the intra",
           "intraCancelled": "Event taken back: remove it from the intra",
           "intraPublished": "Event published on the intra",
-          "intraRefused": "Publication refused on the intra"
+          "intraRefused": "Publication refused on the intra",
+          "intraReminder": "Not sent to the staff yet"
         },
         "fields": {
           "when": "When",
@@ -736,9 +748,16 @@
           "subject": "Publication refused: {title}",
           "intro": "{actor} refused to publish this event on the intra. It can be corrected, then the request sent again."
         },
-        "dates": "{count, plural, one {# date} other {# dates}}"
+        "dates": "{count, plural, one {# date} other {# dates}}",
+        "intraReminder": {
+          "subject": "To send to the staff: {title}",
+          "intro": "This event is getting close and the staff has not received it as it is: open its form, already filled, then send it."
+        }
       },
-      "authorValidated": "your proposal was validated."
+      "authorValidated": "your proposal was validated.",
+      "staffForm": {
+        "dates": "All the dates:"
+      }
     },
     "title": "Events",
     "new": "New event",
@@ -991,6 +1010,7 @@
         "keepDraft": "Keep as a draft",
         "then": {
           "CONFIRMED": "When you confirm, every member sees it.",
+          "CONFIRMED_FORM": "When you confirm, every member sees it. You will then have to send it to the staff, from its page.",
           "CONFIRMED_INTRA": "When you confirm, every member sees it and the staff receives the request.",
           "PROPOSED": "When you send it, the people who validate events read it and answer you.",
           "DRAFT": "Only the board sees a draft."
@@ -1047,7 +1067,8 @@
       "seriesBusy": "Somebody else was changing this series at the same moment: nothing was changed. Here is the current state, you can try again.",
       "alreadyReviewed": "Somebody else already answered this proposal. Here is its current state.",
       "intraFieldsMissing": "This event cannot be confirmed: the information for the intra is missing. Edit it to complete them, then confirm it.",
-      "changedMeanwhile": "The proposal was changed by its author while you were reading it: nothing was validated or refused. Read it again below, then answer."
+      "changedMeanwhile": "The proposal was changed by its author while you were reading it: nothing was validated or refused. Read it again below, then answer.",
+      "staffToTell": "Done. This event had been sent to the staff by its form: tell it about the change, the platform cannot do it."
     },
     "scope": {
       "occurrence": "Only this one",
@@ -1246,6 +1267,24 @@
         "notPublishable": "This event cannot be requested: it has no confirmed date, or the information for the intra is missing.",
         "alreadyRequested": "A request already exists for this event.",
         "busy": "Somebody else was changing this event at the same moment: nothing was saved. You can try again."
+      },
+      "formList": {
+        "title": "Sending to the staff",
+        "subtitle": "The confirmed events the staff has to receive by its form. Each one is sent from its own page.",
+        "subtitleReadOnly": "Where the sending of the events to the staff stands.",
+        "emptyTitle": "No event to send",
+        "emptyDescription": "An event appears here as soon as it is confirmed.",
+        "nothingWaitingTitle": "The staff has everything",
+        "nothingWaitingDescription": "The next event that is confirmed, or changed, will appear here.",
+        "waiting": "To send",
+        "answered": "Sent",
+        "askedBy": "Confirmed by {login}",
+        "status": {
+          "PENDING": "To send",
+          "OUTDATED": "To send again",
+          "PUBLISHED": "Sent",
+          "REFUSED": "To send"
+        }
       }
     },
     "viewDetails": "View details",
@@ -1253,6 +1292,50 @@
       "this": "This week",
       "next": "Next week",
       "of": "Week of {date}"
+    },
+    "staffForm": {
+      "title": "Sending to the staff",
+      "status": {
+        "none": "Not asked",
+        "PENDING": "To send",
+        "OUTDATED": "To send again",
+        "PUBLISHED": "Sent",
+        "PARTIAL": "Partly sent"
+      },
+      "datesSent": "{sent, plural, =0 {No date sent} one {# date sent} other {# dates sent}} of {total}",
+      "intro": "The staff receives the events by its form. It opens already filled: check it, then send it yourself.",
+      "none": "This event was confirmed before the staff had its form.",
+      "ask": "Put it among those to send",
+      "open": "Open the filled form",
+      "already": "I have already sent it",
+      "told": "The staff already knows",
+      "asked": {
+        "title": "Did you send the form?",
+        "body": "It opened in another tab. The platform cannot know whether it was sent.",
+        "yes": "Yes, it is sent",
+        "no": "Not yet"
+      },
+      "sent": "Sent to the staff by {login} on {date}.",
+      "changed": "Last sent by {login} on {date}. The staff does not have the event as it is now.",
+      "gone": "These dates had been sent and no longer take place. Tell the staff:",
+      "later": "{count, plural, one {# more date} other {# more dates}} will be offered once these are sent.",
+      "goesTo": "Opening it passes the information above to <strong>{host}</strong>.",
+      "newLine": "Sending again makes a new line on the staff's side: the form does not change the old one.",
+      "readOnly": "A member who can validate events will send it to the staff.",
+      "tooLong": "Too long to be filled in advance, to paste in the form: {field}",
+      "fields": {
+        "description": "the description",
+        "keywords": "the keywords"
+      },
+      "notices": {
+        "gone": "This event no longer has to be sent to the staff.",
+        "alreadyAnswered": "Somebody did it meanwhile.",
+        "changedMeanwhile": "The event changed while the page was open: nothing was written down. Look at what changed before saying it is sent.",
+        "notPublishable": "This event cannot be sent: it is not confirmed, or some of its information is missing.",
+        "alreadyRequested": "This event is already among those to send.",
+        "alreadySent": "This event was already written down as sent.",
+        "busy": "Several people acted at the same time. Try again."
+      }
     }
   },
   "profile": {
@@ -1560,7 +1643,8 @@
           "members": "Members",
           "events": "Events",
           "intra": "Publication on the intra",
-          "backups": "Backups"
+          "backups": "Backups",
+          "staffForm": "Sending to the staff"
         },
         "memberRemovedNoEmail": "Never by e-mail",
         "memberPending": {
@@ -1623,7 +1707,11 @@
           "name": "No backup for 2 days",
           "hint": "Tells the owners, once a day, as long as no backup has succeeded."
         },
-        "personalNoChat": "By e-mail only"
+        "personalNoChat": "By e-mail only",
+        "intraReminder": {
+          "name": "Sending to the staff forgotten",
+          "hint": "Tells the members who can send it, and the BDE's room."
+        }
       }
     },
     "summary": {
@@ -1741,7 +1829,12 @@
       "categoryInUse": "Events still use \"{detail}\": choose the category to move them to.",
       "tooManyCategories": "There are already 30 categories, which is the maximum.",
       "channelNotConfigured": "A box is ticked for a channel that is not set up: set it up first, or clear its boxes.",
-      "removedNotEmailed": "The person removed never gets an e-mail: clear that box, the message goes in the channel."
+      "removedNotEmailed": "The person removed never gets an e-mail: clear that box, the message goes in the channel.",
+      "staffFormAddress": "The address of the form has to start with https:// and be that of a public site.",
+      "staffFormNoField": "Give at least one field of the form and what the platform puts in it.",
+      "staffFormFieldTwice": "Two lines have the same field name.",
+      "staffFormChoice": "A choice is missing: write each one as in the form.",
+      "staffFormInvalid": "The settings of the form are not valid."
     }
   },
   "settings": {
@@ -1982,6 +2075,85 @@
       "discord": "Discord: {people}",
       "slack": "Slack: {people}",
       "body": "One is mentioned in place of the other. Ask them to check their id in My profile: this message goes away once they are different."
+    },
+    "staffForm": {
+      "title": "How does the staff receive the events?",
+      "ways": {
+        "platform": {
+          "title": "On the platform",
+          "body": "The staff signs in and copies the fields."
+        },
+        "form": {
+          "title": "By its own form",
+          "body": "A member opens the filled form and sends it."
+        }
+      },
+      "address": "Address of the form",
+      "addressHint": "The public address, in https.",
+      "addressHintGoogle": "In Google Forms, menu “⋮”, “Get pre-filled link”: fill each field, copy the link and paste it here. Its fields will be read.",
+      "provider": "Kind",
+      "providers": {
+        "airtable": "Airtable",
+        "google": "Google Forms",
+        "other": "Other"
+      },
+      "read": "{count, plural, one {# field} other {# fields}} found in the address. Choose what the platform puts in each one.",
+      "fields": "Fields of the form",
+      "fieldsHint": "On the left, the name of the field in the form. On the right, what the platform puts in it.",
+      "name": "Name of the field",
+      "nameOf": "Name of field {position}",
+      "infoOf": "What the platform puts in {name}",
+      "nothing": "Nothing",
+      "remove": "Remove the field {name}",
+      "add": "Add a field",
+      "example": "In the pasted address: {value}",
+      "words": "Choices",
+      "wordsHint": "Write each choice exactly as in the form: a different value is ignored with no message.",
+      "yes": "Box ticked",
+      "no": "Box not ticked",
+      "audiences": {
+        "STUDENTS": "Students",
+        "PISCINERS": "Pisciners",
+        "BOTH": "Both"
+      },
+      "infos": {
+        "organizerLogin": "Login of the organizer",
+        "title": "Name of the event",
+        "audience": "Audience",
+        "startDate": "Start date",
+        "startTime": "Start time",
+        "endDate": "End date",
+        "endTime": "End time",
+        "description": "Description",
+        "location": "Place",
+        "maxPeople": "Maximum number of people",
+        "waitingList": "Waiting list",
+        "kind": "Kind",
+        "unsubscribeHours": "Time limit to unsubscribe (hours)",
+        "keywords": "Keywords"
+      },
+      "dates": "Format of the dates",
+      "datesHint": "Keep the first one when the field is a calendar.",
+      "dateFormats": {
+        "iso": "2027-01-31",
+        "dmy": "31/01/2027",
+        "mdy": "01/31/2027"
+      },
+      "waitingList": "“Waiting list” box",
+      "waitingListHint": "Some forms refuse a required box that is not ticked.",
+      "waitingListEvent": "As the event says",
+      "waitingListAlways": "Always ticked",
+      "series": "Event that repeats",
+      "seriesHint": "Ask the staff which it prefers.",
+      "seriesOnce": "One sending, with the list of the dates",
+      "seriesEach": "One sending for each date",
+      "reminder": "Reminder when forgotten",
+      "reminderHint": "Through the channels chosen in the notifications.",
+      "reminderDays": "{count, plural, =0 {Never} one {The day before the event} other {# days before the event}}",
+      "tryTitle": "Check",
+      "tryBody": "Opens the form with an invented event. See that each field is filled, then close the tab without sending it.",
+      "try": "Try the form",
+      "datesTitle": "All the dates:"
     }
   },
   "updates": {
@@ -2006,7 +2178,8 @@
         "events": "Events",
         "members": "Members",
         "intra": "Publication on the intra",
-        "backups": "Backups"
+        "backups": "Backups",
+        "staffForm": "Sending to the staff"
       }
     },
     "channels": {
@@ -2074,6 +2247,10 @@
       "backupStale": {
         "name": "No backup for 2 days",
         "when": "Sent to the owners (e-mail) and in the BDE's channel, once a day, as long as no backup has succeeded."
+      },
+      "intraReminder": {
+        "name": "Sending to the staff forgotten",
+        "when": "Sent to the members who can send it (e-mail) and to the BDE's room, when an event is getting close and the staff has not received it by its form."
       }
     },
     "fields": {
@@ -2469,7 +2646,8 @@
         "intraPublished": "The author by email, the BDE's channel",
         "intraRefused": "The author by email, the BDE's channel",
         "backupFailed": "The owners",
-        "backupStale": "The owners"
+        "backupStale": "The owners",
+        "intraReminder": "Those who can send it by email, the BDE's channel"
       },
       "style": {
         "tone": "Tone",

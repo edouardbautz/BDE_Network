@@ -1,4 +1,5 @@
 import type { Translate } from '@/lib/notifications/translate';
+import type { IntraCardKind } from './card-kind';
 import { toLocalDateTime } from './time';
 
 export type { Translate };
@@ -153,12 +154,12 @@ export function buildReviewMessage(
 }
 
 /**
- * The five messages about the publication on the intra: the staff asked (`intraRequested`), told that an event changed
- * (`intraChanged`) or was taken back (`intraCancelled`); the author told it was published or refused. The plain text a channel
+ * The messages about the publication on the intra: the staff asked (`intraRequested`), told that an event changed
+ * (`intraChanged`) or was taken back (`intraCancelled`); the author told it was published or refused; the members reminded of an event the staff's form did not get. The plain text a channel
  * falls back on: the sentence, what is specific to the kind, then the date and the place.
  */
 export function buildIntraMessage(
-  kind: 'intraRequested' | 'intraChanged' | 'intraCancelled' | 'intraPublished' | 'intraRefused',
+  kind: IntraCardKind,
   data: NotificationEventData,
   t: Translate,
   locale: string,
@@ -178,7 +179,7 @@ export function buildIntraMessage(
   if (kind === 'intraCancelled' && facts?.cause) {
     lines.push(`${t('embed.fields.reason')} : ${facts.cause}`, '');
   }
-  if (kind === 'intraChanged' && facts && facts.changes.length > 0) {
+  if ((kind === 'intraChanged' || kind === 'intraReminder') && facts && facts.changes.length > 0) {
     lines.push(`${t('embed.fields.changes')} :`, ...facts.changes, '');
   }
   if (kind === 'intraRequested' && facts && facts.fields.length > 0) {

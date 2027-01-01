@@ -183,9 +183,11 @@
       "calendar": "Agenda",
       "eventsReview": "À valider",
       "eventsIntra": "Intra",
-      "members": "Personnes"
+      "members": "Personnes",
+      "staffForm": "Envoi au staff"
     },
-    "membersCount": "{count, plural, one {# personne demande l'accès} other {# personnes demandent l'accès}}"
+    "membersCount": "{count, plural, one {# personne demande l'accès} other {# personnes demandent l'accès}}",
+    "staffFormCount": "{count, plural, =0 {Rien à envoyer au staff} one {# événement à envoyer au staff} other {# événements à envoyer au staff}}"
   },
   "dashboard": {
     "title": "Accueil",
@@ -246,6 +248,11 @@
         "title": "Personne ne reçoit de message",
         "detail": "Ni Discord, ni Slack, ni l'e-mail n'est relié.",
         "action": "Relier"
+      },
+      "staffForm": {
+        "title": "{count, plural, one {# événement à envoyer au staff} other {# événements à envoyer au staff}}",
+        "detail": "Ouvrez son formulaire déjà rempli depuis la page de l'événement.",
+        "action": "Envoyer"
       }
     },
     "steps": {
@@ -472,7 +479,8 @@
         "request": "A demandé la publication sur l'intra",
         "publish": "A publié un événement sur l'intra",
         "refuse": "A refusé de publier un événement sur l'intra",
-        "update": "A mis un événement à jour sur l'intra"
+        "update": "A mis un événement à jour sur l'intra",
+        "send": "A dit avoir envoyé un événement au staff"
       },
       "calendar_feed": {
         "enable": "A activé l'agenda partagé du BDE",
@@ -528,6 +536,9 @@
         },
         "updates": {
           "update": "A changé l'annonce des nouvelles versions"
+        },
+        "staff_form": {
+          "update": "A changé la façon dont le staff reçoit les événements"
         }
       },
       "notification_template": {
@@ -593,7 +604,7 @@
     },
     "notifications": {
       "title": "E-mails et notifications",
-      "description": "Votre adresse e-mail sert aussi à vous écrire : si votre bureau a activé l'envoi d'e-mails, vous pouvez en recevoir quand votre accès est approuvé, quand un événement est confirmé ou la veille d'un événement dont vous êtes en charge. Les propriétaires et les membres qui peuvent valider les accès reçoivent les nouvelles demandes. Des messages peuvent aussi être publiés dans le salon Discord ou Slack du bureau : ils mentionnent le nom et le login des personnes concernées (nouvelle demande, membre approuvé ou retiré). Pour chaque plateforme que le BDE utilise (Discord, Slack), on vous demande votre identifiant sur celle-ci, à votre première connexion et dans votre profil : il sert uniquement à vous mentionner dans les messages qui vous concernent (un événement que vous avez proposé ou dont vous êtes en charge, ce que votre rôle vous permet de traiter comme une proposition à valider ou une demande d'accès, l'état des sauvegardes pour les propriétaires, et les messages destinés au staff quand la plateforme publie les événements sur l'intra) ; il est obligatoire tant que le BDE publie sur cette plateforme, il n'est visible de personne d'autre, il est supprimé avec votre compte et fait partie de la copie de vos données que vous pouvez télécharger."
+      "description": "Votre adresse e-mail sert aussi à vous écrire : si votre bureau a activé l'envoi d'e-mails, vous pouvez en recevoir quand votre accès est approuvé, quand un événement est confirmé ou la veille d'un événement dont vous êtes en charge. Les propriétaires et les membres qui peuvent valider les accès reçoivent les nouvelles demandes. Des messages peuvent aussi être publiés dans le salon Discord ou Slack du bureau : ils mentionnent le nom et le login des personnes concernées (nouvelle demande, membre approuvé ou retiré). Pour chaque plateforme que le BDE utilise (Discord, Slack), on vous demande votre identifiant sur celle-ci, à votre première connexion et dans votre profil : il sert uniquement à vous mentionner dans les messages qui vous concernent (un événement que vous avez proposé ou dont vous êtes en charge, ce que votre rôle vous permet de traiter comme une proposition à valider ou une demande d'accès, l'état des sauvegardes pour les propriétaires, et les messages destinés au staff quand la plateforme publie les événements sur l'intra) ; il est obligatoire tant que le BDE publie sur cette plateforme, il n'est visible de personne d'autre, il est supprimé avec votre compte et fait partie de la copie de vos données que vous pouvez télécharger. Si le staff de l'école reçoit les événements par son propre formulaire, un membre du BDE lui envoie ceux qui sont confirmés : le login de l'organisateur et ce que dit l'événement sont alors transmis au site de ce formulaire."
     },
     "calendar": {
       "title": "Lien d'agenda personnel",
@@ -637,7 +648,8 @@
           "intraChanged": "Événement modifié : mettre l'intra à jour",
           "intraCancelled": "Événement retiré : à retirer de l'intra",
           "intraPublished": "Événement publié sur l'intra",
-          "intraRefused": "Publication refusée sur l'intra"
+          "intraRefused": "Publication refusée sur l'intra",
+          "intraReminder": "Pas encore envoyé au staff"
         },
         "fields": {
           "when": "Quand",
@@ -736,9 +748,16 @@
           "subject": "Publication refusée : {title}",
           "intro": "{actor} a refusé de publier cet événement sur l'intra. Il peut être corrigé, puis la demande renvoyée."
         },
-        "dates": "{count, plural, one {# date} other {# dates}}"
+        "dates": "{count, plural, one {# date} other {# dates}}",
+        "intraReminder": {
+          "subject": "À envoyer au staff : {title}",
+          "intro": "Cet événement approche et le staff ne l'a pas reçu tel qu'il est : ouvrez son formulaire déjà rempli, puis envoyez-le."
+        }
       },
-      "authorValidated": "votre proposition a été validée."
+      "authorValidated": "votre proposition a été validée.",
+      "staffForm": {
+        "dates": "Toutes les dates :"
+      }
     },
     "title": "Événements",
     "new": "Nouvel événement",
@@ -991,6 +1010,7 @@
         "keepDraft": "Garder en brouillon",
         "then": {
           "CONFIRMED": "Quand vous confirmez, tous les membres le voient.",
+          "CONFIRMED_FORM": "En confirmant, tous les membres le voient. Il vous restera à l'envoyer au staff, depuis sa page.",
           "CONFIRMED_INTRA": "Quand vous confirmez, tous les membres le voient et le staff reçoit la demande.",
           "PROPOSED": "Quand vous l'envoyez, les personnes qui valident les événements le lisent et vous répondent.",
           "DRAFT": "Un brouillon n'est visible que du bureau."
@@ -1047,7 +1067,8 @@
       "seriesBusy": "Quelqu'un d'autre modifiait cette série au même moment : rien n'a été changé. Voici l'état à jour, vous pouvez recommencer.",
       "alreadyReviewed": "Quelqu'un d'autre a déjà répondu à cette proposition. Voici son état actuel.",
       "intraFieldsMissing": "Cet événement ne peut pas être confirmé : il manque les informations pour l'intra. Modifiez-le pour les compléter, puis confirmez-le.",
-      "changedMeanwhile": "La proposition a été modifiée par son auteur pendant votre lecture : rien n'a été validé ni refusé. Relisez-la ci-dessous, puis répondez."
+      "changedMeanwhile": "La proposition a été modifiée par son auteur pendant votre lecture : rien n'a été validé ni refusé. Relisez-la ci-dessous, puis répondez.",
+      "staffToTell": "C'est fait. Cet événement avait été envoyé au staff par son formulaire : prévenez-le du changement, la plateforme ne peut pas le faire."
     },
     "scope": {
       "occurrence": "Seulement celui-ci",
@@ -1246,6 +1267,24 @@
         "notPublishable": "Cet événement ne peut pas être demandé : il n'a pas de date confirmée, ou il manque les informations pour l'intra.",
         "alreadyRequested": "Une demande existe déjà pour cet événement.",
         "busy": "Quelqu'un d'autre modifiait cet événement au même moment : rien n'a été enregistré. Vous pouvez réessayer."
+      },
+      "formList": {
+        "title": "Envoi au staff",
+        "subtitle": "Les événements confirmés que le staff doit recevoir par son formulaire. Chacun s'envoie depuis sa page.",
+        "subtitleReadOnly": "Où en est l'envoi des événements au staff.",
+        "emptyTitle": "Aucun événement à envoyer",
+        "emptyDescription": "Un événement apparaît ici dès qu'il est confirmé.",
+        "nothingWaitingTitle": "Le staff a tout reçu",
+        "nothingWaitingDescription": "Le prochain événement confirmé, ou modifié, apparaîtra ici.",
+        "waiting": "À envoyer",
+        "answered": "Envoyés",
+        "askedBy": "Confirmé par {login}",
+        "status": {
+          "PENDING": "À envoyer",
+          "OUTDATED": "À renvoyer",
+          "PUBLISHED": "Envoyé",
+          "REFUSED": "À envoyer"
+        }
       }
     },
     "viewDetails": "Voir les détails",
@@ -1253,6 +1292,50 @@
       "this": "Cette semaine",
       "next": "La semaine prochaine",
       "of": "Semaine du {date}"
+    },
+    "staffForm": {
+      "title": "Envoi au staff",
+      "status": {
+        "none": "Pas demandé",
+        "PENDING": "À envoyer",
+        "OUTDATED": "À renvoyer",
+        "PUBLISHED": "Envoyé",
+        "PARTIAL": "En partie envoyé"
+      },
+      "datesSent": "{sent, plural, =0 {Aucune date envoyée} one {# date envoyée} other {# dates envoyées}} sur {total}",
+      "intro": "Le staff reçoit les événements par son formulaire. Il s'ouvre déjà rempli : vérifiez, puis envoyez-le vous-même.",
+      "none": "Cet événement était confirmé avant que le staff ait son formulaire.",
+      "ask": "Le mettre à envoyer",
+      "open": "Ouvrir le formulaire rempli",
+      "already": "Je l'ai déjà envoyé",
+      "told": "Le staff est déjà prévenu",
+      "asked": {
+        "title": "Avez-vous envoyé le formulaire ?",
+        "body": "Il s'est ouvert dans un autre onglet. La plateforme ne peut pas savoir s'il a été envoyé.",
+        "yes": "Oui, c'est envoyé",
+        "no": "Pas encore"
+      },
+      "sent": "Envoyé au staff par {login} le {date}.",
+      "changed": "Dernier envoi par {login} le {date}. Le staff n'a pas l'événement tel qu'il est maintenant.",
+      "gone": "Ces dates avaient été envoyées et n'ont plus lieu. Prévenez le staff :",
+      "later": "{count, plural, one {# autre date sera proposée} other {# autres dates seront proposées}} une fois celles-ci envoyées.",
+      "goesTo": "En l'ouvrant, les informations ci-dessus sont transmises à <strong>{host}</strong>.",
+      "newLine": "Un nouvel envoi crée une nouvelle ligne chez le staff : le formulaire ne modifie pas l'ancienne.",
+      "readOnly": "Un membre qui peut valider les événements l'enverra au staff.",
+      "tooLong": "Trop long pour être rempli d'avance, à coller dans le formulaire : {field}",
+      "fields": {
+        "description": "la description",
+        "keywords": "les mots clés"
+      },
+      "notices": {
+        "gone": "Cet événement n'est plus à envoyer au staff.",
+        "alreadyAnswered": "Quelqu'un l'a fait entre-temps.",
+        "changedMeanwhile": "L'événement a changé pendant que la page était ouverte : rien n'a été noté. Regardez ce qui a changé avant de le dire envoyé.",
+        "notPublishable": "Cet événement ne peut pas être envoyé : il n'est pas confirmé, ou il lui manque des informations.",
+        "alreadyRequested": "Cet événement est déjà à envoyer.",
+        "alreadySent": "Cet événement était déjà noté comme envoyé.",
+        "busy": "Plusieurs personnes ont agi en même temps. Réessayez."
+      }
     }
   },
   "profile": {
@@ -1560,7 +1643,8 @@
           "members": "Membres",
           "events": "Événements",
           "intra": "Publication sur l'intra",
-          "backups": "Sauvegardes"
+          "backups": "Sauvegardes",
+          "staffForm": "Envoi au staff"
         },
         "memberRemovedNoEmail": "Jamais d'e-mail",
         "memberPending": {
@@ -1623,7 +1707,11 @@
           "name": "Aucune sauvegarde depuis 2 jours",
           "hint": "Prévient les propriétaires, une fois par jour, tant qu'aucune sauvegarde n'a réussi."
         },
-        "personalNoChat": "Par e-mail uniquement"
+        "personalNoChat": "Par e-mail uniquement",
+        "intraReminder": {
+          "name": "Envoi au staff oublié",
+          "hint": "Prévient les membres qui peuvent l'envoyer, et le salon du BDE."
+        }
       }
     },
     "summary": {
@@ -1741,7 +1829,12 @@
       "categoryInUse": "Des événements utilisent encore « {detail} » : choisissez la catégorie où les déplacer.",
       "tooManyCategories": "Il y a déjà 30 catégories, c'est le maximum.",
       "channelNotConfigured": "Une case est cochée pour un canal qui n'est pas configuré : configurez-le d'abord, ou décochez ses cases.",
-      "removedNotEmailed": "La personne retirée ne reçoit jamais d'e-mail : décochez cette case, le message va dans le salon."
+      "removedNotEmailed": "La personne retirée ne reçoit jamais d'e-mail : décochez cette case, le message va dans le salon.",
+      "staffFormAddress": "L'adresse du formulaire doit commencer par https:// et être celle d'un site public.",
+      "staffFormNoField": "Indiquez au moins un champ du formulaire et ce que la plateforme y met.",
+      "staffFormFieldTwice": "Deux lignes portent le même nom de champ.",
+      "staffFormChoice": "Il manque un choix : écrivez chacun comme dans le formulaire.",
+      "staffFormInvalid": "Les réglages du formulaire ne sont pas valides."
     }
   },
   "settings": {
@@ -1982,6 +2075,85 @@
       "discord": "Discord : {people}",
       "slack": "Slack : {people}",
       "body": "L'un est mentionné à la place de l'autre. Demandez-leur de vérifier leur identifiant dans Mon profil : ce message disparaît dès qu'ils sont différents."
+    },
+    "staffForm": {
+      "title": "Comment le staff reçoit-il les événements ?",
+      "ways": {
+        "platform": {
+          "title": "Sur la plateforme",
+          "body": "Le staff se connecte et copie les champs."
+        },
+        "form": {
+          "title": "Par son propre formulaire",
+          "body": "Un membre ouvre le formulaire rempli et l'envoie."
+        }
+      },
+      "address": "Adresse du formulaire",
+      "addressHint": "L'adresse publique, en https.",
+      "addressHintGoogle": "Dans Google Forms, menu « ⋮ », « Obtenir un lien pré-rempli » : remplissez chaque champ, copiez le lien et collez-le ici. Ses champs seront lus.",
+      "provider": "Modèle",
+      "providers": {
+        "airtable": "Airtable",
+        "google": "Google Forms",
+        "other": "Autre"
+      },
+      "read": "{count, plural, one {# champ trouvé} other {# champs trouvés}} dans l'adresse. Choisissez ce que la plateforme met dans chacun.",
+      "fields": "Champs du formulaire",
+      "fieldsHint": "À gauche, le nom du champ dans le formulaire. À droite, ce que la plateforme y met.",
+      "name": "Nom du champ",
+      "nameOf": "Nom du champ {position}",
+      "infoOf": "Ce que la plateforme met dans {name}",
+      "nothing": "Rien",
+      "remove": "Retirer le champ {name}",
+      "add": "Ajouter un champ",
+      "example": "Dans l'adresse collée : {value}",
+      "words": "Choix",
+      "wordsHint": "Écrivez chaque choix exactement comme dans le formulaire : une valeur différente est ignorée sans message.",
+      "yes": "Case cochée",
+      "no": "Case non cochée",
+      "audiences": {
+        "STUDENTS": "Étudiants",
+        "PISCINERS": "Piscineux",
+        "BOTH": "Les deux"
+      },
+      "infos": {
+        "organizerLogin": "Login de l'organisateur",
+        "title": "Nom de l'événement",
+        "audience": "Public",
+        "startDate": "Date de début",
+        "startTime": "Heure de début",
+        "endDate": "Date de fin",
+        "endTime": "Heure de fin",
+        "description": "Description",
+        "location": "Lieu",
+        "maxPeople": "Nombre maximum de personnes",
+        "waitingList": "Liste d'attente",
+        "kind": "Genre",
+        "unsubscribeHours": "Délai de désinscription (heures)",
+        "keywords": "Mots clés"
+      },
+      "dates": "Format des dates",
+      "datesHint": "Gardez le premier si le champ est un calendrier.",
+      "dateFormats": {
+        "iso": "2027-01-31",
+        "dmy": "31/01/2027",
+        "mdy": "01/31/2027"
+      },
+      "waitingList": "Case « Liste d'attente »",
+      "waitingListHint": "Certains formulaires refusent une case obligatoire non cochée.",
+      "waitingListEvent": "Comme l'événement le dit",
+      "waitingListAlways": "Toujours cochée",
+      "series": "Événement qui se répète",
+      "seriesHint": "Demandez au staff ce qu'il préfère.",
+      "seriesOnce": "Un envoi, avec la liste des dates",
+      "seriesEach": "Un envoi par date",
+      "reminder": "Rappel si oublié",
+      "reminderHint": "Par les canaux choisis dans les notifications.",
+      "reminderDays": "{count, plural, =0 {Jamais} one {La veille de l'événement} other {# jours avant l'événement}}",
+      "tryTitle": "Vérifier",
+      "tryBody": "Ouvre le formulaire avec un événement inventé. Regardez que chaque champ est rempli, puis fermez l'onglet sans l'envoyer.",
+      "try": "Essayer le formulaire",
+      "datesTitle": "Toutes les dates :"
     }
   },
   "updates": {
@@ -2006,7 +2178,8 @@
         "events": "Événements",
         "members": "Membres",
         "intra": "Publication sur l'intra",
-        "backups": "Sauvegardes"
+        "backups": "Sauvegardes",
+        "staffForm": "Envoi au staff"
       }
     },
     "channels": {
@@ -2074,6 +2247,10 @@
       "backupStale": {
         "name": "Aucune sauvegarde depuis 2 jours",
         "when": "Envoyé aux propriétaires (e-mail) et dans le salon du BDE, une fois par jour, tant qu'aucune sauvegarde n'a réussi."
+      },
+      "intraReminder": {
+        "name": "Envoi au staff oublié",
+        "when": "Envoyé aux membres qui peuvent l'envoyer (e-mail) et au salon du BDE, quand un événement approche et que le staff ne l'a pas reçu par son formulaire."
       }
     },
     "fields": {
@@ -2469,7 +2646,8 @@
         "intraPublished": "L'auteur par e-mail, le salon du BDE",
         "intraRefused": "L'auteur par e-mail, le salon du BDE",
         "backupFailed": "Les propriétaires",
-        "backupStale": "Les propriétaires"
+        "backupStale": "Les propriétaires",
+        "intraReminder": "Ceux qui peuvent l'envoyer par e-mail, le salon du BDE"
       },
       "style": {
         "tone": "Ton",

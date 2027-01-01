@@ -166,8 +166,8 @@
   [
     "table: the rows of the intra are shown whenever the events module is on",
     "src/components/setup/notification-table.tsx",
-    "(events && (group !== 'intra' || intra))",
-    "(events && (group !== 'intra' || true))",
+    "(events && intra && group === 'intra')",
+    "(events && group === 'intra')",
     ["src/components/setup/step-notifications.test.tsx"]
   ],
   [
@@ -180,8 +180,8 @@
   [
     "editor: the intra messages are listed while the platform does not publish there",
     "src/lib/notifications/templates/editor-data.ts",
-    "    if (INTRA_TYPES.includes(type)) return events && intra;",
-    "    if (INTRA_TYPES.includes(type)) return events;",
+    "    if (INTRA_TYPES.includes(type)) return events && intra && !byForm;",
+    "    if (INTRA_TYPES.includes(type)) return events && !byForm;",
     ["src/lib/notifications/templates/editor-data.test.ts"]
   ],
   [

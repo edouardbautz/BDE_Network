@@ -22,6 +22,7 @@ import { IntraNoticeAlert } from '@/components/events/intra-notice';
 import { IntraStatusBadge } from '@/components/events/intra-status-badge';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { CategoryBadge } from '@/components/events/category-badge';
+import { StaffFormCard } from '@/components/events/staff-form-card';
 import { EventNoticeAlert } from '@/components/events/event-notice';
 import { Markdown } from '@/components/markdown';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -35,10 +36,10 @@ import { resolveCategory } from '@/lib/events/categories';
 import { readableDates } from '@/lib/events/duplicate';
 import { formatDateTimeRange, formatLongDate, formatTimeRange } from '@/lib/events/format';
 import { intraOf } from '@/lib/events/intra';
-import { intraPublicationEnabled } from '@/lib/events/intra-config';
+import { intraPublicationEnabled, staffForm } from '@/lib/events/intra-config';
 import { readIntraNotice } from '@/lib/events/intra-notice';
 import { getIntraRequestOfEvent } from '@/lib/events/intra-queries';
-import { intraReadiness, isOnIntra } from '@/lib/events/intra-request';
+import { hashContent, intraReadiness, isOnIntra } from '@/lib/events/intra-request';
 import { readEventNotice } from '@/lib/events/notice';
 import { getVisibleEvent } from '@/lib/events/queries';
 import {
@@ -61,7 +62,7 @@ import {
   restoreOccurrence,
   setEventStatus,
 } from '../actions';
-import { requestOnIntra } from '../intra/actions';
+import { markSentToStaff, requestOnIntra } from '../intra/actions';
 import { PageHeader } from '@/components/layout/page-header';
 import { pageTitle } from '@/lib/page-title';
 
@@ -99,7 +100,11 @@ export default async function EventDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ occ?: string | string[]; notice?: string | string[] }>;
+  searchParams: Promise<{
+    occ?: string | string[];
+    notice?: string | string[];
+    intra?: string | string[];
+  }>;
 }) {
   const access = await getEventsAccess();
   if (!access) {
@@ -149,7 +154,11 @@ export default async function EventDetailPage({
   const intraAccess = await getIntraAccess();
   const showIntra = intraPublicationEnabled() && (access.canCreate || intraAccess !== null);
   const intraRequest = showIntra ? await getIntraRequestOfEvent(event.id) : null;
-  const intraReady = showIntra && intraReadiness(event, timeZone).ok;
+  const readiness = showIntra ? intraReadiness(event, timeZone) : null;
+  const intraReady = readiness?.ok ?? false;
+  // The staff that has a form of its own: a member sends it, and says so for the event as this page shows it.
+  const form = showIntra ? staffForm() : null;
+  const sentVersion = readiness?.ok ? hashContent(readiness.content) : '';
   const repeatSummary = summaryInputOf(event, timeZone);
   const requested = Array.isArray(rawSearch.occ) ? rawSearch.occ[0] : rawSearch.occ;
   const live = occurrences.filter((o) => !o.cancelled);
@@ -550,7 +559,23 @@ export default async function EventDetailPage({
                 <p className="text-muted-foreground text-body">{t('detail.intra.missing')}</p>
               )}
 
-              {intraRequest ? (
+              {form ? (
+                <StaffFormCard
+                  form={form}
+                  request={intraRequest}
+                  content={readiness?.ok ? readiness.content : null}
+                  canSend={intraAccess?.canSend ?? false}
+                  notice={readIntraNotice(rawSearch.intra)}
+                  onSent={async (dateStart) => {
+                    'use server';
+                    return markSentToStaff(event.id, sentVersion, dateStart);
+                  }}
+                  onAsk={async () => {
+                    'use server';
+                    return requestOnIntra(event.id, 'event');
+                  }}
+                />
+              ) : intraRequest ? (
                 <div className="border-line mt-5 flex flex-col gap-2 border-t pt-4">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-small font-semibold">{t('intra.publication.title')}</span>
