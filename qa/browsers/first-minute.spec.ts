@@ -56,6 +56,9 @@ test.describe('the first minute', () => {
       await expect(step).toBeInViewport();
       await step.click();
       await expect(page).toHaveURL(/\/en\/profile#calendar$/);
+      // The step is done when the profile has made the link, which the page shows then. The address changes before, and
+      // `atRest` waits for nothing after a click: the network of this document was already idle once.
+      await expect(page.locator('#calendar-feed-url')).toHaveValue(/\/api\/calendar\/.+\.ics$/);
       await atRest(page);
       await page.goto('/en/dashboard');
       await atRest(page);
