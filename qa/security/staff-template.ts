@@ -59,6 +59,8 @@ function hostile(): StaffTemplate {
   };
 }
 
+const AIRTABLE_TOKEN = 'patAAAAAAAAAAAAAA.qaSecretTokenOfTheStaff';
+
 /** Requests to the inside of the network, to another site, or to something that is not the web. */
 const ADDRESSES = [
   'http://169.254.169.254/latest/meta-data/',
@@ -83,12 +85,15 @@ export async function checkStaffTemplate(platform: Platform, report: Report): Pr
     callAction(platform, who, action.id, action.page, args);
 
   // --- asking another site ------------------------------------------------------------------------------------------------
+  // whatever is done with it, the last suite looks for it in the logs
+  report.secrets.set('the token of Airtable', AIRTABLE_TOKEN);
   const asked: string[] = [];
+  const untouched = await withDatabase(platform, snapshot);
   const started = Date.now();
-  for (const address of ADDRESSES) {
+  for (const address of [...ADDRESSES, 'https://airtable.com/shrOnlyTheForm']) {
     for (const [name, answer] of [
       ['google', await call('owner', google, [address])],
-      ['airtable', await call('owner', airtable, [address, 'patAAAAAAAAAAAAAA.bbbbbbbb'])],
+      ['airtable', await call('owner', airtable, [address, AIRTABLE_TOKEN])],
     ] as const) {
       if (!answer.text.includes('"problem":"address"')) {
         asked.push(`${name} ${address}: ${answer.status} ${answer.text.slice(-80)}`);
@@ -100,6 +105,14 @@ export async function checkStaffTemplate(platform: Platform, report: Report): Pr
     'an address that is not a form of Google or a base of Airtable is never asked, and every one gives the same answer',
     asked.length === 0 && Date.now() - started < 30_000,
     asked.slice(0, 3).join('; ') || `${ADDRESSES.length} addresses in ${Date.now() - started} ms`,
+  );
+
+  const written = changedTables(untouched, await withDatabase(platform, snapshot));
+  report.check(
+    AREA,
+    'reading a form writes nothing, the token of Airtable included',
+    written.length === 0,
+    written.join(', '),
   );
 
   // A platform that publishes nothing has no form to ask.
