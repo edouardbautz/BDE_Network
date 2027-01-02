@@ -33,7 +33,18 @@ export const STAFF_FORM_CONFIG = `  intraPublication: true
       - { info: 'keywords', name: 'Mots' }
     dates: 'dmy'
     audiences: { STUDENTS: 'Etudiants', PISCINERS: 'Piscineux', BOTH: 'Les deux' }
-    kinds: { 'Meet/meet_up': 'Meet / meet_up', 'Association': 'Asso' }
+    kinds:
+      'Pedago/Rush': 'Pedago/Rush'
+      'Pedago/Piscine': 'Pedago/Piscine'
+      'Pedago/Partnership': 'Pedago/Partnership'
+      'Meet/Conference': 'Meet/Conference'
+      'Meet/meet_up': 'Meet / meet_up'
+      'Meet/event': 'Meet/event'
+      'Association': 'Asso'
+      'Speed working/Hackathon': 'Speed working/Hackathon'
+      'Speed working/Workshop': 'Speed working/Workshop'
+      'Speed working/Challenge': 'Speed working/Challenge'
+      'Extern': 'Extern'
     yes: 'vrai'
     no: 'faux'
     waitingList: 'always'
@@ -53,7 +64,7 @@ interface Said {
 const SAID: Said = {
   organizerLogin: CURRENT.member,
   audience: 'BOTH',
-  maxPeople: 0,
+  maxPeople: 1,
   waitingList: false,
   kind: 'Meet/meet_up',
   unsubscribeHours: 24,
