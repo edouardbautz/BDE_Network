@@ -94,11 +94,9 @@ export async function checkInvariants(
     }
   }
 
-  // The requests to publish on the intra, in a database that has the table: what the intra is said to hold is a content the engine reads.
-  const { rows: requestTable } = await db.query(
-    `SELECT to_regclass('public."IntraRequest"') IS NOT NULL AS there`,
-  );
-  if (requestTable[0]?.there === true) {
+  // The requests to the staff: what it is said to hold is a content the engine reads. A database from before the answers (1.6 and 1.7 have
+  // the table) writes them another way: the update converts them, and its suite looks at them afterwards.
+  if (intraColumn.length > 0) {
     for (const row of (await db.query(INTRA_REQUESTS_SQL)).rows) {
       violations.push({ invariant: String(row.invariant), detail: String(row.detail) });
     }
