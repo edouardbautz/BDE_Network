@@ -1,4 +1,4 @@
-import { checkStaffForm, type StaffForm } from '@/lib/events/staff-form';
+import { checkStaffForm, parseFormAddress, type StaffForm } from '@/lib/events/staff-form';
 import { validateEnvironment } from '@/config/env';
 import { EVENTS_MODULE_KEY, NOTIFICATION_EVENTS } from '@/config/names';
 import { bdeConfigSchema, channelsFor, type BdeConfig } from '@/config/schema';
@@ -319,7 +319,7 @@ function apply(change: SettingsChange, state: State, actor: SettingsActor): Appl
           });
         }
       }
-      const host = (url: string | undefined) => (url ? new URL(url).host : null);
+      const host = (url: string | undefined) => parseFormAddress(url ?? '')?.host ?? null;
       return {
         config: {
           ...config,

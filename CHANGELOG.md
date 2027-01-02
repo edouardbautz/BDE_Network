@@ -42,6 +42,7 @@ All notable changes to this project are written here, in English. Format based o
 
 ### Fixed
 
+- **Test messages asked for at the same moment are held back like the others.** One test every ten seconds for each channel: several requests sent at once all went through, and could fill a channel. Only one goes now
 - **An image built from the folder is always whole.** With a build cache that had lost some of its layers, `docker-compose.build.yml` could put the server of one build with the scripts of another, and the pages then asked for files that were not there. The two now go into the image together.
 - **A button of the tutorial always gets its click.** Pressed at the moment the page under it finished loading, "Quit the tutorial" or "Skip this step" could do nothing: the card moved beside its element between the press and the release. It now waits for the button to be released.
 - **A test message shows a real mention.** The groups were written as "@People who validate events", which looked like a mention that was broken. A test now mentions the person who asks for it, and nobody else, in the place of each mention, and says in a sentence whom the message will mention for real, on Discord and on Slack. Without a Discord or Slack id on the profile, nobody is mentioned and the message says so.
