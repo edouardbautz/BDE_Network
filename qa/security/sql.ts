@@ -86,8 +86,11 @@ export function writableBy(action: string): Set<string> {
 /** The variant the platform runs in, from what it answers (`qa/platform.sh up --variant …`). */
 async function variantOf(platform: Platform): Promise<string> {
   if (isNotFoundPage(await send(platform, '/fr/events', { as: 'owner' }))) return 'events-disabled';
-  return isNotFoundPage(await send(platform, '/fr/events/intra', { as: 'owner' }))
-    ? 'events-enabled'
+  if (isNotFoundPage(await send(platform, '/fr/events/intra', { as: 'owner' })))
+    return 'events-enabled';
+  // a staff that has a form of its own is not shown that page
+  return isNotFoundPage(await send(platform, '/fr/events/intra', { as: 'staff' }))
+    ? 'events-form'
     : 'events-intra';
 }
 

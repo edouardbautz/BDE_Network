@@ -22,6 +22,8 @@ export const ITEMS: Record<TemplateType, readonly ItemId[]> = {
   intraCancelled: ['reason', 'when', 'repeats', 'where', 'actedBy'],
   intraPublished: ['when', 'repeats', 'where', 'intraLink', 'actedBy'],
   intraRefused: ['reason', 'when', 'repeats', 'where', 'actedBy'],
+  // The staff has a form of its own, and the event was not sent there: for the people who send them.
+  intraReminder: ['changes', 'when', 'repeats', 'where'],
   memberPending: ['summary', 'login', 'campus'],
   memberApproved: ['summary', 'login', 'campus', 'role', 'actedBy'],
   memberRemoved: ['summary', 'login', 'campus', 'role', 'actedBy'],
@@ -158,6 +160,7 @@ export const VARIABLES = {
   intraCancelled: [...EVENT_VARIABLES, 'editor', 'cause'],
   intraPublished: [...EVENT_VARIABLES, 'answerer', 'intra_link'],
   intraRefused: [...EVENT_VARIABLES, 'answerer', 'comment'],
+  intraReminder: EVENT_VARIABLES,
   memberPending: ['name', 'login', 'campus', 'bde', 'link'],
   memberApproved: ['name', 'login', 'campus', 'role', 'actor', 'bde', 'link'],
   memberRemoved: ['name', 'login', 'campus', 'role', 'actor', 'bde'],

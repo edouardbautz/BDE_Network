@@ -89,6 +89,8 @@ interface EventFormProps {
   duplicate?: { id: string; durationMs: number };
   /** The platform publishes the events on the intra: the form asks for the fields of the intra's form. */
   intra: boolean;
+  /** The staff has a form of its own: what is confirmed is then sent there by a member, and the last step says so. */
+  byForm?: boolean;
   /** Some fields of the intra start from what this person said for their last event, and say so. */
   intraPrefilled?: boolean;
   /** A new event is asked in steps, unless the person likes everything on one page: their choice, and how it is kept. Absent when
@@ -239,6 +241,7 @@ export function EventForm({
   series,
   duplicate,
   intra,
+  byForm = false,
   intraPrefilled = false,
   view,
 }: EventFormProps) {
@@ -649,7 +652,7 @@ export function EventForm({
                 </p>
                 <p className="text-body">
                   {t(
-                    `form.steps.then.${final === 'CONFIRMED' && intra ? 'CONFIRMED_INTRA' : final}`,
+                    `form.steps.then.${final !== 'CONFIRMED' || !intra ? final : byForm ? 'CONFIRMED_FORM' : 'CONFIRMED_INTRA'}`,
                   )}
                 </p>
               </div>

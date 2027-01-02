@@ -16,6 +16,7 @@ import type { SettingsExtras } from '@/lib/settings/view';
 import { EventsSection } from './events-section';
 import { LogoSection } from './logo-section';
 import { OwnersSection } from './owners-section';
+import { StaffFormSection } from './staff-form-section';
 import { UpdatesSection } from './updates-section';
 
 const api: StepApi = settingsActions;
@@ -62,10 +63,21 @@ export function SettingsPanels({
     ),
     // while the events are off, the one thing to do is to turn them on
     events: extras.events ? (
-      <Panel>
-        {/* Remounted when what is saved changes, so that the form shows what the server holds (new keys...). */}
-        <EventsSection key={JSON.stringify(extras.events)} settings={extras.events} />
-      </Panel>
+      <>
+        <Panel>
+          {/* Remounted when what is saved changes, so that the form shows what the server holds (new keys...). */}
+          <EventsSection key={JSON.stringify(extras.events)} settings={extras.events} />
+        </Panel>
+        {extras.events.intraPublication && (
+          <Panel>
+            <StaffFormSection
+              key={JSON.stringify(extras.events.staffForm)}
+              settings={extras.events.staffForm}
+              login={actorLogin}
+            />
+          </Panel>
+        )}
+      </>
     ) : (
       <Panel>
         <StepModules {...common} />

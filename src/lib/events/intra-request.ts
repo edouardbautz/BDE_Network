@@ -40,6 +40,8 @@ export interface IntraDate {
   title?: string;
   description?: string;
   location?: string;
+  /** Only in what was sent by the staff's own form, a date at a time: the event as it was then, when it changed since (`staff-form-state.ts`). */
+  sentAs?: Omit<IntraContent, 'dates'>;
 }
 
 /** Everything the staff copies into the intra for an event, and so everything whose change is worth telling them. */
@@ -79,11 +81,25 @@ export function intraReadiness(event: IntraSource, timeZone: string): IntraReadi
 
 /** The content written the same way every time (fixed order of keys), whatever built it: what is compared and hashed. */
 export function canonicalContent(content: IntraContent): string {
-  const { fields } = content;
   return JSON.stringify({
-    title: content.title,
-    description: content.description,
-    location: content.location,
+    ...canonicalShared(content),
+    dates: content.dates.map((date) => ({
+      start: date.start,
+      end: date.end,
+      title: date.title ?? null,
+      description: date.description ?? null,
+      location: date.location ?? null,
+      // absent (and so not written) everywhere but in what was sent a date at a time
+      sentAs: date.sentAs && canonicalShared(date.sentAs),
+    })),
+  });
+}
+
+function canonicalShared({ title, description, location, fields }: Omit<IntraContent, 'dates'>) {
+  return {
+    title,
+    description,
+    location,
     fields: {
       organizerLogin: fields.organizerLogin,
       audience: fields.audience,
@@ -93,14 +109,7 @@ export function canonicalContent(content: IntraContent): string {
       unsubscribeHours: fields.unsubscribeHours,
       keywords: fields.keywords,
     },
-    dates: content.dates.map((date) => ({
-      start: date.start,
-      end: date.end,
-      title: date.title ?? null,
-      description: date.description ?? null,
-      location: date.location ?? null,
-    })),
-  });
+  };
 }
 
 /** SHA-256 of the canonical content, in hexadecimal: the version of an event a staff member had in front of them. */
@@ -164,6 +173,12 @@ export function readContent(value: unknown): IntraContent | null {
     if (title !== undefined) date.title = title;
     if (own !== undefined) date.description = own;
     if (place !== undefined) date.location = place;
+    if (entry.sentAs !== undefined) {
+      const then = isRecord(entry.sentAs) ? readContent({ ...entry.sentAs, dates: [] }) : null;
+      if (!then) return null;
+      const { title, description, location, fields } = then;
+      date.sentAs = { title, description, location, fields };
+    }
     dates.push(date);
   }
   return {

@@ -11,6 +11,7 @@ export const EVENT_NOTICES = [
   'alreadyReviewed',
   'intraFieldsMissing',
   'changedMeanwhile',
+  'staffToTell',
 ] as const;
 
 export type EventNotice = (typeof EVENT_NOTICES)[number];

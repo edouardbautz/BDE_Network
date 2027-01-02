@@ -138,6 +138,15 @@ Quand la plateforme **publie les événements sur l'intra** (un propriétaire l'
 - Comme toute notification, elles partent **après** l'action, ne la bloquent jamais, et se personnalisent dans **Notifications**. La **date** affichée est la prochaine à venir ; une
   série dit combien elle a de dates, et la page du staff les liste.
 
+### Quand le staff a son propre formulaire
+
+Quand le staff [reçoit les événements par son propre formulaire](events.md#quand-le-staff-a-son-propre-formulaire), il ne lit rien sur la plateforme : les
+cinq messages ci-dessus et le salon du staff ne servent pas, et une seule notification les remplace, sous **Envoi au staff**.
+
+**Envoi au staff oublié** (`intraReminder`) part quand un événement approche et n'a pas été envoyé, ou a changé depuis : par e-mail à ceux qui peuvent
+l'envoyer, et dans le salon du BDE sur Discord ou Slack. Elle dit ce qui a changé et ouvre la page de l'événement. Elle part **une fois** par date, et jamais
+dans la journée qui suit un changement, quand personne n'a encore rien oublié. Un propriétaire choisit combien de jours avant l'événement, ou jamais, avec le formulaire.
+
 ## Messages sur les sauvegardes
 
 Deux notifications pour les propriétaires, **éteintes tant que vous ne leur choisissez pas de canal** (page **Notifications**,

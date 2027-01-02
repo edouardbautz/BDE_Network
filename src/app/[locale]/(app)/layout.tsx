@@ -7,6 +7,7 @@ import {
   getEventsAccess,
   getIntraAccess,
 } from '@/lib/events/access';
+import { staffForm } from '@/lib/events/intra-config';
 import { isDatabaseReachable } from '@/lib/health';
 import { waitingFor } from '@/lib/home/waiting';
 import { buildNavItems } from '@/lib/navigation';
@@ -93,13 +94,15 @@ export default async function AppLayout({
   const waiting = await waitingFor(
     canValidateEvents(user),
     can(user, MEMBERS_MANAGE),
-    intraAccess?.canPublish ?? false,
+    intraAccess !== null && (intraAccess.canPublish || intraAccess.canSend),
+    intraAccess?.canSend ?? false,
   );
   const navItems = buildNavItems(
     {
       events: canViewEvents(user),
       proposals: waiting.proposals && waiting.proposals.count,
       intra: intraAccess ? (waiting.intra ?? 0) : null,
+      byForm: staffForm() !== null,
       requests: waiting.requests,
       roles: can(user, ROLES_MANAGE),
       notifications: can(user, NOTIFICATIONS_TEMPLATES),

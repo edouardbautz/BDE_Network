@@ -6,6 +6,7 @@ import {
   isPersonal,
   NOTIFICATION_CHANNELS,
   NOTIFICATION_EVENTS,
+  STAFF_FORM_NOTIFICATION_EVENTS,
   type NotificationChannel,
   type NotificationEvent,
 } from '@/config/names';
@@ -55,6 +56,7 @@ const notificationsSchema = z.object({
       NOTIFICATION_EVENTS.map((event) => [
         event,
         (INTRA_NOTIFICATION_EVENTS as readonly string[]).includes(event) ||
+        (STAFF_FORM_NOTIFICATION_EVENTS as readonly string[]).includes(event) ||
         (BACKUP_NOTIFICATION_EVENTS as readonly string[]).includes(event)
           ? channelList.optional()
           : channelList,

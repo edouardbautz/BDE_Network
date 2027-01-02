@@ -87,6 +87,19 @@ export function sampleEvent(
           }),
         };
       }
+      // the event changed since the staff received it by its form: what there is to read there
+      case 'intraReminder':
+        return {
+          ...data,
+          intra: intraFacts({
+            changes: intraChangeLines(
+              { ...content, fields: { ...content.fields, maxPeople: 60 } },
+              content,
+              t,
+              timeZone,
+            ),
+          }),
+        };
       case 'intraCancelled':
         return {
           ...data,

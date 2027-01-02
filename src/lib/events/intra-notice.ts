@@ -11,6 +11,7 @@ export const INTRA_NOTICES = [
   'changedMeanwhile',
   'notPublishable',
   'alreadyRequested',
+  'alreadySent',
   'busy',
 ] as const satisfies readonly (IntraNotice | 'busy')[];
 

@@ -72,6 +72,7 @@ export default async function SettingsPage({
           'settings.logo',
           'settings.owners',
           'settings.saved',
+          'settings.staffForm',
           'settings.updates',
           'setup.address',
           'setup.campuses',

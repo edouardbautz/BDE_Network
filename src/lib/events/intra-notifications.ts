@@ -9,9 +9,10 @@ import { prisma } from '@/lib/prisma';
 import { buildEventEmbed } from './discord-embed';
 import { buildEventEmail } from './email';
 import { eventInclude } from './include';
+import { staffForm } from './intra-config';
 import { causeText, intraChangeLines, intraFacts, intraFieldLines } from './intra-facts';
 import { staffAudience } from './intra-audience';
-import { intraReadiness, type IntraContent } from './intra-request';
+import { intraReadiness, type IntraContent, type IntraDate } from './intra-request';
 import type { IntraOutcome } from './intra-sync';
 import {
   buildIntraMessage,
@@ -38,6 +39,7 @@ const KEY = {
   intraCancelled: 'intraCancelled',
   intraPublished: 'intraPublished',
   intraRefused: 'intraRefused',
+  intraReminder: 'intraReminder',
 } as const satisfies Record<IntraCardKind, IntraCardKind>;
 
 /** A person by name: the login when the account is gone. */
@@ -102,10 +104,13 @@ async function send(
   makeFacts: (t: Translate) => Promise<IntraFacts> | IntraFacts,
   audience: Audience,
   author?: string,
+  assignees?: string[],
 ): Promise<void> {
   const key = KEY[kind];
   const config = getConfig();
   if (!config.events?.intraPublication) return;
+  // A staff that has a form of its own is not on the platform: nothing it would read there is sent, and only the members are reminded.
+  if ((staffForm() !== null) !== (kind === 'intraReminder')) return;
   const channels = channelsFor(config, key);
   if (channels.length === 0) return;
 
@@ -113,7 +118,7 @@ async function send(
   const timeZone = config.bde.timezone;
   const t = await getTranslate(locale);
   const data = dataFor(content, eventId, addressOf(locale, path), t, await makeFacts(t));
-  const templates = await templatesFor(key, { author });
+  const templates = await templatesFor(key, { author, ...(assignees && { assignees }) });
   const message = await withRichMessage(key, buildIntraMessage(kind, data, t, locale, timeZone), {
     discord: () =>
       templates.build('discord', (context) =>
@@ -271,4 +276,31 @@ export function notifyIntraAnswered(
       event.authorLogin,
     );
   });
+}
+
+/**
+ * An event that starts soon was not sent by the staff's own form, or changed since it was: the people who send them are told, with the date
+ * that is missing. The message opens the event, where the form is.
+ */
+export function notifyStaffFormForgotten(
+  event: { id: string; authorLogin: string; assignees: readonly { login: string }[] },
+  missing: { sent: IntraContent | null; content: IntraContent; date: IntraDate },
+  emails: string[],
+): Promise<void> {
+  const { sent, content, date } = missing;
+  return guarded('intraReminder', () =>
+    send(
+      'intraReminder',
+      { ...content, dates: [date, ...content.dates.filter((other) => other.start > date.start)] },
+      event.id,
+      `/events/${event.id}`,
+      (t) =>
+        intraFacts({
+          changes: sent ? intraChangeLines(sent, content, t, getConfig().bde.timezone) : [],
+        }),
+      { room: 'bde', emails: async () => emails },
+      event.authorLogin,
+      event.assignees.map(({ login }) => login),
+    ),
+  );
 }

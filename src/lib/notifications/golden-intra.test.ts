@@ -103,6 +103,8 @@ function withFacts(
     dates: [{ start: '2026-10-03T18:00:00.000Z', end: '2026-10-03T21:30:00.000Z' }, now.dates[0]!],
   };
   switch (kind) {
+    case 'intraReminder':
+      return { ...data, intra: intraFacts({ changes: intraChangeLines(earlier, now, t, PARIS) }) };
     case 'intraRequested':
       return {
         ...data,
@@ -162,7 +164,8 @@ async function outputs(locale: 'fr' | 'en', context?: TemplateContext) {
         slack: buildEventSlack(kind, data, t, locale, PARIS, brand, context),
         email: cut(
           email,
-          name === 'full' && (kind === 'intraRequested' || kind === 'intraChanged'),
+          name === 'full' &&
+            (kind === 'intraRequested' || kind === 'intraChanged' || kind === 'intraReminder'),
         ),
       };
     }
@@ -170,26 +173,46 @@ async function outputs(locale: 'fr' | 'en', context?: TemplateContext) {
   return out;
 }
 
+/** The words for the members of a BDE whose staff has a form of its own are in files of their own: the others stay as they were. */
+const split = (all: Record<string, unknown>) => {
+  const mine = (key: string) => key.endsWith('intraReminder');
+  const pick = (own: boolean) =>
+    Object.fromEntries(Object.entries(all).filter(([key]) => mine(key) === own));
+  return { staff: pick(false), form: pick(true) };
+};
+
 describe.each(['fr', 'en'] as const)(
   'the notifications about the intra as they are sent (%s)',
   (locale) => {
     it('the cards, messages and e-mails', async () => {
-      await expect(JSON.stringify(await outputs(locale), null, 2)).toMatchFileSnapshot(
+      const { staff, form } = split(await outputs(locale));
+      await expect(JSON.stringify(staff, null, 2)).toMatchFileSnapshot(
         `./__golden__/intra-${locale}.json`,
+      );
+      await expect(JSON.stringify(form, null, 2)).toMatchFileSnapshot(
+        `./__golden__/staff-form-${locale}.json`,
       );
     });
 
     it('the plain messages', async () => {
       const t = await getNotificationTranslate(locale, 'events.notifications');
       const out: Record<string, unknown> = {};
+      const reminders: Record<string, unknown> = {};
       for (const [name, base] of Object.entries(CASES)) {
-        out[name] = Object.fromEntries(
-          INTRA_CARD_KINDS.map((kind) => [
-            kind,
-            buildIntraMessage(kind, withFacts(kind, name, base, t), t, locale, PARIS),
-          ]),
+        const { staff, form } = split(
+          Object.fromEntries(
+            INTRA_CARD_KINDS.map((kind) => [
+              kind,
+              buildIntraMessage(kind, withFacts(kind, name, base, t), t, locale, PARIS),
+            ]),
+          ),
         );
+        out[name] = staff;
+        reminders[name] = form;
       }
+      await expect(JSON.stringify(reminders, null, 2)).toMatchFileSnapshot(
+        `./__golden__/staff-form-plain-${locale}.json`,
+      );
       await expect(JSON.stringify(out, null, 2)).toMatchFileSnapshot(
         `./__golden__/intra-plain-${locale}.json`,
       );

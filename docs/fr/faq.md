@@ -100,6 +100,11 @@ Non. C'est le calendrier **interne** du bureau. Les inscriptions des étudiants 
 Non, et elle ne peut pas : l'intra ne lui offre aucune porte d'entrée. Quand un propriétaire active **Publier les événements sur l'intra 42** (Réglages, Événements ; désactivé par défaut), chaque événement confirmé devient une **demande** que le staff de l'école lit, recopie sur l'intra et à laquelle il répond. Si l'événement change ensuite, le staff est prévenu de ce qui a changé. Voir
 [Publier sur l'intra](events.md#publier-sur-lintra).
 
+### Notre staff demande les événements par un formulaire. La plateforme peut-elle le remplir ?
+
+Oui, si le formulaire accepte une adresse préremplie (Airtable et Google Forms le font). La plateforme l'ouvre rempli, vous le vérifiez et vous l'envoyez. Voir
+[Quand le staff a son propre formulaire](events.md#quand-le-staff-a-son-propre-formulaire).
+
 ### Quelle différence entre un brouillon et un événement confirmé ?
 
 Un **brouillon** n'est visible que de son auteur et de ceux qui peuvent valider les événements. Une **proposition**

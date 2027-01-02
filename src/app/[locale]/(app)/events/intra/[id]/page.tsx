@@ -11,7 +11,9 @@ import { IntraStatusBadge } from '@/components/events/intra-status-badge';
 import { PageHeader } from '@/components/layout/page-header';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { redirect } from '@/i18n/navigation';
 import { getIntraAccess } from '@/lib/events/access';
+import { staffForm } from '@/lib/events/intra-config';
 import { formatLongDate } from '@/lib/events/format';
 import { readIntraNotice } from '@/lib/events/intra-notice';
 import { getIntraRequest } from '@/lib/events/intra-queries';
@@ -76,6 +78,8 @@ export default async function IntraRequestPage({
   if (!request) {
     notFound();
   }
+  // Sent by the staff's own form: everything is on the page of the event.
+  if (staffForm()) return redirect({ href: `/events/${id}`, locale });
 
   const timeZone = getConfig().bde.timezone;
   const readiness = intraReadiness(request.event, timeZone);

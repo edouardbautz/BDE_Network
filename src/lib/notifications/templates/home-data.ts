@@ -61,7 +61,11 @@ export async function loadHomeData(): Promise<HomeData> {
   }
 
   return {
-    types: listedTypes(config.modules.enabled, config.events?.intraPublication === true),
+    types: listedTypes(
+      config.modules.enabled,
+      config.events?.intraPublication === true,
+      config.events?.staffDelivery === 'form',
+    ),
     matrix: settingsMatrix(config),
     configured: configuredChannels(),
     style: row ? readStyle(row.content) : {},

@@ -96,7 +96,9 @@ export async function renderPreview(
     const t = await getNotificationTranslate(locale, 'events.notifications');
     const data = {
       ...sampleEvent(locale, now, type, t, timeZone),
-      url: link(type.startsWith('intra') ? '/events/intra' : '/events/sample'),
+      url: link(
+        type.startsWith('intra') && type !== 'intraReminder' ? '/events/intra' : '/events/sample',
+      ),
     };
     if (channel === 'discord') {
       const embed = signCard(buildEventEmbed(eventKind, data, t, timeZone, now, context), sender);

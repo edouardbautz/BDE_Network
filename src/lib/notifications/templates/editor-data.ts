@@ -9,7 +9,7 @@ import { getNotificationTranslate } from '../translate';
 import { channelsOfType, ITEMS, nativeOrder, sharedChannels, VARIABLES } from './catalog';
 import { describeDefaults } from './defaults';
 import { commonDefaults, type ChannelDefaults } from './defaults-shape';
-import { EVENT_KIND_OF, INTRA_TYPES } from './kinds';
+import { EVENT_KIND_OF, INTRA_TYPES, STAFF_FORM_TYPES } from './kinds';
 import { sampleBackup, sampleEvent, sampleMember } from './samples';
 import { layerFor, loadStyle } from './style-store';
 import type { TemplateScope } from './schema';
@@ -66,11 +66,16 @@ export interface EditorData {
   bde: { name: string; accent: string };
 }
 
-/** The notifications the page lists: those of the events only while the module is on. */
-export function listedTypes(modules: readonly string[], intra = false): TemplateType[] {
+/** The notifications the page lists: those of the events only while the module is on; `byForm`: the staff has a form of its own. */
+export function listedTypes(
+  modules: readonly string[],
+  intra = false,
+  byForm = false,
+): TemplateType[] {
   const events = modules.includes(EVENTS_MODULE_KEY);
   return (Object.keys(ITEMS) as TemplateType[]).filter((type) => {
-    if (INTRA_TYPES.includes(type)) return events && intra;
+    if (INTRA_TYPES.includes(type)) return events && intra && !byForm;
+    if (STAFF_FORM_TYPES.includes(type)) return events && intra && byForm;
     return events || !type.startsWith('event');
   });
 }

@@ -7,6 +7,8 @@ export interface NavFacts {
   proposals: number | null;
   /** What is left to announce on the intra, for whoever sees that page; null for the others. */
   intra: number | null;
+  /** The staff has a form of its own: that page lists what the members send it. */
+  byForm?: boolean;
   /** The people asking for access, for whoever answers them; null for the others. */
   requests: number | null;
   roles: boolean;
@@ -39,9 +41,9 @@ export function buildNavItems(facts: NavFacts, t: Translate): NavItem[] {
   if (facts.intra !== null) {
     events.push({
       href: '/events/intra',
-      label: t('tabs.eventsIntra'),
+      label: t(facts.byForm ? 'tabs.staffForm' : 'tabs.eventsIntra'),
       badge: facts.intra,
-      badgeLabel: t('eventsIntraCount', { count: facts.intra }),
+      badgeLabel: t(facts.byForm ? 'staffFormCount' : 'eventsIntraCount', { count: facts.intra }),
     });
   }
   const [onlyEvents] = events;

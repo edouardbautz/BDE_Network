@@ -80,6 +80,9 @@ on purpose: a role that holds only this right sees the page of the requests and 
 settings. Add "View events" to the role if the staff also wants the calendar. These three rights do something only once an owner turns on
 **Publish events on the 42 intra** (Settings, Events).
 
+When the staff [has its own form](events.md#when-the-staff-has-its-own-form), it does not work on the platform: **Publish on the intra** then gives nothing, and
+**Ask for a publication on the intra** is the right to send the form.
+
 Ticking "manage", "validate" or "propose" ticks what it includes. A right of a feature that is **off** stays in the role with no effect, and takes
 effect again if you turn the feature back on.
 

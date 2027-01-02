@@ -59,7 +59,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [events-enabled, events-disabled, events-intra]
+        variant: [events-enabled, events-disabled, events-intra, events-form]
 
     steps:
       - uses: actions/checkout@v4

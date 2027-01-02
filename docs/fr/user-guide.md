@@ -50,12 +50,12 @@ Sur ordinateur et sur tablette, le menu est une **colonne d'icônes à gauche**,
 téléphone, c'est une **barre en bas de l'écran**, avec les mêmes entrées et, si vous pouvez créer des événements, un bouton rond **+** qui
 ouvre le formulaire. Il n'affiche que ce que **votre rôle** permet, en quatre entrées au plus :
 
-| Entrée         | Ce qu'on y trouve                                                                                                     | Qui la voit                                                       |
-| -------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| **Accueil**    | Ce qui vous concerne aujourd'hui.                                                                                     | Tout le monde.                                                    |
-| **Événements** | L'agenda. Sous le titre, **À valider** pour ceux qui valident, et **À publier sur l'intra** pour ceux qui le suivent. | Ceux qui peuvent consulter les événements, si le BDE les utilise. |
-| **Membres**    | Les personnes et leurs demandes d'accès. Sous le titre, les **Rôles**.                                                | Ceux qui ont le droit « Gérer les membres ».                      |
-| **Réglages**   | Une [liste courte](configuration.md#la-page-réglages), avec les **Notifications** et l'**Historique**.                | Les propriétaires.                                                |
+| Entrée         | Ce qu'on y trouve                                                                                                                                                                 | Qui la voit                                                       |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| **Accueil**    | Ce qui vous concerne aujourd'hui.                                                                                                                                                 | Tout le monde.                                                    |
+| **Événements** | L'agenda. Sous le titre, **À valider** pour ceux qui valident, et **À publier sur l'intra** pour ceux qui le suivent (**Envoi au staff** quand le staff a son propre formulaire). | Ceux qui peuvent consulter les événements, si le BDE les utilise. |
+| **Membres**    | Les personnes et leurs demandes d'accès. Sous le titre, les **Rôles**.                                                                                                            | Ceux qui ont le droit « Gérer les membres ».                      |
+| **Réglages**   | Une [liste courte](configuration.md#la-page-réglages), avec les **Notifications** et l'**Historique**.                                                                            | Les propriétaires.                                                |
 
 Un **nombre** sur une entrée dit combien de choses attendent votre réponse. Si votre rôle n'ouvre qu'une de ces pages (les rôles, les
 notifications, la publication sur l'intra), c'est elle qui est dans le menu.

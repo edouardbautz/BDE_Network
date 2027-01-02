@@ -25,7 +25,7 @@ import {
 import { sourceIdOf } from '@/lib/events/duplicate';
 import { eventInclude } from '@/lib/events/include';
 import { intraColumns, intraOf } from '@/lib/events/intra';
-import { intraPublicationEnabled } from '@/lib/events/intra-config';
+import { intraPublicationEnabled, staffForm } from '@/lib/events/intra-config';
 import { intraAuditFields } from '@/lib/events/intra-audit';
 import { announceIntraOutcomes } from '@/lib/events/intra-notifications';
 import {
@@ -178,6 +178,19 @@ function announceIntra(outcomes: readonly IntraOutcome[], actorLogin: string): v
       console.error('[events] intra notice failed', error);
     }
   });
+}
+
+/** The staff that has a form of its own hears nothing from the platform: whoever takes back an event that was sent has to tell it, and is told so. */
+const staffHasToBeTold = (outcomes: readonly IntraOutcome[]): boolean =>
+  staffForm() !== null &&
+  outcomes.some((outcome) => outcome.kind === 'withdrawn' && outcome.published !== null);
+/** Where a change leaves the person: the page, its date for an event that repeats, and that notice when there is one. */
+function leavingFor(pathname: string, outcomes: readonly IntraOutcome[], occurrence?: Date) {
+  const query = {
+    ...(occurrence && { occ: occurrence.getTime() }),
+    ...(staffHasToBeTold(outcomes) && { notice: 'staffToTell' }),
+  };
+  return Object.keys(query).length > 0 ? { pathname, query } : pathname;
 }
 
 /** What a status change sets off after the response: the members are told of an event that became public, the
@@ -396,7 +409,8 @@ type Notice =
   | 'seriesBusy'
   | 'alreadyReviewed'
   | 'intraFieldsMissing'
-  | 'changedMeanwhile';
+  | 'changedMeanwhile'
+  | 'staffToTell';
 
 /** The address of an events page, with its language prefix and query string. */
 async function addressOf(
@@ -608,9 +622,7 @@ export async function updateEvent(
   const target = 'split' in result ? result.eventId : eventId;
   const keyOfDate = 'occurrenceStart' in result ? result.occurrenceStart : occurrenceStart;
   redirect({
-    href: isSeries
-      ? { pathname: `/events/${target}`, query: { occ: keyOfDate.getTime() } }
-      : `/events/${target}`,
+    href: leavingFor(`/events/${target}`, result.intra, isSeries ? keyOfDate : undefined),
     locale: await getLocale(),
   });
   return {};
@@ -648,7 +660,10 @@ export async function deleteEvent(eventId: string): Promise<void> {
 
   announceIntra(intraOutcomes, access.session.user.login);
   revalidatePath('/events');
-  redirect({ href: '/events', locale: await getLocale() });
+  redirect({
+    href: leavingFor('/events', intraOutcomes),
+    locale: await getLocale(),
+  });
 }
 
 /**
@@ -690,7 +705,14 @@ export async function deleteFollowingDates(
 
   announceIntra(outcome.value.intra, access.session.user.login);
   revalidatePath('/events');
-  return { href: await addressOf(outcome.value.deletedEvent ? '/events' : `/events/${eventId}`) };
+  return {
+    href: await addressOf(
+      leavingFor(
+        outcome.value.deletedEvent ? '/events' : `/events/${eventId}`,
+        outcome.value.intra,
+      ),
+    ),
+  };
 }
 
 /** Where an answer to a proposal leaves the validator: the event, or the list of proposals they came from. */
@@ -806,9 +828,7 @@ export async function setEventStatus(
   if (returnTo === 'review') return { href: await addressOf('/events/review') };
   return {
     href: await addressOf(
-      isSeries
-        ? { pathname: `/events/${result.eventId}`, query: { occ: occurrenceStart.getTime() } }
-        : `/events/${result.eventId}`,
+      leavingFor(`/events/${result.eventId}`, result.intra, isSeries ? occurrenceStart : undefined),
     ),
   };
 }
@@ -892,8 +912,8 @@ async function findSeriesOccurrence(eventId: string, occurrenceStart: number) {
 }
 
 /** The page of one date, which is where cancelling or restoring it leaves the person. */
-const dateAddress = (eventId: string, start: Date) =>
-  addressOf({ pathname: `/events/${eventId}`, query: { occ: start.getTime() } });
+const dateAddress = (eventId: string, start: Date, intra: readonly IntraOutcome[]) =>
+  addressOf(leavingFor(`/events/${eventId}`, intra, start));
 
 export async function cancelOccurrence(
   eventId: string,
@@ -931,7 +951,7 @@ export async function cancelOccurrence(
 
   announceIntra(outcome.value, user.login);
   revalidatePath('/events');
-  return { href: await dateAddress(eventId, start) };
+  return { href: await dateAddress(eventId, start, outcome.value) };
 }
 
 export async function restoreOccurrence(
@@ -959,5 +979,5 @@ export async function restoreOccurrence(
 
   announceIntra(outcome.value, access.session.user.login);
   revalidatePath('/events');
-  return { href: await dateAddress(eventId, start) };
+  return { href: await dateAddress(eventId, start, outcome.value) };
 }

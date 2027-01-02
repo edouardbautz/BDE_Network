@@ -2,7 +2,7 @@ import { getConfig } from '@/config';
 import type { IntraRequest, Prisma } from '@/generated/prisma/client';
 import { eventInclude } from './include';
 import type { IntraCause } from './intra-facts';
-import { intraPublicationEnabled } from './intra-config';
+import { intraPublicationEnabled, staffForm } from './intra-config';
 import {
   hashContent,
   intraReadiness,
@@ -12,6 +12,7 @@ import {
   type IntraContent,
 } from './intra-request';
 import { resolveOccurrences } from './series';
+import { staffIsUpToDate, withDateSent } from './staff-form-state';
 
 // What the database does about the requests to publish on the intra (see "The staff publishes on the intra" in
 // docs/architecture.md). Every function takes the transaction of its caller (`inSeriesTransaction`: SERIALIZABLE, retried), reads
@@ -50,7 +51,12 @@ export type IntraOutcome =
 
 /** Why an answer was not taken, as the notice the page shows (`events.intra.notices.*`). */
 export type IntraNotice =
-  'gone' | 'alreadyAnswered' | 'changedMeanwhile' | 'notPublishable' | 'alreadyRequested';
+  | 'gone'
+  | 'alreadyAnswered'
+  | 'changedMeanwhile'
+  | 'notPublishable'
+  | 'alreadyRequested'
+  | 'alreadySent';
 
 export type IntraAnswer<T = Record<string, never>> =
   ({ ok: true } & T) | { ok: false; notice: IntraNotice };
@@ -62,6 +68,13 @@ async function loadEvent(tx: Tx, eventId: string) {
     where: { id: eventId },
     include: { ...eventInclude, intraRequest: true },
   });
+}
+
+/** Whether the staff has the event as it is: what the intra holds, or what was sent by the staff's own form (a date at a time, maybe). */
+function staffHas(published: IntraContent | null, content: IntraContent): boolean {
+  return staffForm()
+    ? staffIsUpToDate(published, content, new Date())
+    : sameContent(published, content);
 }
 
 /** What the intra holds for a request that is on it (never null for a stored one: the database keeps the two together). */
@@ -129,7 +142,7 @@ export async function syncIntraRequest(
     return [];
   }
   const published = publishedOf(request);
-  const unchanged = sameContent(published, readiness.content);
+  const unchanged = staffHas(published, readiness.content);
   await tx.intraRequest.update({
     where: { id: request.id },
     data: { contentHash: hash, status: unchanged ? 'PUBLISHED' : 'OUTDATED' },
@@ -306,6 +319,52 @@ export async function markRequestUpdated(
   });
   if (done.count !== 1) return { ok: false, notice: 'alreadyAnswered' };
   return { ok: true, title: current.event.title, content: current.content };
+}
+
+/**
+ * "It is sent": a member sent the staff's own form. What was sent is the event as the page showed it (`expectedHash`), or, for a BDE that
+ * sends each date on its own, the date that starts then (`dateStart`). A first sending, one after a change and one after a refusal (given
+ * before the staff had its form) are the same answer.
+ */
+export async function markRequestSent(
+  tx: Tx,
+  eventId: string,
+  options: { expectedHash: string; dateStart: string | null; actor: IntraActor },
+): Promise<IntraAnswer<{ title: string; dates: number; complete: boolean }>> {
+  const current = await currentContent(tx, eventId);
+  if (!current.found) return { ok: false, notice: 'gone' };
+  if (current.hash !== options.expectedHash) return { ok: false, notice: 'changedMeanwhile' };
+  const { request, content } = current;
+  if (staffHas(publishedOf(request), content)) return { ok: false, notice: 'alreadySent' };
+
+  let sent = content;
+  if (options.dateStart !== null) {
+    const date = content.dates.find(({ start }) => start === options.dateStart);
+    if (!date) return { ok: false, notice: 'changedMeanwhile' };
+    sent = withDateSent(publishedOf(request), content, date);
+  }
+  const complete = staffHas(sent, content);
+  const now = new Date();
+  const done = await tx.intraRequest.updateMany({
+    where: { id: request.id, status: request.status },
+    data: {
+      status: complete ? 'PUBLISHED' : 'OUTDATED',
+      contentHash: current.hash,
+      publishedContent: sent as unknown as Prisma.InputJsonValue,
+      publishedAt: now,
+      refusalComment: null,
+      answeredAt: now,
+      answeredByLogin: options.actor.login,
+      answeredById: options.actor.id,
+    },
+  });
+  if (done.count !== 1) return { ok: false, notice: 'alreadySent' };
+  return {
+    ok: true,
+    title: current.event.title,
+    dates: options.dateStart === null ? content.dates.length : 1,
+    complete,
+  };
 }
 
 /** A refusal, with the reason: only a request that is waiting can be refused (somebody answering first is a notice). */

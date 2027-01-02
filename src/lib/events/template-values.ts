@@ -28,6 +28,7 @@ export function templateTypeOf(
     case 'intraCancelled':
     case 'intraPublished':
     case 'intraRefused':
+    case 'intraReminder':
       return kind;
     case 'tomorrow':
     case 'today':

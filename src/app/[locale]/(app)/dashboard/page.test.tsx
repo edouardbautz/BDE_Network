@@ -25,7 +25,7 @@ const mocks = vi.hoisted(() => ({
     hasEvent: true as boolean | null,
   },
   linked: true,
-  intra: null as null | { canPublish: boolean; canRequest: boolean },
+  intra: null as null | { canPublish: boolean; canRequest: boolean; canSend: boolean },
   toDo: 0,
 }));
 
@@ -350,7 +350,7 @@ describe('DashboardPage, the sentence that says what one can do here', () => {
 
   it('gives the staff of the school what it came for, in the middle of the page', async () => {
     signIn(member(['events.intra_publish']));
-    mocks.intra = { canPublish: true, canRequest: false };
+    mocks.intra = { canPublish: true, canRequest: false, canSend: false };
     mocks.toDo = 3;
     render(await DashboardPage());
     expect(screen.getByText('intro.staff')).toBeInTheDocument();
@@ -360,7 +360,7 @@ describe('DashboardPage, the sentence that says what one can do here', () => {
   it('keeps that card for the staff: a validator has the calendar there', async () => {
     signIn(user('OWNER'));
     mocks.eventsAccess.mockResolvedValue({ canCreate: true, canValidate: true });
-    mocks.intra = { canPublish: true, canRequest: true };
+    mocks.intra = { canPublish: true, canRequest: true, canSend: false };
     render(await DashboardPage());
     expect(screen.queryByText(/on the intra/)).toBeNull();
   });
@@ -372,7 +372,7 @@ describe('DashboardPage, what waits for an answer', () => {
   it('gathers the proposals, the access requests and the intra for whoever answers them, and counts them in the sentence', async () => {
     signIn(user('OWNER'));
     mocks.eventsAccess.mockResolvedValue({ canCreate: true, canValidate: true });
-    mocks.intra = { canPublish: true, canRequest: true };
+    mocks.intra = { canPublish: true, canRequest: true, canSend: false };
     mocks.toDo = 2;
     mocks.waiting = { count: 3, oldest: new Date(Date.now() - 2 * 86_400_000) };
     mocks.requests = ['Priya', 'Noé', 'Zoé'];

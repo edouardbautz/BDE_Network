@@ -93,6 +93,7 @@ notifications:
   intraCancelled: [] # un événement qui était sur l'intra repasse en brouillon, est supprimé ou n'a plus de date : le staff est prévenu
   intraPublished: [] # le staff a publié l'événement sur l'intra : e-mail à son auteur, et message dans le salon
   intraRefused: [] # le staff a refusé la demande, avec la raison : e-mail à l'auteur, et message dans le salon
+  intraReminder: [] # un événement approche et le staff ne l'a pas reçu par son formulaire (`staffDelivery: form`) : prévient ceux qui peuvent l'envoyer
 
 
 # Facultatif. Prévenir les propriétaires (bandeau du tableau de bord et de la page Paramètres) quand une nouvelle

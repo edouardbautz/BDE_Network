@@ -73,6 +73,7 @@ describe('bdeConfigSchema', () => {
         intraCancelled: [],
         intraPublished: [],
         intraRefused: [],
+        intraReminder: [],
         backupFailed: [],
         backupStale: [],
       });

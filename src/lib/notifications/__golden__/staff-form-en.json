@@ -1,0 +1,350 @@
+{
+  "full/intraReminder": {
+    "discord": {
+      "title": "📨  Soirée de rentrée",
+      "url": "https://bde.example.fr/en/events/intra/evt1",
+      "color": 14362487,
+      "description": "-# NOT SENT TO THE STAFF YET\n​\n### 🔄  What changed\n> Name: Soirée de rentrée (avant) → Soirée de rentrée\n> Description: Soirée de rentrée (avant) → Soirée de rentrée\n> Location: Soirée de rentrée (avant) → Soirée de rentrée\n> Maximum number of people: 60 → 80\n> Date to remove: 03/10/2026 20:00 → 23:30\n> Date to add: 17/10/2026 20:00 → 23:30\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  Foyer du campus\n​",
+      "fields": [
+        {
+          "name": "🔁  Repeats",
+          "value": "Chaque semaine le samedi, jusqu’au 15 décembre 2026"
+        }
+      ],
+      "footer": {
+        "text": "BDE_Network"
+      },
+      "timestamp": "2026-10-08T12:00:00.000Z"
+    },
+    "slack": {
+      "fallback": "Not sent to the staff yet : Soirée de rentrée — Saturday, October 10, 2026 at 8:00 PM → 11:30 PM · Foyer du campus",
+      "color": "#db2777",
+      "blocks": [
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "mrkdwn",
+              "text": "*Not sent to the staff yet*"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "text": {
+            "type": "plain_text",
+            "text": "Soirée de rentrée"
+          }
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "*What changed*\nName: Soirée de rentrée (avant) → Soirée de rentrée\nDescription: Soirée de rentrée (avant) → Soirée de rentrée\nLocation: Soirée de rentrée (avant) → Soirée de rentrée\nMaximum number of people: 60 → 80\nDate to remove: 03/10/2026 20:00 → 23:30\nDate to add: 17/10/2026 20:00 → 23:30"
+          }
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "*When*\n<!date^1791655200^{date_long_pretty} {time}|Saturday, October 10, 2026 at 8:00 PM> → <!date^1791667800^{time}|11:30 PM>"
+          }
+        },
+        {
+          "type": "section",
+          "fields": [
+            {
+              "type": "mrkdwn",
+              "text": "*Where*\nFoyer du campus"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Repeats*\nChaque semaine le samedi, jusqu’au 15 décembre 2026"
+            }
+          ]
+        },
+        {
+          "type": "actions",
+          "elements": [
+            {
+              "type": "button",
+              "text": {
+                "type": "plain_text",
+                "text": "View the event"
+              },
+              "url": "https://bde.example.fr/en/events/intra/evt1"
+            }
+          ]
+        },
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "mrkdwn",
+              "text": "BDE Nice · BDE_Network"
+            }
+          ]
+        }
+      ]
+    },
+    "email": {
+      "text": "BDE Nice\nNOT SENT TO THE STAFF YET\n\nSoirée de rentrée\n\nWhat changed :\n\nName: Soirée de rentrée (avant) → Soirée de rentrée\n\nDescription: Soirée de rentrée (avant) → Soirée de rentrée\n\nLocation: Soirée de rentrée (avant) → Soirée de rentrée\n\nMaximum number of people: 60 → 80\n\nDate to remove: 03/10/2026 20:00 → 23:30\n\nDate to add: 17/10/2026 20:00 → 23:30\n\nWhen : Saturday, October 10, 2026 at 8:00 PM → 11:30 PM\nRepeats : Chaque semaine le samedi, jusqu’au 15 décembre 2026\nWhere : Foyer du campus\n\nView the event : https://bde.example.fr/en/events/intra/evt1\n\n--\nYou are receiving this message because you are a member of BDE Nice.\nBDE_Network\n",
+      "html": "<!doctype html>\n<html lang=\"en\" xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"format-detection\" content=\"telephone=no,date=no,address=no,email=no,url=no\">\n<meta name=\"color-scheme\" content=\"light dark\">\n<meta name=\"supported-color-schemes\" content=\"light dark\">\n<title>Soirée de rentrée</title>\n<!--[if mso]><xml><o:OfficeDocumentSettings><o:AllowPNG/><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><style>table,td{font-family:Arial,sans-serif}</style><![endif]-->\n<style>\n    body,table,td,a{-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}\n    table,td{mso-table-lspace:0;mso-table-rspace:0}\n    img{-ms-interpolation-mode:bicubic;border:0;outline:none;text-decoration:none}\n    a{color:inherit}\n    @media (max-width:620px){\n      .px{padding-left:20px!important;padding-right:20px!important}\n      .h1{font-size:24px!important;line-height:30px!important}\n      .stack{display:block!important;width:100%!important;padding-left:0!important;padding-right:0!important}\n      .label{padding-bottom:0!important}\n      .value{padding-top:2px!important;border-top:0!important}\n      .btn{display:block!important;text-align:center!important}\n    }\n    @media (prefers-color-scheme:dark){\n      .bg-page{background-color:#0e1012!important}\n      .bg-card{background-color:#181b1f!important}\n      .t-main{color:#eceef1!important}\n      .t-muted{color:#9aa1ab!important}\n      .rule{border-color:#2a2f36!important}\n      .logo{border:1px solid #6b7385!important}\n    }\n    [data-ogsc] .t-main{color:#eceef1!important}\n    [data-ogsc] .t-muted{color:#9aa1ab!important}\n    [data-ogsb] .bg-page{background-color:#0e1012!important}\n    [data-ogsb] .bg-card{background-color:#181b1f!important}\n    [data-ogsb] .rule{border-color:#2a2f36!important}\n    [data-ogsc] .logo{border:1px solid #6b7385!important}\n</style>\n</head>\n<body class=\"bg-page\" bgcolor=\"#eceef1\" style=\"margin:0;padding:0;width:100%;background-color:#eceef1\">\n<div style=\"display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all\">Not sent to the staff yet · Saturday, October 10 at 8:00 PM · Foyer du campus&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>\n<table role=\"presentation\" class=\"bg-page\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"#eceef1\" style=\"background-color:#eceef1\"><tr><td align=\"center\" style=\"padding:28px 12px\">\n<!--[if mso]><table role=\"presentation\" width=\"600\" align=\"center\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" class=\"bg-card\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"#ffffff\" style=\"max-width:600px;background-color:#ffffff;border-radius:24px\">\n<tr><td bgcolor=\"#db2777\" height=\"6\" style=\"height:6px;line-height:6px;font-size:6px;background-color:#db2777;border-radius:24px 24px 0 0\">&nbsp;</td></tr>\n<tr><td class=\"px\" style=\"padding:26px 36px 0\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td valign=\"middle\" width=\"40\" style=\"width:40px\"><img class=\"logo\" src=\"cid:bde-logo\" width=\"40\" height=\"40\" alt=\"\" style=\"display:block;width:40px;height:40px;border-radius:12px\"></td><td class=\"t-main\" style=\"font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:700;line-height:20px;color:#14161a;padding-left:12px\" valign=\"middle\">BDE Nice</td></tr></table></td></tr>\n<tr><td class=\"px\" style=\"padding:26px 36px 0\">\n\n<div class=\"t-muted\" style=\"font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5a606a\">Not sent to the staff yet</div>\n<h1 class=\"h1 t-main\" style=\"margin:8px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:26px;line-height:32px;font-weight:800;color:#14161a\">Soirée de rentrée</h1>\n\n<p class=\"t-main\" style=\"margin:14px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:23px;color:#14161a\"><strong>What changed :</strong></p>\n<p class=\"t-main\" style=\"margin:14px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:23px;color:#14161a\">Name: Soirée de rentrée (avant) → Soirée de rentrée</p>\n<p class=\"t-main\" style=\"margin:14px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:23px;color:#14161a\">Description: Soirée de rentrée (avant) → Soirée de rentrée</p>\n<p class=\"t-main\" style=\"margin:14px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:23px;color:#14161a\">Location: Soirée de rentrée (avant) → Soirée de rentrée</p>\n<p class=\"t-main\" style=\"margin:14px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:23px;color:#14161a\">Maximum number of people: 60 → 80</p>\n<p class=\"t-main\" style=\"margin:14px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:23px;color:#14161a\">Date to remove: 03/10/2026 20:00 → 23:30</p>\n<p class=\"t-main\" style=\"margin:14px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:23px;color:#14161a\">Date to add: 17/10/2026 20:00 → 23:30</p>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin-top:20px\"><tr>\n<td class=\"stack label t-muted rule\" width=\"130\" valign=\"top\" style=\"width:130px;padding:12px 12px 12px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#5a606a\">When</td>\n<td class=\"stack value t-main rule\" valign=\"top\" style=\"padding:12px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:20px;font-weight:600;color:#14161a\">Saturday, October 10, 2026 at 8:00 PM → 11:30 PM</td>\n</tr>\n<tr>\n<td class=\"stack label t-muted rule\" width=\"130\" valign=\"top\" style=\"border-top:1px solid #e6e8ec;width:130px;padding:12px 12px 12px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#5a606a\">Repeats</td>\n<td class=\"stack value t-main rule\" valign=\"top\" style=\"border-top:1px solid #e6e8ec;padding:12px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:20px;font-weight:600;color:#14161a\">Chaque semaine le samedi, jusqu’au 15 décembre 2026</td>\n</tr>\n<tr>\n<td class=\"stack label t-muted rule\" width=\"130\" valign=\"top\" style=\"border-top:1px solid #e6e8ec;width:130px;padding:12px 12px 12px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#5a606a\">Where</td>\n<td class=\"stack value t-main rule\" valign=\"top\" style=\"border-top:1px solid #e6e8ec;padding:12px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:20px;font-weight:600;color:#14161a\">Foyer du campus</td>\n</tr></table>\n<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin-top:28px\"><tr><td align=\"center\" bgcolor=\"#2f5bea\" style=\"background-color:#2f5bea;border-radius:999px\">\n<!--[if mso]><v:roundrect xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:w=\"urn:schemas-microsoft-com:office:word\" href=\"https://bde.example.fr/en/events/intra/evt1\" arcsize=\"50%\" stroke=\"f\" fillcolor=\"#2f5bea\" style=\"height:46px;v-text-anchor:middle;width:204px\"><w:anchorlock/><center style=\"font-family:Arial,sans-serif;font-size:15px;font-weight:bold;color:#ffffff\">View the event</center></v:roundrect><![endif]-->\n<!--[if !mso]><!--><a class=\"btn\" href=\"https://bde.example.fr/en/events/intra/evt1\" style=\"display:inline-block;padding:13px 28px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:700;line-height:20px;color:#ffffff;text-decoration:none;border-radius:999px;background-color:#2f5bea\">View the event</a><!--<![endif]-->\n</td></tr></table>\n\n</td></tr>\n<tr><td class=\"px\" style=\"padding:30px 36px 28px\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td class=\"rule t-muted\" style=\"border-top:1px solid #e6e8ec;padding-top:16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#5a606a\">You are receiving this message because you are a member of BDE Nice.<br>BDE_Network</td></tr></table></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+    }
+  },
+  "bare/intraReminder": {
+    "discord": {
+      "title": "📨  Soirée de rentrée",
+      "color": 8028555,
+      "description": "-# NOT SENT TO THE STAFF YET\n​\n### 🔄  What changed\n> Name: Soirée de rentrée (avant) → Soirée de rentrée\n> Description: Soirée de rentrée (avant) → Soirée de rentrée\n> Location: Soirée de rentrée (avant) → Soirée de rentrée\n> Maximum number of people: 60 → 80\n> Date to remove: 03/10/2026 20:00 → 23:30\n> Date to add: 17/10/2026 20:00 → 23:30\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​",
+      "fields": [],
+      "footer": {
+        "text": "BDE_Network"
+      },
+      "timestamp": "2026-10-08T12:00:00.000Z"
+    },
+    "slack": {
+      "fallback": "Not sent to the staff yet : Soirée de rentrée — Saturday, October 10, 2026 at 8:00 PM → 11:30 PM",
+      "color": "#7a818b",
+      "blocks": [
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "mrkdwn",
+              "text": "*Not sent to the staff yet*"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "text": {
+            "type": "plain_text",
+            "text": "Soirée de rentrée"
+          }
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "*What changed*\nName: Soirée de rentrée (avant) → Soirée de rentrée\nDescription: Soirée de rentrée (avant) → Soirée de rentrée\nLocation: Soirée de rentrée (avant) → Soirée de rentrée\nMaximum number of people: 60 → 80\nDate to remove: 03/10/2026 20:00 → 23:30\nDate to add: 17/10/2026 20:00 → 23:30"
+          }
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "*When*\n<!date^1791655200^{date_long_pretty} {time}|Saturday, October 10, 2026 at 8:00 PM> → <!date^1791667800^{time}|11:30 PM>"
+          }
+        },
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "mrkdwn",
+              "text": "BDE Nice · BDE_Network"
+            }
+          ]
+        }
+      ]
+    },
+    "email": {
+      "text": "BDE Nice\nNOT SENT TO THE STAFF YET\n\nSoirée de rentrée\n\nWhat changed :\n\nName: Soirée de rentrée (avant) → Soirée de rentrée\n\nDescription: Soirée de rentrée (avant) → Soirée de rentrée\n\nLocation: Soirée de rentrée (avant) → Soirée de rentrée\n\nMaximum number of people: 60 → 80\n\nDate to remove: 03/10/2026 20:00 → 23:30\n\nDate to add: 17/10/2026 20:00 → 23:30\n\nWhen : Saturday, October 10, 2026 at 8:00 PM → 11:30 PM\n\n--\nYou are receiving this message because you are a member of BDE Nice.\nBDE_Network\n",
+      "html": {
+        "sha256": "33744fcad5d664baa7a1d8602dd43fa6c6b0a491a8f785d62dc31cbc7d7c7e8b",
+        "length": 7890
+      }
+    }
+  },
+  "longer/intraReminder": {
+    "discord": {
+      "title": "📨  Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long.",
+      "url": "https://bde.example.fr/en/events/intra/evt1",
+      "color": 14362487,
+      "description": "-# NOT SENT TO THE STAFF YET\n​\n### 🔄  What changed\n> Name: Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très… → Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très…\n> Description: Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très… → Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très…\n> Location: Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très… → Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très…\n> Maximum number of people: 60 → 80\n> Date to remove: 03/10/2026 20:00 → 23:30\n> Date to add: 17/10/2026 20:00 → 23:30\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791840600:F>  ·  <t:1791655200:R>\n​\n### 📍  Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très…\n​",
+      "fields": [
+        {
+          "name": "🔁  Repeats",
+          "value": "Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long."
+        }
+      ],
+      "footer": {
+        "text": "BDE_Network"
+      },
+      "timestamp": "2026-10-08T12:00:00.000Z"
+    },
+    "slack": {
+      "fallback": "Not sent to the staff yet : Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très… — Saturday, October 10, 2026 at 8:00 PM → Monday, October 12, 2026 at 11:30 PM · Un texte très long. Un texte très long. Un texte très…",
+      "color": "#db2777",
+      "blocks": [
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "mrkdwn",
+              "text": "*Not sent to the staff yet*"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "text": {
+            "type": "plain_text",
+            "text": "Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long."
+          }
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "*What changed*\nName: Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très… → Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très…\nDescription: Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très… → Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très…\nLocation: Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très… → Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très…\nMaximum number of people: 60 → 80\nDate to remove: 03/10/2026 20:00 → 23:30\nDate to add: 17/10/2026 20:00 → 23:30"
+          }
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "*When*\n<!date^1791655200^{date_long_pretty} {time}|Saturday, October 10, 2026 at 8:00 PM> → <!date^1791840600^{date_long_pretty} {time}|Monday, October 12, 2026 at 11:30 PM>"
+          }
+        },
+        {
+          "type": "section",
+          "fields": [
+            {
+              "type": "mrkdwn",
+              "text": "*Where*\nUn texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très…"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Repeats*\nUn texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très…"
+            }
+          ]
+        },
+        {
+          "type": "actions",
+          "elements": [
+            {
+              "type": "button",
+              "text": {
+                "type": "plain_text",
+                "text": "View the event"
+              },
+              "url": "https://bde.example.fr/en/events/intra/evt1"
+            }
+          ]
+        },
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "mrkdwn",
+              "text": "BDE Nice · BDE_Network"
+            }
+          ]
+        }
+      ]
+    },
+    "email": {
+      "text": "BDE Nice\nNOT SENT TO THE STAFF YET\n\nUn texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long.\n\nWhat changed :\n\nName: Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très… → Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très…\n\nDescription: Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très… → Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très…\n\nLocation: Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très… → Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très…\n\nMaximum number of people: 60 → 80\n\nDate to remove: 03/10/2026 20:00 → 23:30\n\nDate to add: 17/10/2026 20:00 → 23:30\n\nWhen : Saturday, October 10, 2026 at 8:00 PM → Monday, October 12, 2026 at 11:30 PM\nRepeats : Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long.\nWhere : Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long. Un texte très long.\n\nView the event : https://bde.example.fr/en/events/intra/evt1\n\n--\nYou are receiving this message because you are a member of BDE Nice.\nBDE_Network\n",
+      "html": {
+        "sha256": "8a3c1fcc5886f50e58a07e90836355b9c7cb797d0459c72cbc5819e90937a40d",
+        "length": 17986
+      }
+    }
+  },
+  "hostile/intraReminder": {
+    "discord": {
+      "title": "📨  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_",
+      "color": 14362487,
+      "description": "-# NOT SENT TO THE STAFF YET\n​\n### 🔄  What changed\n> Name: @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_ (avant) → @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n> Description: @everyone <!channel> <@123> <b>x</b> a (https://evil.example/) & \"q\" 's' b i (avant) → @everyone <!channel> <@123> <b>x</b> a (https://evil.example/) & \"q\" 's' b i\n> Location: @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_ (avant) → @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n> Maximum number of people: 60 → 80\n> Date to remove: 03/10/2026 20:00 → 23:30\n> Date to add: 17/10/2026 20:00 → 23:30\n​\n### 📅  <t:1791655200:F>\n<t:1791655200:t> → <t:1791667800:t>  ·  <t:1791655200:R>\n​\n### 📍  @everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_\n​",
+      "fields": [
+        {
+          "name": "🔁  Repeats",
+          "value": "@everyone <!channel> <@123> <b>x</b> [a]​(https://evil.example) & \"q\" 's' *b* _i_"
+        }
+      ],
+      "footer": {
+        "text": "BDE_Network"
+      },
+      "timestamp": "2026-10-08T12:00:00.000Z"
+    },
+    "slack": {
+      "fallback": "Not sent to the staff yet : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_ — Saturday, October 10, 2026 at 8:00 PM → 11:30 PM · @everyone <!channel> <@123> <b>x</b>…",
+      "color": "#db2777",
+      "blocks": [
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "mrkdwn",
+              "text": "*Not sent to the staff yet*"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "text": {
+            "type": "plain_text",
+            "text": "@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_"
+          }
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "*What changed*\nName: @​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; [a](https://evil.example) &amp; \"q\" 's' *b* _i_ (avant) → @​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; [a](https://evil.example) &amp; \"q\" 's' *b* _i_\nDescription: @​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; a (https://evil.example/) &amp; \"q\" 's' b i (avant) → @​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; a (https://evil.example/) &amp; \"q\" 's' b i\nLocation: @​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; [a](https://evil.example) &amp; \"q\" 's' *b* _i_ (avant) → @​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; [a](https://evil.example) &amp; \"q\" 's' *b* _i_\nMaximum number of people: 60 → 80\nDate to remove: 03/10/2026 20:00 → 23:30\nDate to add: 17/10/2026 20:00 → 23:30"
+          }
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "*When*\n<!date^1791655200^{date_long_pretty} {time}|Saturday, October 10, 2026 at 8:00 PM> → <!date^1791667800^{time}|11:30 PM>"
+          }
+        },
+        {
+          "type": "section",
+          "fields": [
+            {
+              "type": "mrkdwn",
+              "text": "*Where*\n@​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; [a](https://evil.example) &amp; \"q\" 's' *b* _i_"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Repeats*\n@​everyone &lt;!channel&gt; &lt;@123&gt; &lt;b&gt;x&lt;/b&gt; [a](https://evil.example) &amp; \"q\" 's' *b* _i_"
+            }
+          ]
+        },
+        {
+          "type": "actions",
+          "elements": [
+            {
+              "type": "button",
+              "text": {
+                "type": "plain_text",
+                "text": "View the event"
+              },
+              "url": "javascript:alert(1)"
+            }
+          ]
+        },
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "mrkdwn",
+              "text": "BDE Nice · BDE_Network"
+            }
+          ]
+        }
+      ]
+    },
+    "email": {
+      "text": "BDE Nice\nNOT SENT TO THE STAFF YET\n\n@everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\nWhat changed :\n\nName: @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_ (avant) → @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\nDescription: @everyone <!channel> <@123> <b>x</b> a (https://evil.example/) & \"q\" 's' b i (avant) → @everyone <!channel> <@123> <b>x</b> a (https://evil.example/) & \"q\" 's' b i\n\nLocation: @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_ (avant) → @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\nMaximum number of people: 60 → 80\n\nDate to remove: 03/10/2026 20:00 → 23:30\n\nDate to add: 17/10/2026 20:00 → 23:30\n\nWhen : Saturday, October 10, 2026 at 8:00 PM → 11:30 PM\nRepeats : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\nWhere : @everyone <!channel> <@123> <b>x</b> [a](https://evil.example) & \"q\" 's' *b* _i_\n\n--\nYou are receiving this message because you are a member of BDE Nice.\nBDE_Network\n",
+      "html": {
+        "sha256": "c66ac3bfd45460168a92a0eb67c2e16cec73ab309028bac2b2b841e1ddcbc2f6",
+        "length": 10430
+      }
+    }
+  }
+}

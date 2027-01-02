@@ -25,7 +25,13 @@ interface Row {
  * layout and the page ask with the same rights.
  */
 export const waitingFor = cache(
-  async (proposals: boolean, requests: boolean, intra: boolean): Promise<Waiting> => {
+  async (
+    proposals: boolean,
+    requests: boolean,
+    intra: boolean,
+    /** The staff has a form of its own: an event that is over is no longer worth a sending. */
+    byForm = false,
+  ): Promise<Waiting> => {
     if (!proposals && !requests && !intra) return { proposals: null, requests: null, intra: null };
     const [row] = await prisma.$queryRaw<Row[]>`
       SELECT
@@ -36,7 +42,10 @@ export const waitingFor = cache(
         CASE WHEN ${requests}::boolean
           THEN (SELECT count(*)::int FROM "User" WHERE status = 'PENDING') END AS requests,
         CASE WHEN ${intra}::boolean
-          THEN (SELECT count(*)::int FROM "IntraRequest" WHERE status IN ('PENDING', 'OUTDATED')) END AS intra`;
+          THEN (SELECT count(*)::int FROM "IntraRequest" r JOIN "Event" e ON e.id = r."eventId"
+            WHERE CASE WHEN ${byForm}::boolean
+              THEN r.status <> 'PUBLISHED' AND COALESCE(e."recurrenceUntil", e."endsAt") > (now() AT TIME ZONE 'UTC')
+              ELSE r.status IN ('PENDING', 'OUTDATED') END) END AS intra`;
     return {
       proposals: proposals
         ? {

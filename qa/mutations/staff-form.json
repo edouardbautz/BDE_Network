@@ -1,0 +1,163 @@
+[
+  [
+    "form: an address that is not https is taken",
+    "src/lib/events/staff-form.ts",
+    "url.protocol !== 'https:' || ",
+    "",
+    ["src/lib/events/staff-form.test.ts"]
+  ],
+  [
+    "form: an address with credentials is taken",
+    "src/lib/events/staff-form.ts",
+    " || url.username || url.password",
+    "",
+    ["src/lib/events/staff-form.test.ts"]
+  ],
+  [
+    "form: the name of a machine is taken",
+    "src/lib/events/staff-form.ts",
+    "!url.hostname.includes('.') || ",
+    "",
+    ["src/lib/events/staff-form.test.ts"]
+  ],
+  [
+    "form: a value is written as it was typed",
+    "src/lib/events/staff-form.ts",
+    "=${encodeURIComponent(values[info])}",
+    "=${values[info]}",
+    ["src/lib/events/staff-form.test.ts"]
+  ],
+  [
+    "form: an address too long is opened all the same",
+    "src/lib/events/staff-form.ts",
+    "if (url.length <= MAX_FORM_ADDRESS) break;",
+    "break;",
+    ["src/lib/events/staff-form.test.ts"]
+  ],
+  [
+    "form: what did not fit is not said",
+    "src/lib/events/staff-form.ts",
+    "    omitted.push(info);\n    url = address(omitted);",
+    "    url = address([info]);",
+    ["src/lib/events/staff-form.test.ts"]
+  ],
+  [
+    "form: a date is sent with the words of the series",
+    "src/lib/events/staff-form.ts",
+    "title: date.title ?? shared.title",
+    "title: shared.title",
+    ["src/lib/events/staff-form.test.ts"]
+  ],
+  [
+    "form: the box is never always ticked",
+    "src/lib/events/staff-form.ts",
+    "form.waitingList === 'always' || ",
+    "",
+    ["src/lib/events/staff-form.test.ts"]
+  ],
+  [
+    "form: a date that is over is listed",
+    "src/lib/events/staff-form.ts",
+    "return ahead.length > 0 ? ahead : content.dates;",
+    "return content.dates;",
+    ["src/lib/events/staff-form.test.ts"]
+  ],
+  [
+    "form: a missing choice is accepted",
+    "src/lib/events/staff-form.ts",
+    "if (uses('kind') && INTRA_KINDS.some((kind) => !form.kinds[kind])) return 'staffFormChoice';",
+    "",
+    ["src/lib/events/staff-form.test.ts"]
+  ],
+  [
+    "form: two fields with one name are accepted",
+    "src/lib/events/staff-form.ts",
+    "if (new Set(named.map((field) => field.name)).size !== named.length) return 'staffFormFieldTwice';",
+    "",
+    ["src/lib/events/staff-form.test.ts"]
+  ],
+  [
+    "state: sending a date again hides what was sent of the others",
+    "src/lib/events/staff-form-state.ts",
+    "return sameShared(then, content) ? own : { ...own, sentAs: then };",
+    "return own;",
+    ["src/lib/events/staff-form-state.test.ts"]
+  ],
+  [
+    "state: a date that is over still has to be sent",
+    "src/lib/events/staff-form-state.ts",
+    "of content.dates.filter(ahead)",
+    "of content.dates",
+    ["src/lib/events/staff-form-state.test.ts"]
+  ],
+  [
+    "state: a date that no longer is was never sent",
+    "src/lib/events/staff-form-state.ts",
+    "return state.toSend.length === 0 && state.gone.length === 0;",
+    "return state.toSend.length === 0;",
+    ["src/lib/events/staff-form-state.test.ts"]
+  ],
+  [
+    "reminder: the number of days is not read",
+    "src/lib/events/staff-form-reminders.ts",
+    "if (left > form.reminderDays * DAY_MS) continue;",
+    "",
+    ["src/lib/events/staff-form-reminders.test.ts"]
+  ],
+  [
+    "reminder: it goes right after a change",
+    "src/lib/events/staff-form-reminders.ts",
+    "if (now.getTime() - request.updatedAt.getTime() < quiet) continue;",
+    "",
+    ["src/lib/events/staff-form-reminders.test.ts"]
+  ],
+  [
+    "reminder: a claim lost to another loop is sent anyway",
+    "src/lib/events/staff-form-reminders.ts",
+    "if (claim.count !== 1) continue;",
+    "",
+    ["src/lib/events/staff-form-reminders.test.ts"]
+  ],
+  [
+    "reminder: the claim does not look at what was reminded",
+    "src/lib/events/staff-form-reminders.ts",
+    "OR: [{ remindedFor: null }, { remindedFor: { lt: start } }],",
+    "",
+    ["src/lib/events/staff-form-reminders.test.ts"]
+  ],
+  [
+    "reminder: nothing closes a request whose missing dates are over",
+    "src/lib/events/staff-form-reminders.ts",
+    "if (sent && staffIsUpToDate(sent, content, now)) {",
+    "if (sent && false) {",
+    ["src/lib/events/staff-form-reminders.test.ts"]
+  ],
+  [
+    "circuit: anybody says an event is sent",
+    "src/lib/events/access.ts",
+    "if (!access?.canSend) throw new Error('Forbidden');",
+    "if (!access) throw new Error('Forbidden');",
+    ["src/app/[locale]/(app)/events/staff-form-circuit.test.ts"]
+  ],
+  [
+    "circuit: a version the page no longer shows is written down",
+    "src/lib/events/intra-sync.ts",
+    "  if (current.hash !== options.expectedHash) return { ok: false, notice: 'changedMeanwhile' };\n  const { request, content } = current;\n  if (staffHas(",
+    "  const { request, content } = current;\n  if (staffHas(",
+    ["src/app/[locale]/(app)/events/staff-form-circuit.test.ts"]
+  ],
+  [
+    "circuit: one date sent counts as the whole event",
+    "src/lib/events/intra-sync.ts",
+    "status: complete ? 'PUBLISHED' : 'OUTDATED',",
+    "status: 'PUBLISHED',",
+    ["src/app/[locale]/(app)/events/staff-form-circuit.test.ts"]
+  ],
+  [
+    "circuit: whoever takes back an event that was sent is not told",
+    "src/app/[locale]/(app)/events/actions.ts",
+    "...(staffHasToBeTold(outcomes) && { notice: 'staffToTell' }),",
+    "",
+    ["src/app/[locale]/(app)/events/staff-form-circuit.test.ts"]
+  ]
+]

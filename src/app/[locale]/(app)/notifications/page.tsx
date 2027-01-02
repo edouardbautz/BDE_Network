@@ -126,7 +126,8 @@ export default async function NotificationsPage({
         backToSettings={manager !== null}
         myEmail={myEmail}
         staffRoom={
-          events?.intraPublication && (
+          events?.intraPublication &&
+          events.staffForm.delivery === 'platform' && (
             <Card>
               <CardContent>
                 <StaffChannelSection

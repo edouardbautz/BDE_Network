@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { getLocale } from 'next-intl/server';
+import { staffFormSection } from '@/config/schema';
 import { z } from 'zod';
 import { getConfig } from '@/config';
 import { NOTIFICATION_CHANNELS } from '@/config/names';
@@ -177,6 +178,20 @@ export async function saveEvents(input: unknown): Promise<ActionResult> {
   const parsed = categoriesSchema.safeParse(input);
   if (!parsed.success) return failure('invalid');
   return change({ section: 'events', ...parsed.data });
+}
+
+const staffFormSchema = z.object({
+  delivery: z.enum(['platform', 'form']),
+  /** Null: what is saved stays, for the day the BDE comes back to it. */
+  form: staffFormSection.nullable(),
+});
+
+/** How the staff receives the events, and its own form. */
+export async function saveStaffForm(input: unknown): Promise<ActionResult> {
+  await requireSettingsManager();
+  const parsed = staffFormSchema.safeParse(input);
+  if (!parsed.success) return failure('staffFormInvalid');
+  return change({ section: 'staff-form', ...parsed.data });
 }
 
 // ---------------------------------------------------------------------------------------------

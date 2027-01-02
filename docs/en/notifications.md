@@ -136,6 +136,15 @@ When the platform **publishes the events on the intra** (an owner turns it on in
 - Like every notification, these are sent **after** the action, never block it, and can be customised in **Notifications**. The **date** shown is the next one still to come; a series says how many
   dates it has and the staff's page lists them.
 
+### When the staff has its own form
+
+When the staff [receives the events by its own form](events.md#when-the-staff-has-its-own-form), it reads nothing on the platform: the five messages above
+and the staff's room are not used, and one notification replaces them, under **Sending to the staff**.
+
+**Sending to the staff forgotten** (`intraReminder`) goes out when an event comes close and was not sent, or changed since it was: by email to those who can send it, and
+in the BDE's room on Discord or Slack. It says what changed and opens the page of the event. It is sent **once** for each date, and never within a day of a
+change, when nobody has forgotten anything yet. An owner chooses how many days before the event, or never, with the form.
+
 ## Messages about the backups
 
 Two notifications for the owners, **off until you choose a channel for them** (**Notifications** page, group

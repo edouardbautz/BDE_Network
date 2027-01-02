@@ -183,9 +183,15 @@ export function persona(key: PersonaKey): Persona {
 
 /**
  * The way a platform is run for a suite: with the events module (the intra publication off, as a platform is until an owner turns
- * it on), without it, or with the events module and the publication on the intra turned on.
+ * it on), without it, or with the events module and the publication on the intra turned on: the staff answers on the platform
+ * (`events-intra`) or receives the events by a form of its own (`events-form`).
  */
-export const PLATFORM_VARIANTS = ['events-enabled', 'events-disabled', 'events-intra'] as const;
+export const PLATFORM_VARIANTS = [
+  'events-enabled',
+  'events-disabled',
+  'events-intra',
+  'events-form',
+] as const;
 export type PlatformVariant = (typeof PLATFORM_VARIANTS)[number];
 
 /** The cookie Auth.js sets over plain HTTP (the QA platforms are never behind HTTPS). */

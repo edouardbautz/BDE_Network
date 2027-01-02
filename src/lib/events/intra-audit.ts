@@ -4,7 +4,8 @@ import { simulationAuditFields } from '@/lib/audit-fields';
 import type { IntraAccess } from './access';
 import type { IntraOutcome } from './intra-sync';
 
-export type IntraAuditAction = 'intra.publish' | 'intra.update' | 'intra.refuse' | 'intra.request';
+export type IntraAuditAction =
+  'intra.publish' | 'intra.update' | 'intra.refuse' | 'intra.request' | 'intra.send';
 
 /** Records an answer to a request, or a request, under the real acting account, in the transaction of the action. */
 export async function auditIntraAction(
