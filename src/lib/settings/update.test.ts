@@ -1334,6 +1334,17 @@ describe('the form of the staff', () => {
     expect(events(state)).toMatchObject({ staffDelivery: 'platform', staffForm: form });
   });
 
+  it('replaces an address that never was one (a line left in a configuration file)', async () => {
+    const { db, state } = fakeDb({
+      config: {
+        ...withEvents,
+        events: { ...withEvents.events, staffForm: { ...form, url: 'à compléter' } },
+      },
+    });
+    expect(await run(change('form', form), db)).toEqual({ ok: true, changed: true });
+    expect(events(state)).toMatchObject({ staffDelivery: 'form', staffForm: form });
+  });
+
   it('refuses a form that cannot be used, at its field, and writes nothing', async () => {
     const { db, state } = fakeDb({ config: withEvents });
     expect(await run(change('form', { ...form, url: 'http://airtable.com/a' }), db)).toMatchObject({
