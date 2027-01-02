@@ -1,9 +1,16 @@
 [
   [
+    "test message: tests asked at the same moment all go",
+    "src/lib/notifications/templates/test-send.ts",
+    "if (late) return late;",
+    "",
+    ["src/lib/notifications/templates/test-send.test.ts"]
+  ],
+  [
     "test message: a test is not paced",
     "src/lib/notifications/templates/test-send.ts",
-    "if (last !== undefined && now - last < TEST_EVERY_MS) {",
-    "if (last !== undefined && now - last < 0) {",
+    "if (last === undefined || now - last >= TEST_EVERY_MS) return null;",
+    "return null;",
     ["src/lib/notifications/templates/test-send.test.ts"]
   ],
   [
