@@ -75,6 +75,11 @@ const FACTS: Record<string, { discord: Fact[]; slack: Fact[]; mail: Fact[] }> = 
     slack: ['when', 'where', 'repeats', 'intraLink', 'actedBy'],
     mail: ['when', 'where', 'repeats', 'intraLink', 'actedBy'],
   },
+  intraReminder: {
+    discord: ['repeats'],
+    slack: ['changes', 'when', 'where', 'repeats'],
+    mail: ['changes', 'when', 'where', 'repeats'],
+  },
   intraRefused: {
     discord: ['actedBy', 'repeats'],
     slack: ['reason', 'when', 'where', 'repeats', 'actedBy'],

@@ -1,6 +1,6 @@
 import { FIXTURES } from '../dataset';
 import type { PersonaKey, PlatformVariant } from '../personas';
-import { LOCALE, can, isApproved, isOwner } from './model';
+import { publishesOnIntra, LOCALE, can, isApproved, isOwner } from './model';
 
 /**
  * Who may open what: every page and API route of the platform, for each persona, on a platform run with the events
@@ -72,7 +72,7 @@ const eventsOff = (variant: PlatformVariant) => variant === 'events-disabled';
 /** Who sees the requests for the intra: the staff, those who follow them, those who ask for them, and those who run the events. */
 const followsIntra = (who: PersonaKey, variant: PlatformVariant) =>
   // (the pages do not exist while the platform does not publish on the intra, validators included)
-  variant === 'events-intra' &&
+  publishesOnIntra(variant) &&
   (can(who, 'events.intra_publish', variant) ||
     can(who, 'events.intra_view', variant) ||
     can(who, 'events.intra_request', variant) ||
@@ -312,7 +312,14 @@ export const PAGES: readonly RouteSpec[] = [
         (kind): Probe => ({
           label: `a request for the intra: ${kind}`,
           path: at(`/events/intra/${FIXTURES.events[kind]}`),
-          expect: (who, variant) => inApp(who, () => (followsIntra(who, variant) ? ok : denied)),
+          expect: (who, variant) =>
+            inApp(who, () => {
+              if (!followsIntra(who, variant)) return denied;
+              // the staff has a form of its own: everything is on the page of the event
+              return variant === 'events-form'
+                ? redirect(at(`/events/${FIXTURES.events[kind]}`))
+                : ok;
+            }),
         }),
       ),
       {
@@ -715,7 +722,7 @@ export const API: readonly RouteSpec[] = [
  * action matrix plays. A new one fails the test until it is declared here.
  */
 export const INLINE_ACTIONS: Readonly<Record<string, number>> = {
-  'src/app/[locale]/(app)/events/[id]/page.tsx': 13,
+  'src/app/[locale]/(app)/events/[id]/page.tsx': 15,
   'src/app/[locale]/(app)/events/intra/[id]/page.tsx': 4,
   'src/app/[locale]/(app)/events/review/page.tsx': 2,
   'src/app/[locale]/(app)/events/shared-calendar/page.tsx': 3,

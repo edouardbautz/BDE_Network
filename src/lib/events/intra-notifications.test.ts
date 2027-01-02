@@ -1,3 +1,4 @@
+import { staffFormPreset } from './staff-form';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IntraContent } from './intra-request';
 import type { IntraOutcome } from './intra-sync';
@@ -39,6 +40,7 @@ const {
   notifyIntraCancelled,
   notifyIntraChanged,
   notifyIntraRequested,
+  notifyStaffFormForgotten,
 } = await import('./intra-notifications');
 
 const OCT10 = new Date('2099-10-10T18:00:00Z');
@@ -91,7 +93,7 @@ const storedEvent = (status: string, extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
-function platform(options: { intra?: boolean; channels?: string[] } = {}) {
+function platform(options: { intra?: boolean; channels?: string[]; form?: boolean } = {}) {
   const channels = options.channels ?? ['discord', 'email'];
   mocks.config = {
     bde: {
@@ -101,7 +103,14 @@ function platform(options: { intra?: boolean; channels?: string[] } = {}) {
       accentColor: '#2f5bea',
     },
     modules: { enabled: ['events'] },
-    events: { categories: [], intraPublication: options.intra ?? true },
+    events: {
+      categories: [],
+      intraPublication: options.intra ?? true,
+      ...(options.form && {
+        staffDelivery: 'form',
+        staffForm: { ...staffFormPreset('airtable'), url: 'https://airtable.com/a/b' },
+      }),
+    },
     notifications: Object.fromEntries(
       [
         'memberPending',
@@ -117,6 +126,7 @@ function platform(options: { intra?: boolean; channels?: string[] } = {}) {
         'intraCancelled',
         'intraPublished',
         'intraRefused',
+        'intraReminder',
       ].map((key) => [key, channels]),
     ),
   };
@@ -336,6 +346,49 @@ describe('the staff answers: the author and the BDE room are told', () => {
     await notifyIntraAnswered('published', 'evt1', 'sophie');
     mocks.event.mockResolvedValue(null);
     await notifyIntraAnswered('refused', 'evt1', 'sophie');
+    expect(mocks.deliver).not.toHaveBeenCalled();
+  });
+});
+
+describe('a staff that has a form of its own', () => {
+  const start = '2099-10-05T18:00:00.000Z';
+  const date = { start, end: '2099-10-05T20:00:00.000Z' };
+  const content = {
+    title: 'Jeux',
+    description: 'Texte',
+    location: 'Foyer',
+    fields: FIELDS,
+    dates: [date],
+  };
+  const remind = (sent: typeof content | null = null) =>
+    notifyStaffFormForgotten(
+      { id: 'evt1', authorLogin: 'alice', assignees: [{ login: 'bob' }] },
+      { sent, content, date },
+      ['v@example.org'],
+    );
+
+  it('is told nothing by the platform: no request, no change, no answer', async () => {
+    platform({ form: true });
+    mocks.event.mockResolvedValue(storedEvent('PENDING'));
+    await notifyIntraRequested('evt1', 'paula');
+    mocks.event.mockResolvedValue(storedEvent('PUBLISHED'));
+    await notifyIntraAnswered('published', 'evt1', 'sophie');
+    expect(mocks.deliver).not.toHaveBeenCalled();
+  });
+
+  it('the people who send are reminded, in the room of the BDE, with a link to the event and what changed', async () => {
+    platform({ form: true });
+    await remind({ ...content, location: 'Salle B' });
+    const [type, message, emails, , room] = delivered();
+    expect([type, emails, room]).toEqual(['intraReminder', ['v@example.org'], 'bde']);
+    expect(message.body).toContain('/events/evt1');
+    expect(message.body).not.toContain('/events/intra');
+    expect(JSON.stringify(message)).toContain('Salle B');
+  });
+
+  it('and not when the staff answers on the platform', async () => {
+    platform();
+    await remind();
     expect(mocks.deliver).not.toHaveBeenCalled();
   });
 });

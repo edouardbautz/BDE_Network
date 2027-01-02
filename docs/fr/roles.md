@@ -80,6 +80,9 @@ un rôle qui n'a que ce droit voit la page des demandes, et ni le calendrier, ni
 événements » au rôle si le staff veut aussi le calendrier. Ces trois droits ne servent qu'une fois qu'un propriétaire a activé **Publier
 les événements sur l'intra 42** (Réglages, Événements).
 
+Quand le staff [a son propre formulaire](events.md#quand-le-staff-a-son-propre-formulaire), il ne travaille pas sur la plateforme : **Publier sur l'intra** ne donne alors
+rien, et **Demander une publication sur l'intra** est le droit d'envoyer le formulaire.
+
 Une équipe qui organise des événements sans avoir le droit de les publier reçoit **Proposer des événements** ; le
 bureau, qui décide, reçoit **Valider les événements**. Voir
 [Événements](events.md#proposer-et-valider-des-événements).

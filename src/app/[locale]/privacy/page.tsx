@@ -4,6 +4,7 @@ import { getConfig } from '@/config';
 import { LocaleSwitcher } from '@/components/locale-switcher';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { staffForm } from '@/lib/events/intra-config';
 import { pageTitle } from '@/lib/page-title';
 
 export const dynamic = 'force-dynamic';
@@ -12,6 +13,8 @@ export const generateMetadata = pageTitle('privacy', 'title');
 export default async function PrivacyPage() {
   const [session, t] = await Promise.all([getEffectiveSession(), getTranslations('privacy')]);
   const { name: bdeName, contactEmail } = getConfig().bde;
+  // said only where it is true: most platforms pass nothing to a form
+  const form = staffForm();
   const dataItems = t.raw('dataCollected.items') as string[];
 
   return (
@@ -43,6 +46,11 @@ export default async function PrivacyPage() {
       <section className="flex flex-col gap-2">
         <h2 className="text-body-strong">{t('notifications.title')}</h2>
         <p className="text-muted-foreground text-body">{t('notifications.description')}</p>
+        {form && (
+          <p className="text-muted-foreground text-body">
+            {t('notifications.staffForm', { host: new URL(form.url).hostname })}
+          </p>
+        )}
       </section>
 
       <section className="flex flex-col gap-2">

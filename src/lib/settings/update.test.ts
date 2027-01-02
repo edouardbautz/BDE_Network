@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { staffFormPreset } from '@/lib/events/staff-form';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { bdeConfigSchema, type BdeConfig } from '@/config/schema';
 import { seal, settingsKey, unseal } from './crypto';
@@ -542,6 +543,7 @@ describe('the sections', () => {
       intraCancelled: [],
       intraPublished: [],
       intraRefused: [],
+      intraReminder: [],
       backupFailed: [],
       backupStale: [],
     };
@@ -1290,6 +1292,61 @@ describe('the events settings', () => {
     const config = baseConfig({ modules: { enabled: [] } });
     const { db } = fakeDb({ config });
     expect(await run(events(), db)).toMatchObject({ ok: false, code: 'invalid' });
+  });
+});
+
+describe('the form of the staff', () => {
+  const form = { ...staffFormPreset('airtable'), url: 'https://airtable.com/app1/shr1' };
+  const withEvents = {
+    ...baseConfig(),
+    modules: { enabled: ['events'] },
+    events: {
+      intraPublication: true,
+      reminderHour: 18,
+      staffDelivery: 'platform' as const,
+      categories: [{ key: 'soiree', label: 'Soirée', color: '#9333ea' }],
+    },
+  };
+  const change = (delivery: 'platform' | 'form', value: unknown) =>
+    ({ section: 'staff-form', delivery, form: value }) as SettingsChange;
+  const events = (state: { row: Record<string, unknown> | null }) =>
+    (state.row?.config as { events: Record<string, unknown> }).events;
+
+  it('is saved and answers at once; the audit says where the form is, not its whole address', async () => {
+    const { db, state } = fakeDb({ config: withEvents });
+    expect(await run(change('form', form), db)).toEqual({ ok: true, changed: true });
+    expect(events(state)).toMatchObject({ staffDelivery: 'form', staffForm: form });
+    expect(getRuntimeSettings()?.config.events?.staffForm?.url).toBe(form.url);
+    expect(state.audit[0]).toMatchObject({ action: 'settings.staff_form.update' });
+    expect(JSON.stringify(state.audit)).toContain('airtable.com');
+    expect(JSON.stringify(state.audit)).not.toContain('shr1');
+    expect(await run(change('form', form), db)).toEqual({ ok: true, changed: false });
+  });
+
+  it('keeps the form aside when the staff comes back to the platform', async () => {
+    const { db, state } = fakeDb({
+      config: {
+        ...withEvents,
+        events: { ...withEvents.events, staffDelivery: 'form', staffForm: form },
+      },
+    });
+    expect(await run(change('platform', null), db)).toMatchObject({ ok: true });
+    expect(events(state)).toMatchObject({ staffDelivery: 'platform', staffForm: form });
+  });
+
+  it('refuses a form that cannot be used, at its field, and writes nothing', async () => {
+    const { db, state } = fakeDb({ config: withEvents });
+    expect(await run(change('form', { ...form, url: 'http://airtable.com/a' }), db)).toMatchObject({
+      ok: false,
+      code: 'staffFormAddress',
+      field: 'url',
+    });
+    expect(await run(change('form', { ...form, fields: [] }), db)).toMatchObject({
+      ok: false,
+      code: 'staffFormNoField',
+    });
+    expect(await run(change('form', null), db)).toMatchObject({ ok: false });
+    expect(state.audit).toEqual([]);
   });
 });
 

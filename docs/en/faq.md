@@ -98,6 +98,11 @@ No, and it cannot: the intra has no way in for it. When an owner turns on **Publ
 off by default), each confirmed event becomes a **request** that the school's staff reads, copies onto the intra and answers. If the event changes afterwards, the staff is told what changed. See
 [Publishing on the intra](events.md#publishing-on-the-intra).
 
+### Our staff asks for the events through a form. Can the platform fill it?
+
+Yes, if the form takes a pre-filled address (Airtable and Google Forms do). The platform opens it filled, you check it and you send it. See
+[When the staff has its own form](events.md#when-the-staff-has-its-own-form).
+
 ### What is the difference between a draft and a confirmed event?
 
 A **draft** is only visible to its author and to those who can validate events. A **proposal** is a draft sent to the

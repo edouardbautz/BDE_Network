@@ -32,7 +32,7 @@ const REFUSALS = [
   /^⨯ TypeError: Invalid URL$/,
   /^⨯ Error: Forbidden$/,
   // what an action of the intra says to a request no page would send (a link, a version, a reason, a page to come back to)
-  /^⨯ Error: Invalid (address|version|event|comment|target)$/,
+  /^⨯ Error: Invalid (address|version|date|event|comment|target)$/,
   // what the actions of the events say to a status or a date of a series that no page would send
   /^⨯ Error: Invalid (status|occurrence)$/,
   // the choice between the steps and the whole form is a yes or a no

@@ -125,6 +125,10 @@ minutes**, dont moins d'une minute sans plateforme (davantage sur un serveur len
   ([comment](notifications.md#le-logo-de-lexpéditeur)). Les messages Slack portent le nom du BDE seul.
 - **Un identifiant donné deux fois.** Un identifiant Discord ou Slack appartient maintenant à un seul membre. Si deux membres avaient déjà donné le
   même, personne n'est bloqué : Réglages montre aux propriétaires de qui il s'agit, jusqu'à ce que l'un des deux le corrige dans **Mon profil**.
+- **Votre staff demande les événements par son propre formulaire ?** (Airtable, Google Forms…) La plateforme peut maintenant l'ouvrir déjà rempli. Rien ne
+  change tant qu'un propriétaire ne l'active pas : dans **Réglages → Événements**, avec **Publier les événements sur l'intra 42** activé, choisissez
+  **Par son propre formulaire** et donnez son adresse ([comment](configuration.md#le-formulaire-du-staff)). Les événements qui attendaient encore le staff
+  sont alors à envoyer.
 
 **Ce qu'un propriétaire vérifie juste après**, en cinq minutes :
 

@@ -1,5 +1,6 @@
 import { getConfig } from '@/config';
 import { EVENTS_MODULE_KEY } from '@/config/names';
+import type { StaffFormSettings } from '@/components/settings/staff-form-section';
 import type { EventCategory } from '@/config/schema';
 import { logoVersionOf } from '@/lib/branding/storage';
 import { prisma } from '@/lib/prisma';
@@ -57,6 +58,8 @@ export interface EventsSettingsView {
   reminderHour: number;
   /** Whether the events are published on the intra by the school's staff. */
   intraPublication: boolean;
+  /** How the staff receives them, and its own form when it has one. */
+  staffForm: StaffFormSettings;
   /** The room of the school's staff: whether an address is saved (never the address). */
   staffChannel: {
     hasDiscordWebhook: boolean;
@@ -93,6 +96,11 @@ export async function settingsExtras(): Promise<SettingsExtras> {
       usage: Object.fromEntries(counts.map((row) => [row.categoryKey, row._count._all])),
       reminderHour: config.events.reminderHour,
       intraPublication: config.events.intraPublication,
+      staffForm: {
+        delivery: config.events.staffDelivery,
+        form: config.events.staffForm ?? null,
+        timezone: config.bde.timezone,
+      },
       staffChannel: {
         hasDiscordWebhook: Boolean(setting('DISCORD_STAFF_WEBHOOK_URL')),
         hasSlackWebhook: Boolean(setting('SLACK_STAFF_WEBHOOK_URL')),

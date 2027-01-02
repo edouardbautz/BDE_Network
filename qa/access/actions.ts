@@ -2,7 +2,7 @@ import { NOTIFICATION_EVENTS } from '@/config/schema';
 import { FIXTURES } from '../dataset';
 import type { PersonaKey, PlatformVariant } from '../personas';
 import type { Queryable } from '../invariants';
-import { can, isOwner } from './model';
+import { publishesOnIntra as onIntra, can, isOwner } from './model';
 
 /**
  * Who may call each server action, as the matrix holds the platform to it. A server action is a public HTTP entry
@@ -112,8 +112,11 @@ const sharesCalendar = (who: PersonaKey, variant: PlatformVariant) =>
 const publishesOnIntra = (who: PersonaKey, variant: PlatformVariant) =>
   can(who, 'events.intra_publish', variant);
 const asksForIntra = (who: PersonaKey, variant: PlatformVariant) =>
-  variant === 'events-intra' &&
+  onIntra(variant) &&
   (can(who, 'events.intra_request', variant) || can(who, 'events.validate', variant));
+
+const sendsToStaff = (who: PersonaKey, variant: PlatformVariant) =>
+  variant === 'events-form' && asksForIntra(who, variant);
 
 /** The actions of the settings page: the owner's, whatever they are given; the gate is the first thing they do. */
 const OWNER_ONLY_SETTINGS = [
@@ -121,6 +124,7 @@ const OWNER_ONLY_SETTINGS = [
   ['saveLogo', [new FormData()]],
   ['removeLogo', []],
   ['saveEvents', [{}]],
+  ['saveStaffForm', [{}]],
   ['saveStaffChannel', [{}]],
   ['testStaffChannel', [{}]],
   ['saveAddress', [{}]],
@@ -592,6 +596,21 @@ export const CASES: readonly ActionCase[] = [
     allowed: asksForIntra,
     strictThrow: true,
     args: () => [events.confirmed, 'event'],
+  },
+  // ---- the staff's own form: a member says that it is sent ----
+  {
+    action: 'intra.markSentToStaff',
+    label: 'say that an event was sent to the staff by its form',
+    effect: ['IntraRequest', 'AuditLog'],
+    allowed: sendsToStaff,
+    strictThrow: true,
+    args: (context) => [events.intraPending, context.intraHashes[events.intraPending] ?? '', null],
+  },
+  {
+    action: 'intra.markSentToStaff',
+    label: 'say that an event was sent in a version nobody showed',
+    allowed: nobody,
+    args: () => [events.intraPending, 'f'.repeat(64), null],
   },
   // ---- the calendar links ----
   {

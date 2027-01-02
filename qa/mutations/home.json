@@ -2,15 +2,15 @@
   [
     "home: a member who only proposes is told how many proposals wait for an answer",
     "src/app/[locale]/(app)/dashboard/page.tsx",
-    "waitingFor(canValidate, ",
-    "waitingFor(true, ",
+    "waitingFor(\n      canValidate,",
+    "waitingFor(\n      true,",
     ["src/app/[locale]/(app)/dashboard/page.test.tsx"]
   ],
   [
     "home: the names of the people who ask for access are shown to anybody",
     "src/app/[locale]/(app)/dashboard/page.tsx",
-    "waitingFor(canValidate, canManageMembers, ",
-    "waitingFor(canValidate, true, ",
+    "waitingFor(\n      canValidate,\n      canManageMembers,",
+    "waitingFor(\n      canValidate,\n      true,",
     ["src/app/[locale]/(app)/dashboard/page.test.tsx"]
   ],
   [

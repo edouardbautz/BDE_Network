@@ -136,8 +136,11 @@ export async function snapshot(db: {
 }): Promise<Record<string, string>> {
   const result: Record<string, string> = {};
   for (const table of TABLES) {
+    // the reminder of an event that was not sent by the staff's form is claimed on its request, by the loop (see BACKGROUND_WRITES)
+    const row =
+      table === 'IntraRequest' ? `(to_jsonb(t) - 'remindedFor' - 'updatedAt')::text` : 't::text';
     const { rows } = await db.query(
-      `SELECT coalesce(md5(string_agg(md5(t::text), '' ORDER BY md5(t::text))), 'empty') AS hash, count(*)::int AS rows FROM "${table}" t`,
+      `SELECT coalesce(md5(string_agg(md5(${row}), '' ORDER BY md5(${row}))), 'empty') AS hash, count(*)::int AS rows FROM "${table}" t`,
     );
     result[table] = `${rows[0]?.hash}/${rows[0]?.rows}`;
   }

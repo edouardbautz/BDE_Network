@@ -43,6 +43,7 @@ export async function getIntraRequestOfEvent(eventId: string) {
     select: {
       status: true,
       intraUrl: true,
+      publishedContent: true,
       refusalComment: true,
       requestedAt: true,
       requestedByLogin: true,

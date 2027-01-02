@@ -25,6 +25,7 @@ export function IntraRequestRow({
   login,
   requestedAt,
   timeZone,
+  byForm = false,
   children,
 }: {
   href: string;
@@ -36,6 +37,8 @@ export function IntraRequestRow({
   login: string;
   requestedAt: Date;
   timeZone: string;
+  /** The staff has a form of its own: the event is sent, not published. */
+  byForm?: boolean;
   /** What else has to be known of it, under the line. */
   children?: ReactNode;
 }) {
@@ -55,7 +58,10 @@ export function IntraRequestRow({
             <RowLink href={href} className="text-body-strong w-fit rounded-xs">
               {title}
             </RowLink>
-            <IntraStatusBadge status={status} label={t(`status.${status}`)} />
+            <IntraStatusBadge
+              status={status}
+              label={t(byForm ? `formList.status.${status}` : `status.${status}`)}
+            />
           </div>
           <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 text-small">
             {date && (
@@ -68,7 +74,10 @@ export function IntraRequestRow({
               </span>
             )}
             <span>
-              {t('list.sentBy', { login, date: formatLongDate(requestedAt, locale, timeZone) })}
+              {t(byForm ? 'formList.askedBy' : 'list.sentBy', {
+                login,
+                date: formatLongDate(requestedAt, locale, timeZone),
+              })}
             </span>
           </div>
           {children}

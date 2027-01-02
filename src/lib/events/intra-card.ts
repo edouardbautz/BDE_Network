@@ -27,6 +27,7 @@ const ACTOR_LABEL: Record<IntraCardKind, string | null> = {
   intraCancelled: 'embed.fields.cancelledBy',
   intraPublished: 'embed.fields.publishedBy',
   intraRefused: 'embed.fields.refusedBy',
+  intraReminder: null,
 };
 
 export function intraParts(
@@ -48,7 +49,7 @@ export function intraParts(
   if (kind === 'intraRequested' && facts.fields.length > 0) {
     parts.fields = { label: t('embed.fields.intraFields'), lines: facts.fields };
   }
-  if (kind === 'intraChanged' && facts.changes.length > 0) {
+  if ((kind === 'intraChanged' || kind === 'intraReminder') && facts.changes.length > 0) {
     parts.changes = { label: t('embed.fields.changes'), lines: facts.changes };
   }
   if (kind === 'intraPublished' && facts.intraUrl) {

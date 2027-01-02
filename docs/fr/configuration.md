@@ -122,6 +122,26 @@ Une personne retirée de la liste devient un membre avec le **rôle par défaut*
   son propre webhook. Voir [Notifications](notifications.md#messages-sur-la-publication-sur-lintra). Les adresses sont des secrets, comme
   celles du BDE : jamais réaffichées, et conservées chiffrées.
 
+### Le formulaire du staff
+
+Affiché sur la ligne **Événements** une fois **Publier les événements sur l'intra 42** activé. **Comment le staff reçoit-il les événements ?** a deux
+réponses : **Sur la plateforme** (le staff se connecte et recopie les champs, par défaut) ou **Par son propre formulaire** (voir
+[Quand le staff a son propre formulaire](events.md#quand-le-staff-a-son-propre-formulaire)). Pour la seconde :
+
+1. **Adresse du formulaire** : l'adresse publique, en `https`.
+   - **Airtable** : l'adresse du formulaire partagé. Les champs du formulaire de 42 Nice sont déjà écrits en dessous.
+   - **Google Forms** : dans le formulaire, menu « ⋮ », **Obtenir le lien prérempli**, remplissez chaque champ, copiez le lien et collez-le. La
+     plateforme y lit les champs : choisissez ce qui va dans chacun.
+2. **Champs du formulaire** : à gauche le nom du champ **exactement comme dans le formulaire** (le nom de la colonne pour Airtable, qui peut différer de
+   la question), à droite ce que la plateforme y met. **Choix** donne les mots d'une liste.
+3. **Case « Liste d'attente »** : comme le dit l'événement, ou **Toujours cochée**, pour un formulaire qui refuse une case obligatoire non cochée.
+4. **Événement qui se répète** : un envoi avec la liste des dates, ou un envoi par date.
+5. **Rappel si oublié** : combien de jours avant l'événement, ou jamais.
+6. **Essayer le formulaire** l'ouvre avec un événement inventé. Regardez que chaque champ est rempli, puis **fermez l'onglet sans l'envoyer** : un champ
+   resté vide a un nom ou un choix qui n'est pas écrit comme dans le formulaire.
+
+Le formulaire doit accepter une **adresse préremplie**. La plateforme ne lui donne rien d'autre, et ne l'envoie jamais.
+
 ### Comment un secret est affiché
 
 Le secret de l'application 42, les webhooks Discord et Slack (ceux du BDE et ceux du staff) et le mot de passe du serveur e-mail sont des
@@ -243,11 +263,13 @@ rôles, sans effet.
 
 Obligatoire **uniquement** si `events` est dans `modules.enabled`. Voir [Événements](events.md).
 
-| Champ              | Type                 | Description                                                                                                                          |
-| ------------------ | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `categories`       | liste (au moins une) | Chaque entrée : `key` (identifiant stable, minuscules, chiffres et tirets, unique), `label` (nom affiché) et `color` (hexadécimal).  |
-| `reminderHour`     | entier de 0 à 23     | Heure locale du rappel de la veille. Par défaut : `18`.                                                                              |
-| `intraPublication` | `true` ou `false`    | Les événements sont publiés sur l'intra par le staff de l'école : le formulaire demande les champs de l'intra. Par défaut : `false`. |
+| Champ              | Type                 | Description                                                                                                                               |
+| ------------------ | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `categories`       | liste (au moins une) | Chaque entrée : `key` (identifiant stable, minuscules, chiffres et tirets, unique), `label` (nom affiché) et `color` (hexadécimal).       |
+| `reminderHour`     | entier de 0 à 23     | Heure locale du rappel de la veille. Par défaut : `18`.                                                                                   |
+| `intraPublication` | `true` ou `false`    | Les événements sont publiés sur l'intra par le staff de l'école : le formulaire demande les champs de l'intra. Par défaut : `false`.      |
+| `staffDelivery`    | `platform` ou `form` | Comment le staff reçoit les événements : sur la plateforme, ou par son propre formulaire. Par défaut : `platform`.                        |
+| `staffForm`        | formulaire           | Le formulaire du staff, obligatoire avec `form`. Voir [Le formulaire du staff](#le-formulaire-du-staff), où il est plus simple à remplir. |
 
 ```yaml
 events:
@@ -291,6 +313,7 @@ est **toujours lue** (`"discord"` vaut `[discord]`, `"none"` vaut `[]`) : aucun 
 | `intraCancelled` | un événement est retiré           | Voir [Notifications](notifications.md#messages-sur-la-publication-sur-lintra) ; seulement quand `events.intraPublication` est activé. |
 | `intraPublished` | publié sur l'intra                | Voir [Notifications](notifications.md#messages-sur-la-publication-sur-lintra) ; seulement quand `events.intraPublication` est activé. |
 | `intraRefused`   | publication refusée               | Voir [Notifications](notifications.md#messages-sur-la-publication-sur-lintra) ; seulement quand `events.intraPublication` est activé. |
+| `intraReminder`  | envoi au staff oublié             | Voir [Notifications](notifications.md#quand-le-staff-a-son-propre-formulaire) ; seulement quand le staff a son propre formulaire.     |
 | `backupFailed`   | la sauvegarde de la nuit échoue   | E-mail : chaque propriétaire. Discord ou Slack : le salon. Voir [Notifications](notifications.md#messages-sur-les-sauvegardes).       |
 | `backupStale`    | aucune sauvegarde depuis 2 jours  | Les mêmes, une fois par jour. Voir [Notifications](notifications.md#messages-sur-les-sauvegardes).                                    |
 

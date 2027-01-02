@@ -102,3 +102,12 @@ describe('the menu', () => {
     expect(menu({ requests: 0, roles: true })[1]?.tabs).toHaveLength(2);
   });
 });
+
+it('names the sendings after the form when the staff has its own, and counts what is left to send', () => {
+  const tab = (byForm: boolean) =>
+    menu({ ...everything, byForm })
+      .flatMap((item) => item.tabs ?? [])
+      .find(({ href }) => href === '/events/intra');
+  expect(tab(true)?.label).not.toBe(tab(false)?.label);
+  expect(tab(true)?.badge).toBe(everything.intra);
+});

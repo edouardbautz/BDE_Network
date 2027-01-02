@@ -13,12 +13,13 @@ import type { NotificationMatrix } from './notifications';
  */
 
 /** The rows, in groups: what concerns the members, the backups (always: the owners are the ones told), the events (only when the module
- * is on) and their publication on the intra (only when the platform publishes there). */
+ * is on), their publication on the intra (only when the platform publishes there), or the sending to a staff that has its own form. */
 export const MATRIX_GROUPS = {
   members: ['memberPending', 'memberApproved', 'memberRemoved'],
   backups: ['backupFailed', 'backupStale'],
   events: ['eventConfirmed', 'eventReminder', 'eventProposed', 'eventApproved', 'eventRefused'],
   intra: ['intraRequested', 'intraChanged', 'intraCancelled', 'intraPublished', 'intraRefused'],
+  staffForm: ['intraReminder'],
 } as const satisfies Record<string, readonly NotificationEvent[]>;
 
 export type MatrixGroup = keyof typeof MATRIX_GROUPS;

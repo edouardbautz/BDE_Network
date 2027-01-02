@@ -149,11 +149,18 @@ describe('who gets the page', () => {
   });
 
   it('has the room of the staff for an owner, once the platform publishes on the intra', async () => {
-    mocks.events = { intraPublication: true, staffChannel: {} };
+    mocks.events = {
+      intraPublication: true,
+      staffChannel: {},
+      staffForm: { delivery: 'platform' },
+    };
     expect(await render()).not.toContain('staff-room');
     mocks.getOwner.mockResolvedValue(paula);
     expect(await render()).toContain('staff-room');
     mocks.events = { intraPublication: false, staffChannel: {} };
+    expect(await render()).not.toContain('staff-room');
+    // a staff that has a form of its own reads nothing on a channel of the platform
+    mocks.events = { intraPublication: true, staffChannel: {}, staffForm: { delivery: 'form' } };
     expect(await render()).not.toContain('staff-room');
   });
 });

@@ -123,6 +123,9 @@ the platform is away for less than a minute (longer on a slow server). Do it whe
   messages have the BDE's name alone.
 - **An id given twice.** A Discord or Slack id now belongs to one member. If two members had already given the same one, nobody is locked out:
   Settings shows the owners who they are, until one of them corrects it in **My profile**.
+- **Your staff asks for the events through its own form?** (Airtable, Google Forms…) The platform can now open it already filled in. Nothing changes until
+  an owner turns it on: in **Settings → Events**, with **Publish events on the 42 intra** on, choose **By its own form** and give its address
+  ([how](configuration.md#the-form-of-the-staff)). The events that were still waiting for the staff are then to send.
 
 **What an owner checks right after**, in five minutes:
 

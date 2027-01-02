@@ -95,4 +95,50 @@ describeWithDatabase('what waits for an answer', () => {
       intra: null,
     });
   });
+
+  it('counts, for a staff that has a form of its own, what is left to send and is not over', async () => {
+    const event = {
+      categoryKey: 'x',
+      schoolYear: '2026-2027',
+      authorLogin: 'a',
+      status: 'CONFIRMED' as const,
+      title: 'x',
+    };
+    const at = (days: number) => new Date(Date.now() + days * 86_400_000);
+    const dates = (days: number) => ({ startsAt: at(days), endsAt: at(days + 0.1) });
+    const weekly = { repeat: { freq: 'WEEKLY', interval: 1 } };
+    await prisma.intraRequest.deleteMany();
+    await prisma.event.createMany({
+      data: [
+        { ...event, id: 'f1', ...dates(5) },
+        { ...event, id: 'f2', ...dates(5) },
+        { ...event, id: 'f3', ...dates(5) },
+        { ...event, id: 'f4', ...dates(-5) },
+        // started a while ago and still has dates to come, then one that is over
+        { ...event, id: 'f5', ...dates(-20), ...weekly, recurrenceUntil: at(10) },
+        { ...event, id: 'f6', ...dates(-20), ...weekly, recurrenceUntil: at(-2) },
+      ],
+    });
+    const request = { contentHash: 'a'.repeat(64), requestedByLogin: 'a' };
+    const answered = { answeredAt: new Date(), answeredByLogin: 's' };
+    await prisma.intraRequest.createMany({
+      data: [
+        { ...request, eventId: 'f1', status: 'PENDING' },
+        // refused before the staff had its form: it is simply not sent
+        { ...request, ...answered, eventId: 'f2', status: 'REFUSED', refusalComment: 'Non' },
+        {
+          ...request,
+          ...answered,
+          eventId: 'f3',
+          status: 'PUBLISHED',
+          publishedContent: {},
+          publishedAt: new Date(),
+        },
+        { ...request, eventId: 'f4', status: 'PENDING' },
+        { ...request, eventId: 'f5', status: 'PENDING' },
+        { ...request, eventId: 'f6', status: 'PENDING' },
+      ],
+    });
+    expect((await waitingFor(false, false, true, true)).intra).toBe(3);
+  });
 });

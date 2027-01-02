@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { staffFormPreset } from '@/lib/events/staff-form';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
@@ -753,4 +754,27 @@ describe('"back up now"', () => {
       });
     },
   );
+});
+
+describe('the form of the staff', () => {
+  const form = { ...staffFormPreset('airtable'), url: 'https://airtable.com/app1/shr1' };
+
+  it('is saved as its own section, with what the page sent', async () => {
+    mocks.updateSettings.mockResolvedValue({ ok: true, changed: true });
+    expect(await actions.saveStaffForm({ delivery: 'form', form })).toEqual({ ok: true });
+    expect(mocks.updateSettings).toHaveBeenCalledWith(
+      { section: 'staff-form', delivery: 'form', form },
+      expect.anything(),
+    );
+  });
+
+  it.each([
+    { delivery: 'mail', form },
+    { delivery: 'form', form: 'https://airtable.com' },
+    { delivery: 'form', form: { ...form, series: 'never' } },
+    { delivery: 'form', form: { ...form, fields: Array(200).fill({ info: 'title', name: 'x' }) } },
+  ])('refuses what is not shaped like the request of the page, without writing', async (input) => {
+    expect(await actions.saveStaffForm(input)).toMatchObject({ ok: false });
+    expect(mocks.updateSettings).not.toHaveBeenCalled();
+  });
 });

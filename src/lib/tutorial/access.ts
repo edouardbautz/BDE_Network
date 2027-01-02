@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { requireApprovedSession } from '@/lib/auth/require-session';
 import type { EffectiveSession } from '@/lib/auth/session';
-import { canPublishOnIntra, getEventsAccess, getIntraAccess } from '@/lib/events/access';
+import { getEventsAccess, getIntraAccess } from '@/lib/events/access';
 import { canManageSettings } from '@/lib/permissions';
 import { scenesOf, trackFor, type Scene, type TrackId } from './tracks';
 
@@ -13,7 +13,7 @@ export async function tutorialTrackOf(session: EffectiveSession): Promise<TrackI
     canView: events !== null,
     canPropose: events?.canPropose ?? false,
     canValidate: events?.canValidate ?? false,
-    canPublishOnIntra: intra !== null && canPublishOnIntra(session.user),
+    canPublishOnIntra: intra?.canPublish ?? false,
   });
 }
 

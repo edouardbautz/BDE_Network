@@ -4,7 +4,8 @@ import type { ReminderDay } from './messages';
  * What a card or an e-mail announces: a new confirmed event, a reminder for today or tomorrow, a step of the
  * proposal circuit (an event proposed for validation, approved, refused), or a step of its publication on the intra: the staff is
  * asked (`intraRequested`), told that an event on the intra changed (`intraChanged`) or was taken back (`intraCancelled`), and the
- * author that it was published or refused. `test` is the sample the settings page and the installer send to see a channel work: the
+ * author that it was published or refused, or, when the staff has a form of its own, the members that an event was not sent there
+ * (`intraReminder`). `test` is the sample the settings page and the installer send to see a channel work: the
  * same cards and e-mail, with an invented event.
  */
 export type EventCardKind =
@@ -16,6 +17,7 @@ export const INTRA_CARD_KINDS = [
   'intraCancelled',
   'intraPublished',
   'intraRefused',
+  'intraReminder',
 ] as const;
 export type IntraCardKind = (typeof INTRA_CARD_KINDS)[number];
 
@@ -42,6 +44,7 @@ export const KIND_LABEL_KEY: Record<EventCardKind, string> = {
   intraCancelled: 'embed.kind.intraCancelled',
   intraPublished: 'embed.kind.intraPublished',
   intraRefused: 'embed.kind.intraRefused',
+  intraReminder: 'embed.kind.intraReminder',
   test: 'embed.kind.test',
 };
 

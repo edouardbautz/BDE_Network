@@ -247,6 +247,8 @@ model IntraRequest {
   answeredByLogin  String?
   answeredById     String?
   answeredBy       User?              @relation("IntraRequestAnswerer", fields: [answeredById], references: [id], onDelete: SetNull)
+  /// The staff's own form: the start of the date a forgotten sending was last recalled for.
+  remindedFor      DateTime?
   createdAt        DateTime           @default(now())
   updatedAt        DateTime           @updatedAt
 

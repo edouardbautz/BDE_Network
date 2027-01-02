@@ -7,7 +7,9 @@ import { IntraRequestRow } from '@/components/events/intra-request-parts';
 import { IntraNoticeAlert } from '@/components/events/intra-notice';
 import { PageHeader } from '@/components/layout/page-header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import type { IntraRequestStatus } from '@/generated/prisma/client';
 import { getIntraAccess } from '@/lib/events/access';
+import { staffForm } from '@/lib/events/intra-config';
 import { listIntraRequests } from '@/lib/events/intra-queries';
 import { readIntraNotice } from '@/lib/events/intra-notice';
 import { intraReadiness, needsStaff } from '@/lib/events/intra-request';
@@ -38,8 +40,12 @@ export default async function IntraRequestsPage({
   ]);
   const timeZone = getConfig().bde.timezone;
 
-  const waiting = requests.filter((request) => needsStaff(request.status));
-  const answered = requests.filter((request) => !needsStaff(request.status));
+  // The staff that has a form of its own: the list is the members', and each event is sent from its own page.
+  const form = staffForm();
+  const toDo = (status: IntraRequestStatus) => (form ? status !== 'PUBLISHED' : needsStaff(status));
+  const waiting = requests.filter((request) => toDo(request.status));
+  const answered = requests.filter((request) => !toDo(request.status));
+  const words = form ? 'formList' : 'list';
 
   const section = (title: string, rows: typeof requests) => (
     <Card>
@@ -55,19 +61,20 @@ export default async function IntraRequestsPage({
             return (
               <IntraRequestRow
                 key={request.id}
-                href={`/events/intra/${request.eventId}`}
+                href={form ? `/events/${request.eventId}` : `/events/intra/${request.eventId}`}
                 title={request.event.title}
-                status={request.status}
+                status={form && request.status === 'REFUSED' ? 'PENDING' : request.status}
+                byForm={form !== null}
                 date={first ? { start: new Date(first.start), end: new Date(first.end) } : null}
                 moreDates={Math.max(0, dates.length - 1)}
                 login={request.requestedByLogin}
                 requestedAt={request.requestedAt}
                 timeZone={timeZone}
               >
-                {request.status === 'OUTDATED' && (
+                {request.status === 'OUTDATED' && !form && (
                   <p className="text-small">{t('list.outdatedNote')}</p>
                 )}
-                {request.status === 'REFUSED' && request.refusalComment && (
+                {request.status === 'REFUSED' && request.refusalComment && !form && (
                   <p className="text-muted-foreground text-small line-clamp-2">
                     {t('list.refusedNote', { comment: request.refusalComment })}
                   </p>
@@ -82,9 +89,9 @@ export default async function IntraRequestsPage({
 
   return (
     <>
-      <PageHeader title={t('list.title')} />
+      <PageHeader title={t(`${words}.title`)} />
       <p className="text-body text-muted-foreground -mt-2 mb-4 max-w-[68ch] sm:-mt-3 sm:mb-5">
-        {access.canPublish ? t('list.subtitle') : t('list.subtitleReadOnly')}
+        {t(access.canPublish || access.canSend ? `${words}.subtitle` : `${words}.subtitleReadOnly`)}
       </p>
       <div className="flex flex-col gap-3 sm:gap-4">
         <IntraNoticeAlert notice={readIntraNotice(raw.notice)} />
@@ -94,8 +101,8 @@ export default async function IntraRequestsPage({
             <CardContent>
               <EmptyState
                 icon={Send}
-                title={t('list.emptyTitle')}
-                description={t('list.emptyDescription')}
+                title={t(`${words}.emptyTitle`)}
+                description={t(`${words}.emptyDescription`)}
               />
             </CardContent>
           </Card>
@@ -106,15 +113,15 @@ export default async function IntraRequestsPage({
                 <CardContent>
                   <EmptyState
                     icon={Send}
-                    title={t('list.nothingWaitingTitle')}
-                    description={t('list.nothingWaitingDescription')}
+                    title={t(`${words}.nothingWaitingTitle`)}
+                    description={t(`${words}.nothingWaitingDescription`)}
                   />
                 </CardContent>
               </Card>
             ) : (
-              section(t('list.waiting'), waiting)
+              section(t(`${words}.waiting`), waiting)
             )}
-            {answered.length > 0 && section(t('list.answered'), answered)}
+            {answered.length > 0 && section(t(`${words}.answered`), answered)}
           </>
         )}
       </div>

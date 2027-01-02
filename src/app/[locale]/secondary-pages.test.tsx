@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   redirect: vi.fn(),
   contactEmail: undefined as string | undefined,
   memberApproved: [] as string[],
+  events: undefined as Record<string, unknown> | undefined,
 }));
 
 vi.mock('@/lib/auth', () => ({ signOut: vi.fn() }));
@@ -26,6 +27,7 @@ vi.mock('@/config', () => ({
   getConfig: () => ({
     bde: { name: 'BDE Test', logoPath: '/logo.svg', contactEmail: mocks.contactEmail },
     notifications: { memberApproved: mocks.memberApproved },
+    events: mocks.events,
   }),
 }));
 vi.mock('@/i18n/navigation', () => ({
@@ -53,6 +55,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.contactEmail = undefined;
   mocks.memberApproved = [];
+  mocks.events = undefined;
 });
 
 const pendingSession = {
@@ -241,5 +244,22 @@ describe('the page of a database that is down', () => {
     expect(screen.getByText(t('description'))).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'retry' })).toBeInTheDocument();
     expect(mocks.session).not.toHaveBeenCalled();
+  });
+});
+
+describe('the privacy policy and the form of the staff', () => {
+  it('says what is passed to that site, by its name, and only where the staff has a form', async () => {
+    mocks.session.mockResolvedValue(null);
+    render(await PrivacyPage());
+    expect(screen.queryByText(/par son propre formulaire/)).toBeNull();
+    cleanup();
+
+    mocks.events = {
+      intraPublication: true,
+      staffDelivery: 'form',
+      staffForm: { url: 'https://airtable.com/app1/shr1' },
+    };
+    render(await PrivacyPage());
+    expect(screen.getByText(/par son propre formulaire.*airtable\.com\./)).toBeInTheDocument();
   });
 });
