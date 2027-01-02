@@ -53,6 +53,7 @@ import {
 } from './server';
 import {
   answersOf,
+  FORM,
   readSending,
   SENT_EVENTS,
   STAFF_FORM_CONFIG,
@@ -663,7 +664,7 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
       check(
         'the owner finds the form of the staff in the settings, with its address and its fields',
         settings.status === 200 &&
-          settings.body.includes('https://forms.example.org/upgrade/staff') &&
+          [...settings.body.matchAll(/value="([^"]*)"/g)].some(([, value]) => value === FORM) &&
           settings.body.includes('Titre affiché'),
         `${settings.status} ${settings.location ?? ''}`,
       );

@@ -1,6 +1,7 @@
 'use client';
 
 import { Fragment, type ReactNode } from 'react';
+import dynamic from 'next/dynamic';
 import { Card, CardContent } from '@/components/ui/card';
 import * as settingsActions from '@/app/[locale]/(app)/settings/actions';
 import { UnsavedSections } from '@/components/unsaved-sections';
@@ -16,8 +17,12 @@ import type { SettingsExtras } from '@/lib/settings/view';
 import { EventsSection } from './events-section';
 import { LogoSection } from './logo-section';
 import { OwnersSection } from './owners-section';
-import { StaffFormSection } from './staff-form-section';
 import { UpdatesSection } from './updates-section';
+
+/** An editor as large as all the other panels together: only its own page loads it. */
+const StaffFormSection = dynamic(() =>
+  import('./staff-form-section').then((module) => module.StaffFormSection),
+);
 
 const api: StepApi = settingsActions;
 

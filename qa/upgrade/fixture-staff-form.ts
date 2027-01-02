@@ -7,7 +7,7 @@ import { CURRENT } from './fixture-proposals';
  * columns into the answers to a form and the settings into its fields; whoever opens the page of an event must be given the same address.
  */
 
-const FORM = 'https://forms.example.org/upgrade/staff';
+export const FORM = 'https://forms.example.org/upgrade/staff';
 
 /** What is added to the events section of the configuration of the operator. */
 export const STAFF_FORM_CONFIG = `  intraPublication: true
@@ -196,7 +196,7 @@ export function readSending(body: string): { shown: string; filled: string[][] }
   const links = [...body.matchAll(/href="(https:\/\/forms\.example\.org\/[^"]*)"/g)];
   const filled = links.map(([, href]) =>
     [
-      ...new URL(href!.replaceAll('&amp;', '&').replaceAll('&#x27;', "'").replaceAll('&quot;', '"'))
+      ...new URL(href!.replaceAll('&#x27;', "'").replaceAll('&quot;', '"').replaceAll('&amp;', '&'))
         .searchParams,
     ]
       .map(([name, value]) => `${name}=${value}`)
