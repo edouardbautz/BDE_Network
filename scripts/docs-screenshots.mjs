@@ -98,6 +98,8 @@ async function shootLanguage(browser, lang) {
     [
       'services:',
       '  app:',
+      // a name of its own: `bde-network:local` may be the image of your own platform
+      '    image: bde-network:shots',
       '    environment:',
       `      FORTYTWO_API_URL: http://host.docker.internal:${MOCK_PORT}`,
       '    extra_hosts:',
