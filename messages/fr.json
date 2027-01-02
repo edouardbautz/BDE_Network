@@ -710,23 +710,8 @@
         "intro": "La proposition de {author} a été refusée par {reviewer}. Elle peut être modifiée puis proposée de nouveau."
       },
       "intraFields": {
-        "organizerLogin": "Login de l'organisateur",
-        "name": "Nom",
-        "availableFor": "Disponible pour",
-        "description": "Description",
-        "location": "Localisation",
-        "maxPeople": "Nombre max de personnes",
-        "waitingList": "Liste d'attente",
-        "kind": "Genre",
-        "unsubscribeHours": "Délai de désinscription (heures)",
-        "keywords": "Mots-clés",
         "yes": "Oui",
-        "no": "Non",
-        "audiences": {
-          "STUDENTS": "Étudiants",
-          "PISCINERS": "Piscineux",
-          "BOTH": "Les deux"
-        }
+        "no": "Non"
       },
       "intra": {
         "intraRequested": {
@@ -875,9 +860,8 @@
         }
       },
       "intra": {
-        "title": "Informations pour l'intra 42",
-        "hours": "{count, plural, =0 {Jusqu'au début} one {# heure avant le début} other {# heures avant le début}}",
-        "missing": "Il manque les informations pour l'intra. Modifiez l'événement pour les compléter : il ne peut pas être confirmé sans elles."
+        "title": "Pour le staff",
+        "missing": "Il manque les réponses au formulaire du staff. Modifiez l'événement pour les compléter : il ne peut pas être confirmé sans elles."
       }
     },
     "form": {
@@ -916,12 +900,14 @@
         "weekdaysRequired": "Choisissez au moins un jour de la semaine.",
         "countInvalid": "Indiquez un nombre de fois entre 1 et 400.",
         "monthlyUnavailable": "Ce choix n'existe pas pour cette date.",
-        "tooMany": "Il y a trop de mots-clés (20 au maximum).",
-        "tooBig": "Cette valeur est trop grande."
+        "tooMany": "Il y a trop de mots (20 au maximum).",
+        "tooBig": "Cette valeur est trop grande.",
+        "tooSmall": "Cette valeur est trop petite."
       },
       "formErrors": {
         "invalidAssignee": "Un des membres en charge n'existe pas ou n'est pas encore approuvé.",
-        "notFound": "Cet événement n'existe plus."
+        "notFound": "Cet événement n'existe plus.",
+        "formChanged": "Le formulaire du staff a changé pendant que cette page était ouverte. Ce que vous avez écrit est gardé : vérifiez la partie « Pour le staff », puis enregistrez à nouveau."
       },
       "requiredLegend": "* Champ obligatoire",
       "optional": "facultatif",
@@ -961,34 +947,6 @@
           "quote": "citation"
         }
       },
-      "intra": {
-        "title": "Informations pour l'intra 42",
-        "description": "Le staff de l'école les recopie pour annoncer l'événement sur l'intra.",
-        "legacy": "Ces informations manquent encore. Complétez-les pour pouvoir confirmer l'événement.",
-        "seriesHint": "Ces informations valent pour toutes les dates : elles sont enregistrées avec « celui-ci et les suivants ».",
-        "organizer": "Login de l'organisateur",
-        "organizerHelp": "Prérempli avec le login de l'auteur, modifiable.",
-        "audience": "Disponible pour",
-        "audiences": {
-          "STUDENTS": "Étudiants",
-          "PISCINERS": "Piscineux",
-          "BOTH": "Les deux"
-        },
-        "maxPeople": "Nombre maximum de personnes",
-        "waitingList": "Liste d'attente",
-        "yes": "Oui",
-        "no": "Non",
-        "kind": "Genre",
-        "kindPlaceholder": "Choisir un genre",
-        "unsubscribe": "Dernier moment pour se désinscrire (heures avant le début)",
-        "unsubscribeHelp": "Par exemple 12 : on peut se désinscrire jusqu'à 12 heures avant le début.",
-        "keywords": "Mots-clés",
-        "keywordsPlaceholder": "Ajouter un mot-clé",
-        "keywordsHelp": "Entrée ou virgule pour ajouter ; {max} au plus.",
-        "keywordRemove": "Retirer le mot-clé {word}",
-        "descriptionPrefilled": "Le staff de l'école recopie ces informations sur l'intra 42. Les champs marqués « Prérempli » viennent de votre dernier événement : vérifiez-les, et remplissez les autres.",
-        "prefilled": "Prérempli"
-      },
       "submit": {
         "DRAFT": "Enregistrer le brouillon",
         "PROPOSED": "Envoyer la proposition",
@@ -1004,7 +962,7 @@
         "inSteps": "Étape par étape",
         "what": "Quoi et quand",
         "more": "Répétition, responsables",
-        "intra": "Pour l'intra",
+        "staff": "Pour le staff",
         "progress": "Étape {step} sur {total}",
         "next": "Continuer",
         "back": "Retour",
@@ -1016,6 +974,21 @@
           "PROPOSED": "Quand vous l'envoyez, les personnes qui valident les événements le lisent et vous répondent.",
           "DRAFT": "Un brouillon n'est visible que du bureau."
         }
+      },
+      "staff": {
+        "title": "Pour le staff",
+        "description": "Ce que le staff de l'école demande pour cet événement.",
+        "descriptionPrefilled": "Ce que le staff de l'école demande pour cet événement. Les champs marqués « Prérempli » viennent de votre dernier événement : vérifiez-les, et remplissez les autres.",
+        "missing": "Il manque des réponses. Complétez-les pour pouvoir confirmer l'événement.",
+        "seriesHint": "Ces réponses valent pour toutes les dates : elles sont enregistrées avec « celui-ci et les suivants ».",
+        "prefilled": "Prérempli",
+        "yes": "Oui",
+        "no": "Non",
+        "none": "Sans réponse",
+        "choose": "Choisir",
+        "wordPlaceholder": "Ajouter un mot",
+        "wordsHelp": "Entrée ou virgule pour ajouter ; {max} au plus.",
+        "wordRemove": "Retirer {word}"
       }
     },
     "dashboard": {
@@ -1173,22 +1146,6 @@
       "copy": "Copier",
       "copied": "Copié",
       "copyFailed": "Copie impossible",
-      "fields": {
-        "organizerLogin": "Login de l'organisateur",
-        "name": "Nom",
-        "availableFor": "Disponible pour",
-        "startDate": "Date de début",
-        "startTime": "Heure de début",
-        "endDate": "Date de fin",
-        "endTime": "Heure de fin",
-        "description": "Description",
-        "location": "Localisation",
-        "maxPeople": "Nombre max de personnes",
-        "waitingList": "Liste d'attente",
-        "kind": "Genre",
-        "unsubscribeHours": "Délai de désinscription (heures)",
-        "keywords": "Mots-clés"
-      },
       "list": {
         "title": "À publier sur l'intra",
         "subtitle": "Les événements du BDE à annoncer sur l'intra 42, dans l'ordre où ils ont été demandés. Ouvrez-en un, recopiez ses informations sur l'intra, puis dites que c'est fait.",
@@ -1324,10 +1281,6 @@
       "newLine": "Un nouvel envoi crée une nouvelle ligne chez le staff : le formulaire ne modifie pas l'ancienne.",
       "readOnly": "Un membre qui peut valider les événements l'enverra au staff.",
       "tooLong": "Trop long pour être rempli d'avance, à coller dans le formulaire : {field}",
-      "fields": {
-        "description": "la description",
-        "keywords": "les mots clés"
-      },
       "notices": {
         "gone": "Cet événement n'est plus à envoyer au staff.",
         "alreadyAnswered": "Quelqu'un l'a fait entre-temps.",
@@ -1832,9 +1785,8 @@
       "channelNotConfigured": "Une case est cochée pour un canal qui n'est pas configuré : configurez-le d'abord, ou décochez ses cases.",
       "removedNotEmailed": "La personne retirée ne reçoit jamais d'e-mail : décochez cette case, le message va dans le salon.",
       "staffFormAddress": "L'adresse du formulaire doit commencer par https:// et être celle d'un site public.",
-      "staffFormNoField": "Indiquez au moins un champ du formulaire et ce que la plateforme y met.",
-      "staffFormFieldTwice": "Deux lignes portent le même nom de champ.",
-      "staffFormChoice": "Il manque un choix : écrivez chacun comme dans le formulaire.",
+      "staffFormNoField": "Indiquez, dans au moins un champ, son nom dans le formulaire du staff.",
+      "staffFormChoice": "Écrivez ce que vaut une case cochée dans le formulaire du staff.",
       "staffFormInvalid": "Les réglages du formulaire ne sont pas valides."
     }
   },
@@ -2049,6 +2001,7 @@
       "lines": {
         "identity": "Nom, logo et couleur",
         "events": "Événements",
+        "staff": "Formulaire du staff",
         "notifications": "Notifications",
         "owners": "Propriétaires",
         "campuses": "Campus acceptés",
@@ -2068,7 +2021,9 @@
         "backupsNone": "La première est faite cette nuit à 3 h",
         "addressNone": "Aucune adresse enregistrée",
         "features": "Version {version}",
-        "featuresNoVersion": "Les événements, les nouvelles versions"
+        "featuresNoVersion": "Les événements, les nouvelles versions",
+        "staff": "{count, plural, one {# champ} other {# champs}} · sur la plateforme",
+        "staffForm": "{count, plural, one {# champ} other {# champs}} · par son propre formulaire"
       }
     },
     "duplicateIds": {
@@ -2091,48 +2046,22 @@
       },
       "address": "Adresse du formulaire",
       "addressHint": "L'adresse publique, en https.",
-      "addressHintGoogle": "Dans Google Forms, menu « ⋮ », « Obtenir un lien pré-rempli » : remplissez chaque champ, copiez le lien et collez-le ici. Ses champs seront lus.",
+      "addressHintGoogle": "Lisez ses questions juste en dessous. Un lien pré-rempli, menu « ⋮ » de Google Forms, marche aussi.",
       "provider": "Modèle",
       "providers": {
         "airtable": "Airtable",
         "google": "Google Forms",
         "other": "Autre"
       },
-      "read": "{count, plural, one {# champ trouvé} other {# champs trouvés}} dans l'adresse. Choisissez ce que la plateforme met dans chacun.",
-      "fields": "Champs du formulaire",
-      "fieldsHint": "À gauche, le nom du champ dans le formulaire. À droite, ce que la plateforme y met.",
-      "name": "Nom du champ",
-      "nameOf": "Nom du champ {position}",
-      "infoOf": "Ce que la plateforme met dans {name}",
-      "nothing": "Rien",
+      "read": "{count, plural, one {# champ trouvé} other {# champs trouvés}} dans l'adresse. Dites à quoi chacun correspond.",
+      "fields": "Champs",
+      "fieldsHint": "Ce que le staff demande. Ces champs servent quand on crée un événement, sur la page que le staff recopie et dans son formulaire ouvert déjà rempli.",
+      "infoOf": "Champ qui correspond à {name}",
+      "nothing": "Aucun",
       "remove": "Retirer le champ {name}",
       "add": "Ajouter un champ",
-      "example": "Dans l'adresse collée : {value}",
-      "words": "Choix",
-      "wordsHint": "Écrivez chaque choix exactement comme dans le formulaire : une valeur différente est ignorée sans message.",
       "yes": "Case cochée",
       "no": "Case non cochée",
-      "audiences": {
-        "STUDENTS": "Étudiants",
-        "PISCINERS": "Piscineux",
-        "BOTH": "Les deux"
-      },
-      "infos": {
-        "organizerLogin": "Login de l'organisateur",
-        "title": "Nom de l'événement",
-        "audience": "Public",
-        "startDate": "Date de début",
-        "startTime": "Heure de début",
-        "endDate": "Date de fin",
-        "endTime": "Heure de fin",
-        "description": "Description",
-        "location": "Lieu",
-        "maxPeople": "Nombre maximum de personnes",
-        "waitingList": "Liste d'attente",
-        "kind": "Genre",
-        "unsubscribeHours": "Délai de désinscription (heures)",
-        "keywords": "Mots clés"
-      },
       "dates": "Format des dates",
       "datesHint": "Gardez le premier si le champ est un calendrier.",
       "dateFormats": {
@@ -2140,10 +2069,6 @@
         "dmy": "31/01/2027",
         "mdy": "01/31/2027"
       },
-      "waitingList": "Case « Liste d'attente »",
-      "waitingListHint": "Certains formulaires refusent une case obligatoire non cochée.",
-      "waitingListEvent": "Comme l'événement le dit",
-      "waitingListAlways": "Toujours cochée",
       "series": "Événement qui se répète",
       "seriesHint": "Demandez au staff ce qu'il préfère.",
       "seriesOnce": "Un envoi, avec la liste des dates",
@@ -2154,7 +2079,161 @@
       "tryTitle": "Vérifier",
       "tryBody": "Ouvre le formulaire avec un événement inventé. Regardez que chaque champ est rempli, puis fermez l'onglet sans l'envoyer.",
       "try": "Essayer le formulaire",
-      "datesTitle": "Toutes les dates :"
+      "datesTitle": "Toutes les dates :",
+      "removeShort": "Retirer ce champ",
+      "removed": "{name} retiré.",
+      "unnamed": "Champ sans nom",
+      "up": "Monter {name}",
+      "down": "Descendre {name}",
+      "moved": "{name} : place {position} sur {total}.",
+      "toCheck": "À vérifier",
+      "sentAs": "envoyé dans « {name} »",
+      "notSent": "pas envoyé",
+      "answers": {
+        "event": "repris de l'événement",
+        "prefilled": "demandé, prérempli",
+        "asked": "demandé",
+        "fixed": "toujours la même réponse"
+      },
+      "example": {
+        "value": "Valeur dans l'adresse : {value}",
+        "title": "Essai du formulaire",
+        "description": "Un événement inventé pour vérifier le formulaire. Ne l'envoyez pas.",
+        "location": "Salle de test"
+      },
+      "proposed": {
+        "title": "{count, plural, =0 {Formulaire vide} one {# champ proposé} other {# champs proposés}}. Rien n'est encore enregistré.",
+        "unsure": "{count, plural, one {# champ est à vérifier} other {# champs sont à vérifier}} : ouvrez-le pour dire ce qu'il attend.",
+        "added": "Nouveaux, demandés aux prochains événements : {names}.",
+        "removed": "Ne seront plus demandés : {names}. Leurs réponses restent enregistrées.",
+        "named": "Les champs du staff sont supposés porter le nom de leurs questions : vérifiez avec l'essai, tout en bas."
+      },
+      "problems": {
+        "noField": "Ajoutez au moins un champ.",
+        "tooManyFields": "Il y a trop de champs (40 au maximum).",
+        "fieldId": "Ce champ ne peut pas être enregistré. Retirez-le et recréez-le.",
+        "fieldTwice": "Ce champ est là deux fois.",
+        "label": "Donnez un nom à ce champ.",
+        "help": "L'aide est trop longue.",
+        "options": "Écrivez au moins un choix (100 au maximum).",
+        "optionTwice": "Deux choix portent le même nom.",
+        "bounds": "Le minimum doit être plus petit que le maximum.",
+        "format": "Ce format ne va pas avec ce type de réponse.",
+        "source": "Cette réponse ne peut pas être reprise pour ce type de champ.",
+        "fixedValue": "Indiquez la réponse, toujours la même.",
+        "external": "Le nom dans le formulaire du staff n'est pas valide.",
+        "externalTwice": "Deux champs ont le même nom dans le formulaire du staff."
+      },
+      "editor": {
+        "label": "Question",
+        "type": "Type de réponse",
+        "answer": "Réponse",
+        "value": "Réponse, toujours la même",
+        "choose": "Choisir",
+        "yes": "Oui",
+        "no": "Non",
+        "options": "Choix",
+        "optionsHint": "Vous pouvez coller une liste, un choix par ligne.",
+        "optionsHintForm": "À droite, le nom du choix dans le formulaire du staff s'il est différent. Écrivez-le exactement : une valeur inconnue est ignorée sans message.",
+        "optionOf": "Choix {position}",
+        "optionNameOf": "Nom de « {name} » dans le formulaire du staff",
+        "optionRemove": "Retirer le choix {name}",
+        "optionAdd": "Ajouter un choix",
+        "format": "Format",
+        "formats": {
+          "free": "Texte libre",
+          "login": "Login 42",
+          "list": "Liste de mots"
+        },
+        "min": "Minimum",
+        "max": "Maximum",
+        "help": "Aide (facultatif)",
+        "helpHint": "Une phrase affichée sous la question.",
+        "external": "Nom dans le formulaire du staff",
+        "externalHint": "Le nom exact du champ. Vide : il n'est pas rempli d'avance.",
+        "externalHintGoogle": "« entry. » suivi d'un nombre. La lecture des questions ou un lien pré-rempli le trouve.",
+        "required": "Obligatoire",
+        "always": "Toujours cocher cette case dans le formulaire du staff",
+        "types": {
+          "shortText": "Texte court",
+          "longText": "Texte long",
+          "number": "Nombre",
+          "date": "Date",
+          "time": "Heure",
+          "checkbox": "Oui ou non",
+          "choice": "Un choix",
+          "choices": "Plusieurs choix"
+        },
+        "ways": {
+          "asked": "Demandée au membre",
+          "event": "Reprise de l'événement, sans la redemander",
+          "prefilled": "Demandée, préremplie avec",
+          "fixed": "Toujours la même"
+        },
+        "sources": {
+          "title": "Nom",
+          "description": "Description",
+          "location": "Lieu",
+          "startDate": "Date de début",
+          "startTime": "Heure de début",
+          "endDate": "Date de fin",
+          "endTime": "Heure de fin",
+          "category": "Catégorie",
+          "assignees": "Membres en charge",
+          "authorLogin": "Login de l'auteur",
+          "lastAnswer": "Sa dernière réponse"
+        },
+        "more": "Plus d'options"
+      },
+      "start": {
+        "title": "Partir du formulaire du staff",
+        "read": "Lire les questions",
+        "ways": {
+          "model": "Modèle",
+          "file": "Fichier",
+          "history": "Versions précédentes"
+        },
+        "model": {
+          "usual": "Modèle habituel",
+          "airtable": "42 Nice (Airtable)",
+          "empty": "Formulaire vide"
+        },
+        "airtable": {
+          "token": "Jeton Airtable (facultatif)",
+          "tokenHint": "Demandez au staff un jeton limité à cette base, avec le seul droit « schema.bases:read » : il montre les noms des champs, jamais les réponses. Il sert une fois et n'est pas gardé. Sans jeton, copiez les questions.",
+          "table": "Table du formulaire",
+          "choose": "Choisir la table"
+        },
+        "file": {
+          "body": "Le fichier contient les champs du formulaire, sans adresse ni réponse. Un autre BDE peut l'ouvrir ici.",
+          "open": "Ouvrir un fichier",
+          "save": "Enregistrer dans un fichier"
+        },
+        "history": {
+          "none": "Ce formulaire n'a pas encore été modifié.",
+          "line": "Remplacé le {date} par {login} · {count, plural, one {# champ} other {# champs}}",
+          "take": "Reprendre"
+        },
+        "problems": {
+          "title": "Ce formulaire n'a pas pu être lu.",
+          "address": "Aucun formulaire à cette adresse. Vérifiez-la.",
+          "private": "Ce formulaire demande de se connecter : la plateforme ne peut pas le lire.",
+          "closed": "Ce formulaire n'accepte plus de réponses.",
+          "format": "Ses questions ne sont pas présentées comme attendu. Cela vient du site du formulaire, pas de vous.",
+          "unreachable": "Le site du formulaire ne répond pas. Réessayez dans un moment.",
+          "token": "Airtable refuse ce jeton. Vérifiez qu'il a le droit « schema.bases:read » sur cette base.",
+          "tooBig": "Ce formulaire est trop gros pour être lu.",
+          "file": "Ce fichier n'est pas un formulaire de BDE Network.",
+          "pasted": "Aucune question trouvée dans ce texte.",
+          "failed": "Une erreur est survenue. Réessayez.",
+          "copy": "Cette adresse ne peut pas être lue.",
+          "copyInstead": "Ouvrez-le et copiez plutôt ses questions."
+        },
+        "source": "Son adresse, ou ses questions copiées",
+        "sourceHint": "Google Forms : l'adresse suffit. Airtable et les autres : ouvrez le formulaire, sélectionnez toute la page (Ctrl + A), copiez (Ctrl + C) et collez ici.",
+        "otherwise": "Ou bien"
+      },
+      "options": "Options d'envoi"
     }
   },
   "updates": {

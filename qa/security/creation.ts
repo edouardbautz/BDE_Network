@@ -10,21 +10,21 @@ import { Report, isNotFoundPage, send } from './core';
  * What can be tried through the form of a new event and through what an account keeps for itself:
  *
  *  - **the steps**: they are a way of asking, never a rule. Somebody who proposes does not publish, and nobody proposes or publishes an event
- *    whose fields for the intra were left "for later", whatever the request says;
+ *    whose answers for the staff were left "for later", whatever the request says;
  *  - **a copy**: naming an event one may not read gives nothing of it, on the page or in the history, and a copy gives no more rights than a
  *    new event;
  *  - **fields the form does not have** (an author, an identifier, a date of validation): never read;
  *  - **the choices of a person** and **the export of their data**: theirs alone, whatever is added to the request.
  */
 
-const NO_INTRA = {
-  intraOrganizerLogin: '',
-  intraAudience: '',
-  intraMaxPeople: '',
-  intraWaitingList: '',
-  intraKind: '',
-  intraUnsubscribeHours: '',
-  intraKeywords: '',
+const NO_ANSWER = {
+  'staff-organizer': '',
+  'staff-audience': '',
+  'staff-max-people': '',
+  'staff-waiting-list': '',
+  'staff-kind': '',
+  'staff-unsubscribe-hours': '',
+  'staff-keywords': '',
 };
 
 export async function checkCreation(platform: Platform, report: Report): Promise<void> {
@@ -65,8 +65,8 @@ export async function checkCreation(platform: Platform, report: Report): Promise
           createAs('proposer', { status: 'CONFIRMED', duplicatedFrom: FIXTURES.events.confirmed }),
       ],
       [
-        'somebody who proposes publishes with the intra left for later',
-        () => createAs('proposer', { ...NO_INTRA, status: 'CONFIRMED', intraLater: '1' }),
+        'somebody who proposes publishes with the staff’s form left for later',
+        () => createAs('proposer', { ...NO_ANSWER, status: 'CONFIRMED', staffLater: '1' }),
       ],
       [
         'somebody who proposes publishes their draft from the edit form',
@@ -85,24 +85,24 @@ export async function checkCreation(platform: Platform, report: Report): Promise
       ...(onIntra
         ? ([
             [
-              'a validator publishes with the intra left for later',
-              () => createAs('validator', { ...NO_INTRA, status: 'CONFIRMED', intraLater: '1' }),
+              'a validator publishes with the staff’s form left for later',
+              () => createAs('validator', { ...NO_ANSWER, status: 'CONFIRMED', staffLater: '1' }),
             ],
             [
-              'a proposal with the intra left for later',
-              () => createAs('proposer', { ...NO_INTRA, status: 'PROPOSED', intraLater: '1' }),
+              'a proposal with the staff’s form left for later',
+              () => createAs('proposer', { ...NO_ANSWER, status: 'PROPOSED', staffLater: '1' }),
             ],
             [
-              'a draft without the fields of the intra that does not say so',
-              () => createAs('proposer', { ...NO_INTRA, status: 'DRAFT' }),
+              'a draft without the answers for the staff that does not say so',
+              () => createAs('proposer', { ...NO_ANSWER, status: 'DRAFT' }),
             ],
             [
-              'the edit form with the intra left for later',
+              'the edit form with the staff’s form left for later',
               () =>
                 callAction(platform, 'proposer', update.id, update.page, [
                   FIXTURES.events.ownDraft,
                   {},
-                  eventForm({ ...NO_INTRA, status: 'DRAFT', intraLater: '1' }),
+                  eventForm({ ...NO_ANSWER, status: 'DRAFT', staffLater: '1' }),
                 ]),
             ],
           ] satisfies [string, () => Promise<{ status: number }>][])
@@ -152,18 +152,18 @@ export async function checkCreation(platform: Platform, report: Report): Promise
     if (onIntra) {
       const laterTitle = `${tag} later`;
       await createAs('proposer', {
-        ...NO_INTRA,
+        ...NO_ANSWER,
         title: laterTitle,
         status: 'DRAFT',
-        intraLater: '1',
+        staffLater: '1',
       });
-      const later = await one(`SELECT "id", "intraKind" FROM "Event" WHERE "title" = $1`, [
+      const later = await one(`SELECT "id", "formAnswers" FROM "Event" WHERE "title" = $1`, [
         laterTitle,
       ]);
       report.check(
         area,
-        'a draft may leave the intra for later (the refusals above mean something)',
-        typeof later.id === 'string' && later.intraKind === null,
+        'a draft may leave the staff’s form for later (the refusals above mean something)',
+        typeof later.id === 'string' && later.formAnswers === null,
         JSON.stringify(later),
       );
       const publishLater = async (name: string) => {

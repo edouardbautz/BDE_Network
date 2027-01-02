@@ -1,6 +1,7 @@
 'use client';
 
 import { Fragment, type ReactNode } from 'react';
+import dynamic from 'next/dynamic';
 import { Card, CardContent } from '@/components/ui/card';
 import * as settingsActions from '@/app/[locale]/(app)/settings/actions';
 import { UnsavedSections } from '@/components/unsaved-sections';
@@ -16,8 +17,12 @@ import type { SettingsExtras } from '@/lib/settings/view';
 import { EventsSection } from './events-section';
 import { LogoSection } from './logo-section';
 import { OwnersSection } from './owners-section';
-import { StaffFormSection } from './staff-form-section';
 import { UpdatesSection } from './updates-section';
+
+/** An editor as large as all the other panels together: only its own page loads it. */
+const StaffFormSection = dynamic(() =>
+  import('./staff-form-section').then((module) => module.StaffFormSection),
+);
 
 const api: StepApi = settingsActions;
 
@@ -63,21 +68,26 @@ export function SettingsPanels({
     ),
     // while the events are off, the one thing to do is to turn them on
     events: extras.events ? (
-      <>
-        <Panel>
-          {/* Remounted when what is saved changes, so that the form shows what the server holds (new keys...). */}
-          <EventsSection key={JSON.stringify(extras.events)} settings={extras.events} />
-        </Panel>
-        {extras.events.intraPublication && (
-          <Panel>
-            <StaffFormSection
-              key={JSON.stringify(extras.events.staffForm)}
-              settings={extras.events.staffForm}
-              login={actorLogin}
-            />
-          </Panel>
-        )}
-      </>
+      <Panel>
+        {/* Remounted when what is saved changes, so that the form shows what the server holds (new keys...). */}
+        <EventsSection key={JSON.stringify(extras.events)} settings={extras.events} />
+      </Panel>
+    ) : (
+      <Panel>
+        <StepModules {...common} />
+      </Panel>
+    ),
+    staff: extras.events?.intraPublication ? (
+      <StaffFormSection
+        key={JSON.stringify(extras.events.staffForm)}
+        settings={extras.events.staffForm}
+        login={actorLogin}
+      />
+    ) : extras.events ? (
+      // nobody publishes the events for the BDE: that is the first thing to say
+      <Panel>
+        <EventsSection settings={extras.events} />
+      </Panel>
     ) : (
       <Panel>
         <StepModules {...common} />

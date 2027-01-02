@@ -12,7 +12,7 @@ type FormProps = ComponentProps<typeof EventForm>;
 export function PracticeEvent({
   done,
   ...form
-}: Omit<FormProps, 'action' | 'view' | 'isEditing' | 'intra'> & { done: string }) {
+}: Omit<FormProps, 'action' | 'view' | 'isEditing' | 'template'> & { done: string }) {
   const [sent, setSent] = useState(false);
   if (sent)
     return (
@@ -24,7 +24,7 @@ export function PracticeEvent({
   return (
     <EventForm
       {...form}
-      intra={false}
+      template={null}
       isEditing={false}
       view={{ showAll: false, save: async () => undefined }}
       action={async () => {

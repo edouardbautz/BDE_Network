@@ -21,9 +21,9 @@
     ["src/components/events/event-form.test.tsx"]
   ],
   [
-    "steps: what was begun for the intra is thrown away with a draft",
+    "steps: what was begun for the staff is thrown away with a draft",
     "src/components/events/event-form.tsx",
-    "(missing && !intraTouched.current)",
+    "(missing && !staffTouched.current)",
     "missing",
     ["src/components/events/event-form.test.tsx"]
   ],
@@ -35,24 +35,24 @@
     ["src/components/events/event-form.test.tsx"]
   ],
   [
-    "input: anything can leave the fields of the intra for later",
+    "input: anything can leave the form of the staff for later",
     "src/lib/events/input.ts",
-    "raw.status === 'DRAFT' && raw.intraLater === '1'",
-    "raw.intraLater === '1'",
+    "raw.status === 'DRAFT' && raw.staffLater === '1'",
+    "raw.staffLater === '1'",
     ["src/lib/events/input.test.ts"]
   ],
   [
     "input: an event that exists can leave them for later",
     "src/lib/events/input.ts",
-    "options.draftWithoutIntra && raw.status",
+    "options.draftWithoutStaff && raw.status",
     "raw.status",
     ["src/lib/events/input.test.ts"]
   ],
   [
-    "form: starts from what somebody else said for the intra",
+    "form: starts from what somebody else said for the staff",
     "src/lib/events/form-start.ts",
-    "authorLogin: login, intraAudience",
-    "intraAudience",
+    "authorLogin: login, formAnswers",
+    "formAnswers",
     ["src/lib/events/form-start.test.ts"]
   ],
   [
@@ -63,24 +63,17 @@
     ["src/app/[locale]/(app)/events/new/actions.test.ts"]
   ],
   [
-    "intra: the number of people of the last event is carried over",
-    "src/lib/events/intra.ts",
-    "    ...rawIntraOf(null, authorLogin),",
-    "    ...rawIntraOf(last, authorLogin),",
-    ["src/lib/events/intra.test.ts"]
+    "staff: an answer nobody asked to keep is carried over",
+    "src/lib/events/staff-template.ts",
+    "const answer = field.source === 'lastAnswer' ? before[field.id] : undefined;",
+    "const answer = before[field.id];",
+    ["src/lib/events/staff-template.test.ts", "src/lib/events/form-start.test.ts"]
   ],
   [
-    "intra: a field that was changed still says it was prefilled",
-    "src/components/events/intra-fields.tsx",
-    "current.filter((field) => field !== name)",
+    "staff: a field that was changed still says it was prefilled",
+    "src/components/events/staff-fields.tsx",
+    "current.filter((id) => inputName(id) !== name)",
     "current",
-    ["src/components/events/event-form.test.tsx"]
-  ],
-  [
-    "intra: a first event says its fields were prefilled",
-    "src/components/events/intra-fields.tsx",
-    "prefilled ? INTRA_KEPT_FIELDS.filter((name) => values[name] !== '') : []",
-    "INTRA_KEPT_FIELDS.filter((name) => values[name] !== '')",
     ["src/components/events/event-form.test.tsx"]
   ]
 ]

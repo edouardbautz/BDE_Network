@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { buildEventEmbed } from '@/lib/events/discord-embed';
 import { buildEventEmail } from '@/lib/events/email';
 import { intraChangeLines } from '@/lib/events/intra-facts';
-import type { IntraContent } from '@/lib/events/intra-request';
 import type { NotificationEventData } from '@/lib/events/messages';
 import { buildEventSlack } from '@/lib/events/slack-blocks';
+import { contentWith, staffContextOf } from '@/test/staff-answers';
 import { neutralizeEmbedForDiscord } from './sanitize';
 import { fitSlackPayload } from './slack-blocks';
 import { getNotificationTranslate } from './translate';
@@ -177,21 +177,8 @@ describe('the description of an event in the messages', () => {
 
   it('is quoted without its marks when it changed on the intra, unless they are the change', async () => {
     const t = await getNotificationTranslate('fr', 'events.notifications');
-    const content = (description: string): IntraContent => ({
-      title: 'Soirée',
-      description,
-      location: 'Foyer',
-      fields: {
-        organizerLogin: 'cmartin',
-        audience: 'BOTH',
-        maxPeople: 60,
-        waitingList: true,
-        kind: 'Association',
-        unsubscribeHours: 24,
-        keywords: ['bde'],
-      },
-      dates: [],
-    });
+    const content = (description: string) =>
+      contentWith({ description, dates: [] }, {}, staffContextOf('fr'));
     const change = (before: string, after: string) =>
       intraChangeLines(content(before), content(after), t, PARIS).join('\n');
     expect(change('## Avant', '**Après**')).toMatch(/Avant.*Après/);

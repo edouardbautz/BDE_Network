@@ -107,7 +107,7 @@ interface Scenario {
 
 function setup({ enabled = true, intra = false, who }: Scenario) {
   vi.mocked(getConfig).mockReturnValue({
-    bde: { timezone: 'Europe/Paris' },
+    bde: { timezone: 'Europe/Paris', defaultLocale: 'fr' },
     modules: { enabled: enabled ? ['events'] : [] },
     events: {
       categories: [
@@ -802,26 +802,28 @@ describe('deleting an event', () => {
 });
 
 const INTRA_FORM = {
-  intraOrganizerLogin: 'Demo-President',
-  intraAudience: 'BOTH',
-  intraMaxPeople: '60',
-  intraWaitingList: 'yes',
-  intraKind: 'Meet/meet_up',
-  intraUnsubscribeHours: '24',
-  intraKeywords: ['bde', 'jeux'],
+  'staff-organizer': 'Demo-President',
+  'staff-audience': 'both',
+  'staff-max-people': '60',
+  'staff-waiting-list': 'yes',
+  'staff-kind': 'meet-meet-up',
+  'staff-unsubscribe-hours': '24',
+  'staff-keywords': ['bde', 'jeux'],
 };
 
 const STORED_INTRA = {
-  intraOrganizerLogin: 'demo-president',
-  intraAudience: 'BOTH' as const,
-  intraMaxPeople: 60,
-  intraWaitingList: true,
-  intraKind: 'Meet/meet_up',
-  intraUnsubscribeHours: 24,
-  intraKeywords: ['bde', 'jeux'],
+  formAnswers: {
+    organizer: 'demo-president',
+    audience: 'both',
+    'max-people': 60,
+    'waiting-list': true,
+    kind: 'meet-meet-up',
+    'unsubscribe-hours': 24,
+    keywords: 'bde, jeux',
+  },
 };
 
-describe('the intra fields', () => {
+describe('the answers to the staff', () => {
   describe('when the platform does not publish on the intra', () => {
     beforeEach(() => {
       setup({ who: EVENT_VALIDATOR });
@@ -834,7 +836,7 @@ describe('the intra fields', () => {
         string,
         unknown
       >;
-      expect(Object.keys(data).filter((key) => key.startsWith('intra'))).toEqual([]);
+      expect(Object.keys(data).filter((key) => key === 'formAnswers')).toEqual([]);
     });
   });
 
@@ -847,12 +849,12 @@ describe('the intra fields', () => {
     it('refuses an event without them, field by field, and writes nothing', async () => {
       const state = await createEvent({}, form({}));
       expect(state.errors).toMatchObject({
-        intraAudience: 'required',
-        intraMaxPeople: 'required',
-        intraWaitingList: 'required',
-        intraKind: 'required',
-        intraUnsubscribeHours: 'required',
-        intraKeywords: 'required',
+        'staff-audience': 'required',
+        'staff-max-people': 'required',
+        'staff-waiting-list': 'required',
+        'staff-kind': 'required',
+        'staff-unsubscribe-hours': 'required',
+        'staff-keywords': 'required',
       });
       expect(prisma.event.create).not.toHaveBeenCalled();
       expect(logAuditEvent).not.toHaveBeenCalled();

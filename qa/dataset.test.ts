@@ -315,13 +315,13 @@ describeWithDatabase('the dataset in a real database, and the invariants over it
       ],
       [
         'an intra kind the intra does not offer',
-        `UPDATE "Event" SET "intraKind" = 'Meet/party' WHERE id = (SELECT min(id) FROM "Event" WHERE "intraKind" IS NOT NULL)`,
+        `UPDATE "Event" SET "formAnswers" = jsonb_set("formAnswers", '{kind}', '"meet-party"') WHERE id = (SELECT min(id) FROM "Event" WHERE "formAnswers" IS NOT NULL)`,
         'an_intra_kind_is_one_the_intra_offers',
       ],
       [
-        'a keyword with a comma in it',
-        `UPDATE "Event" SET "intraKeywords" = ARRAY['a,b'] WHERE id = (SELECT min(id) FROM "Event" WHERE "intraKind" IS NOT NULL)`,
-        'an_intra_keyword_has_no_comma_and_is_not_empty',
+        'keywords that say nothing',
+        `UPDATE "Event" SET "formAnswers" = jsonb_set("formAnswers", '{keywords}', '" "') WHERE id = (SELECT min(id) FROM "Event" WHERE "formAnswers" IS NOT NULL)`,
+        'the_keywords_of_an_event_are_not_empty',
       ],
       [
         'a request for the intra whose event went back to draft',
@@ -330,7 +330,7 @@ describeWithDatabase('the dataset in a real database, and the invariants over it
       ],
       [
         'a request for the intra whose event lost its fields',
-        `UPDATE "Event" SET "intraOrganizerLogin" = NULL, "intraAudience" = NULL, "intraMaxPeople" = NULL, "intraWaitingList" = NULL, "intraKind" = NULL, "intraUnsubscribeHours" = NULL, "intraKeywords" = ARRAY[]::text[] WHERE id = (SELECT min("eventId") FROM "IntraRequest")`,
+        `UPDATE "Event" SET "formAnswers" = NULL WHERE id = (SELECT min("eventId") FROM "IntraRequest")`,
         'a_request_for_the_intra_is_for_an_event_that_has_its_fields',
       ],
       [

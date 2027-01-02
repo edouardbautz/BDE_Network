@@ -48,6 +48,7 @@ const status = (...codes: number[]): Expect => ({ kind: 'status', codes });
 const SETTINGS_SECTIONS = [
   'identity',
   'events',
+  'staff',
   'owners',
   'campuses',
   'connection',

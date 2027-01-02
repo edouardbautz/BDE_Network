@@ -1,7 +1,14 @@
 import { getConfig } from '@/config';
 import type { EventStatus, Prisma } from '@/generated/prisma/client';
 import { eventInclude } from './include';
-import { intraColumns, intraOf, sameIntra, type IntraFields } from './intra';
+import { staffTemplate } from './intra-config';
+import {
+  mergeAnswers,
+  missingAnswers,
+  readAnswers,
+  sameAnswers,
+  type Answers,
+} from './staff-template';
 import { allOccurrences, type RecurringSource } from './recurrence';
 import { cutRule, readRepeatRule, sameRepeat, type RepeatRule } from './repeat';
 import { repeatColumn } from './repeat-column';
@@ -57,8 +64,8 @@ export interface DateChange {
  * does not) and when it ends (see `Event.recurrenceUntil`). */
 export interface FollowingChange extends DateChange {
   repeat?: { rule: RepeatRule | null; until: Date | null };
-  /** The intra's fields, which belong to the whole series (null or absent: nothing to change). */
-  intra?: IntraFields | null;
+  /** The answers to the staff, which belong to the whole series (null or absent: nothing to change). */
+  staff?: Answers | null;
 }
 
 const timeZone = () => getConfig().bde.timezone;
@@ -204,8 +211,10 @@ async function splitSeries(
       repeat: repeatColumn(cut?.tail ?? null),
       recurrenceUntil: event.recurrenceUntil,
       schoolYear: schoolYearOf(cutAt, zone),
-      // The intra's fields are the series': the second row has the same.
-      ...intraColumns(intraOf(event)),
+      // The answers to the staff are the series': the second row has the same.
+      ...(event.formAnswers === null
+        ? {}
+        : { formAnswers: event.formAnswers as Prisma.InputJsonValue }),
       // The same series: announced once, not again because it was cut.
       confirmationNotifiedAt: event.confirmationNotifiedAt,
       seriesId: seriesKeyOf(event),
@@ -250,8 +259,8 @@ export interface FollowingResult {
   /** The fields of the date that changed, and whether the series' own rule (frequency, end) did. */
   changed: FieldKey[];
   ruleChanged: boolean;
-  /** The intra's fields changed (or were given for the first time). */
-  intraChanged: boolean;
+  /** The answers to the staff changed (or were given for the first time). */
+  staffChanged: boolean;
   /** Dates that had values of their own and had some of them replaced by this change. */
   aligned: number;
   /** Dates whose own values or cancellation were dropped because the date no longer exists in the series. */
@@ -282,8 +291,9 @@ export async function updateFollowing(
     !!change.repeat &&
     (!sameRepeat(change.repeat.rule, rest, wantedFirst) ||
       sameDay(change.repeat.until, event.recurrenceUntil, zone) === false);
-  const intraChanged = !!change.intra && !sameIntra(change.intra, intraOf(event));
-  if (keys.length === 0 && !ruleChanged && !intraChanged) {
+  const staffChanged =
+    !!change.staff && !sameAnswers(change.staff, readAnswers(staffTemplate(), event.formAnswers));
+  if (keys.length === 0 && !ruleChanged && !staffChanged) {
     // Nothing to change: not worth cutting the series.
     return {
       eventId: event.id,
@@ -292,7 +302,7 @@ export async function updateFollowing(
       occurrenceStart,
       changed: [],
       ruleChanged: false,
-      intraChanged: false,
+      staffChanged: false,
       aligned: 0,
       dropped: 0,
     };
@@ -312,7 +322,9 @@ export async function updateFollowing(
     update.endsAt = wanted.end;
     update.schoolYear = schoolYearOf(wanted.start, zone);
   }
-  if (change.intra && intraChanged) Object.assign(update, intraColumns(change.intra));
+  if (change.staff && staffChanged) {
+    update.formAnswers = mergeAnswers(staffTemplate(), event.formAnswers, change.staff);
+  }
   if (change.repeat && ruleChanged) {
     update.repeat = repeatColumn(change.repeat.rule);
     update.recurrenceUntil = change.repeat.rule ? change.repeat.until : null;
@@ -341,7 +353,7 @@ export async function updateFollowing(
     occurrenceStart: (update.startsAt as Date | undefined) ?? row.startsAt,
     changed: [...keys],
     ruleChanged,
-    intraChanged,
+    staffChanged,
     aligned: 0,
     dropped: 0,
   };
@@ -440,16 +452,20 @@ export async function deleteFollowing(
   return { deletedEvent: false, removed };
 }
 
-/** "Only this one" leaves the intra's fields alone, since they belong to the whole series; an event that has none yet is
+/** "Only this one" leaves the answers to the staff alone, since they belong to the whole series; an event that lacks some is
  * given what the form says, because it could not be confirmed otherwise. True when it did. */
-export async function completeIntra(
+export async function completeStaff(
   tx: Tx,
   eventId: string,
-  fields: IntraFields | null,
+  answers: Answers | null,
 ): Promise<boolean> {
-  if (!fields) return false;
-  const event = await loadEvent(tx, eventId);
-  if (intraOf(event)) return false;
-  await tx.event.update({ where: { id: eventId }, data: intraColumns(fields) });
+  if (!answers) return false;
+  const template = staffTemplate();
+  const { formAnswers } = await loadEvent(tx, eventId);
+  if (missingAnswers(template, readAnswers(template, formAnswers)).length === 0) return false;
+  await tx.event.update({
+    where: { id: eventId },
+    data: { formAnswers: mergeAnswers(template, formAnswers, answers) },
+  });
   return true;
 }

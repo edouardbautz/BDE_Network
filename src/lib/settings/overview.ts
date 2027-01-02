@@ -4,6 +4,7 @@ import { getConfig } from '@/config';
 import { EVENTS_MODULE_KEY, NOTIFICATION_EVENTS } from '@/config/names';
 import { channelsFor } from '@/config/schema';
 import type { BackupOverview } from '@/lib/backups/list';
+import { staffTemplate } from '@/lib/events/intra-config';
 import { prisma } from '@/lib/prisma';
 import { registeredAddress } from '@/lib/public-address';
 import { setting } from './runtime';
@@ -32,7 +33,7 @@ export async function settingsStates({
   /** 42 refuses the identifiers of the application: nobody new can sign in. */
   rejected: boolean;
   version: string | null;
-}): Promise<Record<LineId, LineState>> {
+}): Promise<Record<Exclude<LineId, 'staff'>, LineState> & { staff?: LineState }> {
   const t = await getTranslations('settings.list.states');
   const config = getConfig();
   const and = new Intl.ListFormat(locale, { type: 'conjunction' });
@@ -56,6 +57,14 @@ export async function settingsStates({
         ? t('events', { count: events.categories.length, hour: events.reminderHour })
         : t('eventsOff'),
     },
+    // without the publication there is no staff to ask anything
+    ...(events?.intraPublication && {
+      staff: {
+        detail: t(events.staffDelivery === 'form' ? 'staffForm' : 'staff', {
+          count: staffTemplate().fields.length,
+        }),
+      },
+    }),
     notifications: {
       detail:
         linked.length > 0

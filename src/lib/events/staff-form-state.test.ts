@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { readContent, type IntraContent, type IntraDate } from './intra-request';
+import { contentWith } from '@/test/staff-answers';
+import { readContent, saidText, type IntraContent, type IntraDate } from './intra-request';
 import { datesState, nextToSend, staffIsUpToDate, withDateSent } from './staff-form-state';
 
 const NOW = new Date('2027-01-10T00:00:00Z');
@@ -11,22 +12,10 @@ const date = (day: string, own: Partial<IntraDate> = {}): IntraDate => ({
 const PAST = date('01-04');
 const [A, B, C] = [date('01-11'), date('01-18'), date('01-25')];
 
-const content = (over: Partial<IntraContent> = {}): IntraContent => ({
-  title: 'Jeux',
-  description: 'Une soirée',
-  location: 'Salle B',
-  fields: {
-    organizerLogin: 'cmartin',
-    audience: 'BOTH',
-    maxPeople: 30,
-    waitingList: false,
-    kind: 'Association',
-    unsubscribeHours: 0,
-    keywords: ['jeux'],
-  },
-  dates: [PAST, A, B, C],
-  ...over,
-});
+const content = (
+  over: { title?: string; location?: string; dates?: IntraDate[] } = {},
+): IntraContent =>
+  contentWith({ title: 'Jeux', location: 'Salle B', dates: [PAST, A, B, C], ...over });
 const starts = (dates: { start: string }[]) => dates.map(({ start }) => start);
 
 describe('an event sent a date at a time', () => {
@@ -50,7 +39,7 @@ describe('an event sent a date at a time', () => {
     const again = withDateSent(both, moved, A);
     const state = datesState(again, moved, NOW);
     expect(starts(state.toSend.map((one) => one.date))).toEqual([B.start, C.start]);
-    expect(state.toSend[0]?.before?.location).toBe('Salle B');
+    expect(saidText(state.toSend[0]!.before!, 'location')).toBe('Salle B');
     expect(state.toSend[1]?.before).toBeNull();
     // what was sent comes back whole from the database
     expect(readContent(JSON.parse(JSON.stringify(again)))).toEqual(again);
@@ -66,7 +55,7 @@ describe('an event sent a date at a time', () => {
     const changed = content({ dates: [A, { ...B, location: 'Foyer' }, C] });
     const state = datesState(sent, changed, NOW);
     expect(starts(state.toSend.map((one) => one.date))).toEqual([B.start]);
-    expect(state.toSend[0]?.after.location).toBe('Foyer');
+    expect(saidText(state.toSend[0]!.after, 'location')).toBe('Foyer');
   });
 
   it('says the dates that were sent and no longer take place, until the staff was told', () => {

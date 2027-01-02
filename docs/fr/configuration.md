@@ -114,9 +114,9 @@ Une personne retirée de la liste devient un membre avec le **rôle par défaut*
 - **Retirer une catégorie** utilisée par des événements demande de choisir une catégorie où les déplacer. Il faut
   garder au moins une catégorie.
 - **Heure du rappel** : l'heure locale (fuseau du BDE) à laquelle part le rappel de la veille. Par défaut : 18 h.
-- **Publier les événements sur l'intra 42** : activé, chaque événement demande les champs dont le staff a besoin pour l'intra (voir [les champs de
-  l'intra](events.md#les-champs-de-lintra)) et aucun ne peut être confirmé sans eux. **Désactivé par défaut** : rien ne change pour une
-  plateforme tant qu'un propriétaire ne l'active pas.
+- **Publier les événements sur l'intra 42** : activé, chaque événement demande ce dont le staff a besoin (voir [Le formulaire du
+  staff](#le-formulaire-du-staff)) et aucun ne peut être confirmé sans ses réponses obligatoires. **Désactivé par défaut** : rien ne change pour
+  une plateforme tant qu'un propriétaire ne l'active pas.
 - **Salon du staff** (en bas de la page **Notifications**, quand la publication sur l'intra est activée) : le staff de l'école n'est pas
   forcément sur le Discord ou le Slack du BDE, alors les messages sur la publication des événements peuvent aller dans un salon à lui, avec
   son propre webhook. Voir [Notifications](notifications.md#messages-sur-la-publication-sur-lintra). Les adresses sont des secrets, comme
@@ -124,21 +124,61 @@ Une personne retirée de la liste devient un membre avec le **rôle par défaut*
 
 ### Le formulaire du staff
 
-Affiché sur la ligne **Événements** une fois **Publier les événements sur l'intra 42** activé. **Comment le staff reçoit-il les événements ?** a deux
-réponses : **Sur la plateforme** (le staff se connecte et recopie les champs, par défaut) ou **Par son propre formulaire** (voir
-[Quand le staff a son propre formulaire](events.md#quand-le-staff-a-son-propre-formulaire)). Pour la seconde :
+Chaque école demande autre chose : ici, vous dites ce que demande la vôtre. La ligne **Formulaire du staff** des réglages apparaît une fois
+**Publier les événements sur l'intra 42** activé, pour les propriétaires seulement. Ses champs servent à trois endroits : quand on crée un
+événement (**Pour le staff**), sur la page que le staff recopie, et dans son propre formulaire ouvert déjà rempli.
 
-1. **Adresse du formulaire** : l'adresse publique, en `https`.
-   - **Airtable** : l'adresse du formulaire partagé. Les champs du formulaire de 42 Nice sont déjà écrits en dessous.
-   - **Google Forms** : dans le formulaire, menu « ⋮ », **Obtenir le lien prérempli**, remplissez chaque champ, copiez le lien et collez-le. La
-     plateforme y lit les champs : choisissez ce qui va dans chacun.
-2. **Champs du formulaire** : à gauche le nom du champ **exactement comme dans le formulaire** (le nom de la colonne pour Airtable, qui peut différer de
-   la question), à droite ce que la plateforme y met. **Choix** donne les mots d'une liste.
-3. **Case « Liste d'attente »** : comme le dit l'événement, ou **Toujours cochée**, pour un formulaire qui refuse une case obligatoire non cochée.
-4. **Événement qui se répète** : un envoi avec la liste des dates, ou un envoi par date.
-5. **Rappel si oublié** : combien de jours avant l'événement, ou jamais.
-6. **Essayer le formulaire** l'ouvre avec un événement inventé. Regardez que chaque champ est rempli, puis **fermez l'onglet sans l'envoyer** : un champ
-   resté vide a un nom ou un choix qui n'est pas écrit comme dans le formulaire.
+**Comment le staff reçoit-il les événements ?** a deux réponses : **Sur la plateforme** (le staff se connecte et recopie les champs, par défaut) ou
+**Par son propre formulaire** (voir [Quand le staff a son propre formulaire](events.md#quand-le-staff-a-son-propre-formulaire)).
+
+#### Partir du formulaire du staff
+
+Pour ne pas tout écrire, mettez dans la case **l'adresse** du formulaire du staff, ou **ses questions copiées**, puis **Lire les questions**.
+
+| Le formulaire du staff      | Ce qu'il faut mettre                                                                                                                                                                                          |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Google Forms**            | Son adresse, s'il est **public**. La plateforme le lit une fois, quand vous appuyez.                                                                                                                          |
+| **Airtable, ou un autre**   | Ouvrez-le, sélectionnez toute la page (Ctrl + A), copiez (Ctrl + C) et collez. Les choix des listes ne se copient pas : vous les ajoutez ensuite.                                                             |
+| **Airtable, avec un jeton** | L'adresse de la base et un **jeton** demandé au staff, limité à cette base, avec le seul droit `schema.bases:read` : il montre les noms des champs, jamais les réponses. Il sert une fois et n'est pas gardé. |
+
+![Le formulaire du staff dans les réglages : son adresse, la case où mettre ses questions, et les champs proposés](../images/fr/settings-staff-form.webp)
+
+Ce qui est lu est **proposé** : les champs dont la plateforme n'est pas sûre portent **À vérifier**, le premier s'ouvre, et rien ne change tant que
+vous n'avez pas enregistré.
+
+Sans formulaire sous la main : un **Modèle** (l'habituel, celui de 42 Nice, ou un formulaire vide), le **Fichier** d'un autre BDE (il contient les
+champs, sans adresse ni réponse), ou une des **Versions précédentes**.
+
+#### Les champs
+
+Appuyez sur un champ pour l'ouvrir, sur les flèches pour le déplacer. Un formulaire a 40 champs au plus. Chacun a :
+
+- une **question**, une **aide** facultative, et un **type** : texte court ou long, nombre, date, heure, oui ou non, un choix, plusieurs choix ;
+- une **réponse** : **demandée au membre** ; **reprise de l'événement**, sans la redemander (le nom, la date, le lieu…) ; **préremplie** (avec sa
+  dernière réponse, par exemple) ; ou **toujours la même** ;
+- **Obligatoire** : sans réponse, l'événement ne peut pas être confirmé.
+
+Vous pouvez changer le formulaire quand vous voulez :
+
+- **renommer, déplacer ou retirer** un champ ne perd aucune réponse. Un champ retiré n'est plus demandé, et ses réponses restent enregistrées ;
+- les événements **déjà transmis** au staff ne changent pas et ne redeviennent pas « à mettre à jour » ;
+- si quelqu'un était en train d'écrire un événement, la page garde ce qu'il a écrit et lui demande de vérifier cette partie.
+
+#### Le formulaire du staff s'ouvre déjà rempli
+
+Avec **Par son propre formulaire** :
+
+1. **Adresse du formulaire** : l'adresse publique, en `https`. Celle d'un formulaire Google se met seule dans la case des questions : lisez-les. Un
+   **lien pré-rempli** (menu « ⋮ » de Google Forms) marche aussi : vous dites à quoi correspond chacun de ses champs.
+2. Dans chaque champ, **Nom dans le formulaire du staff** : **exactement comme là-bas**. La lecture d'un formulaire Google le trouve ; pour
+   Airtable, la plateforme propose la question, mais c'est le nom de la colonne qui compte, et il peut différer. Vide, le champ n'est pas rempli
+   d'avance. Un choix peut aussi y avoir un autre nom.
+3. **Essayer le formulaire**, en bas de la page, l'ouvre avec un événement inventé. Regardez que chaque champ est rempli, puis **fermez l'onglet sans
+   l'envoyer** : un champ resté vide a un nom ou un choix qui n'est pas écrit comme dans le formulaire.
+
+**Options d'envoi** a le reste, que la plupart des BDE ne touchent pas : le format des dates, le mot d'une case cochée, un **événement qui se répète**
+(un envoi avec la liste des dates, ou un envoi par date) et le **rappel si oublié** (combien de jours avant l'événement, ou jamais).
+**Toujours cocher cette case dans le formulaire du staff**, dans un champ oui ou non, est pour un formulaire qui refuse une case obligatoire non cochée.
 
 Le formulaire doit accepter une **adresse préremplie**. La plateforme ne lui donne rien d'autre, et ne l'envoie jamais.
 
@@ -263,13 +303,14 @@ rôles, sans effet.
 
 Obligatoire **uniquement** si `events` est dans `modules.enabled`. Voir [Événements](events.md).
 
-| Champ              | Type                 | Description                                                                                                                               |
-| ------------------ | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `categories`       | liste (au moins une) | Chaque entrée : `key` (identifiant stable, minuscules, chiffres et tirets, unique), `label` (nom affiché) et `color` (hexadécimal).       |
-| `reminderHour`     | entier de 0 à 23     | Heure locale du rappel de la veille. Par défaut : `18`.                                                                                   |
-| `intraPublication` | `true` ou `false`    | Les événements sont publiés sur l'intra par le staff de l'école : le formulaire demande les champs de l'intra. Par défaut : `false`.      |
-| `staffDelivery`    | `platform` ou `form` | Comment le staff reçoit les événements : sur la plateforme, ou par son propre formulaire. Par défaut : `platform`.                        |
-| `staffForm`        | formulaire           | Le formulaire du staff, obligatoire avec `form`. Voir [Le formulaire du staff](#le-formulaire-du-staff), où il est plus simple à remplir. |
+| Champ              | Type                 | Description                                                                                                                                     |
+| ------------------ | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `categories`       | liste (au moins une) | Chaque entrée : `key` (identifiant stable, minuscules, chiffres et tirets, unique), `label` (nom affiché) et `color` (hexadécimal).             |
+| `reminderHour`     | entier de 0 à 23     | Heure locale du rappel de la veille. Par défaut : `18`.                                                                                         |
+| `intraPublication` | `true` ou `false`    | Les événements sont publiés sur l'intra par le staff de l'école : chaque événement demande ce que dit `form`. Par défaut : `false`.             |
+| `staffDelivery`    | `platform` ou `form` | Comment le staff reçoit les événements : sur la plateforme, ou par son propre formulaire. Par défaut : `platform`.                              |
+| `staffForm`        | adresse et envoi     | L'adresse du formulaire du staff et la façon de l'envoyer, obligatoire avec `form`.                                                             |
+| `form`             | liste de champs      | Ce que le staff demande. Sans lui : le modèle habituel. Voir [Le formulaire du staff](#le-formulaire-du-staff), où il est plus simple à écrire. |
 
 ```yaml
 events:
@@ -278,6 +319,8 @@ events:
     - { key: 'sport', label: 'Sport', color: '#16a34a' }
   reminderHour: 18
 ```
+
+Un `staffForm` écrit pour la version 1.7 est toujours lu : ses noms et ses choix deviennent ceux des champs.
 
 Ne changez pas la `key` d'une catégorie existante : les événements la référencent. Un événement dont la catégorie a
 disparu s'affiche quand même, sans couleur.

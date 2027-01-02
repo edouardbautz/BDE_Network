@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { defaultTemplate } from '@/lib/events/staff-template-default';
 import { bdeConfigSchema } from '@/config/schema';
 import { forgetApplicationToken, applicationToken } from './fortytwo-token';
 import { reconcileOwnerAccounts, syncOwnerAccounts } from './owners';
@@ -143,7 +144,13 @@ describe('settingsExtras: what only the settings page shows', () => {
         usage: { soiree: 7 },
         reminderHour: 18,
         intraPublication: false,
-        staffForm: { delivery: 'platform', form: null, timezone: 'Europe/Paris' },
+        staffForm: {
+          delivery: 'platform',
+          form: null,
+          template: defaultTemplate('en'),
+          locale: 'en',
+          timezone: 'Europe/Paris',
+        },
         staffChannel: {
           hasDiscordWebhook: false,
           hasSlackWebhook: false,

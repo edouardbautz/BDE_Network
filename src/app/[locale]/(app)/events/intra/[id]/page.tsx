@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { CircleX, ExternalLink, RefreshCw, Send } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -13,42 +14,28 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { redirect } from '@/i18n/navigation';
 import { getIntraAccess } from '@/lib/events/access';
-import { staffForm } from '@/lib/events/intra-config';
+import { staffContext, staffForm } from '@/lib/events/intra-config';
 import { formatLongDate } from '@/lib/events/format';
 import { readIntraNotice } from '@/lib/events/intra-notice';
 import { getIntraRequest } from '@/lib/events/intra-queries';
 import {
-  DATE_FIELDS,
+  dateSourceOf,
   dateValues,
   diffContent,
-  fieldValue,
+  fieldText,
   hashContent,
   intraReadiness,
   isEmptyChange,
+  OWN_TEXTS,
   readContent,
-  type CopyField,
-  type DateField,
   type IntraContent,
+  type SaidField,
 } from '@/lib/events/intra-request';
 import { pageTitle } from '@/lib/page-title';
 import { markIntraUpdated, publishOnIntra, refuseOnIntra, requestOnIntra } from '../actions';
 
 export const dynamic = 'force-dynamic';
 export const generateMetadata = pageTitle('events', 'intra.detail.title');
-
-type Field = Exclude<CopyField, DateField>;
-
-/** The fields before the dates, and after them, in the order of the intra's form. */
-const BEFORE_DATES: readonly Field[] = ['organizerLogin', 'name', 'availableFor'];
-const AFTER_DATES: readonly Field[] = [
-  'description',
-  'location',
-  'maxPeople',
-  'waitingList',
-  'kind',
-  'unsubscribeHours',
-  'keywords',
-];
 
 /**
  * One request for the intra: the event as the staff copies it into the intra's form, field by field (each with its Copy button),
@@ -82,7 +69,7 @@ export default async function IntraRequestPage({
   if (staffForm()) return redirect({ href: `/events/${id}`, locale });
 
   const timeZone = getConfig().bde.timezone;
-  const readiness = intraReadiness(request.event, timeZone);
+  const readiness = intraReadiness(request.event, staffContext());
   if (!readiness.ok) {
     // The request outlived what it was made of (never meant to happen: the sync removes it): nothing to copy.
     notFound();
@@ -91,43 +78,92 @@ export default async function IntraRequestPage({
   const hash = hashContent(content);
   const published = request.status === 'OUTDATED' ? readContent(request.publishedContent) : null;
 
-  const words = {
-    audience: (audience: IntraContent['fields']['audience']) =>
-      tEvents(`form.intra.audiences.${audience}`),
-    waitingList: (value: boolean) => tEvents(value ? 'form.intra.yes' : 'form.intra.no'),
-  };
+  const words = { yes: tEvents('form.staff.yes'), no: tEvents('form.staff.no') };
   const change = published ? diffContent(published, content, words) : null;
-  const fieldLabel = (field: CopyField) => t(`fields.${field}`);
   const dateText = (date: IntraContent['dates'][number]) => {
     const v = dateValues(date, timeZone);
     return `${v.startDate} ${v.startTime} → ${v.endDate} ${v.endTime}`;
   };
 
-  const copy = (value: string, field: CopyField) => (
+  const copy = (value: string, label: string) => (
     <CopyButton
       value={value}
-      fieldName={fieldLabel(field)}
+      fieldName={label}
       copyLabel={t('copy')}
       copiedLabel={t('copied')}
       failedLabel={t('copyFailed')}
     />
   );
 
-  const row = (field: Field) => (
-    <IntraCopyRow
-      key={field}
-      label={fieldLabel(field)}
-      value={fieldValue(content, field, words)}
-      kind={field === 'description' ? 'long' : undefined}
-    />
+  /** The fields of a date, which an event that repeats has once for each, where the form has the first of them. */
+  const dateFields = content.fields.flatMap((field) => {
+    const source = dateSourceOf(field);
+    return source ? [{ ...field, source }] : [];
+  });
+  const row = (field: SaidField) => {
+    const source = dateSourceOf(field);
+    if (source && content.dates.length > 1) {
+      return field.id === dateFields[0]?.id ? (
+        <Fragment key={field.id}>{datesList()}</Fragment>
+      ) : null;
+    }
+    return (
+      <IntraCopyRow
+        key={field.id}
+        label={field.label}
+        value={source ? dateValues(content.dates[0]!, timeZone)[source] : fieldText(field, words)}
+        kind={source ? 'date' : field.type === 'longText' ? 'long' : undefined}
+      />
+    );
+  };
+
+  const datesList = () => (
+    <div className="flex flex-col gap-2">
+      <dt className="text-muted-foreground text-small">
+        {t('detail.dates', { count: content.dates.length })}
+      </dt>
+      <dd>
+        <ol className="flex flex-col">
+          {content.dates.map((date, index) => {
+            const values = dateValues(date, timeZone);
+            const extra = customTexts(date);
+            return (
+              <li
+                key={`${date.start}|${date.end}`}
+                className="border-line flex flex-col gap-2 border-t py-3 first:border-t-0 first:pt-0"
+              >
+                <p className="text-small font-semibold">
+                  {t('detail.dateNumber', { number: index + 1 })}
+                </p>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {dateFields.map(({ id, label, source }) => (
+                    <div key={id} className="flex items-center justify-between gap-2">
+                      <span className="min-w-0">
+                        <span className="text-muted-foreground text-small block">{label}</span>
+                        <span className="text-body tabular">{values[source]}</span>
+                      </span>
+                      {copy(values[source], label)}
+                    </div>
+                  ))}
+                </div>
+                {extra.length > 0 && (
+                  <p className="text-muted-foreground text-small">
+                    {t('detail.ownValues')} {extra.join(' · ')}
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </dd>
+    </div>
   );
 
   const customTexts = (date: IntraContent['dates'][number]) =>
-    [
-      date.title !== undefined && `${fieldLabel('name')} : ${date.title}`,
-      date.location !== undefined && `${fieldLabel('location')} : ${date.location}`,
-      date.description !== undefined && `${fieldLabel('description')} : ${date.description}`,
-    ].filter(Boolean) as string[];
+    OWN_TEXTS.flatMap((key) => {
+      const label = content.fields.find(({ from }) => from === key)?.label;
+      return label && date[key] !== undefined ? [`${label} : ${date[key]}`] : [];
+    });
 
   const showAnswers = access.canPublish;
 
@@ -246,8 +282,8 @@ export default async function IntraRequestPage({
               {change.fields.length > 0 && (
                 <dl className="flex flex-col gap-3">
                   {change.fields.map(({ field, before, after }) => (
-                    <div key={field} className="flex flex-col gap-1">
-                      <dt className="text-small font-semibold">{fieldLabel(field)}</dt>
+                    <div key={field.id} className="flex flex-col gap-1">
+                      <dt className="text-small font-semibold">{field.label}</dt>
                       <dd className="grid gap-1 text-body sm:grid-cols-2 sm:gap-4">
                         <span className="min-w-0 whitespace-pre-wrap">
                           <span className="text-muted-foreground text-small block">
@@ -313,67 +349,7 @@ export default async function IntraRequestPage({
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             <p className="text-muted-foreground text-body">{t('detail.copyIntro')}</p>
-            <dl className="flex flex-col gap-4">
-              {BEFORE_DATES.map(row)}
-
-              {content.dates.length === 1 ? (
-                DATE_FIELDS.map((field) => (
-                  <IntraCopyRow
-                    key={field}
-                    label={fieldLabel(field)}
-                    value={dateValues(content.dates[0]!, timeZone)[field]}
-                    kind="date"
-                  />
-                ))
-              ) : (
-                <div className="flex flex-col gap-2">
-                  <dt className="text-muted-foreground text-small">
-                    {t('detail.dates', { count: content.dates.length })}
-                  </dt>
-                  <dd>
-                    <ol className="flex flex-col">
-                      {content.dates.map((date, index) => {
-                        const values = dateValues(date, timeZone);
-                        const extra = customTexts(date);
-                        return (
-                          <li
-                            key={`${date.start}|${date.end}`}
-                            className="border-line flex flex-col gap-2 border-t py-3 first:border-t-0 first:pt-0"
-                          >
-                            <p className="text-small font-semibold">
-                              {t('detail.dateNumber', { number: index + 1 })}
-                            </p>
-                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                              {DATE_FIELDS.map((field) => (
-                                <div
-                                  key={field}
-                                  className="flex items-center justify-between gap-2"
-                                >
-                                  <span className="min-w-0">
-                                    <span className="text-muted-foreground text-small block">
-                                      {fieldLabel(field)}
-                                    </span>
-                                    <span className="text-body tabular">{values[field]}</span>
-                                  </span>
-                                  {copy(values[field], field)}
-                                </div>
-                              ))}
-                            </div>
-                            {extra.length > 0 && (
-                              <p className="text-muted-foreground text-small">
-                                {t('detail.ownValues')} {extra.join(' · ')}
-                              </p>
-                            )}
-                          </li>
-                        );
-                      })}
-                    </ol>
-                  </dd>
-                </div>
-              )}
-
-              {AFTER_DATES.map(row)}
-            </dl>
+            <dl className="flex flex-col gap-4">{content.fields.map(row)}</dl>
           </CardContent>
         </Card>
       </div>

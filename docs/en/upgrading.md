@@ -179,6 +179,18 @@ To take the latest version again later: `git switch main`, then `git pull`, then
 Versions before 1.1.0 were not published as images: to go back to 1.0.0, restore your backup first (with `--no-start`), then
 [build the image yourself](deployment.md#build-the-image-yourself).
 
+## The form of the staff (1.7 → 1.8)
+
+From version 1.8, each BDE writes what its staff asks (see [The form of the staff](configuration.md#the-form-of-the-staff)). If your platform publishes
+the events on the intra, the update takes care of everything:
+
+- the seven fields of the intra of each event become the answers to a form that holds them, in the same order;
+- what was published or sent to the staff stays so, and nothing becomes "to update" again;
+- the names and the choices that you had written for your staff's form are kept.
+
+The platform counts the answers before and after. If the count is wrong, the update stops and the copy is put back. The former values also stay in the
+database for the whole of version 1.8. To go back to 1.7, follow [Rolling back](#rolling-back).
+
 ## Your notifications already customised
 
 The **Notifications** page has changed: a BDE now chooses a **style**, shared by all its messages. If you had changed some messages, the update

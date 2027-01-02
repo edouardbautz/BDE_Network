@@ -45,7 +45,7 @@ const PERSON_COLUMNS: Record<string, Column> = {
   'Event.authorId': user('events.authored', 'authorId: userId'),
   'Event.authorLogin': user('events.authored', 'authorId: userId'),
   'Event.refusedByLogin': user('events.refusedProposals', 'refusedByLogin: user.login'),
-  'Event.intraOrganizerLogin': user('events.organizedOnIntra', 'intraOrganizerLogin: user.login'),
+  'Event.intraOrganizerLogin': user('events.organizedOnIntra', 'eventsNaming(user.login)'),
   'IntraRequest.requestedById': user('events.intraRequestsSent', 'requestedById: userId'),
   'IntraRequest.requestedByLogin': user('events.intraRequestsSent', 'requestedById: userId'),
   'IntraRequest.answeredById': user('events.intraRequestsAnswered', 'answeredById: userId'),
@@ -132,6 +132,11 @@ function discovered(): { columns: string[]; keysToUser: Field[] } {
 }
 
 describe('the columns that can hold a person', () => {
+  it('are looked for in the answers to the form of the staff too, which are one JSON column', () => {
+    // what the statement finds is held on a real PostgreSQL (`src/test/migrations/events-naming.test.ts`)
+    expect(exportRoute).toContain('await eventsNaming(user.login)');
+  });
+
   it('are all classified: a new one has to say where the export finds it', () => {
     const { columns } = discovered();
     expect(

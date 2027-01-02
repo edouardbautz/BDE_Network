@@ -71,7 +71,7 @@ Le formulaire d'un nouvel événement avance **étape par étape** :
 
 1. **Quoi et quand** : le titre, la catégorie, les dates, le lieu et la description.
 2. **Répétition, responsables** : rien d'obligatoire, un événement simple passe tout droit.
-3. **Pour l'intra** : seulement si la plateforme publie sur l'intra (voir [Les champs de l'intra](#les-champs-de-lintra)).
+3. **Pour le staff** : seulement si la plateforme publie sur l'intra (voir [Ce que le staff demande](#ce-que-le-staff-demande)).
 
 ![Le formulaire d'un nouvel événement à sa première étape](../images/fr/event-steps.webp)
 
@@ -138,30 +138,22 @@ et l'adresse d'un lien écrite à côté de son texte. La version texte d'un e-m
 
 ![La description d'un événement : les boutons de mise en forme au-dessus du champ, et l'aperçu à côté](../images/fr/event-form.webp)
 
-### Les champs de l'intra
+### Ce que le staff demande
 
-Quand la plateforme **publie les événements sur l'intra** (un propriétaire l'active dans Réglages, ligne Événements, voir
-[Configuration](configuration.md#les-événements)), le formulaire a un second bloc, **Informations pour l'intra 42** : ce que le staff de l'école
-copie dans le formulaire d'événement de l'intra, sous les mêmes noms. Les sept champs sont obligatoires :
+Quand la plateforme **publie les événements sur l'intra** (un propriétaire l'active dans Réglages, ligne Événements), le formulaire a une partie
+**Pour le staff** : ce que le staff de votre école demande. Les propriétaires en choisissent les champs (voir
+[Le formulaire du staff](configuration.md#le-formulaire-du-staff)). Au départ, ce sont ceux de l'intra 42 : le login de l'organisateur, pour qui, le
+nombre de personnes, la liste d'attente, le genre, le délai de désinscription en heures et les mots-clés.
 
-- **Login de l'organisateur** : prérempli avec le login de l'auteur, modifiable.
-- **Disponible pour** : étudiants, piscineux ou les deux.
-- **Nombre maximum de personnes** et **liste d'attente** (oui ou non).
-- **Genre** : un de ceux de l'intra (Pedago/Rush, Pedago/Piscine, Pedago/Partnership, Meet/Conference, Meet/meet_up,
-  Meet/event, Association, Speed working/Hackathon, Speed working/Workshop, Speed working/Challenge, Extern).
-- **Dernier moment pour se désinscrire**, en heures avant le début.
-- **Mots-clés** : au moins un, ajoutés avec Entrée ou une virgule.
+Ce que l'événement dit déjà (le nom, les dates, le lieu, la description) n'est pas redemandé. Les champs marqués **Prérempli** viennent de votre
+dernier événement : vérifiez-les, la marque disparaît dès que vous en changez un. Un brouillon gardé avant cette étape peut se passer de ces
+réponses : elles sont demandées quand vous le modifiez.
 
-Pour un nouvel événement, ce qui change rarement est repris de votre dernier événement : l'organisateur, le public, le genre et le
-délai de désinscription. Ces champs sont marqués **Prérempli** : vérifiez-les, la marque disparaît dès que vous en changez un. Le nombre
-de personnes, la liste d'attente et les mots-clés dépendent de l'événement : ils sont toujours à remplir. Un brouillon gardé avant cette étape peut s'en passer : ils sont demandés quand vous le modifiez.
-
-Ils appartiennent à **toute la série** : sur une série, ils sont enregistrés avec « celui-ci et les suivants » (modifier une seule
-date ne les touche pas). Les événements écrits **avant** ce bloc continuent de fonctionner : le formulaire demande les champs à leur
-prochaine modification, et **aucun événement n'est confirmé sans eux** : confirmer depuis la page de l'événement ou depuis « À valider » affiche
-un message qui demande de le modifier d'abord. Repasser en brouillon, proposer et annuler une date restent possibles. Les champs
-s'affichent sur la page de l'événement pour ceux qui peuvent créer des événements et pour ceux qui suivent les publications (voir
-[Publier sur l'intra](#publier-sur-lintra)).
+Ces réponses valent pour **toute la série** : elles sont enregistrées avec « celui-ci et les suivants » (modifier une seule date ne les touche pas).
+**Aucun événement n'est confirmé sans ses réponses obligatoires** : confirmer depuis la page de l'événement ou depuis « À valider » affiche un
+message qui demande de le modifier d'abord. Repasser en brouillon, proposer et annuler une date restent possibles. Les réponses s'affichent sur la page
+de l'événement pour ceux qui peuvent créer des événements et pour ceux qui suivent les publications (voir [Publier sur
+l'intra](#publier-sur-lintra)).
 
 L'**année scolaire** (par exemple `2025-2026`) est calculée toute seule : de septembre à août, d'après la date de
 début. Une série appartient à l'année scolaire de sa première date.
@@ -244,10 +236,9 @@ n'importe quel membre, approuvé par le BDE, avec un rôle qui détient le droit
 
 La page **À publier sur l'intra** (une entrée du menu pour le staff, un onglet d'Événements pour les autres) compte ce qui attend (une première publication, ou une mise à jour). La liste montre
 d'abord ce qui attend, le plus ancien en premier, puis ce qui a reçu une réponse. La page d'une demande donne l'événement
-**dans un ordre fixe**, chaque champ avec un bouton **Copier** : le login de l'organisateur, le nom, à qui il
-est ouvert, la date de début, l'heure de début, la date de fin, l'heure de fin, la description (telle que tapée, en Markdown),
-le lieu, le nombre maximum de personnes, la liste d'attente, le genre, le délai de désinscription et les mots-clés. Les dates
-s'écrivent **JJ/MM/AAAA** et les heures **HH:mm**, dans le fuseau horaire du BDE, quelle que soit la langue de l'interface. Une
+**dans l'ordre de votre formulaire** (voir [Le formulaire du staff](configuration.md#le-formulaire-du-staff)), chaque champ avec un bouton
+**Copier** ; la description est donnée telle que tapée, en Markdown. Les dates s'écrivent **JJ/MM/AAAA** et les heures **HH:mm**, dans le fuseau
+horaire du BDE, quelle que soit la langue de l'interface. Une
 série liste ses dates l'une après l'autre, chacune avec ses quatre valeurs à copier.
 
 Puis le staff répond :
@@ -284,7 +275,7 @@ demande est _À mettre à jour_.
 ## Quand le staff a son propre formulaire
 
 Certaines écoles demandent les événements par un **formulaire** (Airtable, Google Forms…) et ne travaillent pas sur la plateforme. Un
-propriétaire l'indique dans Réglages, ligne Événements, **Comment le staff reçoit-il les événements ?** (voir
+propriétaire l'indique dans Réglages, ligne Formulaire du staff, **Comment le staff reçoit-il les événements ?** (voir
 [Configuration](configuration.md#le-formulaire-du-staff)). La plateforme remplit alors le formulaire pour vous ; **vous le vérifiez et vous
 l'envoyez**. Elle ne l'envoie jamais : elle ne le peut pas, et elle ne sait pas si vous l'avez fait.
 

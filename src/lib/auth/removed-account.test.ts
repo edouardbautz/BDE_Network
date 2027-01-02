@@ -96,6 +96,8 @@ vi.mock('@/lib/prisma', () => {
       rows.filter((row) => matches(row, where)).map((row) => ({ ...row }));
 
   const prisma = {
+    // the events that name somebody to the staff: a statement of its own (held on a real PostgreSQL)
+    $queryRaw: vi.fn(async () => []),
     user: {
       findUnique: vi.fn(async (args: { where: Row; include?: Row; select?: Row }) => {
         requireFilter(args.where);

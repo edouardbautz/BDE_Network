@@ -35,7 +35,7 @@ describe('the list of the settings', () => {
       'La plateforme',
     ]);
     const hrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href')!);
-    expect(hrefs).toHaveLength(9);
+    expect(hrefs).toHaveLength(10);
     // every form of the page has its line, and every line that is a form opens one that exists
     for (const section of [...FORM_SECTIONS, 'backups']) {
       expect(hrefs).toContain(`/settings?section=${section}`);

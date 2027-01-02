@@ -1,5 +1,6 @@
 import { staffFormPreset } from './staff-form';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ANSWERS, contentWith, staffContextOf } from '@/test/staff-answers';
 import type { IntraContent } from './intra-request';
 import type { IntraOutcome } from './intra-sync';
 
@@ -45,24 +46,20 @@ const {
 
 const OCT10 = new Date('2099-10-10T18:00:00Z');
 
-const FIELDS = {
-  organizerLogin: 'cmartin',
-  audience: 'BOTH' as const,
-  maxPeople: 60,
-  waitingList: true,
-  kind: 'Association',
-  unsubscribeHours: 24,
-  keywords: ['bde'],
-};
-
-const content = (over: Partial<IntraContent> = {}): IntraContent => ({
-  title: 'Soirée de rentrée',
-  description: 'Venez nombreux',
-  location: 'Foyer',
-  fields: FIELDS,
-  dates: [{ start: OCT10.toISOString(), end: new Date(OCT10.getTime() + 3_600_000).toISOString() }],
-  ...over,
-});
+type Said = Parameters<typeof contentWith>[0];
+const content = (over: Said = {}): IntraContent =>
+  contentWith(
+    {
+      title: 'Soirée de rentrée',
+      description: 'Venez nombreux',
+      dates: [
+        { start: OCT10.toISOString(), end: new Date(OCT10.getTime() + 3_600_000).toISOString() },
+      ],
+      ...over,
+    },
+    { 'max-people': 60, keywords: 'bde' },
+    staffContextOf('fr'),
+  );
 
 const storedEvent = (status: string, extra: Record<string, unknown> = {}) => ({
   id: 'evt1',
@@ -82,13 +79,7 @@ const storedEvent = (status: string, extra: Record<string, unknown> = {}) => ({
   occurrences: [],
   authorLogin: 'alice',
   author: { email: 'alice@example.org' },
-  intraOrganizerLogin: FIELDS.organizerLogin,
-  intraAudience: FIELDS.audience,
-  intraMaxPeople: FIELDS.maxPeople,
-  intraWaitingList: FIELDS.waitingList,
-  intraKind: FIELDS.kind,
-  intraUnsubscribeHours: FIELDS.unsubscribeHours,
-  intraKeywords: FIELDS.keywords,
+  formAnswers: { ...ANSWERS, 'max-people': 60, keywords: 'bde' },
   intraRequest: { status, intraUrl: null, refusalComment: null },
   ...extra,
 });
@@ -353,17 +344,11 @@ describe('the staff answers: the author and the BDE room are told', () => {
 describe('a staff that has a form of its own', () => {
   const start = '2099-10-05T18:00:00.000Z';
   const date = { start, end: '2099-10-05T20:00:00.000Z' };
-  const content = {
-    title: 'Jeux',
-    description: 'Texte',
-    location: 'Foyer',
-    fields: FIELDS,
-    dates: [date],
-  };
-  const remind = (sent: typeof content | null = null) =>
+  const jeux = (location = 'Foyer') => content({ title: 'Jeux', location, dates: [date] });
+  const remind = (sent: IntraContent | null = null) =>
     notifyStaffFormForgotten(
       { id: 'evt1', authorLogin: 'alice', assignees: [{ login: 'bob' }] },
-      { sent, content, date },
+      { sent, content: jeux(), date },
       ['v@example.org'],
     );
 
@@ -378,7 +363,7 @@ describe('a staff that has a form of its own', () => {
 
   it('the people who send are reminded, in the room of the BDE, with a link to the event and what changed', async () => {
     platform({ form: true });
-    await remind({ ...content, location: 'Salle B' });
+    await remind(jeux('Salle B'));
     const [type, message, emails, , room] = delivered();
     expect([type, emails, room]).toEqual(['intraReminder', ['v@example.org'], 'bde']);
     expect(message.body).toContain('/events/evt1');

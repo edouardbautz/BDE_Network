@@ -1,3 +1,6 @@
+import { changeOfForm } from '@/lib/events/staff-import';
+import { typeKeepsAnswers, type StaffTemplate } from '@/lib/events/staff-template';
+import { defaultTemplate } from '@/lib/events/staff-template-default';
 import { checkStaffForm, parseFormAddress, type StaffForm } from '@/lib/events/staff-form';
 import { validateEnvironment } from '@/config/env';
 import { EVENTS_MODULE_KEY, NOTIFICATION_EVENTS } from '@/config/names';
@@ -62,8 +65,13 @@ export type SettingsChange =
       intraPublication?: boolean;
       reassign?: Record<string, string>;
     }
-  /** How the staff receives the events: on the platform, or through a form of its own. `form` null keeps the saved one. */
-  | { section: 'staff-form'; delivery: 'platform' | 'form'; form: StaffForm | null }
+  /** How the staff receives the events: on the platform, or through a form of its own. `form` and `template` null keep the saved ones. */
+  | {
+      section: 'staff-form';
+      delivery: 'platform' | 'form';
+      form: StaffForm | null;
+      template: StaffTemplate | null;
+    }
   | { section: 'address'; address: string; acceptInsecure?: boolean }
   /** `clientSecret` blank keeps the saved one. */
   | { section: 'oauth'; clientId: string; clientSecret: string }
@@ -311,19 +319,34 @@ function apply(change: SettingsChange, state: State, actor: SettingsActor): Appl
         return fail('invalid');
       }
       const form = change.form ?? events.staffForm;
+      const before = events.form ?? defaultTemplate(config.bde.defaultLocale);
+      const template = change.template ?? before;
+      // an answer belongs to the id of its field: another kind of answer is another field
+      const types = new Map(before.fields.map((field) => [field.id, field.type]));
+      const lost = template.fields.some(({ id, type }) => {
+        const was = types.get(id);
+        return was !== undefined && !typeKeepsAnswers(was, type);
+      });
+      if (lost) return fail('staffFormInvalid', { field: 'template' });
       if (change.delivery === 'form') {
-        const problem = form ? checkStaffForm(form) : 'staffFormAddress';
+        const problem = form ? checkStaffForm(form, template) : 'staffFormAddress';
         if (problem) {
           return fail(problem, {
-            field: problem === 'staffFormAddress' ? 'url' : 'fields',
+            field: problem === 'staffFormAddress' ? 'url' : 'template',
           });
         }
       }
+      const { added, removed } = changeOfForm(before, template);
       const host = (url: string | undefined) => parseFormAddress(url ?? '')?.host ?? null;
       return {
         config: {
           ...config,
-          events: { ...events, staffDelivery: change.delivery, staffForm: form },
+          events: {
+            ...events,
+            staffDelivery: change.delivery,
+            staffForm: form,
+            form: change.template ?? events.form,
+          },
         },
         values,
         audit: {
@@ -332,6 +355,8 @@ function apply(change: SettingsChange, state: State, actor: SettingsActor): Appl
             delivery: { from: events.staffDelivery, to: change.delivery },
             // the site alone: the address of a shared form is enough to fill it
             form: { from: host(events.staffForm?.url), to: host(form?.url) },
+            // the form that is replaced, which the page can take back
+            ...(change.template && { fields: { added, removed }, replaced: before }),
           },
         },
       };

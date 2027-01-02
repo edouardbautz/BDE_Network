@@ -42,7 +42,15 @@ import { endAfter, fromLocalDateTime, parseLocalInput } from '@/lib/events/time'
 import { cn } from '@/lib/utils';
 import { DescriptionField } from './description-field';
 import { NativeSelect } from './field-styles';
-import { IntraFields } from './intra-fields';
+import {
+  askedFields,
+  inputName,
+  readRawAnswers,
+  startFromEvent,
+  templateVersion,
+  type StaffTemplate,
+} from '@/lib/events/staff-template';
+import { StaffFields } from './staff-fields';
 import { FormSteps } from './form-steps';
 import { RepeatFields } from './repeat-fields';
 
@@ -87,16 +95,20 @@ interface EventFormProps {
   /** The new event starts from another one: its id (written in the audit log) and how long it lasts, so that the end follows the date
    * chosen until somebody types an end of their own. */
   duplicate?: { id: string; durationMs: number };
-  /** The platform publishes the events on the intra: the form asks for the fields of the intra's form. */
-  intra: boolean;
+  /** What the school's staff asks for each event, when the events are sent to it. */
+  template: StaffTemplate | null;
+  /** The event lacks some of these answers: they are needed before it can be confirmed. */
+  staffMissing?: boolean;
   /** The staff has a form of its own: what is confirmed is then sent there by a member, and the last step says so. */
   byForm?: boolean;
-  /** Some fields of the intra start from what this person said for their last event, and say so. */
-  intraPrefilled?: boolean;
+  /** The fields of the staff's form that start from what this person said for their last event. */
+  kept?: readonly string[];
   /** A new event is asked in steps, unless the person likes everything on one page: their choice, and how it is kept. Absent when
    * editing, where somebody comes to change one thing and has to find it. */
   view?: { showAll: boolean; save: (showAll: boolean) => Promise<void> };
 }
+
+const NONE: readonly string[] = [];
 
 function readRawInput(form: HTMLFormElement): RawEventInput {
   const data = new FormData(form);
@@ -119,14 +131,9 @@ function readRawInput(form: HTMLFormElement): RawEventInput {
     recurrenceUntil: text('recurrenceUntil'),
     repeatCount: text('repeatCount'),
     assigneeLogins: data.getAll('assignees').map(String),
-    intraLater: text('intraLater'),
-    intraOrganizerLogin: text('intraOrganizerLogin'),
-    intraAudience: text('intraAudience'),
-    intraMaxPeople: text('intraMaxPeople'),
-    intraWaitingList: text('intraWaitingList'),
-    intraKind: text('intraKind'),
-    intraUnsubscribeHours: text('intraUnsubscribeHours'),
-    intraKeywords: data.getAll('intraKeywords').map(String),
+    staffLater: text('staffLater'),
+    staffVersion: text('staffVersion'),
+    staff: readRawAnswers(data.entries()),
   };
 }
 
@@ -240,9 +247,10 @@ export function EventForm({
   isEditing,
   series,
   duplicate,
-  intra,
+  template: drawnWith,
+  staffMissing = false,
   byForm = false,
-  intraPrefilled = false,
+  kept = NONE,
   view,
 }: EventFormProps) {
   const t = useTranslations('events');
@@ -250,6 +258,9 @@ export function EventForm({
   const formRef = useRef<HTMLFormElement>(null);
   const [state, formAction, isPending] = useActionState(action, {});
   const values = state.values ?? initial;
+  // The owners changed the staff's form meanwhile: the one of now takes its place, with what was typed.
+  const template = state.template ?? drawnWith;
+  const asked = template !== null && askedFields(template).length > 0;
   // The first date and the end typed: the repeat choices are worded from them.
   const [startsAt, setStartsAt] = useState(values.startsAt);
   const [endsAt, setEndsAt] = useState(values.endsAt);
@@ -271,7 +282,7 @@ export function EventForm({
   const scopeChosen = useRef(false);
 
   // In steps: every field is in the page all along (what is typed is never lost), and only the step on screen is shown.
-  const steps = stepsFor(intra);
+  const steps = stepsFor(asked);
   const [stepped, setStepped] = useState(view !== undefined && !view.showAll);
   const [step, setStep] = useState<FormStep>('what');
   const [reached, setReached] = useState<FormStep>('what');
@@ -279,9 +290,10 @@ export function EventForm({
   const position = steps.indexOf(step);
   const final = finalStatus(statusChoices);
   const statusInput = useRef<HTMLInputElement>(null);
-  const intraLaterInput = useRef<HTMLInputElement>(null);
+  const staffLaterInput = useRef<HTMLInputElement>(null);
   const asDraft = useRef(false);
-  const intraTouched = useRef(false);
+  const staffTouched = useRef(false);
+  const answered = useRef(new Set<string>());
   const heading = useRef<HTMLHeadingElement>(null);
   const [typed, setTyped] = useState({ title: '', location: '' });
 
@@ -296,14 +308,33 @@ export function EventForm({
     }
   }
 
-  const validate = (form: HTMLFormElement, withIntra = intra): EventFormErrors => {
+  const validate = (form: HTMLFormElement, withStaff = asked): EventFormErrors => {
     const result = parseEventInput(readRawInput(form), {
       timeZone,
       categoryKeys: categories.map((category) => category.key),
-      intra: withIntra,
-      draftWithoutIntra: !isEditing,
+      template: withStaff ? template : null,
+      draftWithoutStaff: !isEditing,
     });
     return result.ok ? {} : result.errors;
+  };
+
+  /** What the staff's form starts from the event itself, kept in step with it until somebody writes there. */
+  const startFields = (form: HTMLFormElement) => {
+    if (isEditing || !template) return;
+    const raw = readRawInput(form);
+    const typedEvent = {
+      ...raw,
+      category: categories.find(({ key }) => key === raw.categoryKey)?.label ?? '',
+      assignees: raw.assigneeLogins.join(', '),
+    };
+    for (const field of askedFields(template)) {
+      const start = startFromEvent(field, typedEvent);
+      const input = form.elements.namedItem(inputName(field.id));
+      if (start === null || answered.current.has(inputName(field.id))) continue;
+      if (input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement) {
+        input.value = start;
+      }
+    }
   };
 
   const refuse = (errors: EventFormErrors) => {
@@ -324,8 +355,8 @@ export function EventForm({
 
   /** "Continue", or Enter in a field: on to the next step once this one is right. */
   const goOn = (form: HTMLFormElement) => {
-    // without the intra's fields while their step is ahead: a rule that is only checked once the rest is right must be told here
-    const errors = errorsUpTo(validate(form, intra && step === 'intra'), step);
+    // without the staff's form while their step is ahead: a rule that is only checked once the rest is right must be told here
+    const errors = errorsUpTo(validate(form, asked && step === 'staff'), step);
     if (Object.keys(errors).length > 0) refuse(errors);
     else showStep(steps[position + 1] ?? last);
   };
@@ -342,12 +373,12 @@ export function EventForm({
         return;
       }
       if (statusInput.current) statusInput.current.value = draft ? 'DRAFT' : final;
-      // A draft kept before the intra's step, or on it with nothing changed and something missing, leaves these fields for later.
-      if (intraLaterInput.current) {
-        intraLaterInput.current.value = '';
-        const missing = Object.keys(validate(form)).some((name) => name.startsWith('intra'));
-        const later = draft && intra && (reached !== 'intra' || (missing && !intraTouched.current));
-        intraLaterInput.current.value = later ? '1' : '';
+      // A draft kept before the staff's step, or on it with nothing changed and something missing, leaves this form for later.
+      if (staffLaterInput.current) {
+        staffLaterInput.current.value = '';
+        const missing = Object.keys(validate(form)).some((name) => name.startsWith('staff-'));
+        const later = draft && asked && (reached !== 'staff' || (missing && !staffTouched.current));
+        staffLaterInput.current.value = later ? '1' : '';
       }
     }
     const errors = validate(form);
@@ -385,6 +416,11 @@ export function EventForm({
     scopeChosen.current = true;
     formRef.current?.requestSubmit();
   };
+
+  // The dates a new event starts with are there before anything is typed.
+  useEffect(() => {
+    if (formRef.current) startFields(formRef.current);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // After a refused submit, put the cursor on the first field to fix.
   useEffect(() => {
@@ -436,9 +472,13 @@ export function EventForm({
       // Once a first attempt failed, keep the messages in step with what is typed.
       onChange={(event) => {
         const target = event.target as Partial<HTMLInputElement>;
-        if (target.name?.startsWith('intra')) intraTouched.current = true;
+        if (target.name?.startsWith('staff-')) {
+          staffTouched.current = true;
+          answered.current.add(target.name);
+        }
+        startFields(event.currentTarget);
         if (!clientErrors) return;
-        const errors = validate(event.currentTarget, stepped ? intra && step === 'intra' : intra);
+        const errors = validate(event.currentTarget, stepped ? asked && step === 'staff' : asked);
         setClientErrors(stepped ? errorsUpTo(errors, step) : errors);
       }}
       className="flex flex-col gap-6"
@@ -480,7 +520,7 @@ export function EventForm({
                 headingRef={heading}
               />
               <input ref={statusInput} type="hidden" name="status" defaultValue={final} />
-              {intra && <input ref={intraLaterInput} type="hidden" name="intraLater" />}
+              {asked && <input ref={staffLaterInput} type="hidden" name="staffLater" />}
             </>
           ) : null}
           <p className="text-muted-foreground text-small">{t('form.requiredLegend')}</p>
@@ -625,18 +665,21 @@ export function EventForm({
             </fieldset>
           </div>
 
-          {intra && (
-            <div hidden={stepped && step !== 'intra'}>
-              <IntraFields
-                values={values}
-                error={error}
+          {asked && (
+            <div hidden={stepped && step !== 'staff'}>
+              <input type="hidden" name="staffVersion" value={templateVersion(template)} />
+              <StaffFields
+                key={state.template ? 'changed' : 'first'}
+                template={template}
+                values={values.staff}
+                error={(id) => error(inputName(id))}
                 onChange={() => {
-                  intraTouched.current = true;
+                  staffTouched.current = true;
                   if (clientErrors && formRef.current) setClientErrors(validate(formRef.current));
                 }}
-                legacy={isEditing && initial.intraAudience === ''}
+                missing={staffMissing}
                 inSeries={!!series}
-                prefilled={intraPrefilled}
+                kept={kept}
               />
             </div>
           )}
@@ -652,7 +695,7 @@ export function EventForm({
                 </p>
                 <p className="text-body">
                   {t(
-                    `form.steps.then.${final !== 'CONFIRMED' || !intra ? final : byForm ? 'CONFIRMED_FORM' : 'CONFIRMED_INTRA'}`,
+                    `form.steps.then.${final !== 'CONFIRMED' || !template ? final : byForm ? 'CONFIRMED_FORM' : 'CONFIRMED_INTRA'}`,
                   )}
                 </p>
               </div>

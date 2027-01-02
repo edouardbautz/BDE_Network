@@ -5,7 +5,7 @@ import { EVENTS_VALIDATE } from '@/lib/permissions';
 import { prisma } from '@/lib/prisma';
 import { EVENTS_INTRA_REQUEST } from './access';
 import { eventInclude } from './include';
-import { staffForm } from './intra-config';
+import { staffContext, staffForm } from './intra-config';
 import { notifyStaffFormForgotten } from './intra-notifications';
 import { intraReadiness, readContent } from './intra-request';
 import { nextToSend, staffIsUpToDate } from './staff-form-state';
@@ -36,7 +36,6 @@ export async function runStaffFormTick(now: Date = new Date()): Promise<{ claime
   const form = staffForm();
   const config = getConfig();
   if (!form || !config.modules.enabled.includes('events')) return result;
-  const timeZone = config.bde.timezone;
 
   const requests = await prisma.intraRequest.findMany({
     where: {
@@ -47,7 +46,7 @@ export async function runStaffFormTick(now: Date = new Date()): Promise<{ claime
   });
 
   for (const request of requests) {
-    const readiness = intraReadiness(request.event, timeZone);
+    const readiness = intraReadiness(request.event, staffContext());
     if (!readiness.ok) continue;
     const { content } = readiness;
     const sent = readContent(request.publishedContent);

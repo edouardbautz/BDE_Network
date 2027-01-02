@@ -1,12 +1,5 @@
 import { z } from 'zod';
 import type { EventStatus } from '@/generated/prisma/client';
-import {
-  parseIntra,
-  type IntraErrorCode,
-  type IntraField,
-  type IntraFields,
-  type RawIntra,
-} from './intra';
 import type { RepeatRule } from './repeat';
 import {
   parseRepeatInput,
@@ -15,6 +8,14 @@ import {
   type RepeatErrorCode,
   type RepeatField,
 } from './repeat-input';
+import {
+  inputName,
+  parseAnswers,
+  type AnswerError,
+  type Answers,
+  type RawAnswers,
+  type StaffTemplate,
+} from './staff-template';
 import { fromLocalDateTime, parseLocalInput, schoolYearOf } from './time';
 
 // This module is pure (no server-only imports): the event form runs it in the
@@ -35,17 +36,17 @@ export type EventFormField =
   | 'startsAt'
   | 'endsAt'
   | RepeatField
-  | IntraField
+  | `staff-${string}`
   | 'status';
 
 /** Keys of `events.form.errors.*` in the message catalogs. */
 export type EventFormErrorCode =
-  'required' | 'tooLong' | 'invalid' | 'endBeforeStart' | IntraErrorCode | RepeatErrorCode;
+  'required' | 'tooLong' | 'invalid' | 'endBeforeStart' | AnswerError | RepeatErrorCode;
 
 export type EventFormErrors = Partial<Record<EventFormField, EventFormErrorCode>>;
 
 /** Raw values as submitted by the form (all strings, wall-clock dates). */
-export interface RawEventInput extends RawRepeat, RawIntra {
+export interface RawEventInput extends RawRepeat {
   title: string;
   description: string;
   location: string;
@@ -54,8 +55,12 @@ export interface RawEventInput extends RawRepeat, RawIntra {
   endsAt: string;
   status: string;
   assigneeLogins: string[];
-  /** '1': a draft kept before the step of the intra was filled in. Its fields are then left empty, and asked before it is confirmed. */
-  intraLater?: string;
+  /** The answers to the staff's form, by the id of the field. */
+  staff: RawAnswers;
+  /** The form the page was drawn with (`templateVersion`). */
+  staffVersion?: string;
+  /** '1': a draft kept before the step of the staff was filled in. Its fields are then left empty, and asked before it is confirmed. */
+  staffLater?: string;
 }
 
 export interface EventData {
@@ -72,8 +77,8 @@ export interface EventData {
   recurrenceUntil: Date | null;
   schoolYear: string;
   assigneeLogins: string[];
-  /** What the intra's form asks for; null when the platform does not publish on the intra (nothing was asked). */
-  intra: IntraFields | null;
+  /** What the event says to the staff; null when nothing was asked. */
+  staff: Answers | null;
 }
 
 export type ParsedEventInput =
@@ -124,9 +129,10 @@ export function parseEventInput(
   options: {
     timeZone: string;
     categoryKeys: readonly string[];
-    intra?: boolean;
-    /** A new event: a draft may leave the intra's fields for later. */
-    draftWithoutIntra?: boolean;
+    /** The staff's form, when the events are asked it. */
+    template?: StaffTemplate | null;
+    /** A new event: a draft may leave the staff's form for later. */
+    draftWithoutStaff?: boolean;
   },
 ): ParsedEventInput {
   const errors: EventFormErrors = {};
@@ -148,11 +154,13 @@ export function parseEventInput(
     errors.endsAt = 'endBeforeStart';
   }
 
-  // The intra's fields are required, all of them, once the platform publishes on the intra. Only a new draft can leave them for later:
-  // it cannot be proposed nor confirmed without them (`setEventStatus`).
-  const later = options.draftWithoutIntra && raw.status === 'DRAFT' && raw.intraLater === '1';
-  const parsedIntra = options.intra && !later ? parseIntra(raw) : null;
-  if (parsedIntra && !parsedIntra.ok) Object.assign(errors, parsedIntra.errors);
+  // The staff's form is answered with the event. Only a new draft can leave it for later: it cannot be proposed nor confirmed without
+  // (`setEventStatus`).
+  const later = options.draftWithoutStaff && raw.status === 'DRAFT' && raw.staffLater === '1';
+  const answered = options.template && !later ? parseAnswers(options.template, raw.staff) : null;
+  if (answered && !answered.ok) {
+    for (const [id, code] of Object.entries(answered.errors)) errors[inputName(id)] = code;
+  }
 
   const parsedRepeat = parseRepeatInput(raw, startLocal);
   if (!parsedRepeat.ok) Object.assign(errors, parsedRepeat.errors);
@@ -180,14 +188,14 @@ export function parseEventInput(
       recurrenceUntil: plan.recurrenceUntil,
       schoolYear: schoolYearOf(plan.startsAt, options.timeZone),
       assigneeLogins: [...new Set(raw.assigneeLogins.map((login) => login.trim()).filter(Boolean))],
-      intra: parsedIntra?.ok ? parsedIntra.data : null,
+      staff: answered?.ok ? answered.answers : null,
     },
   };
 }
 
-/** The columns of the Event row for validated input (assignees live in their own table, the intra fields in their own
- * columns: see `intraColumns`). */
-export function toEventRow(data: EventData): Omit<EventData, 'assigneeLogins' | 'intra'> {
+/** The columns of the Event row for validated input (assignees live in their own table, the answers to the staff in a
+ * column of their own). */
+export function toEventRow(data: EventData): Omit<EventData, 'assigneeLogins' | 'staff'> {
   return {
     title: data.title,
     description: data.description,

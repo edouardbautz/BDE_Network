@@ -167,7 +167,7 @@ beforeEach(() => {
   afterCallbacks.length = 0;
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
   vi.mocked(getConfig).mockReturnValue({
-    bde: { timezone: 'Europe/Paris' },
+    bde: { timezone: 'Europe/Paris', defaultLocale: 'fr' },
     modules: { enabled: ['events'] },
     events: {
       categories: [
@@ -1119,38 +1119,34 @@ describe('the proposal circuit', () => {
   });
 });
 
-describe('the intra fields', () => {
+describe('the answers to the staff', () => {
   const INTRA = {
-    intraOrganizerLogin: 'Demo-President',
-    intraAudience: 'BOTH',
-    intraMaxPeople: '60',
-    intraWaitingList: 'yes',
-    intraKind: 'Meet/meet_up',
-    intraUnsubscribeHours: '24',
-    intraKeywords: ['bde', 'jeux'],
+    'staff-organizer': 'Demo-President',
+    'staff-audience': 'both',
+    'staff-max-people': '60',
+    'staff-waiting-list': 'yes',
+    'staff-kind': 'meet-meet-up',
+    'staff-unsubscribe-hours': '24',
+    'staff-keywords': ['bde', 'jeux'],
   };
   const STORED = {
-    intraOrganizerLogin: 'demo-president',
-    intraAudience: 'BOTH',
-    intraMaxPeople: 60,
-    intraWaitingList: true,
-    intraKind: 'Meet/meet_up',
-    intraUnsubscribeHours: 24,
-    intraKeywords: ['bde', 'jeux'],
+    formAnswers: {
+      organizer: 'demo-president',
+      audience: 'both',
+      'max-people': 60,
+      'waiting-list': true,
+      kind: 'meet-meet-up',
+      'unsubscribe-hours': 24,
+      keywords: 'bde, jeux',
+    },
   };
   const BLANK = {
-    intraOrganizerLogin: null,
-    intraAudience: null,
-    intraMaxPeople: null,
-    intraWaitingList: null,
-    intraKind: null,
-    intraUnsubscribeHours: null,
-    intraKeywords: [],
+    formAnswers: null,
   };
 
   const platform = (intraPublication: boolean) =>
     vi.mocked(getConfig).mockReturnValue({
-      bde: { timezone: 'Europe/Paris' },
+      bde: { timezone: 'Europe/Paris', defaultLocale: 'fr' },
       modules: { enabled: ['events'] },
       events: {
         categories: [{ key: 'sport', label: 'Sport', color: '#16a34a' }],
@@ -1179,9 +1175,9 @@ describe('the intra fields', () => {
       const plain = (values: Record<string, string | string[]>) =>
         form({ repeat: 'NONE', recurrenceUntil: '', status: 'CONFIRMED', ...values });
       expect((await updateEvent('evt', {}, plain({}))).errors).toMatchObject({
-        intraKind: 'required',
+        'staff-kind': 'required',
       });
-      expect(db.event('evt')).toMatchObject({ status: 'DRAFT', intraKind: null });
+      expect(db.event('evt')).toMatchObject({ status: 'DRAFT', formAnswers: null });
 
       await redirectOf(updateEvent('evt', {}, plain(INTRA)));
       expect(db.event('evt')).toMatchObject({ status: 'CONFIRMED', ...STORED });
@@ -1222,15 +1218,21 @@ describe('the intra fields', () => {
         updateEvent(
           'evt',
           {},
-          withScope(formAt('2026-10-19', { ...INTRA, intraMaxPeople: '80' }), 'following', OCT19),
+          withScope(
+            formAt('2026-10-19', { ...INTRA, 'staff-max-people': '80' }),
+            'following',
+            OCT19,
+          ),
         ),
       );
       const rows = db.table('event');
       expect(rows).toHaveLength(2);
       const head = rows.find((row) => row.id === 'evt');
       const tail = rows.find((row) => row.id !== 'evt');
-      expect(head).toMatchObject({ ...STORED, intraMaxPeople: 60 });
-      expect(tail).toMatchObject({ ...STORED, intraMaxPeople: 80 });
+      expect(head).toMatchObject(STORED);
+      expect(tail).toMatchObject({
+        formAnswers: { ...STORED.formAnswers, 'max-people': 80 },
+      });
       expect(audit()[0]).toMatchObject({ changed: ['intra'], scope: 'following' });
     });
 
@@ -1241,7 +1243,7 @@ describe('the intra fields', () => {
           'evt',
           {},
           withScope(
-            formAt('2026-10-12', { ...INTRA, intraMaxPeople: '99', title: 'Match' }),
+            formAt('2026-10-12', { ...INTRA, 'staff-max-people': '99', title: 'Match' }),
             'occurrence',
             OCT12,
           ),

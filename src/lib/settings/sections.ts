@@ -5,6 +5,7 @@
 export const FORM_SECTIONS = [
   'identity',
   'events',
+  'staff',
   'owners',
   'campuses',
   'connection',

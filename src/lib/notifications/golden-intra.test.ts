@@ -8,6 +8,7 @@ import { causeText, intraChangeLines, intraFacts, intraFieldLines } from '@/lib/
 import type { IntraContent } from '@/lib/events/intra-request';
 import { buildIntraMessage, type NotificationEventData } from '@/lib/events/messages';
 import { buildEventSlack } from '@/lib/events/slack-blocks';
+import { contentWith, staffContextOf } from '@/test/staff-answers';
 import { ITEMS } from './templates/catalog';
 import type { TemplateContext } from './templates/types';
 import { getNotificationTranslate } from './translate';
@@ -67,29 +68,26 @@ const CASES: Record<string, NotificationEventData> = {
   }),
 };
 
-const contentOf = (text: string, maxPeople: number): IntraContent => ({
-  title: text,
-  description: text,
-  location: text,
-  fields: {
-    organizerLogin: 'cmartin',
-    audience: 'BOTH',
-    maxPeople,
-    waitingList: true,
-    kind: 'Association',
-    unsubscribeHours: 24,
-    keywords: ['bde', 'soirée'],
-  },
-  dates: [
-    { start: '2026-10-10T18:00:00.000Z', end: '2026-10-10T21:30:00.000Z' },
-    { start: '2026-10-17T18:00:00.000Z', end: '2026-10-17T21:30:00.000Z' },
-  ],
-});
+const contentOf = (locale: 'fr' | 'en', text: string, maxPeople: number): IntraContent =>
+  contentWith(
+    {
+      title: text,
+      description: text,
+      location: text,
+      dates: [
+        { start: '2026-10-10T18:00:00.000Z', end: '2026-10-10T21:30:00.000Z' },
+        { start: '2026-10-17T18:00:00.000Z', end: '2026-10-17T21:30:00.000Z' },
+      ],
+    },
+    { 'max-people': maxPeople },
+    staffContextOf(locale),
+  );
 
 type Translate = Awaited<ReturnType<typeof getNotificationTranslate>>;
 
 /** What each kind knows besides the event: who, why, the fields of the form, what changed. */
 function withFacts(
+  locale: 'fr' | 'en',
   kind: IntraCardKind,
   name: string,
   data: NotificationEventData,
@@ -97,9 +95,9 @@ function withFacts(
 ): NotificationEventData {
   const text = name === 'hostile' ? HOSTILE : name === 'longer' ? LONG : 'Soirée de rentrée';
   const person = name === 'hostile' ? HOSTILE : 'Paula Martin';
-  const now = contentOf(text, 80);
+  const now = contentOf(locale, text, 80);
   const earlier: IntraContent = {
-    ...contentOf(`${text} (avant)`, 60),
+    ...contentOf(locale, `${text} (avant)`, 60),
     dates: [{ start: '2026-10-03T18:00:00.000Z', end: '2026-10-03T21:30:00.000Z' }, now.dates[0]!],
   };
   switch (kind) {
@@ -149,6 +147,7 @@ async function outputs(locale: 'fr' | 'en', context?: TemplateContext) {
   for (const [name, base] of Object.entries(CASES)) {
     for (const kind of INTRA_CARD_KINDS) {
       const data = withFacts(
+        locale,
         kind,
         name,
         {
@@ -203,7 +202,7 @@ describe.each(['fr', 'en'] as const)(
           Object.fromEntries(
             INTRA_CARD_KINDS.map((kind) => [
               kind,
-              buildIntraMessage(kind, withFacts(kind, name, base, t), t, locale, PARIS),
+              buildIntraMessage(kind, withFacts(locale, kind, name, base, t), t, locale, PARIS),
             ]),
           ),
         );
@@ -226,7 +225,7 @@ describe.each(['fr', 'en'] as const)(
     it('nor does a template that lists every fact in the order the channel shows them', async () => {
       const t = await getNotificationTranslate(locale, 'events.notifications');
       for (const kind of INTRA_CARD_KINDS) {
-        const data = withFacts(kind, 'full', CASES.full!, t);
+        const data = withFacts(locale, kind, 'full', CASES.full!, t);
         const listed: TemplateContext = {
           template: {
             items: { order: 'native', list: ITEMS[kind].map((id) => ({ id, enabled: true })) },

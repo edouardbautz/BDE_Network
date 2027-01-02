@@ -181,7 +181,7 @@ async function eventVersions(db: {
     `to_char("${column}", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "${column}"`;
   const { rows } = await db.query(
     `SELECT "id", "title", "description", "location", "categoryKey", ${utc('startsAt')}, ${utc('endsAt')}, "repeat", ${utc('recurrenceUntil')},
-       "intraOrganizerLogin", "intraAudience"::text AS "intraAudience", "intraMaxPeople", "intraWaitingList", "intraKind", "intraUnsubscribeHours", "intraKeywords",
+       "formAnswers",
        COALESCE((SELECT array_agg("login") FROM "EventAssignee" WHERE "eventId" = "Event"."id"), '{}') AS "logins"
      FROM "Event" WHERE "id" IN (${ids})`,
   );
@@ -198,13 +198,7 @@ async function eventVersions(db: {
         repeat: row.repeat,
         recurrenceUntil: row.recurrenceUntil ? new Date(String(row.recurrenceUntil)) : null,
         assignees: (row.logins as string[]).map((login) => ({ login })),
-        intraOrganizerLogin: row.intraOrganizerLogin as string | null,
-        intraAudience: row.intraAudience as string | null,
-        intraMaxPeople: row.intraMaxPeople as number | null,
-        intraWaitingList: row.intraWaitingList as boolean | null,
-        intraKind: row.intraKind as string | null,
-        intraUnsubscribeHours: row.intraUnsubscribeHours as number | null,
-        intraKeywords: row.intraKeywords as string[] | null,
+        formAnswers: row.formAnswers,
       }),
     ]),
   );

@@ -7,6 +7,7 @@ import { checkFeeds } from './feeds';
 import { checkInjection } from './injection';
 import { checkIntra } from './intra';
 import { checkStaffForm } from './staff-form';
+import { checkStaffTemplate } from './staff-template';
 import { checkLimits } from './limits';
 import { checkTemplates } from './templates';
 import { checkLogs } from './logs';
@@ -36,6 +37,7 @@ export const SUITES: Record<string, (platform: Platform, report: Report) => Prom
   templates: checkTemplates,
   intra: checkIntra,
   'staff-form': checkStaffForm,
+  'staff-template': checkStaffTemplate,
   creation: checkCreation,
   practice: checkPractice,
   limits: checkLimits,

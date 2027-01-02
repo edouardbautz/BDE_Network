@@ -123,8 +123,8 @@ export async function checkIntra(platform: Platform, report: Report): Promise<vo
       ids.push(id);
       await db.query(
         `INSERT INTO "Event" ("id","title","description","location","categoryKey","status","startsAt","endsAt","schoolYear","authorLogin","updatedAt",
-           "intraOrganizerLogin","intraAudience","intraMaxPeople","intraWaitingList","intraKind","intraUnsubscribeHours","intraKeywords")
-         VALUES ($1,$2,$3,$4,$5,'CONFIRMED',$6::timestamp,$7::timestamp,$11,$8,now(),$9,'BOTH',50,true,'Association',24,ARRAY[$10]::text[])`,
+           "formAnswers")
+         VALUES ($1,$2,$3,$4,$5,'CONFIRMED',$6::timestamp,$7::timestamp,$11,$8,now(),jsonb_build_object('organizer',$9::text,'audience','both','max-people',50,'waiting-list',true,'kind','association','unsubscribe-hours',24,'keywords',$10::text))`,
         [
           id,
           `${text} ${tag}`,
@@ -139,19 +139,24 @@ export async function checkIntra(platform: Platform, report: Report): Promise<vo
           schoolYearOf(new Date(`${day}T18:00:00Z`), 'UTC'),
         ],
       );
+      const said = (fieldId: string, type: string, value: unknown, more: object = {}) => ({
+        id: fieldId,
+        label: text,
+        type,
+        value,
+        ...more,
+      });
       const published = {
         title: `${text} (earlier)`,
-        description: text,
-        location: text,
-        fields: {
-          organizerLogin: author,
-          audience: 'BOTH',
-          maxPeople: 50,
-          waitingList: true,
-          kind: 'Association',
-          unsubscribeHours: 24,
-          keywords: [text.slice(0, 30)],
-        },
+        fields: [
+          said('organizer', 'shortText', author),
+          said('title', 'shortText', `${text} (earlier)`, { from: 'title' }),
+          said('description', 'longText', text, { from: 'description' }),
+          said('location', 'shortText', text, { from: 'location' }),
+          said('audience', 'choice', 'both', { text }),
+          said('max-people', 'number', 50),
+          said('keywords', 'shortText', text.slice(0, 30)),
+        ],
         dates: [
           {
             start: `${day}T16:00:00.000Z`,

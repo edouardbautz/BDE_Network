@@ -2,11 +2,12 @@ import { chooseCategory, showWholeForm } from './event-form';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { atRest } from './rest';
+import { answerStaff } from './staff-fields';
 
 /**
  * The publication of the events on the intra, end to end and in every engine, as the people it was made for: somebody who
  * validates writes and confirms an event with the intra's fields, the staff of the school (who holds nothing else) finds the
- * request, sees the fields in the order of the intra's form and refuses it with a comment, the author reads the comment and sends the
+ * request, sees the fields in the order of the staff's form and refuses it with a comment, the author reads the comment and sends the
  * request again, the staff publishes it, the author changes the event, the staff is shown what the intra holds against what the
  * event became and confirms the update. A phone shows the same pages without scrolling sideways. Every journey makes its own event,
  * named after its engine, and leaves the platform as it found it (the setting off, the event deleted).
@@ -32,14 +33,6 @@ async function setPublication(page: Page, on: boolean) {
   await atRest(page);
 }
 
-async function choose(page: Page, label: string) {
-  await page
-    .locator('label')
-    .filter({ hasText: new RegExp(`^${label}$`) })
-    .click();
-  await expect(page.getByRole('radio', { name: label, exact: true })).toBeChecked();
-}
-
 /** Writes and confirms an event with every field of the intra, as a validator, and returns the address of its page. */
 async function confirmedEvent(page: Page, title: string, day: string): Promise<string> {
   await page.goto(`/en/events/new?date=${day}`);
@@ -51,14 +44,14 @@ async function confirmedEvent(page: Page, title: string, day: string): Promise<s
   await page.getByRole('textbox', { name: 'End' }).fill(`${day}T21:30`);
   await page.getByRole('textbox', { name: 'Location' }).fill('Gymnase');
   await page.getByRole('textbox', { name: 'Description' }).fill('Une **soirée** de jeux.');
-  await choose(page, 'Students');
-  await page.getByRole('spinbutton', { name: /^Maximum number of people/ }).fill('40');
-  await choose(page, 'Yes');
-  await page.getByRole('combobox', { name: /^Kind/ }).selectOption('Meet/meet_up');
-  await page.getByRole('spinbutton', { name: /^Last moment to unsubscribe/ }).fill('12');
-  const keywords = page.getByRole('textbox', { name: /^Keywords/ });
-  await keywords.fill('jeux');
-  await keywords.press('Enter');
+  await answerStaff(page, {
+    audience: 'Étudiants',
+    people: '40',
+    waitingList: 'Yes',
+    kind: 'meet-meet-up',
+    hours: '12',
+    words: ['jeux'],
+  });
   await page
     .getByRole('combobox', { name: 'What to do with this event?' })
     .selectOption('CONFIRMED');
@@ -95,18 +88,18 @@ test.describe('the publication on the intra', () => {
       await expect(staff.getByRole('heading', { name: title, level: 1 })).toBeVisible();
       await atRest(staff);
 
-      // The fields are in the order of the intra's form, each with its own button.
+      // The fields are in the order of the staff's form, each with its own button.
       const labels = await staff
         .getByRole('button', { name: /^Copy / })
         .evaluateAll((buttons) => buttons.map((button) => button.getAttribute('aria-label')));
       expect(labels.slice(0, 8)).toEqual([
-        "Copy Organizer's login",
-        'Copy Name',
-        'Copy Available for',
-        'Copy Start date',
-        'Copy Start time',
-        'Copy End date',
-        'Copy End time',
+        "Copy Login de l'organisateur",
+        'Copy Nom',
+        'Copy Disponible pour',
+        'Copy Date de début',
+        'Copy Heure de début',
+        'Copy Date de fin',
+        'Copy Heure de fin',
         'Copy Description',
       ]);
       await expect(staff.getByText('Une **soirée** de jeux.')).toBeVisible();

@@ -8,7 +8,9 @@ import {
   type RepeatRule,
   type Weekday,
 } from '../src/lib/events/repeat';
-import { INTRA_KINDS, type IntraFields } from '../src/lib/events/intra';
+import type { Answers } from '../src/lib/events/staff-template';
+import { defaultTemplate } from '../src/lib/events/staff-template-default';
+import { changedExample } from '../src/lib/events/staff-example';
 import {
   hashContent,
   intraReadiness,
@@ -252,35 +254,30 @@ const INTRA_KEYWORD_SETS = [
  * none for one event in five, as an event written before them. Derived from the identifier, never drawn from the generator:
  * the rest of the dataset (which the visual references and the other suites read) stays as it was.
  */
-function intraFieldsOf(row: EventRow): IntraFields | null {
+function intraFieldsOf(row: EventRow): Answers | null {
   const hash = hashOf(row.seriesId ?? row.id);
   // The events of the fixtures all have them: any of them can be confirmed, and asked for, by the suites.
   if (hash % 5 === 0 && !FIXTURE_EVENT_IDS.has(row.id)) return null;
   return {
-    organizerLogin: row.authorLogin,
-    audience: (['STUDENTS', 'PISCINERS', 'BOTH'] as const)[hash % 3]!,
-    maxPeople: 10 + (hash % 12) * 10,
-    waitingList: hash % 2 === 0,
-    kind: INTRA_KINDS[hash % INTRA_KINDS.length]!,
-    unsubscribeHours: (hash % 4) * 12,
-    keywords: INTRA_KEYWORD_SETS[hash % INTRA_KEYWORD_SETS.length]!,
+    organizer: row.authorLogin,
+    audience: ['students', 'pisciners', 'both'][hash % 3]!,
+    'max-people': 10 + (hash % 12) * 10,
+    'waiting-list': hash % 2 === 0,
+    kind: KIND_IDS[hash % KIND_IDS.length]!,
+    'unsubscribe-hours': (hash % 4) * 12,
+    keywords: INTRA_KEYWORD_SETS[hash % INTRA_KEYWORD_SETS.length]!.join(', '),
   };
 }
+
+/** The form of the staff: the one every platform starts from (the configuration of `platform.sh` writes none). */
+const FORM = defaultTemplate('fr');
+const KIND_IDS = FORM.fields.find(({ id }) => id === 'kind')!.options!.map(({ id }) => id);
 
 const FIXTURE_EVENT_IDS: ReadonlySet<string> = new Set(Object.values(FIXTURES.events));
 
 function intraValues(row: EventRow): Value[] {
   const fields = intraFieldsOf(row);
-  if (!fields) return [null, null, null, null, null, null, sqlTextArray([])];
-  return [
-    fields.organizerLogin,
-    fields.audience,
-    fields.maxPeople,
-    fields.waitingList,
-    fields.kind,
-    fields.unsubscribeHours,
-    sqlTextArray(fields.keywords),
-  ];
+  return [fields ? sqlJson(fields) : null];
 }
 
 const sqlTextArray = (values: readonly string[]): Raw => ({
@@ -1268,15 +1265,13 @@ function intraRequestRows(context: Context): Value[][] {
       assignees: [],
       cancellations: [],
       occurrences: [],
-      intraOrganizerLogin: fields.organizerLogin,
-      intraAudience: fields.audience,
-      intraMaxPeople: fields.maxPeople,
-      intraWaitingList: fields.waitingList,
-      intraKind: fields.kind,
-      intraUnsubscribeHours: fields.unsubscribeHours,
-      intraKeywords: fields.keywords,
+      formAnswers: fields,
     };
-    const readiness = intraReadiness(source, context.zone);
+    const readiness = intraReadiness(source, {
+      template: FORM,
+      timeZone: context.zone,
+      categoryLabel: (key) => key,
+    });
     if (!readiness.ok) continue;
 
     const pick = hashOf(`intra-request:${event.id}`) % 7;
@@ -1304,7 +1299,7 @@ function intraRequestRows(context: Context): Value[][] {
     // What the intra holds: the content, or, for a request to update, an earlier version of it.
     const published: IntraContent | null = onIntra
       ? state === 'OUTDATED'
-        ? { ...content, title: `${content.title} (earlier title)` }
+        ? changedExample(content, `${content.title} (earlier title)`)
         : content
       : null;
     rows.push([
@@ -1484,13 +1479,7 @@ export function buildDataset(options: DatasetOptions = {}): Dataset {
       'authorId',
       'createdAt',
       'updatedAt',
-      'intraOrganizerLogin',
-      'intraAudience',
-      'intraMaxPeople',
-      'intraWaitingList',
-      'intraKind',
-      'intraUnsubscribeHours',
-      'intraKeywords',
+      'formAnswers',
     ],
     // A cut series' second row refers to the first: the first is always written first.
     context.events.map((row) => [

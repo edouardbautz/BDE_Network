@@ -12,13 +12,15 @@ const base: VersionedEvent = {
   repeat: { freq: 'WEEKLY', interval: 1 },
   recurrenceUntil: new Date('2026-12-01T22:59:00Z'),
   assignees: [{ login: 'bob' }, { login: 'alice' }],
-  intraOrganizerLogin: 'alice',
-  intraAudience: 'STUDENTS',
-  intraMaxPeople: 30,
-  intraWaitingList: true,
-  intraKind: 'Meet/meet_up',
-  intraUnsubscribeHours: 2,
-  intraKeywords: ['jeux'],
+  formAnswers: {
+    organizer: 'alice',
+    audience: 'students',
+    'max-people': 30,
+    'waiting-list': true,
+    kind: 'meet-meet-up',
+    'unsubscribe-hours': 2,
+    keywords: 'jeux',
+  },
 };
 
 describe('the version of an event', () => {
@@ -42,13 +44,7 @@ describe('the version of an event', () => {
     ['the rule', { repeat: { freq: 'WEEKLY', interval: 2 } }],
     ['the end of the series', { recurrenceUntil: new Date('2026-12-08T22:59:00Z') }],
     ['the people in charge', { assignees: [{ login: 'alice' }] }],
-    ['the organizer on the intra', { intraOrganizerLogin: 'bob' }],
-    ['the audience on the intra', { intraAudience: 'EVERYONE' }],
-    ['the maximum', { intraMaxPeople: 31 }],
-    ['the waiting list', { intraWaitingList: false }],
-    ['the kind', { intraKind: 'Conference' }],
-    ['the delay', { intraUnsubscribeHours: 3 }],
-    ['the keywords', { intraKeywords: ['jeux', 'cartes'] }],
+    ['what it says to the staff', { formAnswers: { organizer: 'bob' } }],
   ])('changes with %s', (_what, change) => {
     expect(eventVersion({ ...base, ...change })).not.toBe(eventVersion(base));
   });

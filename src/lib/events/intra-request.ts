@@ -1,14 +1,30 @@
 import { createHash } from 'node:crypto';
-import type { IntraAudience, IntraRequestStatus } from '@/generated/prisma/client';
+import type { IntraRequestStatus } from '@/generated/prisma/client';
+import { resolveOccurrences } from './series';
 import {
-  intraOf,
-  INTRA_AUDIENCES,
-  INTRA_KINDS,
-  type IntraColumns,
-  type IntraFields,
-} from './intra';
-import { resolveOccurrences, type EventRecord } from './series';
+  dateSourceOf,
+  fieldText,
+  OWN_TEXTS,
+  saidFields,
+  type BoxWords,
+  type DateSource,
+  type IntraContent,
+  type IntraDate,
+  type IntraSource,
+  type OwnText,
+  type SaidField,
+  type StaffContext,
+} from './staff-content';
+import {
+  askedFields,
+  FIELD_SOURCES,
+  FIELD_TYPES,
+  type Answer,
+  type StaffTemplate,
+} from './staff-template';
 import { toLocalDateTime } from './time';
+
+export * from './staff-content';
 
 // What the school's staff is asked to publish on the intra, and where that stands (see "The staff publishes on the intra" in
 // docs/architecture.md). Pure: the database side is `intra-sync.ts`, the pages and actions use only this and that.
@@ -31,55 +47,37 @@ export function isOnIntra(status: IntraRequestStatus): boolean {
   return status === 'PUBLISHED' || status === 'OUTDATED';
 }
 
-/** One date of the event as the intra needs it. A value the date has of its own is there only when it differs from the
- * series': most dates are just a start and an end. */
-export interface IntraDate {
-  /** ISO 8601, UTC. */
-  start: string;
-  end: string;
-  title?: string;
-  description?: string;
-  location?: string;
-  /** Only in what was sent by the staff's own form, a date at a time: the event as it was then, when it changed since (`staff-form-state.ts`). */
-  sentAs?: Omit<IntraContent, 'dates'>;
-}
-
-/** Everything the staff copies into the intra for an event, and so everything whose change is worth telling them. */
-export interface IntraContent {
-  title: string;
-  description: string;
-  location: string;
-  fields: IntraFields;
-  /** The dates that are published (confirmed and not cancelled), in order. At least one. */
-  dates: IntraDate[];
-}
-
-/** An event row with what the intra content is made of. */
-export type IntraSource = EventRecord & Partial<IntraColumns>;
-
 export type IntraReadiness =
   { ok: true; content: IntraContent } | { ok: false; reason: 'fieldsMissing' | 'notPublished' };
 
-/** The content to publish for an event, or why there is none yet: the fields of the intra are missing, or no date is published. */
-export function intraReadiness(event: IntraSource, timeZone: string): IntraReadiness {
-  const fields = intraOf(event);
-  if (!fields) return { ok: false, reason: 'fieldsMissing' };
-  const description = event.description ?? '';
-  const location = event.location ?? '';
+/** Whether an event was given the answers of the staff's form once: one that was not is asked before anything is sent. */
+export const wasAsked = (template: StaffTemplate, formAnswers: unknown): boolean =>
+  (formAnswers ?? null) !== null || !askedFields(template).some(({ required }) => required);
+
+/**
+ * The content to publish for an event, or why there is none yet: nobody filled the staff's form, or no date is published. A field that was
+ * added to the form since is no reason: an event that is published stays published, and the field is asked at its next edit.
+ */
+export function intraReadiness(event: IntraSource, context: StaffContext): IntraReadiness {
+  const { template, timeZone } = context;
+  if (!wasAsked(template, event.formAnswers)) return { ok: false, reason: 'fieldsMissing' };
+  const fields = saidFields(event, context);
+  const said = (key: OwnText) => key === 'title' || fields.some(({ from }) => from === key);
   const dates: IntraDate[] = [];
   for (const date of resolveOccurrences(event, timeZone)) {
     if (date.cancelled || date.status !== 'CONFIRMED') continue;
     const own: IntraDate = { start: date.start.toISOString(), end: date.end.toISOString() };
-    if (date.title !== event.title) own.title = date.title;
-    if ((date.description ?? '') !== description) own.description = date.description ?? '';
-    if ((date.location ?? '') !== location) own.location = date.location ?? '';
+    for (const key of OWN_TEXTS) {
+      const text = date[key] ?? '';
+      if (said(key) && text !== (event[key] ?? '')) own[key] = text;
+    }
     dates.push(own);
   }
   if (dates.length === 0) return { ok: false, reason: 'notPublished' };
-  return { ok: true, content: { title: event.title, description, location, fields, dates } };
+  return { ok: true, content: { title: event.title, fields, dates } };
 }
 
-/** The content written the same way every time (fixed order of keys), whatever built it: what is compared and hashed. */
+/** The content written the same way every time (fixed order of keys), whatever built it: what is hashed. */
 export function canonicalContent(content: IntraContent): string {
   return JSON.stringify({
     ...canonicalShared(content),
@@ -95,31 +93,34 @@ export function canonicalContent(content: IntraContent): string {
   });
 }
 
-function canonicalShared({ title, description, location, fields }: Omit<IntraContent, 'dates'>) {
-  return {
-    title,
-    description,
-    location,
-    fields: {
-      organizerLogin: fields.organizerLogin,
-      audience: fields.audience,
-      maxPeople: fields.maxPeople,
-      waitingList: fields.waitingList,
-      kind: fields.kind,
-      unsubscribeHours: fields.unsubscribeHours,
-      keywords: fields.keywords,
-    },
-  };
-}
+const canonicalShared = ({ title, fields }: Omit<IntraContent, 'dates'>) => ({
+  title,
+  fields: fields.map(({ id, label, type, value, text, from, open }) => [
+    id,
+    label,
+    type,
+    value,
+    text ?? null,
+    from ?? null,
+    open ?? false,
+  ]),
+});
 
 /** SHA-256 of the canonical content, in hexadecimal: the version of an event a staff member had in front of them. */
 export function hashContent(content: IntraContent): string {
   return createHash('sha256').update(canonicalContent(content)).digest('hex');
 }
 
-export function sameContent(a: IntraContent | null, b: IntraContent | null): boolean {
-  if (a === null || b === null) return a === b;
-  return canonicalContent(a) === canonicalContent(b);
+/**
+ * Whether the staff has what the event says (`before`: what it received). The form itself may have changed in between, and that alone is no
+ * news for an event it already has: see `changedFields`.
+ */
+export function sameContent(before: IntraContent | null, after: IntraContent | null): boolean {
+  if (before === null || after === null) return before === after;
+  return (
+    changedFields(before, after).length === 0 &&
+    Object.values(datesChange(before, after)).every((dates) => dates.length === 0)
+  );
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -134,32 +135,39 @@ function optionalText(value: unknown): string | undefined | typeof INVALID {
   return typeof value === 'string' ? value : INVALID;
 }
 
+const isOneOf = <T extends string>(all: readonly T[], value: unknown): value is T =>
+  (all as readonly unknown[]).includes(value);
+
+const isAnswer = (value: unknown): value is Answer | null =>
+  value === null ||
+  ['string', 'number', 'boolean'].includes(typeof value) ||
+  (Array.isArray(value) && value.every((one) => typeof one === 'string'));
+
+function readField(entry: unknown): SaidField | null {
+  if (!isRecord(entry)) return null;
+  const { id, label, type, value, text, from, open } = entry;
+  if (typeof id !== 'string' || typeof label !== 'string' || !isOneOf(FIELD_TYPES, type)) {
+    return null;
+  }
+  if (!isAnswer(value) || (text !== undefined && typeof text !== 'string')) return null;
+  if (from !== undefined && from !== 'fixed' && !isOneOf(FIELD_SOURCES, from)) return null;
+  return {
+    id,
+    label,
+    type,
+    value,
+    ...(text !== undefined && { text }),
+    ...(from !== undefined && { from }),
+    ...(open === true && { open }),
+  };
+}
+
 /** What a stored `publishedContent` holds, or null when it is not a content (never trusted: it is JSON). */
 export function readContent(value: unknown): IntraContent | null {
-  if (!isRecord(value) || !isRecord(value.fields) || !Array.isArray(value.dates)) return null;
-  const { title, description, location } = value;
-  const f = value.fields;
-  if (
-    typeof title !== 'string' ||
-    typeof description !== 'string' ||
-    typeof location !== 'string'
-  ) {
-    return null;
-  }
-  const audience = INTRA_AUDIENCES.find((candidate) => candidate === f.audience);
-  const kind = INTRA_KINDS.find((candidate) => candidate === f.kind);
-  if (
-    typeof f.organizerLogin !== 'string' ||
-    !audience ||
-    typeof f.maxPeople !== 'number' ||
-    typeof f.waitingList !== 'boolean' ||
-    !kind ||
-    typeof f.unsubscribeHours !== 'number' ||
-    !Array.isArray(f.keywords) ||
-    !f.keywords.every((keyword): keyword is string => typeof keyword === 'string')
-  ) {
-    return null;
-  }
+  if (!isRecord(value) || !Array.isArray(value.fields) || !Array.isArray(value.dates)) return null;
+  const { title } = value;
+  const fields = value.fields.map(readField);
+  if (typeof title !== 'string' || !fields.every((field) => field !== null)) return null;
   const dates: IntraDate[] = [];
   for (const entry of value.dates) {
     if (!isRecord(entry) || typeof entry.start !== 'string' || typeof entry.end !== 'string') {
@@ -176,74 +184,31 @@ export function readContent(value: unknown): IntraContent | null {
     if (entry.sentAs !== undefined) {
       const then = isRecord(entry.sentAs) ? readContent({ ...entry.sentAs, dates: [] }) : null;
       if (!then) return null;
-      const { title, description, location, fields } = then;
-      date.sentAs = { title, description, location, fields };
+      date.sentAs = { title: then.title, fields: then.fields };
     }
     dates.push(date);
   }
-  return {
-    title,
-    description,
-    location,
-    fields: {
-      organizerLogin: f.organizerLogin,
-      audience,
-      maxPeople: f.maxPeople,
-      waitingList: f.waitingList,
-      kind,
-      unsubscribeHours: f.unsubscribeHours,
-      keywords: f.keywords,
-    },
-    dates,
-  };
+  return { title, fields, dates };
 }
 
 // ---- what the page shows -------------------------------------------------------------------------------------------
 
-/** The fields the staff copies, in the order of the intra's form. The dates sit between "available for" and the
- * description: an event that repeats has one line of dates for each. */
-export const COPY_FIELDS = [
-  'organizerLogin',
-  'name',
-  'availableFor',
-  'startDate',
-  'startTime',
-  'endDate',
-  'endTime',
-  'description',
-  'location',
-  'maxPeople',
-  'waitingList',
-  'kind',
-  'unsubscribeHours',
-  'keywords',
-] as const;
-
-export type CopyField = (typeof COPY_FIELDS)[number];
-
-/** The four fields that belong to a date. */
-export const DATE_FIELDS = [
-  'startDate',
-  'startTime',
-  'endDate',
-  'endTime',
-] as const satisfies readonly CopyField[];
-export type DateField = (typeof DATE_FIELDS)[number];
+const two = (value: number) => String(value).padStart(2, '0');
 
 /** `DD/MM/YYYY`, in the BDE's time zone, whatever the language of the interface: it is what the intra's form takes. */
 export function intraDay(iso: string, timeZone: string): string {
   const { day, month, year } = toLocalDateTime(new Date(iso), timeZone);
-  return `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}`;
+  return `${two(day)}/${two(month)}/${year}`;
 }
 
 /** `HH:mm` in the BDE's time zone. */
 export function intraTime(iso: string, timeZone: string): string {
   const { hour, minute } = toLocalDateTime(new Date(iso), timeZone);
-  return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+  return `${two(hour)}:${two(minute)}`;
 }
 
 /** The four values to copy for a date. */
-export function dateValues(date: IntraDate, timeZone: string): Record<DateField, string> {
+export function dateValues(date: IntraDate, timeZone: string): Record<DateSource, string> {
   return {
     startDate: intraDay(date.start, timeZone),
     startTime: intraTime(date.start, timeZone),
@@ -252,76 +217,75 @@ export function dateValues(date: IntraDate, timeZone: string): Record<DateField,
   };
 }
 
-/** The value of a field that is not a date, as plain text to copy; the audience and the waiting list are given as words by
- * the caller (they are translated). */
-export function fieldValue(
-  content: IntraContent,
-  field: Exclude<CopyField, DateField>,
-  words: { audience: (audience: IntraAudience) => string; waitingList: (value: boolean) => string },
-): string {
-  const { fields } = content;
-  switch (field) {
-    case 'organizerLogin':
-      return fields.organizerLogin;
-    case 'name':
-      return content.title;
-    case 'availableFor':
-      return words.audience(fields.audience);
-    case 'description':
-      return content.description;
-    case 'location':
-      return content.location;
-    case 'maxPeople':
-      return String(fields.maxPeople);
-    case 'waitingList':
-      return words.waitingList(fields.waitingList);
-    case 'kind':
-      return fields.kind;
-    case 'unsubscribeHours':
-      return String(fields.unsubscribeHours);
-    case 'keywords':
-      return fields.keywords.join(', ');
-  }
-}
-
-/** What differs between what the intra holds and what the event is now. */
+/** What differs between what the staff received and what the event is now. */
 export interface ContentChange {
-  /** The fields that are not dates, with the value on the intra and the value now (as `fieldValue` writes them). */
-  fields: { field: Exclude<CopyField, DateField>; before: string; after: string }[];
-  /** Dates the intra holds that the event no longer has, and dates it has that the intra does not. A date that moved is both. */
+  /** The fields that are not dates, with what the staff received and the answer now (as `fieldText` writes them). */
+  fields: { field: SaidField; before: string; after: string }[];
+  /** Dates the staff has that the event no longer has, and dates it has that the staff does not. A date that moved is both. */
   removed: IntraDate[];
   added: IntraDate[];
   /** Dates that stay but whose own title, description or place changed. */
   edited: { before: IntraDate; after: IntraDate }[];
 }
 
-const dateKey = (date: IntraDate) => `${date.start}|${date.end}`;
-const ownText = (date: IntraDate) =>
-  JSON.stringify([date.title ?? null, date.description ?? null, date.location ?? null]);
+const written = (value: Answer | null) =>
+  JSON.stringify(Array.isArray(value) ? [...value].sort() : value);
 
-export function diffContent(
+/**
+ * The fields whose answer changed. The form may not be the one the staff received the event with, and that is no change of the event: a field
+ * that was taken out, one that was added and that nobody answered since, another name for a field or a choice.
+ */
+function changedFields(
   before: IntraContent,
   after: IntraContent,
-  words: { audience: (audience: IntraAudience) => string; waitingList: (value: boolean) => string },
-): ContentChange {
-  const fields: ContentChange['fields'] = [];
-  for (const field of COPY_FIELDS) {
-    if ((DATE_FIELDS as readonly string[]).includes(field)) continue;
-    const name = field as Exclude<CopyField, DateField>;
-    const was = fieldValue(before, name, words);
-    const now = fieldValue(after, name, words);
-    if (was !== now) fields.push({ field: name, before: was, after: now });
-  }
+): { was: SaidField | null; now: SaidField }[] {
+  const known = new Map(before.fields.map((field) => [field.id, field]));
+  return after.fields.flatMap((now): { was: SaidField | null; now: SaidField }[] => {
+    if (dateSourceOf(now) || now.open) return [];
+    const was = known.get(now.id) ?? null;
+    if (!was) {
+      const said = !now.from && now.value !== null && now.value !== false;
+      return said ? [{ was, now }] : [];
+    }
+    return written(was.value) === written(now.value) ? [] : [{ was, now }];
+  });
+}
+
+const dateKey = (date: IntraDate) => `${date.start}|${date.end}`;
+
+function datesChange(
+  before: IntraContent,
+  after: IntraContent,
+): Pick<ContentChange, 'removed' | 'added' | 'edited'> {
+  const has = (content: IntraContent, key: OwnText) =>
+    content.fields.some(({ from }) => from === key);
+  // a text only one of the two forms asks for says nothing of the event
+  const shared = OWN_TEXTS.filter((key) => has(before, key) && has(after, key));
+  const ownTexts = (date: IntraDate) => JSON.stringify(shared.map((key) => date[key] ?? null));
   const earlier = new Map(before.dates.map((date) => [dateKey(date), date] as const));
   const later = new Map(after.dates.map((date) => [dateKey(date), date] as const));
   return {
-    fields,
     removed: before.dates.filter((date) => !later.has(dateKey(date))),
     added: after.dates.filter((date) => !earlier.has(dateKey(date))),
     edited: after.dates.flatMap((date) => {
       const was = earlier.get(dateKey(date));
-      return was && ownText(was) !== ownText(date) ? [{ before: was, after: date }] : [];
+      return was && ownTexts(was) !== ownTexts(date) ? [{ before: was, after: date }] : [];
     }),
+  };
+}
+
+export function diffContent(
+  before: IntraContent,
+  after: IntraContent,
+  words: BoxWords,
+): ContentChange {
+  return {
+    fields: changedFields(before, after).map(({ was, now }) => ({
+      field: now,
+      before: was ? fieldText(was, words) : '',
+      after: fieldText(now, words),
+    })),
+    ...datesChange(before, after),
   };
 }
 

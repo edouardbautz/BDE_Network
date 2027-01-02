@@ -1,5 +1,7 @@
 import { causeText, intraChangeLines, intraFacts, intraFieldLines } from '@/lib/events/intra-facts';
-import type { IntraContent } from '@/lib/events/intra-request';
+import { changedExample, exampleContent } from '@/lib/events/staff-example';
+import type { StaffTemplate } from '@/lib/events/staff-template';
+import { defaultTemplate } from '@/lib/events/staff-template-default';
 import type { NotificationEventData, Translate } from '@/lib/events/messages';
 import type { BackupSituation } from '@/lib/backups/notifications/facts';
 import type { MemberFacts } from '@/lib/members/messages';
@@ -20,6 +22,8 @@ export function sampleEvent(
   type: TemplateType,
   t: Translate,
   timeZone = 'UTC',
+  /** What the staff of this BDE asks. */
+  template: StaffTemplate = defaultTemplate(locale),
 ): NotificationEventData {
   const fr = locale === 'fr';
   const start = new Date(now.getTime() + 3 * DAY);
@@ -62,7 +66,18 @@ export function sampleEvent(
     };
   }
   if (type.startsWith('intra')) {
-    const content = sampleIntraContent(data);
+    const content = exampleContent(
+      template,
+      {
+        title: data.title,
+        description: data.description ?? '',
+        location: data.location ?? '',
+        login: 'cmartin',
+        start: data.start,
+        end: data.end,
+      },
+      ['bde', 'soirée'],
+    );
     const staff = fr ? 'Sophie Durand' : 'Sophie Dupont';
     switch (type) {
       case 'intraRequested':
@@ -74,11 +89,10 @@ export function sampleEvent(
           }),
         };
       case 'intraChanged': {
-        const earlier: IntraContent = {
-          ...content,
-          title: fr ? 'Soirée de rentrée des nouveaux' : 'Welcome party for the new students',
-          fields: { ...content.fields, maxPeople: 60 },
-        };
+        const earlier = changedExample(
+          content,
+          fr ? 'Soirée de rentrée des nouveaux' : 'Welcome party for the new students',
+        );
         return {
           ...data,
           intra: intraFacts({
@@ -92,12 +106,7 @@ export function sampleEvent(
         return {
           ...data,
           intra: intraFacts({
-            changes: intraChangeLines(
-              { ...content, fields: { ...content.fields, maxPeople: 60 } },
-              content,
-              t,
-              timeZone,
-            ),
+            changes: intraChangeLines(changedExample(content), content, t, timeZone),
           }),
         };
       case 'intraCancelled':
@@ -126,25 +135,6 @@ export function sampleEvent(
     }
   }
   return data;
-}
-
-/** What the example event is, as the staff is asked to publish it. */
-function sampleIntraContent(data: NotificationEventData): IntraContent {
-  return {
-    title: data.title,
-    description: data.description ?? '',
-    location: data.location ?? '',
-    fields: {
-      organizerLogin: 'cmartin',
-      audience: 'BOTH',
-      maxPeople: 80,
-      waitingList: true,
-      kind: 'Association',
-      unsubscribeHours: 24,
-      keywords: ['bde', 'soirée'],
-    },
-    dates: [{ start: data.start.toISOString(), end: data.end.toISOString() }],
-  };
 }
 
 /** The example situation of the backups: a failure for lack of room, the last good backup the night before, a third night without. */

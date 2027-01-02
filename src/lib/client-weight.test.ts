@@ -101,6 +101,12 @@ describe('what every page loads first', () => {
     expect(reaches(entry, WINDOWS)).toEqual([]);
   });
 
+  it('leaves the editor of the staff form to its own page, out of the other pages of the settings', () => {
+    const editor = /^\.\/staff-field-editor$/;
+    expect(reaches('src/components/settings/settings-panels.tsx', editor)).toEqual([]);
+    expect(reaches('src/components/settings/staff-form-section.tsx', editor)).not.toEqual([]);
+  });
+
   it('sees the window and the menus where they are', () => {
     expect(reaches('src/components/confirm-window.tsx', WINDOWS)).not.toEqual([]);
     expect(reaches('src/components/layout/account-menu.tsx', WINDOWS)).not.toEqual([]);

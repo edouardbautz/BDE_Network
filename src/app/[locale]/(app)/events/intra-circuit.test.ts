@@ -89,13 +89,15 @@ const OCT12 = new Date('2026-10-12T16:00:00Z');
 const OCT19 = new Date('2026-10-19T16:00:00Z');
 
 const INTRA = {
-  intraOrganizerLogin: 'demo-president',
-  intraAudience: 'BOTH',
-  intraMaxPeople: 60,
-  intraWaitingList: true,
-  intraKind: 'Meet/meet_up',
-  intraUnsubscribeHours: 24,
-  intraKeywords: ['bde', 'jeux'],
+  formAnswers: {
+    organizer: 'demo-president',
+    audience: 'both',
+    'max-people': 60,
+    'waiting-list': true,
+    kind: 'meet-meet-up',
+    'unsubscribe-hours': 24,
+    keywords: 'bde, jeux',
+  },
 };
 
 function addEvent(overrides: Record<string, unknown> = {}) {
@@ -139,13 +141,13 @@ function form(values: Record<string, string | string[]> = {}): FormData {
     recurrenceUntil: '',
     status: 'CONFIRMED',
     assignees: [],
-    intraOrganizerLogin: 'demo-president',
-    intraAudience: 'BOTH',
-    intraMaxPeople: '60',
-    intraWaitingList: 'yes',
-    intraKind: 'Meet/meet_up',
-    intraUnsubscribeHours: '24',
-    intraKeywords: ['bde', 'jeux'],
+    'staff-organizer': 'demo-president',
+    'staff-audience': 'both',
+    'staff-max-people': '60',
+    'staff-waiting-list': 'yes',
+    'staff-kind': 'meet-meet-up',
+    'staff-unsubscribe-hours': '24',
+    'staff-keywords': ['bde', 'jeux'],
   };
   for (const [key, value] of Object.entries({ ...defaults, ...values })) {
     for (const item of Array.isArray(value) ? value : [value]) data.append(key, item);
@@ -181,7 +183,7 @@ async function redirectOf(work: Promise<unknown>): Promise<string> {
 
 const platform = (intraPublication: boolean) =>
   vi.mocked(getConfig).mockReturnValue({
-    bde: { timezone: 'Europe/Paris' },
+    bde: { timezone: 'Europe/Paris', defaultLocale: 'fr' },
     modules: { enabled: ['events'] },
     events: {
       categories: [{ key: 'sport', label: 'Sport', color: '#16a34a' }],
@@ -244,13 +246,7 @@ describe('the request is made when the event is confirmed', () => {
 
   it('is not made for an event that has none of the fields (it cannot be confirmed without them)', async () => {
     addEvent({
-      intraOrganizerLogin: null,
-      intraAudience: null,
-      intraMaxPeople: null,
-      intraWaitingList: null,
-      intraKind: null,
-      intraUnsubscribeHours: null,
-      intraKeywords: [],
+      formAnswers: null,
     });
     const target = await setEventStatus('evt', 'CONFIRMED');
     expect(target.href).toBe('/fr/events/evt?notice=intraFieldsMissing');
@@ -352,7 +348,7 @@ describe('an event that is on the intra and changes', () => {
   });
 
   it('a change of the intra fields (the series’ own, not a date’s) makes it "to update" too', async () => {
-    await redirectOf(updateEvent('evt', {}, form({ intraMaxPeople: '80' })));
+    await redirectOf(updateEvent('evt', {}, form({ 'staff-max-people': '80' })));
     expect(request()).toMatchObject({ status: 'OUTDATED' });
   });
 
@@ -542,7 +538,11 @@ describe('what the staff answers', () => {
 
     await markIntraUpdated('evt', shownHash());
     expect(request()).toMatchObject({ status: 'PUBLISHED' });
-    expect(request()!.publishedContent).toMatchObject({ location: 'Room C' });
+    expect(request()!.publishedContent).toMatchObject({
+      fields: expect.arrayContaining([
+        expect.objectContaining({ id: 'location', value: 'Room C' }),
+      ]),
+    });
     expect(lastAudit()).toMatchObject({ action: 'intra.update' });
   });
 

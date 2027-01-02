@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { chooseCategory, showWholeForm } from './event-form';
 import { expect, test } from './fixtures';
 import { atRest } from './rest';
+import { answerStaff } from './staff-fields';
 
 /**
  * A staff that receives the events by a form of its own, in every engine: an owner says so in the settings and tries the form, somebody who
@@ -43,14 +44,23 @@ async function setStaffForm(page: Page, on: boolean) {
     toggle = await openSettings();
   }
   if (await published()) {
+    await page.goto('/en/settings?section=staff');
     const way = on ? ways(page) : page.getByRole('radio', { name: /^On the platform/ });
     await expect(way).toBeVisible();
+    await atRest(page);
     if (!(await way.isChecked())) {
       await way.check();
-      if (on) await page.getByLabel('Address of the form').fill(FORM);
+      if (on) {
+        await page.getByLabel('Address of the form').fill(FORM);
+        // an address of another site is another kind of form: this one takes its fields as Airtable does
+        await page.getByText('Sending options', { exact: true }).click();
+        await page.getByLabel('Kind', { exact: true }).selectOption('airtable');
+        await page.getByRole('button', { name: 'Model', exact: true }).click();
+        await page.getByRole('button', { name: '42 Nice (Airtable)' }).click();
+      }
       await save(page);
-      toggle = await openSettings();
     }
+    toggle = await openSettings();
   }
   if (!on && (await published())) {
     await toggle.click();
@@ -104,7 +114,7 @@ test.describe('a staff that has a form of its own', () => {
 
       // the owner tries it: an invented event, in another tab
       const tried = await playForm(owner);
-      await owner.goto('/en/settings?section=events');
+      await owner.goto('/en/settings?section=staff');
       await atRest(owner);
       const example = await openForm(owner, 'Try the form', tried);
       expect([...example.keys()]).toHaveLength(14);
@@ -121,21 +131,14 @@ test.describe('a staff that has a form of its own', () => {
       await author.getByRole('textbox', { name: 'End' }).fill(`${day}T21:30`);
       await author.getByRole('textbox', { name: 'Location' }).fill('Gymnase');
       await author.getByRole('textbox', { name: 'Description' }).fill('Une **soirée** = jeux & co');
-      const pick = async (label: string) => {
-        await author
-          .locator('label')
-          .filter({ hasText: new RegExp(`^${label}$`) })
-          .click();
-        await expect(author.getByRole('radio', { name: label, exact: true })).toBeChecked();
-      };
-      await pick('Students');
-      await author.getByRole('spinbutton', { name: /^Maximum number of people/ }).fill('40');
-      await pick('Yes');
-      await author.getByRole('combobox', { name: /^Kind/ }).selectOption('Meet/meet_up');
-      await author.getByRole('spinbutton', { name: /^Last moment to unsubscribe/ }).fill('12');
-      const keywords = author.getByRole('textbox', { name: /^Keywords/ });
-      await keywords.fill('jeux');
-      await keywords.press('Enter');
+      await answerStaff(author, {
+        audience: 'Étudiants',
+        people: '40',
+        waitingList: 'Yes',
+        kind: 'meet-meet-up',
+        hours: '12',
+        words: ['jeux'],
+      });
       await author
         .getByRole('combobox', { name: 'What to do with this event?' })
         .selectOption('CONFIRMED');
@@ -214,7 +217,7 @@ test.describe('a staff that has a form of its own', () => {
       );
     try {
       await setStaffForm(owner, true);
-      await owner.goto('/en/settings?section=events');
+      await owner.goto('/en/settings?section=staff');
       await expect(owner.getByLabel('Address of the form')).toHaveValue(FORM);
       await atRest(owner);
       expect(await scrolls()).toBe(false);

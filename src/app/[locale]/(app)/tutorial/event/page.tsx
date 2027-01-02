@@ -7,7 +7,6 @@ import { ClientMessages } from '@/i18n/client-messages';
 import { getEventsAccess } from '@/lib/events/access';
 import { getCategories } from '@/lib/events/categories';
 import { defaultEventTimes } from '@/lib/events/defaults';
-import { rawIntraOf } from '@/lib/events/intra';
 import { NO_REPEAT } from '@/lib/events/repeat-input';
 import { reviewActorOf, statusChoices } from '@/lib/events/review';
 import { pageTitle } from '@/lib/page-title';
@@ -38,7 +37,7 @@ export default async function PracticeEventPage() {
             ...NO_REPEAT,
             status: access.canValidate ? 'DRAFT' : 'PROPOSED',
             assigneeLogins: [],
-            ...rawIntraOf(null, user.login),
+            staff: {},
           }}
           statusChoices={statusChoices(reviewActorOf(access), null)}
           categories={categories}

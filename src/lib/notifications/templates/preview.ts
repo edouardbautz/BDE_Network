@@ -1,3 +1,4 @@
+import { staffTemplate } from '@/lib/events/intra-config';
 import { describeFacts } from '@/lib/backups/notifications/facts';
 import { buildBackupEmail } from '@/lib/backups/notifications/email';
 import { buildBackupEmbed } from '@/lib/backups/notifications/discord-embed';
@@ -95,7 +96,7 @@ export async function renderPreview(
   if (eventKind) {
     const t = await getNotificationTranslate(locale, 'events.notifications');
     const data = {
-      ...sampleEvent(locale, now, type, t, timeZone),
+      ...sampleEvent(locale, now, type, t, timeZone, staffTemplate()),
       url: link(
         type.startsWith('intra') && type !== 'intraReminder' ? '/events/intra' : '/events/sample',
       ),

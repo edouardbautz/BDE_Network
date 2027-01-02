@@ -194,7 +194,10 @@ const click = async (label, scope) => {
   // A page that has just loaded may still be settling (hydration, an animation): try again before giving up.
   for (let attempt = 1; ; attempt++) {
     try {
-      await (await find(label, scope)).click();
+      const button = await find(label, scope);
+      // in the middle of the screen: at its edge, a button is under the bar of what is not saved, and the click goes to the bar
+      await button.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await button.click();
       return;
     } catch (error) {
       if (attempt >= 4) throw new Error(`${error.message} (clicking "${label}")`);
@@ -304,9 +307,9 @@ async function setIntraPublication(on) {
   await during('the network at rest after the save', network.rests({ idleTime: 500 }));
 }
 
-// How the staff receives the events, in the same panel: on the platform, or by a form of its own (an address nobody opens here).
+// How the staff receives the events: on the platform, or by a form of its own (an address nobody opens here).
 async function setStaffForm(on) {
-  await goto('/settings?section=events');
+  await goto('/settings?section=staff');
   const radio = `input[name="staff-delivery"][value="${on ? 'form' : 'platform'}"]`;
   await during('the choice of how the staff receives the events', page.waitForSelector(radio));
   if (await page.$eval(radio, (el) => el.checked)) return 'ok';
@@ -316,6 +319,9 @@ async function setStaffForm(on) {
     if (!(await page.$eval('#staff-form-url', (el) => el.value))) {
       await page.type('#staff-form-url', 'https://forms.example.org/e2e');
     }
+    // the names its fields have over there
+    await click('Modèle');
+    await click('42 Nice (Airtable)');
   }
   const answered = page.waitForResponse(
     (r) => r.request().method() === 'POST' && r.url().includes('/settings'),
@@ -329,7 +335,7 @@ async function setStaffForm(on) {
     undefined,
     'staff-form-settings',
   );
-  await goto('/settings?section=events');
+  await goto('/settings?section=staff');
   return (await page.$eval(radio, (el) => el.checked)) ? saved : 'FAILED';
 }
 
@@ -337,7 +343,7 @@ async function setStaffForm(on) {
 // the request that the staff finds in its list (what is on the page is computed from the event: the hash stored with it is not read).
 function createIntraEvent(eventId, title, waitingRequest = false) {
   sql(
-    `INSERT INTO "Event" (id, title, "categoryKey", status, "startsAt", "endsAt", "schoolYear", "authorLogin", "updatedAt", "intraOrganizerLogin", "intraAudience", "intraMaxPeople", "intraWaitingList", "intraKind", "intraUnsubscribeHours", "intraKeywords") VALUES ('${eventId}', '${title}', 'soiree', 'CONFIRMED', (now() at time zone 'utc') + interval '10 days', (now() at time zone 'utc') + interval '10 days 2 hours', to_char((now() + interval '10 days') - interval '8 months', 'YYYY') || '-' || to_char((now() + interval '10 days') + interval '4 months', 'YYYY'), '${OWNER}', now(), '${OWNER}', 'BOTH', 30, false, 'Association', 0, ARRAY['bde']::text[])`,
+    `INSERT INTO "Event" (id, title, "categoryKey", status, "startsAt", "endsAt", "schoolYear", "authorLogin", "updatedAt", "formAnswers") VALUES ('${eventId}', '${title}', 'soiree', 'CONFIRMED', (now() at time zone 'utc') + interval '10 days', (now() at time zone 'utc') + interval '10 days 2 hours', to_char((now() + interval '10 days') - interval '8 months', 'YYYY') || '-' || to_char((now() + interval '10 days') + interval '4 months', 'YYYY'), '${OWNER}', now(), jsonb_build_object('organizer', '${OWNER}', 'audience', 'both', 'max-people', 30, 'waiting-list', false, 'kind', 'association', 'unsubscribe-hours', 0, 'keywords', 'bde'))`,
   );
   if (waitingRequest) {
     sql(

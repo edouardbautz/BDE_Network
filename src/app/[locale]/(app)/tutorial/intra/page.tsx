@@ -3,41 +3,15 @@ import { PracticeIntra } from '@/components/tutorial/practice-intra';
 import { PracticePage } from '@/components/tutorial/practice-page';
 import { getConfig } from '@/config';
 import { ClientMessages } from '@/i18n/client-messages';
-import {
-  COPY_FIELDS,
-  DATE_FIELDS,
-  dateValues,
-  fieldValue,
-  type CopyField,
-  type DateField,
-  type IntraContent,
-} from '@/lib/events/intra-request';
+import { staffTemplate } from '@/lib/events/intra-config';
+import { dateSourceOf, dateValues, fieldText } from '@/lib/events/intra-request';
+import { exampleContent } from '@/lib/events/staff-example';
 import { pageTitle } from '@/lib/page-title';
 import { requireScene } from '@/lib/tutorial/access';
-import { exampleEvents, type ExampleEvent } from '@/lib/tutorial/examples';
+import { exampleEvents } from '@/lib/tutorial/examples';
 
 export const dynamic = 'force-dynamic';
 export const generateMetadata = pageTitle('events', 'intra.list.title');
-
-const isDate = (field: CopyField): field is DateField =>
-  (DATE_FIELDS as readonly CopyField[]).includes(field);
-
-/** The invented event as the intra asks for it. */
-const contentOf = (event: ExampleEvent): IntraContent => ({
-  title: event.title,
-  description: event.description,
-  location: event.location,
-  fields: {
-    organizerLogin: event.login,
-    audience: 'STUDENTS',
-    maxPeople: 30,
-    waitingList: true,
-    kind: 'Association',
-    unsubscribeHours: 24,
-    keywords: ['BDE'],
-  },
-  dates: [{ start: event.start.toISOString(), end: event.end.toISOString() }],
-});
 
 export default async function PracticeIntraPage() {
   await requireScene('intra');
@@ -46,28 +20,25 @@ export default async function PracticeIntraPage() {
     getTranslations('events'),
   ]);
   const timeZone = getConfig().bde.timezone;
-  const words = {
-    audience: (audience: IntraContent['fields']['audience']) =>
-      tEvents(`form.intra.audiences.${audience}`),
-    waitingList: (value: boolean) => tEvents(value ? 'form.intra.yes' : 'form.intra.no'),
-  };
+  const words = { yes: tEvents('form.staff.yes'), no: tEvents('form.staff.no') };
   const requests = exampleEvents(tExamples, new Date(), timeZone).map((event) => {
-    const content = contentOf(event);
-    const [date] = content.dates;
+    const { fields, dates } = exampleContent(staffTemplate(), event, ['BDE']);
+    const date = dateValues(dates[0]!, timeZone);
     return {
       event,
-      rows: COPY_FIELDS.map((field) => ({
-        field,
-        label: tEvents(`intra.fields.${field}`),
-        value: isDate(field)
-          ? (date && dateValues(date, timeZone)[field]) || ''
-          : fieldValue(content, field, words),
-        kind: isDate(field)
-          ? ('date' as const)
-          : field === 'description'
-            ? ('long' as const)
-            : undefined,
-      })),
+      rows: fields.map((field) => {
+        const source = dateSourceOf(field);
+        return {
+          field: field.id,
+          label: field.label,
+          value: source ? date[source] : fieldText(field, words),
+          kind: source
+            ? ('date' as const)
+            : field.type === 'longText'
+              ? ('long' as const)
+              : undefined,
+        };
+      }),
     };
   });
   return (

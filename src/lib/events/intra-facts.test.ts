@@ -2,27 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { getNotificationTranslate } from '@/lib/notifications/translate';
 import { causeText, dateText, intraChangeLines, intraFacts, intraFieldLines } from './intra-facts';
 import type { IntraContent } from './intra-request';
+import { contentWith, staffContextOf } from '@/test/staff-answers';
 
 const PARIS = 'Europe/Paris';
 
-const content = (over: Partial<IntraContent> = {}, maxPeople = 80): IntraContent => ({
-  title: 'Soirée',
-  description: 'DJ set',
-  location: 'Foyer',
-  fields: {
-    organizerLogin: 'cmartin',
-    audience: 'BOTH',
-    maxPeople,
-    waitingList: true,
-    kind: 'Association',
-    unsubscribeHours: 24,
-    keywords: ['bde', 'soirée'],
-  },
-  dates: [{ start: '2026-10-10T18:00:00.000Z', end: '2026-10-10T21:30:00.000Z' }],
-  ...over,
-});
-
 describe.each(['fr', 'en'] as const)('what the messages say of the intra (%s)', (locale) => {
+  const content = (
+    over: Partial<Record<'title' | 'location', string>> & Partial<Pick<IntraContent, 'dates'>> = {},
+    maxPeople = 80,
+  ) => contentWith(over, { 'max-people': maxPeople }, staffContextOf(locale));
   const translate = () => getNotificationTranslate(locale, 'events.notifications');
 
   it('writes a date as the intra form takes it, with the end day only when it is another one', () => {

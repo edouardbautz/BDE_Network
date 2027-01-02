@@ -97,7 +97,7 @@ export function fieldsRead(source: string): string[] {
   const direct = source.matchAll(
     /\b(?:formData|form|data)\.(?:get|getAll|has)\(\s*['"]([\w.-]+)['"]/g,
   );
-  // `const text = (name: string) => String(formData.get(name) ?? '')`: what it is called with is a field too (the scan found `intraLater` that way)
+  // `const text = (name: string) => String(formData.get(name) ?? '')`: what it is called with is a field too (the scan found `staffLater` that way)
   const helpers = [
     ...source.matchAll(
       /\bconst (\w+) = \((\w+)(?:: string)?\)(?:: \w+)? =>[^;]*?\b(?:formData|form|data)\.(?:get|getAll|has)\(\s*\2\s*\)/g,

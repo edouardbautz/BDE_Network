@@ -1,3 +1,4 @@
+import { staffTemplate } from '@/lib/events/intra-config';
 import { describeFacts } from '@/lib/backups/notifications/facts';
 import { backupValues } from '@/lib/backups/notifications/template-values';
 import { getConfig } from '@/config';
@@ -146,7 +147,7 @@ export async function loadEditorData(type: TemplateType): Promise<EditorData> {
   const values = eventKind
     ? eventValues(
         eventKind,
-        sampleEvent(locale, now, type, eventsT, config.bde.timezone),
+        sampleEvent(locale, now, type, eventsT, config.bde.timezone, staffTemplate()),
         eventsT,
         locale,
         config.bde.timezone,

@@ -1,5 +1,7 @@
 // @vitest-environment node
 import { staffFormPreset } from '@/lib/events/staff-form';
+import type { StaffTemplate } from '@/lib/events/staff-template';
+import { airtableTemplate, defaultTemplate } from '@/lib/events/staff-template-default';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { bdeConfigSchema, type BdeConfig } from '@/config/schema';
 import { seal, settingsKey, unseal } from './crypto';
@@ -1307,15 +1309,23 @@ describe('the form of the staff', () => {
       categories: [{ key: 'soiree', label: 'Soirée', color: '#9333ea' }],
     },
   };
-  const change = (delivery: 'platform' | 'form', value: unknown) =>
-    ({ section: 'staff-form', delivery, form: value }) as SettingsChange;
+  const airtable = airtableTemplate('fr');
+  const change = (
+    delivery: 'platform' | 'form',
+    value: unknown,
+    template: StaffTemplate | null = null,
+  ) => ({ section: 'staff-form', delivery, form: value, template }) as SettingsChange;
   const events = (state: { row: Record<string, unknown> | null }) =>
     (state.row?.config as { events: Record<string, unknown> }).events;
 
   it('is saved and answers at once; the audit says where the form is, not its whole address', async () => {
     const { db, state } = fakeDb({ config: withEvents });
-    expect(await run(change('form', form), db)).toEqual({ ok: true, changed: true });
-    expect(events(state)).toMatchObject({ staffDelivery: 'form', staffForm: form });
+    expect(await run(change('form', form, airtable), db)).toEqual({ ok: true, changed: true });
+    expect(events(state)).toMatchObject({
+      staffDelivery: 'form',
+      staffForm: form,
+      form: airtable,
+    });
     expect(getRuntimeSettings()?.config.events?.staffForm?.url).toBe(form.url);
     expect(state.audit[0]).toMatchObject({ action: 'settings.staff_form.update' });
     expect(JSON.stringify(state.audit)).toContain('airtable.com');
@@ -1327,11 +1337,55 @@ describe('the form of the staff', () => {
     const { db, state } = fakeDb({
       config: {
         ...withEvents,
-        events: { ...withEvents.events, staffDelivery: 'form', staffForm: form },
+        events: { ...withEvents.events, staffDelivery: 'form', staffForm: form, form: airtable },
       },
     });
     expect(await run(change('platform', null), db)).toMatchObject({ ok: true });
-    expect(events(state)).toMatchObject({ staffDelivery: 'platform', staffForm: form });
+    expect(events(state)).toMatchObject({
+      staffDelivery: 'platform',
+      staffForm: form,
+      form: airtable,
+    });
+  });
+
+  it('keeps in the history the fields that were replaced, and says which', async () => {
+    const { db, state } = fakeDb({ config: withEvents });
+    const fields = defaultTemplate('fr').fields;
+    const renamed = fields
+      .slice(1)
+      .map((one) => (one.id === 'kind' ? { ...one, label: 'Type' } : one));
+    const budget = {
+      id: 'budget',
+      label: 'Budget',
+      type: 'number',
+      required: false,
+      answer: 'asked',
+    } as const;
+    expect(await run(change('platform', null, { fields: [...renamed, budget] }), db)).toMatchObject(
+      { ok: true },
+    );
+    expect(state.audit[0]).toMatchObject({
+      metadata: {
+        fields: { added: ['Budget'], removed: ["Login de l'organisateur"] },
+        replaced: { fields },
+      },
+    });
+  });
+
+  it('never gives the answers of a field to a field of another kind', async () => {
+    const { db, state } = fakeDb({ config: withEvents });
+    const as = (id: string, type: 'number' | 'longText') => ({
+      fields: [{ id, label: 'X', type, required: false, answer: 'asked' as const }],
+    });
+    expect(await run(change('platform', null, as('organizer', 'number')), db)).toMatchObject({
+      ok: false,
+      code: 'staffFormInvalid',
+    });
+    expect(state.audit).toEqual([]);
+    // a short text that becomes a long one loses nothing
+    expect(await run(change('platform', null, as('organizer', 'longText')), db)).toMatchObject({
+      ok: true,
+    });
   });
 
   it('replaces an address that never was one (a line left in a configuration file)', async () => {
@@ -1341,18 +1395,21 @@ describe('the form of the staff', () => {
         events: { ...withEvents.events, staffForm: { ...form, url: 'à compléter' } },
       },
     });
-    expect(await run(change('form', form), db)).toEqual({ ok: true, changed: true });
+    expect(await run(change('form', form, airtable), db)).toEqual({ ok: true, changed: true });
     expect(events(state)).toMatchObject({ staffDelivery: 'form', staffForm: form });
   });
 
   it('refuses a form that cannot be used, at its field, and writes nothing', async () => {
     const { db, state } = fakeDb({ config: withEvents });
-    expect(await run(change('form', { ...form, url: 'http://airtable.com/a' }), db)).toMatchObject({
+    expect(
+      await run(change('form', { ...form, url: 'http://airtable.com/a' }, airtable), db),
+    ).toMatchObject({
       ok: false,
       code: 'staffFormAddress',
       field: 'url',
     });
-    expect(await run(change('form', { ...form, fields: [] }), db)).toMatchObject({
+    // no field of the BDE has a name in the form of the staff yet
+    expect(await run(change('form', form), db)).toMatchObject({
       ok: false,
       code: 'staffFormNoField',
     });

@@ -258,7 +258,7 @@
   [
     "content: an event without its fields is ready",
     "src/lib/events/intra-request.ts",
-    "  if (!fields) return { ok: false, reason: 'fieldsMissing' };",
+    "  if (!wasAsked(template, event.formAnswers)) return { ok: false, reason: 'fieldsMissing' };\n",
     "",
     ["src/lib/events/intra-request.test.ts"]
   ],
@@ -286,15 +286,15 @@
   [
     "content: the date is written in the language of the interface (month first)",
     "src/lib/events/intra-request.ts",
-    "return `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}`;",
-    "return `${String(month).padStart(2, '0')}/${String(day).padStart(2, '0')}/${year}`;",
+    "return `${two(day)}/${two(month)}/${year}`;",
+    "return `${two(month)}/${two(day)}/${year}`;",
     ["src/lib/events/intra-request.test.ts"]
   ],
   [
-    "content: the category is part of the version",
+    "content: the name of a field is not part of the version",
     "src/lib/events/intra-request.ts",
-    "    title,\n    description,\n    location,\n    fields: {\n      organizerLogin",
-    "    title,\n    description,\n    location,\n    category: 'x',\n    fields: {\n      organizerLogin",
+    "    id,\n    label,\n    type,",
+    "    id,\n    type,",
     ["src/lib/events/intra-request.test.ts"]
   ],
   [
@@ -309,13 +309,6 @@
     "src/app/[locale]/(app)/events/intra/[id]/page.tsx",
     "  const showAnswers = access.canPublish;",
     "  const showAnswers = true;",
-    ["src/app/[locale]/(app)/events/intra/pages.test.tsx"]
-  ],
-  [
-    "page: the fields are not in the order of the intra’s form",
-    "src/app/[locale]/(app)/events/intra/[id]/page.tsx",
-    "const BEFORE_DATES: readonly Field[] = ['organizerLogin', 'name', 'availableFor'];",
-    "const BEFORE_DATES: readonly Field[] = ['name', 'organizerLogin', 'availableFor'];",
     ["src/app/[locale]/(app)/events/intra/pages.test.tsx"]
   ],
   [

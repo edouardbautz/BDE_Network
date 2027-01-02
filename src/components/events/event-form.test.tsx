@@ -3,8 +3,9 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EventFormState } from '@/app/[locale]/(app)/events/actions';
 import type { RawEventInput } from '@/lib/events/input';
-import { rawIntraOf } from '@/lib/events/intra';
 import { NO_REPEAT } from '@/lib/events/repeat-input';
+import type { TemplateField } from '@/lib/events/staff-template';
+import { defaultTemplate } from '@/lib/events/staff-template-default';
 
 vi.mock('next-intl', () => ({
   useTranslations: () => (key: string, values?: Record<string, unknown>) =>
@@ -35,7 +36,7 @@ const empty: RawEventInput = {
   ...NO_REPEAT,
   status: 'DRAFT',
   assigneeLogins: [],
-  ...rawIntraOf(null, 'alice'),
+  staff: { organizer: ['alice'] },
 };
 const complete: RawEventInput = {
   ...empty,
@@ -46,6 +47,7 @@ const complete: RawEventInput = {
   endsAt: '2026-10-10T23:00',
 };
 
+const FORM = defaultTemplate('fr');
 const action = vi.fn(async (): Promise<EventFormState> => ({}));
 
 describe('a copy of another event', () => {
@@ -63,7 +65,7 @@ describe('a copy of another event', () => {
         cancelHref="/events/evt1"
         statusChoices={['DRAFT', 'CONFIRMED']}
         isEditing={false}
-        intra={false}
+        template={null}
       />,
     );
 
@@ -113,7 +115,7 @@ function renderForm(
       cancelHref="/events"
       statusChoices={statusChoices}
       isEditing={false}
-      intra={intra}
+      template={intra ? FORM : null}
     />,
   );
   return { ...view, form: view.container.querySelector('form') as HTMLFormElement };
@@ -254,50 +256,52 @@ describe('EventForm — the statuses a person may choose', () => {
 });
 
 describe('EventForm — the intra fields', () => {
-  const filled = {
+  const filled: RawEventInput = {
     ...complete,
-    intraOrganizerLogin: 'alice',
-    intraAudience: 'BOTH',
-    intraMaxPeople: '60',
-    intraWaitingList: 'yes',
-    intraKind: 'Meet/meet_up',
-    intraUnsubscribeHours: '24',
-    intraKeywords: ['bde'],
+    staff: {
+      organizer: ['alice'],
+      audience: ['both'],
+      'max-people': ['60'],
+      'waiting-list': ['yes'],
+      kind: ['meet-meet-up'],
+      'unsubscribe-hours': ['24'],
+      keywords: ['bde'],
+    },
   };
 
-  it('are not in the form unless the platform publishes on the intra', () => {
+  it('are not in the form unless the events are sent to the staff', () => {
     renderForm(complete);
-    expect(document.getElementById('intraKind')).toBeNull();
+    expect(document.getElementById('staff-kind')).toBeNull();
     expect(screen.queryByText('title')).toBeNull();
   });
 
   it('asks for all of them, each marked required, with the author as organizer', () => {
     renderForm(complete, undefined, true);
     expect(screen.getByText('title')).toBeInTheDocument();
-    expect(screen.getByLabelText(/organizer/)).toHaveValue('alice');
+    expect(screen.getByLabelText(/Login de l'organisateur/)).toHaveValue('alice');
     for (const id of [
-      'intraOrganizerLogin',
-      'intraMaxPeople',
-      'intraKind',
-      'intraUnsubscribeHours',
-      'intraKeywords',
+      'staff-organizer',
+      'staff-max-people',
+      'staff-kind',
+      'staff-unsubscribe-hours',
+      'staff-keywords',
     ]) {
       expect(document.getElementById(id)).toHaveAttribute('aria-required', 'true');
     }
-    expect(document.querySelectorAll('input[type=radio][name^=intra]')).toHaveLength(5);
+    expect(document.querySelectorAll('input[type=radio][name^=staff-]')).toHaveLength(5);
   });
 
   it('refuses to submit without them and puts the focus on the first one that is missing', () => {
     const { form } = renderForm(complete, undefined, true);
     fireEvent.submit(form);
     expect(action).not.toHaveBeenCalled();
-    expect(document.getElementById('intraMaxPeople')).toHaveAccessibleDescription(
+    expect(document.getElementById('staff-max-people')).toHaveAccessibleDescription(
       'form.errors.required',
     );
-    expect(document.getElementById('intraKind')).toHaveAccessibleDescription(
+    expect(document.getElementById('staff-kind')).toHaveAccessibleDescription(
       'form.errors.required',
     );
-    expect(document.querySelector('input[name="intraAudience"]')).toHaveAttribute(
+    expect(document.querySelector('input[name="staff-audience"]')).toHaveAttribute(
       'aria-invalid',
       'true',
     );
@@ -312,24 +316,24 @@ describe('EventForm — the intra fields', () => {
 
   it('offers the kinds of the intra, grouped, and the audience and waiting list as choices', () => {
     renderForm(filled, undefined, true);
-    const select = document.getElementById('intraKind') as HTMLSelectElement;
-    expect([...select.options].map((option) => option.value)).toContain('Speed working/Hackathon');
+    const select = document.getElementById('staff-kind') as HTMLSelectElement;
+    expect([...select.options].map((option) => option.value)).toContain('speed-working-hackathon');
     expect([...select.querySelectorAll('optgroup')].map((group) => group.label)).toEqual([
       'Pedago',
       'Meet',
       'Speed working',
     ]);
-    expect(screen.getByRole('radio', { name: 'audiences.BOTH' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Les deux' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'yes' })).toBeChecked();
   });
 
   it('adds a keyword with Enter or a comma, once, and removes it with its button', () => {
-    renderForm({ ...filled, intraKeywords: [] }, undefined, true);
-    const input = document.getElementById('intraKeywords') as HTMLInputElement;
+    renderForm({ ...filled, staff: { ...filled.staff, keywords: [] } }, undefined, true);
+    const input = document.getElementById('staff-keywords') as HTMLInputElement;
     const hidden = () =>
       [
         ...document.querySelectorAll<HTMLInputElement>(
-          'input[name="intraKeywords"][type="hidden"]',
+          'input[name="staff-keywords"][type="hidden"]',
         ),
       ].map((field) => field.value);
 
@@ -341,13 +345,13 @@ describe('EventForm — the intra fields', () => {
     fireEvent.keyDown(input, { key: ',' });
     expect(hidden()).toEqual(['jeux', 'soirée']);
 
-    fireEvent.click(screen.getByRole('button', { name: 'keywordRemove{"word":"jeux"}' }));
+    fireEvent.click(screen.getByRole('button', { name: 'wordRemove{"word":"jeux"}' }));
     expect(hidden()).toEqual(['soirée']);
   });
 
   it('tells an event written before them that they are asked now', () => {
     renderForm({ ...complete }, undefined, true);
-    expect(screen.queryByText('legacy')).toBeNull();
+    expect(screen.queryByText('missing')).toBeNull();
     cleanup();
     render(
       <EventForm
@@ -359,65 +363,153 @@ describe('EventForm — the intra fields', () => {
         cancelHref="/events"
         statusChoices={['DRAFT']}
         isEditing
-        intra
+        template={FORM}
+        staffMissing
       />,
     );
-    expect(screen.getByText('legacy')).toBeInTheDocument();
+    expect(screen.getByText('missing')).toBeInTheDocument();
   });
 });
 
-describe('EventForm — what is prefilled for the intra', () => {
-  const kept = {
+describe('EventForm — what is prefilled for the staff', () => {
+  const last = {
     ...complete,
-    intraOrganizerLogin: 'bob',
-    intraAudience: 'BOTH',
-    intraKind: 'Meet/meet_up',
-    intraUnsubscribeHours: '24',
+    staff: {
+      organizer: ['bob'],
+      audience: ['both'],
+      kind: ['meet-meet-up'],
+      'unsubscribe-hours': ['24'],
+    },
   };
-  const open = (intraPrefilled: boolean) =>
+  const open = (kept: string[]) =>
     render(
       <EventForm
         action={action}
-        initial={kept}
+        initial={last}
         categories={categories}
         members={members}
         timeZone="Europe/Paris"
         cancelHref="/events"
         statusChoices={['DRAFT', 'CONFIRMED']}
         isEditing={false}
-        intra
-        intraPrefilled={intraPrefilled}
+        template={FORM}
+        kept={kept}
       />,
     );
   const marks = () =>
     [...document.querySelectorAll('[id$="-prefilled"]')].map((mark) => mark.id).sort();
 
   it('marks each field that comes from the last event, and only those, for the eye and a screen reader', () => {
-    open(true);
+    open(['organizer', 'audience', 'kind', 'unsubscribe-hours']);
     expect(screen.getByText('descriptionPrefilled')).toBeInTheDocument();
     expect(marks()).toEqual([
-      'intraAudience-prefilled',
-      'intraKind-prefilled',
-      'intraOrganizerLogin-prefilled',
-      'intraUnsubscribeHours-prefilled',
+      'staff-audience-prefilled',
+      'staff-kind-prefilled',
+      'staff-organizer-prefilled',
+      'staff-unsubscribe-hours-prefilled',
     ]);
-    expect(document.getElementById('intraKind')).toHaveAccessibleDescription('prefilled');
-    expect(document.getElementById('intraMaxPeople')).not.toHaveAccessibleDescription();
+    expect(document.getElementById('staff-kind')).toHaveAccessibleDescription('prefilled');
+    expect(document.getElementById('staff-max-people')).not.toHaveAccessibleDescription();
   });
 
   it('takes the mark off a field once the person changes it', () => {
-    open(true);
-    fireEvent.change(document.getElementById('intraKind') as HTMLElement, {
-      target: { value: 'Association' },
+    open(['organizer', 'audience', 'kind', 'unsubscribe-hours']);
+    fireEvent.change(document.getElementById('staff-kind') as HTMLElement, {
+      target: { value: 'association' },
     });
-    fireEvent.click(document.querySelector('input[name="intraAudience"]') as HTMLElement);
-    expect(marks()).toEqual(['intraOrganizerLogin-prefilled', 'intraUnsubscribeHours-prefilled']);
+    fireEvent.click(document.querySelector('input[name="staff-audience"]') as HTMLElement);
+    expect(marks()).toEqual(['staff-organizer-prefilled', 'staff-unsubscribe-hours-prefilled']);
   });
 
   it('marks nothing on a first event', () => {
-    open(false);
+    open([]);
     expect(screen.getByText('description')).toBeInTheDocument();
     expect(marks()).toEqual([]);
+  });
+});
+
+describe('EventForm — the form the staff asks', () => {
+  const field = (over: Partial<TemplateField>): TemplateField => ({
+    id: 'room',
+    label: 'Salle',
+    type: 'shortText',
+    required: false,
+    answer: 'asked',
+    ...over,
+  });
+  const show = (fields: TemplateField[], staff: RawEventInput['staff'] = {}) =>
+    render(
+      <EventForm
+        action={action}
+        initial={{ ...complete, staff }}
+        categories={categories}
+        members={members}
+        timeZone="Europe/Paris"
+        cancelHref="/events"
+        statusChoices={['DRAFT', 'CONFIRMED']}
+        isEditing={false}
+        template={{ fields }}
+      />,
+    );
+  const options = [
+    { id: 'a', label: 'Amphi' },
+    { id: 'b', label: 'Bocal' },
+  ];
+
+  it('draws each type of answer with the control it needs, and its help', () => {
+    show(
+      [
+        field({ help: 'Laquelle ?' }),
+        field({ id: 'text', label: 'Texte', type: 'longText' }),
+        field({ id: 'size', label: 'Places', type: 'number', min: 1, max: 9 }),
+        field({ id: 'day', label: 'Jour', type: 'date' }),
+        field({ id: 'hour', label: 'Heure', type: 'time' }),
+        field({ id: 'loud', label: 'Bruit', type: 'checkbox' }),
+        field({ id: 'one', label: 'Une', type: 'choice', options }),
+        field({ id: 'many', label: 'Plusieurs', type: 'choices', options }),
+      ],
+      { many: ['b'], loud: ['yes'] },
+    );
+    expect(screen.getByLabelText('Salle')).toHaveAccessibleDescription('Laquelle ?');
+    expect(screen.getByLabelText('Texte').tagName).toBe('TEXTAREA');
+    expect(screen.getByLabelText('Places')).toHaveAttribute('max', '9');
+    expect(screen.getByLabelText('Jour')).toHaveAttribute('type', 'date');
+    expect(screen.getByLabelText('Heure')).toHaveAttribute('type', 'time');
+    expect(screen.getByRole('checkbox', { name: 'Bruit' })).toBeChecked();
+    // a choice that may be left out has a way back to none
+    const choices = [...document.querySelectorAll<HTMLInputElement>('[name=staff-one]')];
+    expect(choices.map(({ value }) => value)).toEqual(['', 'a', 'b']);
+    expect(screen.getByRole('checkbox', { name: 'Bocal' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Amphi' })).not.toBeChecked();
+  });
+
+  it('asks nothing when everything is taken from the event', () => {
+    show([field({ id: 'name', answer: 'event', source: 'title' })]);
+    expect(screen.queryByText('title')).toBeNull();
+  });
+
+  it('starts an answer from what is typed in the event, until somebody writes there', () => {
+    show([field({ id: 'name', label: 'Affiche', answer: 'prefilled', source: 'title' })]);
+    const poster = () => screen.getByLabelText('Affiche') as HTMLInputElement;
+    type('form.title', 'Nouveau titre');
+    expect(poster().value).toBe('Nouveau titre');
+    fireEvent.change(poster(), { target: { value: 'Le mien' } });
+    type('form.title', 'Encore un autre');
+    expect(poster().value).toBe('Le mien');
+  });
+
+  it('keeps what was typed when the form changed meanwhile, says so, and asks the new fields', async () => {
+    action.mockResolvedValueOnce({
+      formError: 'formChanged',
+      values: { ...complete, staff: { room: ['B12'] } },
+      template: { fields: [field({ label: 'Salle ?' }), field({ id: 'budget', label: 'Budget' })] },
+    } as EventFormState);
+    const view = show([field({ required: true })]);
+    fireEvent.change(screen.getByLabelText(/Salle/), { target: { value: 'B12' } });
+    fireEvent.submit(view.container.querySelector('form')!);
+    expect(await screen.findByLabelText('Budget')).toBeInTheDocument();
+    expect(screen.getByLabelText('Salle ?')).toHaveValue('B12');
+    expect(screen.getByText('form.formErrors.formChanged')).toBeInTheDocument();
   });
 });
 
@@ -458,7 +550,7 @@ describe('EventForm — the button says what the choice does', () => {
         cancelHref="/events"
         statusChoices={['DRAFT', 'CONFIRMED']}
         isEditing
-        intra={false}
+        template={null}
       />,
     );
     expect(button('form.save')).toHaveAttribute('type', 'submit');
@@ -507,7 +599,7 @@ describe('EventForm — in steps', () => {
         cancelHref="/events"
         statusChoices={statusChoices}
         isEditing={false}
-        intra={intra}
+        template={intra ? FORM : null}
         view={{ showAll, save }}
       />,
     );
@@ -522,7 +614,7 @@ describe('EventForm — in steps', () => {
     start(complete, { intra: true });
     expect(current()).toBe('1. form.steps.what');
     expect(document.querySelectorAll('ol li')).toHaveLength(3);
-    expect([onScreen('title'), onScreen('repeat'), onScreen('intraKind')]).toEqual([
+    expect([onScreen('title'), onScreen('repeat'), onScreen('staff-kind')]).toEqual([
       true,
       false,
       false,
@@ -534,11 +626,11 @@ describe('EventForm — in steps', () => {
     expect(onScreen('title')).toBe(false);
     expect(document.activeElement?.textContent).toContain('form.steps.progress');
     press('form.steps.next');
-    expect(current()).toBe('3. form.steps.intra');
+    expect(current()).toBe('3. form.steps.staff');
     expect(action).not.toHaveBeenCalled();
   });
 
-  it('has two steps when the platform does not publish on the intra', () => {
+  it('has two steps when the platform sends nothing to the staff', () => {
     start(complete);
     expect(document.querySelectorAll('ol li')).toHaveLength(2);
     press('form.steps.next');
@@ -585,27 +677,27 @@ describe('EventForm — in steps', () => {
     expect(current()).toBe('1. form.steps.what');
   });
 
-  it('keeps a draft from the first step, with the fields of the intra left for later', () => {
+  it('keeps a draft from the first step, with the form of the staff left for later', () => {
     start(complete, { intra: true });
     press('form.steps.keepDraft');
     expect(action).toHaveBeenCalledTimes(1);
     expect(sent().get('status')).toBe('DRAFT');
-    expect(sent().get('intraLater')).toBe('1');
+    expect(sent().get('staffLater')).toBe('1');
   });
 
-  it('does not leave for later what somebody began to fill in for the intra', () => {
+  it('does not leave for later what somebody began to fill in for the staff', () => {
     start(complete, { intra: true });
     press('form.steps.next');
     press('form.steps.next');
-    fireEvent.change(document.getElementById('intraMaxPeople') as HTMLElement, {
+    fireEvent.change(document.getElementById('staff-max-people') as HTMLElement, {
       target: { value: '40' },
     });
     press('form.steps.keepDraft');
     expect(action).not.toHaveBeenCalled();
-    expect(current()).toBe('3. form.steps.intra');
+    expect(current()).toBe('3. form.steps.staff');
   });
 
-  it('never confirms without the fields of the intra', () => {
+  it('never confirms without the form of the staff', () => {
     start(complete, { intra: true });
     press('form.steps.next');
     press('form.steps.next');
@@ -627,7 +719,7 @@ describe('EventForm — in steps', () => {
     type('form.title', 'Autre titre');
     press('form.steps.showAll');
     expect(save).toHaveBeenCalledWith(true);
-    expect([onScreen('title'), onScreen('repeat'), onScreen('intraKind')]).toEqual([
+    expect([onScreen('title'), onScreen('repeat'), onScreen('staff-kind')]).toEqual([
       true,
       true,
       true,

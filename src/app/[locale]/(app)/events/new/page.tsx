@@ -7,11 +7,11 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { redirect } from '@/i18n/navigation';
 import { getEventsAccess } from '@/lib/events/access';
 import { getCategories } from '@/lib/events/categories';
-import { lastIntraOf } from '@/lib/events/form-start';
+import { lastAnswersOf } from '@/lib/events/form-start';
 import { copiedFields, dateToCopy, sourceIdOf } from '@/lib/events/duplicate';
 import { formatDateTimeRange } from '@/lib/events/format';
-import { rawIntraFromLast, rawIntraOf } from '@/lib/events/intra';
-import { intraPublicationEnabled, staffForm } from '@/lib/events/intra-config';
+import { askedTemplate, staffForm } from '@/lib/events/intra-config';
+import { rawAnswersOf, readAnswers, startingAnswers } from '@/lib/events/staff-template';
 import { getVisibleEvent, listAssignableMembers } from '@/lib/events/queries';
 import { isRepeating } from '@/lib/events/repeat';
 import { NO_REPEAT } from '@/lib/events/repeat-input';
@@ -49,14 +49,14 @@ export default async function NewEventPage({
     redirect({ href: '/events', locale: await getLocale() });
   }
 
-  const intra = intraPublicationEnabled();
+  const template = askedTemplate();
   const { user } = access.session;
-  const [t, raw, locale, members, lastIntra] = await Promise.all([
+  const [t, raw, locale, members, lastAnswers] = await Promise.all([
     getTranslations('events'),
     searchParams,
     getLocale(),
     listAssignableMembers(),
-    intra ? lastIntraOf(user.login) : null,
+    template ? lastAnswersOf(user.login) : null,
   ]);
   const day = requestedEventDay(raw.date);
   const timeZone = getConfig().bde.timezone;
@@ -72,6 +72,14 @@ export default async function NewEventPage({
   if (from !== '' && !copied) {
     notFound();
   }
+
+  // A copy answers what the event it copies answers; another new event starts from what this person said last.
+  const start =
+    template && source
+      ? { raw: rawAnswersOf(readAnswers(template, source.formAnswers)), kept: [] }
+      : template
+        ? startingAnswers(template, lastAnswers?.formAnswers, user.login)
+        : { raw: {}, kept: [] };
 
   return (
     <>
@@ -102,9 +110,7 @@ export default async function NewEventPage({
             ...NO_REPEAT,
             status,
             assigneeLogins: [],
-            ...(!source && lastIntra
-              ? rawIntraFromLast(lastIntra, user.login)
-              : rawIntraOf(source, user.login)),
+            staff: start.raw,
             ...(copied
               ? copiedFields(copied, {
                   categoryKeys: categories.map((category) => category.key),
@@ -117,9 +123,9 @@ export default async function NewEventPage({
               ? { id: source.id, durationMs: copied.end.getTime() - copied.start.getTime() }
               : undefined
           }
-          intra={intra}
+          template={template}
           byForm={staffForm() !== null}
-          intraPrefilled={!source && lastIntra !== null}
+          kept={start.kept}
           view={{ showAll: user.eventFormShowAll, save: saveEventFormView }}
           statusChoices={choices}
           categories={categories.map(({ key, label, color }) => ({ key, label, color }))}

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getEffectiveSession } from '@/lib/auth/session';
+import { eventsNaming } from '@/lib/events/events-naming';
 import { prisma } from '@/lib/prisma';
 
 export async function GET() {
@@ -128,14 +129,7 @@ export async function GET() {
       })
     : [];
 
-  // The events the person is named as the organizer of on the intra: recorded under the login, which may be somebody else's than the author's.
-  const organizedOnIntra = user.login
-    ? await prisma.event.findMany({
-        where: { intraOrganizerLogin: user.login },
-        select: { title: true, startsAt: true },
-        orderBy: { startsAt: 'desc' },
-      })
-    : [];
+  const organizedOnIntra = await eventsNaming(user.login);
 
   // The requests to publish an event on the intra that this person sent, and those they answered as the school's staff: recorded under
   // their account, and the words they wrote (a refusal's reason) are theirs. Keyed by the account just read, never by the request.

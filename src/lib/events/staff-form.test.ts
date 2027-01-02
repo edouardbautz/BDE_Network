@@ -1,48 +1,60 @@
 import { describe, expect, it } from 'vitest';
 import { bdeConfigSchema } from '@/config/schema';
-import type { IntraContent } from './intra-request';
+import { contentWith, staffContextOf } from '@/test/staff-answers';
+import type { IntraContent, IntraDate } from './intra-request';
+import { exampleContent } from './staff-example';
 import {
   checkStaffForm,
-  exampleContent,
   fillStaffForm,
   MAX_FORM_ADDRESS,
   parseFormAddress,
   readFilledAddress,
-  STAFF_FORM_INFOS,
   staffFormPreset,
   type StaffForm,
 } from './staff-form';
+import type { Answers, StaffTemplate, TemplateField } from './staff-template';
+import { airtableTemplate, defaultTemplate } from './staff-template-default';
 
 const PARIS = 'Europe/Paris';
 const NOW = new Date('2027-01-01T12:00:00Z');
 const OPTIONS = { timeZone: PARIS, datesTitle: 'Toutes les dates :', now: NOW };
+const AIRTABLE = airtableTemplate('fr');
 
-const content = (over: Partial<IntraContent> = {}): IntraContent => ({
-  title: 'Soirée « jeux » & crêpes',
-  description: 'Une **soirée**.\nÀ 18h = précises ; 100 % gratuite ?',
-  location: 'Salle B (2e étage)',
-  fields: {
-    organizerLogin: 'cmartin',
-    audience: 'BOTH',
-    maxPeople: 80,
-    waitingList: true,
-    kind: 'Meet/event',
-    unsubscribeHours: 24,
-    keywords: ['bde', 'jeux'],
-  },
-  dates: [{ start: '2027-02-05T17:30:00.000Z', end: '2027-02-05T21:00:00.000Z' }],
-  ...over,
-});
+interface Said {
+  title?: string;
+  description?: string;
+  location?: string;
+  dates?: IntraDate[];
+}
+const content = (over: Said = {}, answers: Answers = {}, template = AIRTABLE): IntraContent =>
+  contentWith(
+    {
+      title: 'Soirée « jeux » & crêpes',
+      description: 'Une **soirée**.\nÀ 18h = précises ; 100 % gratuite ?',
+      location: 'Salle B (2e étage)',
+      dates: [{ start: '2027-02-05T17:30:00.000Z', end: '2027-02-05T21:00:00.000Z' }],
+      ...over,
+    },
+    { kind: 'meet-event', keywords: 'bde, jeux', ...answers },
+    { ...staffContextOf('fr'), template },
+  );
 
 const form = (over: Partial<StaffForm> = {}): StaffForm => ({
   ...staffFormPreset('airtable'),
   url: 'https://airtable.com/app1/shr1',
   ...over,
 });
+/** The form of Airtable with some of its fields changed (null: taken out). */
+const withFields = (change: Record<string, Partial<TemplateField> | null>): StaffTemplate => ({
+  fields: AIRTABLE.fields.flatMap((field) => {
+    const over = change[field.id];
+    return over === null ? [] : [{ ...field, ...over }];
+  }),
+});
 
 const valuesOf = (url: string) => Object.fromEntries(new URL(url).searchParams);
 const filled = (f: StaffForm, c: IntraContent, more: object = {}) =>
-  fillStaffForm(f, c, { ...OPTIONS, ...more })!;
+  fillStaffForm(f, AIRTABLE, c, { ...OPTIONS, ...more })!;
 
 describe('the address that opens the form already filled', () => {
   it('holds every field under the name it has in Airtable, and the text as it was typed', () => {
@@ -73,13 +85,19 @@ describe('the address that opens the form already filled', () => {
     const google = {
       ...staffFormPreset('google'),
       url: 'https://docs.google.com/forms/d/e/abc/viewform?usp=pp_url',
-      fields: [
-        { info: 'title' as const, name: 'entry.1' },
-        { info: 'startDate' as const, name: 'entry.2' },
-        { info: 'waitingList' as const, name: 'entry.3' },
-      ],
     };
-    expect(valuesOf(filled(google, content()).url)).toEqual({
+    const names: Record<string, string> = {
+      title: 'entry.1',
+      'start-date': 'entry.2',
+      'waiting-list': 'entry.3',
+    };
+    const template: StaffTemplate = {
+      fields: defaultTemplate('fr').fields.map((field) => ({
+        ...field,
+        externalName: names[field.id],
+      })),
+    };
+    expect(valuesOf(fillStaffForm(google, template, content(), OPTIONS)!.url)).toEqual({
       usp: 'pp_url',
       'entry.1': 'Soirée « jeux » & crêpes',
       'entry.2': '2027-02-05',
@@ -101,13 +119,57 @@ describe('the address that opens the form already filled', () => {
   });
 
   it('says the waiting list as the event does, or always ticked when the form wants the box', () => {
-    const none = content({ fields: { ...content().fields, waitingList: false } });
-    const box = (over: Partial<StaffForm>) =>
-      valuesOf(filled(form(over), none).url).prefill_Waitlist;
+    const none = content({}, { 'waiting-list': false });
+    const box = (over: Partial<StaffForm>, template = AIRTABLE) =>
+      valuesOf(fillStaffForm(form(over), template, none, OPTIONS)!.url).prefill_Waitlist;
     expect(box({})).toBe('false');
-    expect(box({ waitingList: 'always' })).toBe('true');
+    expect(box({}, withFields({ 'waiting-list': { externalAlways: true } }))).toBe('true');
     // no word for an unticked box: the field is left alone
     expect(box({ no: '' })).toBeUndefined();
+  });
+
+  it('gives several choices as a list to Airtable and one by one to Google, by the names they have there', () => {
+    const template: StaffTemplate = {
+      fields: [
+        {
+          id: 'rooms',
+          label: 'Salles',
+          type: 'choices',
+          required: true,
+          answer: 'asked',
+          externalName: 'entry.9',
+          options: [
+            { id: 'a', label: 'Amphi', externalName: 'Amphithéâtre' },
+            { id: 'b', label: 'Bocal' },
+          ],
+        },
+      ],
+    };
+    const both = content({}, { rooms: ['a', 'b'] }, template);
+    const sent = (provider: StaffForm['provider']) =>
+      new URL(
+        fillStaffForm({ ...form(), provider }, template, both, OPTIONS)!.url,
+      ).searchParams.getAll(provider === 'airtable' ? 'prefill_entry.9' : 'entry.9');
+    expect(sent('airtable')).toEqual(['Amphithéâtre,Bocal']);
+    expect(sent('google')).toEqual(['Amphithéâtre', 'Bocal']);
+  });
+
+  it('writes a day that was answered as the form takes its dates, and leaves out what nobody answered', () => {
+    const day: TemplateField = {
+      id: 'day',
+      label: 'Jour',
+      type: 'date',
+      required: false,
+      answer: 'asked',
+      externalName: 'Jour',
+    };
+    const template = { fields: [day, { ...day, id: 'other', externalName: 'Autre' }] };
+    const said = content({}, { day: '2027-01-31' }, template);
+    const values = (dates: StaffForm['dates']) =>
+      valuesOf(fillStaffForm(form({ dates }), template, said, OPTIONS)!.url);
+    expect(values('iso')).toEqual({ prefill_Jour: '2027-01-31' });
+    expect(values('dmy')).toEqual({ prefill_Jour: '31/01/2027' });
+    expect(values('mdy')).toEqual({ prefill_Jour: '01/31/2027' });
   });
 });
 
@@ -129,9 +191,9 @@ describe('an event that repeats', () => {
   it('is one sending: the next date in the fields, and the list of those to come in the description', () => {
     const values = valuesOf(filled(form(), series).url);
     expect(values['prefill_Date de début']).toBe('2027-03-26');
-    expect(values["prefill_Nom de l'event"]).toBe(series.title);
+    expect(values["prefill_Nom de l'event"]).toBe('Soirée « jeux » & crêpes');
     expect(values["prefill_Description de l'event"]).toBe(
-      `${series.description}\n\nToutes les dates :\n- 26/03/2027 18:30 - 22:00\n- 02/04/2027 18:30 - 03/04/2027 00:30 (La finale, Amphithéâtre)`,
+      `Une **soirée**.\nÀ 18h = précises ; 100 % gratuite ?\n\nToutes les dates :\n- 26/03/2027 18:30 - 22:00\n- 02/04/2027 18:30 - 03/04/2027 00:30 (La finale, Amphithéâtre)`,
     );
   });
 
@@ -140,23 +202,34 @@ describe('an event that repeats', () => {
     expect(values["prefill_Nom de l'event"]).toBe('La finale');
     expect(values.prefill_Localisation).toBe('Amphithéâtre');
     expect(values['prefill_Date de début']).toBe('2027-04-02');
-    expect(values["prefill_Description de l'event"]).toBe(series.description);
+    expect(values["prefill_Description de l'event"]).toBe(
+      'Une **soirée**.\nÀ 18h = précises ; 100 % gratuite ?',
+    );
   });
 });
 
 describe('an address that would be too long', () => {
   it('leaves the description out, then the keywords, and says so', () => {
     const long = filled(form(), content({ description: 'é'.repeat(3000) }));
-    expect(long.omitted).toEqual(['description']);
+    expect(long.omitted).toEqual([
+      { id: 'description', label: 'Description', value: 'é'.repeat(3000) },
+    ]);
     expect(long.url.length).toBeLessThanOrEqual(MAX_FORM_ADDRESS);
-    expect(long.description).toHaveLength(3000);
     expect(valuesOf(long.url)).not.toHaveProperty("prefill_Description de l'event");
     expect(valuesOf(long.url)['prefill_Mots clés']).toBe('bde, jeux');
   });
 
+  it('goes on with the next longest text, and always gives an address that is taken', () => {
+    const text = 'é'.repeat(1500);
+    const long = filled(form(), content({ description: text, location: text }));
+    expect(long.omitted.map(({ id }) => id)).toEqual(['description', 'keywords', 'location']);
+    expect(long.url.length).toBeLessThanOrEqual(MAX_FORM_ADDRESS);
+  });
+
   it('says nothing is missing for a field the form does not have', () => {
-    const without = form({ fields: form().fields.filter(({ info }) => info !== 'description') });
-    expect(filled(without, content({ description: 'é'.repeat(3000) })).omitted).toEqual([]);
+    const template = withFields({ description: { externalName: undefined } });
+    const long = content({ description: 'é'.repeat(3000) }, {}, template);
+    expect(fillStaffForm(form(), template, long, OPTIONS)!.omitted).toEqual([]);
   });
 });
 
@@ -173,8 +246,8 @@ describe('the address of the form', () => {
     `https://airtable.com/${'a'.repeat(600)}`,
   ])('refuses %s', (url) => {
     expect(parseFormAddress(url)).toBeNull();
-    expect(checkStaffForm(form({ url }))).toBe('staffFormAddress');
-    expect(fillStaffForm(form({ url }), content(), OPTIONS)).toBeNull();
+    expect(checkStaffForm(form({ url }), AIRTABLE)).toBe('staffFormAddress');
+    expect(fillStaffForm(form({ url }), AIRTABLE, content(), OPTIONS)).toBeNull();
   });
 
   it('reads the fields of a link that is already filled, and gives the address without them', () => {
@@ -199,34 +272,24 @@ describe('the address of the form', () => {
 
 describe('what the settings refuse', () => {
   it('accepts the start of Airtable once it has an address', () => {
-    expect(checkStaffForm(form())).toBeNull();
-    expect(form().fields.map(({ info }) => info)).toEqual([...STAFF_FORM_INFOS]);
+    expect(checkStaffForm(form(), AIRTABLE)).toBeNull();
   });
 
   it.each([
-    ['staffFormNoField', { fields: [] }],
-    ['staffFormNoField', { fields: [{ info: 'title', name: '' }] }],
-    [
-      'staffFormFieldTwice',
-      {
-        fields: [
-          { info: 'title', name: 'Nom' },
-          { info: 'location', name: 'Nom' },
-        ],
-      },
-    ],
-    ['staffFormChoice', { audiences: { STUDENTS: 'Etudiants', PISCINERS: '', BOTH: 'Les deux' } }],
-    ['staffFormChoice', { kinds: { Association: 'Association' } }],
-    ['staffFormChoice', { yes: '' }],
-    ['staffFormInvalid', { reminderDays: 61 }],
-    ['staffFormInvalid', { reminderDays: 1.5 }],
-  ] as [string, Partial<StaffForm>][])('%s', (problem, over) => {
-    expect(checkStaffForm(form(over))).toBe(problem);
+    ['staffFormNoField', {}, defaultTemplate('fr')],
+    ['staffFormChoice', { yes: '' }, AIRTABLE],
+    ['staffFormInvalid', { reminderDays: 61 }, AIRTABLE],
+    ['staffFormInvalid', { reminderDays: -1 }, AIRTABLE],
+    ['staffFormInvalid', { reminderDays: 1.5 }, AIRTABLE],
+  ] as [string, Partial<StaffForm>, StaffTemplate][])('%s', (problem, over, template) => {
+    expect(checkStaffForm(form(over), template)).toBe(problem);
   });
 
-  it('asks for the words of a choice only when the form has that field', () => {
-    const fields = [{ info: 'title' as const, name: 'Nom' }];
-    expect(checkStaffForm(form({ fields, kinds: {}, yes: '' }))).toBeNull();
+  it('asks for the word of a ticked box only when the form has one', () => {
+    const template = withFields({ 'waiting-list': null });
+    expect(checkStaffForm(form({ yes: '' }), template)).toBeNull();
+    expect(checkStaffForm(form({ reminderDays: 60 }), template)).toBeNull();
+    expect(checkStaffForm(form({ reminderDays: 0 }), template)).toBeNull();
   });
 });
 
@@ -253,18 +316,33 @@ describe('the configuration', () => {
   });
 
   it('does not start on a form that cannot be used, and keeps one that waits aside', () => {
-    expect(config({ staffDelivery: 'form' }).success).toBe(false);
-    expect(config({ staffDelivery: 'form', staffForm: form({ url: 'http://a.b' }) }).success).toBe(
-      false,
-    );
-    expect(config({ staffDelivery: 'form', staffForm: form() }).success).toBe(true);
+    const delivered = (staffForm?: StaffForm, more: object = { form: AIRTABLE }) =>
+      config({ staffDelivery: 'form', staffForm, ...more }).success;
+    expect(delivered()).toBe(false);
+    expect(delivered(form({ url: 'http://a.b' }))).toBe(false);
+    expect(delivered(form())).toBe(true);
+    // the fields it starts with have no name in the staff's own form
+    expect(delivered(form(), {})).toBe(false);
     expect(config({ staffForm: form({ url: '' }) }).success).toBe(true);
+  });
+
+  it('does not start on fields nobody could answer', () => {
+    expect(config({ form: { fields: [] } }).success).toBe(false);
+    expect(config({ form: withFields({ kind: { options: [] } }) }).success).toBe(false);
   });
 });
 
 it('tries the form with an invented event that fills every field', () => {
-  const { url, omitted } = filled(form(), exampleContent(NOW, 'owner'));
+  const example = exampleContent(AIRTABLE, {
+    title: 'Essai',
+    description: 'Ne pas envoyer',
+    location: 'Salle de test',
+    login: 'owner',
+    start: new Date('2027-02-01T17:00:00Z'),
+    end: new Date('2027-02-01T19:00:00Z'),
+  });
+  const { url, omitted } = filled(form(), example);
   expect(omitted).toEqual([]);
-  expect(Object.keys(valuesOf(url))).toHaveLength(STAFF_FORM_INFOS.length);
+  expect(Object.keys(valuesOf(url))).toHaveLength(AIRTABLE.fields.length);
   expect(Object.values(valuesOf(url)).every((value) => value !== '')).toBe(true);
 });

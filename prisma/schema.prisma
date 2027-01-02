@@ -180,6 +180,10 @@ model Event {
   refusalComment         String?
   refusedByLogin         String?
   refusedAt              DateTime?
+  /// What the event says to the school's staff: a value for the id of each field of the BDE's form (src/lib/events/staff-template.ts).
+  /// Null: nothing was asked, or a draft left it for later.
+  formAnswers            Json?
+  /// The seven columns below held it until 1.7: copied to formAnswers by the migration, no longer read nor written, kept for one version.
   /// What the school's staff needs to publish the event on the intra (src/lib/events/intra.ts), all set or none (a
   /// CHECK the schema cannot express: the keywords are never empty when the rest is there). null = not given yet:
   /// an event written before the intra fields, or a platform that does not publish on the intra.
