@@ -23,8 +23,8 @@
   [
     "form: a value is written as it was typed",
     "src/lib/events/staff-form.ts",
-    "=${encodeURIComponent(values[info])}",
-    "=${values[info]}",
+    "=${encodeURIComponent(value)}`",
+    "=${value}`",
     ["src/lib/events/staff-form.test.ts"]
   ],
   [
@@ -37,21 +37,21 @@
   [
     "form: what did not fit is not said",
     "src/lib/events/staff-form.ts",
-    "    omitted.push(info);\n    url = address(omitted);",
-    "    url = address([info]);",
+    "    omitted.push({ id: field.id, label: field.label, value: values.join(', ') });\n    url = address(new Set(omitted.map(({ id }) => id)));",
+    "    url = address(new Set([field.id]));",
     ["src/lib/events/staff-form.test.ts"]
   ],
   [
     "form: a date is sent with the words of the series",
     "src/lib/events/staff-form.ts",
-    "title: date.title ?? shared.title",
-    "title: shared.title",
+    "const event = repeats ? told : contentOfDate(told, first);",
+    "const event = content;",
     ["src/lib/events/staff-form.test.ts"]
   ],
   [
     "form: the box is never always ticked",
     "src/lib/events/staff-form.ts",
-    "form.waitingList === 'always' || ",
+    "field.externalAlways || ",
     "",
     ["src/lib/events/staff-form.test.ts"]
   ],
@@ -63,18 +63,18 @@
     ["src/lib/events/staff-form.test.ts"]
   ],
   [
-    "form: a missing choice is accepted",
+    "form: a form none of whose fields has a name is accepted",
     "src/lib/events/staff-form.ts",
-    "if (uses('kind') && INTRA_KINDS.some((kind) => !form.kinds[kind])) return 'staffFormChoice';",
+    "if (named.length === 0) return 'staffFormNoField';",
     "",
     ["src/lib/events/staff-form.test.ts"]
   ],
   [
-    "form: two fields with one name are accepted",
-    "src/lib/events/staff-form.ts",
-    "if (new Set(named.map((field) => field.name)).size !== named.length) return 'staffFormFieldTwice';",
-    "",
-    ["src/lib/events/staff-form.test.ts"]
+    "form: two fields with one name over there are accepted",
+    "src/lib/events/staff-template.ts",
+    "if (names.has(name)) return",
+    "if (false) return",
+    ["src/lib/events/staff-template.test.ts"]
   ],
   [
     "state: sending a date again hides what was sent of the others",
@@ -159,5 +159,19 @@
     "...(staffHasToBeTold(outcomes) && { notice: 'staffToTell' }),",
     "",
     ["src/app/[locale]/(app)/events/staff-form-circuit.test.ts"]
+  ],
+  [
+    "form: a choice is sent with the word of the BDE",
+    "src/lib/events/staff-form.ts",
+    "(option.externalName ?? option.label)",
+    "option.label",
+    ["src/lib/events/staff-form.test.ts"]
+  ],
+  [
+    "form: a date is sent in the order of another country",
+    "src/lib/events/staff-form.ts",
+    "if (form.dates === 'dmy') return [`${day}/${month}/${year}`];",
+    "",
+    ["src/lib/events/staff-form.test.ts"]
   ]
 ]

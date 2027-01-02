@@ -70,9 +70,9 @@ describe('the sql suite attacks every server action that is given something', ()
       const other = (name: string) => name.trim();
       return { title: text('title'), day: other('day'), who: formData.getAll('who') };`;
     expect(fieldsRead(source)).toEqual(['title', 'who']);
-    expect(discoverActionFields()['events.createEvent']).toContain('intraLater');
+    expect(discoverActionFields()['events.createEvent']).toContain('staffLater');
     const create = CASES.find((item) => item.action === 'events.createEvent');
-    expect(attackSurface(create!, context).leaves.map((leaf) => leaf.name)).toContain('intraLater');
+    expect(attackSurface(create!, context).leaves.map((leaf) => leaf.name)).toContain('staffLater');
   });
 
   it('finds the fields an action reads from a form, which the form of the matrix may not hold', () => {

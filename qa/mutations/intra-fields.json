@@ -1,79 +1,93 @@
 [
   [
-    "intra: the organizer may be empty",
-    "src/lib/events/intra.ts",
-    "if (organizerLogin === '') errors.intraOrganizerLogin = 'required';",
-    "if (false) errors.intraOrganizerLogin = 'required';",
-    ["src/lib/events/intra.test.ts", "src/lib/events/input.test.ts"]
+    "staff: an answer that is asked may be empty",
+    "src/lib/events/staff-template.ts",
+    "if (field.required) errors[field.id] = 'required';",
+    "",
+    ["src/lib/events/staff-template.test.ts", "src/lib/events/input.test.ts"]
   ],
   [
-    "intra: a room for nobody is accepted",
-    "src/lib/events/intra.ts",
-    "const number = Number(text);\n  if (number < min) return 'invalid';",
-    "const number = Number(text);",
-    ["src/lib/events/intra.test.ts"]
+    "staff: a number under the smallest one is accepted",
+    "src/lib/events/staff-template.ts",
+    "if (field.min !== undefined && number < field.min) return problem('tooSmall');",
+    "",
+    ["src/lib/events/staff-template.test.ts"]
   ],
   [
-    "intra: the limit of keywords is off by one",
-    "src/lib/events/intra.ts",
-    "else if (keywords.length > INTRA_KEYWORDS_LIMIT) errors.intraKeywords = 'tooMany';",
-    "else if (keywords.length >= INTRA_KEYWORDS_LIMIT) errors.intraKeywords = 'tooMany';",
-    ["src/lib/events/intra.test.ts"]
+    "staff: the limit of words is off by one",
+    "src/lib/events/staff-template.ts",
+    "if (words.length > TEMPLATE_LIMITS.listWords)",
+    "if (words.length >= TEMPLATE_LIMITS.listWords)",
+    ["src/lib/events/staff-template.test.ts"]
   ],
   [
-    "intra: a comma stays in a keyword",
-    "src/lib/events/intra.ts",
-    "return value.replace(/,/g, ' ').replace(/\\s+/g, ' ').trim();",
-    "return value.replace(/\\s+/g, ' ').trim();",
-    ["src/lib/events/intra.test.ts"]
+    "staff: a comma stays in a word",
+    "src/lib/events/staff-template.ts",
+    "cleanLine(value.replace(/,/g, ' '))",
+    "cleanLine(value)",
+    ["src/lib/events/staff-template.test.ts"]
   ],
   [
-    "intra: an event with only some of the fields counts as complete",
-    "src/lib/events/intra.ts",
-    "    typeof unsubscribeHours !== 'number' ||\n    keywords.length === 0\n  ) {",
-    "    typeof unsubscribeHours !== 'number'\n  ) {",
-    ["src/lib/events/intra.test.ts"]
+    "staff: an event that lacks an answer counts as complete",
+    "src/lib/events/staff-template.ts",
+    "askedFields(template).filter(({ id, required }) => required && !Object.hasOwn(answers, id))",
+    "[] as TemplateField[]",
+    ["src/lib/events/staff-template.test.ts"]
   ],
   [
-    "intra: nothing is asked even when the platform publishes on the intra",
+    "staff: nothing is asked even when the events are sent to the staff",
     "src/lib/events/input.ts",
-    "const parsedIntra = options.intra && !later ? parseIntra(raw) : null;",
-    "const parsedIntra = null as ReturnType<typeof parseIntra> | null;",
+    "const answered = options.template && !later ? parseAnswers(options.template, raw.staff) : null;",
+    "const answered = null as ReturnType<typeof parseAnswers> | null;",
     ["src/lib/events/input.test.ts", "src/app/[locale]/(app)/events/actions.test.ts"]
   ],
   [
-    "intra: an event can be confirmed without the fields",
+    "staff: an event can be confirmed without the answers",
     "src/app/[locale]/(app)/events/actions.ts",
-    "if (status === 'CONFIRMED' && intraPublicationEnabled() && !intraOf(existing)) {",
-    "if (false) {",
+    "  if (missing.length > 0) {\n    return { href: await addressOf(noticeHref(eventId, 'intraFieldsMissing')) };\n  }",
+    "",
     ["src/app/[locale]/(app)/events/actions-series.test.ts"]
   ],
   [
-    "intra: the guard applies when the platform does not publish on the intra",
-    "src/app/[locale]/(app)/events/actions.ts",
-    "if (status === 'CONFIRMED' && intraPublicationEnabled() && !intraOf(existing)) {",
-    "if (status === 'CONFIRMED' && !intraOf(existing)) {",
+    "staff: the guard applies when nothing is sent to the staff",
+    "src/lib/events/intra-config.ts",
+    "intraPublicationEnabled() ? staffTemplate() : null",
+    "staffTemplate()",
     ["src/app/[locale]/(app)/events/actions-series.test.ts"]
+  ],
+  [
+    "staff: a change of the answers is not seen by 'this date and the following'",
+    "src/lib/events/series-operations.ts",
+    "!!change.staff && !sameAnswers(change.staff, readAnswers(staffTemplate(), event.formAnswers));",
+    "false;",
+    ["src/app/[locale]/(app)/events/actions-series.test.ts"]
+  ],
+  [
+    "staff: one date alone overwrites the answers of the whole series",
+    "src/lib/events/series-operations.ts",
+    "  if (missingAnswers(template, readAnswers(template, formAnswers)).length === 0) return false;\n",
+    "",
+    ["src/app/[locale]/(app)/events/actions-series.test.ts"]
+  ],
+  [
+    "staff: a page drawn with another form is refused field by field",
+    "src/app/[locale]/(app)/events/actions.ts",
+    "raw.staffVersion === templateVersion(template)",
+    "true",
+    ["src/app/[locale]/(app)/events/actions.test.ts"]
+  ],
+  [
+    "staff: an answer to a field that was taken out is lost",
+    "src/lib/events/staff-template.ts",
+    "return { ...kept, ...answers };",
+    "return { ...answers };",
+    ["src/lib/events/staff-template.test.ts"]
   ],
   [
     "intra: the second row of a cut series loses the fields",
     "src/lib/events/series-operations.ts",
     "        : { formAnswers: event.formAnswers as Prisma.InputJsonValue }),\n",
     "        : {}),\n",
-    ["src/app/[locale]/(app)/events/actions-series.test.ts"]
-  ],
-  [
-    "intra: a change of the fields is not seen by 'this date and the following'",
-    "src/lib/events/series-operations.ts",
-    "const intraChanged = !!change.intra && !sameIntra(change.intra, intraOf(event));",
-    "const intraChanged = false;",
-    ["src/app/[locale]/(app)/events/actions-series.test.ts"]
-  ],
-  [
-    "intra: one date alone overwrites the fields of the whole series",
-    "src/lib/events/series-operations.ts",
-    "  if (intraOf(event)) return false;\n  await tx.event.update",
-    "  await tx.event.update",
     ["src/app/[locale]/(app)/events/actions-series.test.ts"]
   ],
   [

@@ -42,10 +42,115 @@
     ["src/lib/events/staff-template.test.ts"]
   ],
   [
-    "export: the events a person organizes are left out",
+    "export: the events a person is named in are left out",
     "src/app/api/me/export/route.ts",
-    "{ formAnswers: { path: ['organizer'], equals: user.login } },",
-    "",
+    "await eventsNaming(user.login)",
+    "[]",
     ["qa/privacy/personal-data.test.ts"]
+  ],
+  [
+    "import: another site than Google is asked",
+    "src/lib/events/staff-import.ts",
+    "return url.hostname === 'docs.google.com' && form",
+    "return form",
+    ["src/lib/events/staff-import.test.ts"]
+  ],
+  [
+    "import: an address that is not https is asked",
+    "src/lib/events/staff-import.ts",
+    "url.protocol !== 'https:' || url.username",
+    "url.username",
+    ["src/lib/events/staff-import.test.ts"]
+  ],
+  [
+    "import: a redirection is followed wherever it leads",
+    "src/lib/settings/staff-import.ts",
+    "if (!next || next === url) return 'format';\n        url = next;",
+    "url = target.href;",
+    ["src/lib/settings/staff-import.test.ts"]
+  ],
+  [
+    "import: an answer of any size is read",
+    "src/lib/settings/staff-import.ts",
+    "    if (size > MAX_BYTES) {\n      await reader.cancel().catch(() => undefined);\n      return null;\n    }\n",
+    "",
+    ["src/lib/settings/staff-import.test.ts"]
+  ],
+  [
+    "import: a token can hold a line of its own",
+    "src/lib/settings/staff-import.ts",
+    "if (!TOKEN.test(token.trim())) return 'token';",
+    "",
+    ["src/lib/settings/staff-import.test.ts"]
+  ],
+  [
+    "import: the file of another BDE is not checked",
+    "src/lib/events/staff-import.ts",
+    "return template && checkTemplate(template) === null ? template : null;",
+    "return template;",
+    ["src/lib/events/staff-import.test.ts"]
+  ],
+  [
+    "import: a question that is known gets another identifier",
+    "src/lib/events/staff-import.ts",
+    "const id = keeps ? known.id : newId(",
+    "const id = newId(",
+    ["src/lib/events/staff-import.test.ts"]
+  ],
+  [
+    "import: a guess is not marked",
+    "src/lib/events/staff-import.ts",
+    "unsure: question.type === null ? !known : shown !== question.type || !known",
+    "unsure: false",
+    ["src/lib/events/staff-import.test.ts"]
+  ],
+  [
+    "legacy: the names of 1.7 are lost",
+    "src/lib/events/staff-form-legacy.ts",
+    "...(name && { externalName: name }),",
+    "",
+    ["src/lib/events/staff-form-legacy.test.ts"]
+  ],
+  [
+    "legacy: the box that is always ticked is not any more",
+    "src/lib/events/staff-form-legacy.ts",
+    "externalAlways: true as const",
+    "externalAlways: undefined",
+    ["src/lib/events/staff-form-legacy.test.ts"]
+  ],
+  [
+    "legacy: the form an owner wrote since is replaced",
+    "src/lib/events/staff-form-legacy.ts",
+    "form: events.form ?? templateOf(",
+    "form: templateOf(",
+    ["src/lib/events/staff-form-legacy.test.ts"]
+  ],
+  [
+    "settings: a field keeps its identifier whatever its type becomes",
+    "src/components/settings/staff-template-rows.ts",
+    "(was === undefined || typeKeepsAnswers(was, field.type))",
+    "true",
+    ["src/components/settings/staff-form-section.test.tsx"]
+  ],
+  [
+    "settings: the server accepts another type under the same identifier",
+    "src/lib/settings/update.ts",
+    "if (lost) return",
+    "if (false) return",
+    ["src/lib/settings/update.test.ts"]
+  ],
+  [
+    "settings: reading a Google form is open to anybody",
+    "src/app/[locale]/(app)/settings/actions.ts",
+    "  await requireSettingsManager();\n  const parsed = z.string().max(500)",
+    "  const parsed = z.string().max(500)",
+    ["src/app/[locale]/(app)/settings/actions.test.ts"]
+  ],
+  [
+    "settings: the earlier forms are open to anybody",
+    "src/app/[locale]/(app)/settings/actions.ts",
+    "  await requireSettingsManager();\n  return readPreviousForms();",
+    "  return readPreviousForms();",
+    ["src/app/[locale]/(app)/settings/actions.test.ts"]
   ]
 ]

@@ -139,19 +139,24 @@ export async function checkIntra(platform: Platform, report: Report): Promise<vo
           schoolYearOf(new Date(`${day}T18:00:00Z`), 'UTC'),
         ],
       );
+      const said = (fieldId: string, type: string, value: unknown, more: object = {}) => ({
+        id: fieldId,
+        label: text,
+        type,
+        value,
+        ...more,
+      });
       const published = {
         title: `${text} (earlier)`,
-        description: text,
-        location: text,
-        fields: {
-          organizerLogin: author,
-          audience: 'BOTH',
-          maxPeople: 50,
-          waitingList: true,
-          kind: 'Association',
-          unsubscribeHours: 24,
-          keywords: [text.slice(0, 30)],
-        },
+        fields: [
+          said('organizer', 'shortText', author),
+          said('title', 'shortText', `${text} (earlier)`, { from: 'title' }),
+          said('description', 'longText', text, { from: 'description' }),
+          said('location', 'shortText', text, { from: 'location' }),
+          said('audience', 'choice', 'both', { text }),
+          said('max-people', 'number', 50),
+          said('keywords', 'shortText', text.slice(0, 30)),
+        ],
         dates: [
           {
             start: `${day}T16:00:00.000Z`,

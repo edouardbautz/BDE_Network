@@ -2,9 +2,10 @@ import { chooseCategory, showWholeForm } from './event-form';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { atRest } from './rest';
+import { answerStaff, hours, people } from './staff-fields';
 
 /**
- * The fields of the intra's form, in every engine, as an owner: the setting that turns the publication on, the form that then asks
+ * The usual form of the staff, in every engine, as an owner: the setting that turns the publication on, the form that then asks
  * for all of them (refused when empty, a Markdown description with its preview, keywords as chips), the page of the event that
  * shows them, and an event written before them, which cannot be confirmed until it is edited. The journeys leave the platform as
  * they found it: the setting off, their events deleted.
@@ -39,15 +40,6 @@ async function fillBasics(page: Page, title: string, day: string) {
   await page.getByRole('textbox', { name: 'Location' }).fill('Gymnase');
 }
 
-/** A choice among pills: the visible label is what a person clicks (the radio under it is hidden). */
-async function choose(page: Page, label: string) {
-  await page
-    .locator('label')
-    .filter({ hasText: new RegExp(`^${label}$`) })
-    .click();
-  await expect(page.getByRole('radio', { name: label, exact: true })).toBeChecked();
-}
-
 async function deleteEvent(page: Page, path: string) {
   await page.goto(path);
   await atRest(page);
@@ -69,26 +61,22 @@ test.describe('the intra fields', () => {
       await page.goto(`/en/events/new?date=${aDayAhead(60)}`);
       await expect(page.getByRole('heading', { name: 'New event', level: 1 })).toBeVisible();
       await showWholeForm(page);
-      await expect(
-        page.getByRole('heading', { name: 'Information for the 42 intra' }),
-      ).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'For the staff', level: 2 })).toBeVisible();
       // the author is the organizer to begin with
-      await expect(page.getByRole('textbox', { name: /^Organizer's login/ })).toHaveValue(
+      await expect(page.getByRole('textbox', { name: /^Login de l'organisateur/ })).toHaveValue(
         'qa-owner',
       );
 
       // From this person's last event: only what stays the same, each field saying so until it is changed.
-      const people = page.getByRole('spinbutton', { name: /^Maximum number of people/ });
-      const hours = page.getByRole('spinbutton', { name: /^Last moment to unsubscribe/ });
-      await expect(people).toHaveValue('');
+      await expect(people(page)).toHaveValue('');
       await expect(page.getByRole('radio', { name: 'Yes', exact: true })).not.toBeChecked();
       await expect(page.getByRole('radio', { name: 'No', exact: true })).not.toBeChecked();
-      await expect(page.getByRole('button', { name: /^Remove the keyword / })).toHaveCount(0);
-      await expect(hours).not.toHaveValue('');
+      await expect(page.getByRole('button', { name: /^Remove / })).toHaveCount(0);
+      await expect(hours(page)).not.toHaveValue('');
       const marks = page.getByText('Prefilled', { exact: true });
       await expect(marks).toHaveCount(4);
-      await expect(hours).toHaveAccessibleDescription(/Prefilled/);
-      await hours.fill('7');
+      await expect(hours(page)).toHaveAccessibleDescription(/Prefilled/);
+      await hours(page).fill('7');
       await expect(marks).toHaveCount(3);
 
       // Nothing is sent while the intra fields are missing: each says what is wrong.
@@ -101,17 +89,15 @@ test.describe('the intra fields', () => {
       await expect(page.getByText('This field is required.').first()).toBeVisible();
       await expect(page).toHaveURL(/\/events\/new/);
 
-      await choose(page, 'Students');
-      await page.getByRole('spinbutton', { name: /^Maximum number of people/ }).fill('40');
-      await choose(page, 'No');
-      await page.getByRole('combobox', { name: /^Kind/ }).selectOption('Meet/meet_up');
-      await page.getByRole('spinbutton', { name: /^Last moment to unsubscribe/ }).fill('12');
-      const keywords = page.getByRole('textbox', { name: /^Keywords/ });
-      await keywords.fill('jeux');
-      await keywords.press('Enter');
-      await keywords.fill('soirée, bde');
-      await keywords.press('Enter');
-      await expect(page.getByRole('button', { name: 'Remove the keyword jeux' })).toBeVisible();
+      await answerStaff(page, {
+        audience: 'Étudiants',
+        people: '40',
+        waitingList: 'No',
+        kind: 'meet-meet-up',
+        hours: '12',
+        words: ['jeux', 'soirée, bde'],
+      });
+      await expect(page.getByRole('button', { name: 'Remove jeux' })).toBeVisible();
 
       await page.getByRole('button', { name: 'Save the draft' }).click();
       await expect(page).toHaveURL(EVENT_PAGE);
@@ -122,7 +108,7 @@ test.describe('the intra fields', () => {
       await expect(page.getByRole('heading', { name: 'Titre', level: 4 })).toBeVisible();
       await expect(page.getByText('qa-owner').first()).toBeVisible();
       await expect(page.getByText('Meet/meet_up').first()).toBeVisible();
-      await expect(page.getByText('12 hours before the start').first()).toBeVisible();
+      await expect(page.getByText('Délai de désinscription (heures)').first()).toBeVisible();
       await expect(page.getByText('jeux, soirée, bde').first()).toBeVisible();
     } finally {
       if (path) await deleteEvent(page, path);
@@ -142,9 +128,7 @@ test.describe('the intra fields', () => {
       await page.goto(`/en/events/new?date=${aDayAhead(61)}`);
       await expect(page.getByRole('heading', { name: 'New event', level: 1 })).toBeVisible();
       await showWholeForm(page);
-      await expect(page.getByRole('heading', { name: 'Information for the 42 intra' })).toHaveCount(
-        0,
-      );
+      await expect(page.getByRole('heading', { name: 'For the staff', level: 2 })).toHaveCount(0);
       await fillBasics(page, title, aDayAhead(61));
       await page.getByRole('textbox', { name: 'Description' }).fill('Written before.');
       await page.getByRole('button', { name: 'Save the draft' }).click();
@@ -153,7 +137,7 @@ test.describe('the intra fields', () => {
 
       await setPublication(page, true);
       await page.goto(path);
-      await expect(page.getByText('The information for the intra is missing.')).toBeVisible();
+      await expect(page.getByText("The answers to the staff's form are missing.")).toBeVisible();
       await atRest(page);
 
       // Confirming says no, and says why.
@@ -166,15 +150,15 @@ test.describe('the intra fields', () => {
 
       // Editing asks for the fields (and says why), and then it can be confirmed.
       await page.getByRole('button', { name: 'Edit', exact: true }).click();
-      await expect(page.getByText('This information is still missing.')).toBeVisible();
-      await choose(page, 'Both');
-      await page.getByRole('spinbutton', { name: /^Maximum number of people/ }).fill('25');
-      await choose(page, 'Yes');
-      await page.getByRole('combobox', { name: /^Kind/ }).selectOption('Association');
-      await page.getByRole('spinbutton', { name: /^Last moment to unsubscribe/ }).fill('0');
-      const keywords = page.getByRole('textbox', { name: /^Keywords/ });
-      await keywords.fill('bde');
-      await keywords.press('Enter');
+      await expect(page.getByText(/^Some answers are missing/)).toBeVisible();
+      await answerStaff(page, {
+        audience: 'Les deux',
+        people: '25',
+        waitingList: 'Yes',
+        kind: 'association',
+        hours: '0',
+        words: ['bde'],
+      });
       await page
         .getByRole('combobox', { name: 'What to do with this event?' })
         .selectOption('CONFIRMED');

@@ -304,9 +304,9 @@ async function setIntraPublication(on) {
   await during('the network at rest after the save', network.rests({ idleTime: 500 }));
 }
 
-// How the staff receives the events, in the same panel: on the platform, or by a form of its own (an address nobody opens here).
+// How the staff receives the events: on the platform, or by a form of its own (an address nobody opens here).
 async function setStaffForm(on) {
-  await goto('/settings?section=events');
+  await goto('/settings?section=staff');
   const radio = `input[name="staff-delivery"][value="${on ? 'form' : 'platform'}"]`;
   await during('the choice of how the staff receives the events', page.waitForSelector(radio));
   if (await page.$eval(radio, (el) => el.checked)) return 'ok';
@@ -316,6 +316,9 @@ async function setStaffForm(on) {
     if (!(await page.$eval('#staff-form-url', (el) => el.value))) {
       await page.type('#staff-form-url', 'https://forms.example.org/e2e');
     }
+    // the names its fields have over there
+    await click('Modèle');
+    await click('42 Nice (Airtable)');
   }
   const answered = page.waitForResponse(
     (r) => r.request().method() === 'POST' && r.url().includes('/settings'),
@@ -329,7 +332,7 @@ async function setStaffForm(on) {
     undefined,
     'staff-form-settings',
   );
-  await goto('/settings?section=events');
+  await goto('/settings?section=staff');
   return (await page.$eval(radio, (el) => el.checked)) ? saved : 'FAILED';
 }
 

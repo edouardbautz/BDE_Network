@@ -70,13 +70,13 @@ export function eventForm(overrides: Record<string, string> = {}): FormData {
     repeatCount: '10',
     status: 'DRAFT',
     // what the intra's form asks for, once the platform publishes on the intra (ignored otherwise)
-    intraOrganizerLogin: 'qa-matrix',
-    intraAudience: 'BOTH',
-    intraMaxPeople: '30',
-    intraWaitingList: 'no',
-    intraKind: 'Association',
-    intraUnsubscribeHours: '0',
-    intraKeywords: 'qa',
+    'staff-organizer': 'qa-matrix',
+    'staff-audience': 'both',
+    'staff-max-people': '30',
+    'staff-waiting-list': 'no',
+    'staff-kind': 'association',
+    'staff-unsubscribe-hours': '0',
+    'staff-keywords': 'qa',
     ...overrides,
   };
   for (const [name, value] of Object.entries(fields)) form.append(name, value);
@@ -125,6 +125,10 @@ const OWNER_ONLY_SETTINGS = [
   ['removeLogo', []],
   ['saveEvents', [{}]],
   ['saveStaffForm', [{}]],
+  // addresses no form has: nothing leaves the platform
+  ['readGoogleQuestions', ['https://example.org/form']],
+  ['readAirtableTables', ['https://example.org/base', 'qa-token']],
+  ['previousStaffForms', []],
   ['saveStaffChannel', [{}]],
   ['testStaffChannel', [{}]],
   ['saveAddress', [{}]],
