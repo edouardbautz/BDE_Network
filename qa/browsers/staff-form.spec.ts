@@ -52,6 +52,9 @@ async function setStaffForm(page: Page, on: boolean) {
       await way.check();
       if (on) {
         await page.getByLabel('Address of the form').fill(FORM);
+        // an address of another site is another kind of form: this one takes its fields as Airtable does
+        await page.getByText('Sending options', { exact: true }).click();
+        await page.getByLabel('Kind', { exact: true }).selectOption('airtable');
         await page.getByRole('button', { name: 'Model', exact: true }).click();
         await page.getByRole('button', { name: '42 Nice (Airtable)' }).click();
       }
