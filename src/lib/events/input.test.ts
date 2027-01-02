@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { parseEventInput, type RawEventInput } from './input';
-import { rawIntraOf } from './intra';
 import { MAX_OCCURRENCES } from './repeat';
 import { NO_REPEAT } from './repeat-input';
+import { defaultTemplate } from './staff-template-default';
 
 const options = { timeZone: 'Europe/Paris', categoryKeys: ['soiree', 'sport'] };
 
@@ -17,7 +17,7 @@ function raw(overrides: Partial<RawEventInput> = {}): RawEventInput {
     ...NO_REPEAT,
     status: 'DRAFT',
     assigneeLogins: [],
-    ...rawIntraOf(null, ''),
+    staff: {},
     ...overrides,
   };
 }
@@ -437,74 +437,81 @@ describe('parseEventInput', () => {
   });
 });
 
-describe('the intra fields', () => {
+const FORM = defaultTemplate('fr');
+
+describe('the form of the staff', () => {
   const complete = {
-    intraOrganizerLogin: 'demo-president',
-    intraAudience: 'BOTH',
-    intraMaxPeople: '60',
-    intraWaitingList: 'no',
-    intraKind: 'Association',
-    intraUnsubscribeHours: '12',
-    intraKeywords: ['bde'],
+    organizer: ['demo-president'],
+    audience: ['both'],
+    'max-people': ['60'],
+    'waiting-list': ['no'],
+    kind: ['association'],
+    'unsubscribe-hours': ['12'],
+    keywords: ['bde'],
   };
 
-  it('are not asked, and not returned, unless the platform publishes on the intra', () => {
+  it('is not asked, and not returned, unless the events are sent to the staff', () => {
     const result = parseEventInput(raw(), options);
     expect(result.ok).toBe(true);
-    if (result.ok) expect(result.data.intra).toBeNull();
+    if (result.ok) expect(result.data.staff).toBeNull();
   });
 
-  it('are all required once it does, next to the errors of the rest of the form', () => {
-    const result = parseEventInput(raw({ title: '' }), { ...options, intra: true });
+  it('is all required once it does, next to the errors of the rest of the form', () => {
+    const result = parseEventInput(raw({ title: '' }), { ...options, template: FORM });
     expect(result.ok).toBe(false);
     if (!result.ok) {
       expect(result.errors.title).toBe('required');
-      expect(result.errors.intraAudience).toBe('required');
-      expect(result.errors.intraKeywords).toBe('required');
+      expect(result.errors['staff-audience']).toBe('required');
+      expect(result.errors['staff-keywords']).toBe('required');
     }
   });
 
-  it('come back validated with the event', () => {
-    const result = parseEventInput(raw(complete), { ...options, intra: true });
+  it('comes back validated with the event', () => {
+    const result = parseEventInput(raw({ staff: complete }), { ...options, template: FORM });
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.data.intra).toEqual({
-        organizerLogin: 'demo-president',
-        audience: 'BOTH',
-        maxPeople: 60,
-        waitingList: false,
-        kind: 'Association',
-        unsubscribeHours: 12,
-        keywords: ['bde'],
+      expect(result.data.staff).toEqual({
+        organizer: 'demo-president',
+        audience: 'both',
+        'max-people': 60,
+        'waiting-list': false,
+        kind: 'association',
+        'unsubscribe-hours': 12,
+        keywords: 'bde',
       });
     }
   });
 
-  it('are checked even for a series, whose own errors come after', () => {
-    const result = parseEventInput(raw({ ...complete, intraKind: 'nope', repeat: 'CUSTOM' }), {
-      ...options,
-      intra: true,
-    });
+  it('is checked even for a series, whose own errors come after', () => {
+    const result = parseEventInput(
+      raw({ staff: { ...complete, kind: ['nope'] }, repeat: 'CUSTOM' }),
+      {
+        ...options,
+        template: FORM,
+      },
+    );
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.errors.intraKind).toBe('invalid');
+    if (!result.ok) expect(result.errors['staff-kind']).toBe('invalid');
   });
 });
 
-describe('a draft kept before the step of the intra', () => {
-  const later = { ...options, intra: true, draftWithoutIntra: true };
+describe('a draft kept before the step of the staff', () => {
+  const later = { ...options, template: FORM, draftWithoutStaff: true };
 
   it('is accepted, with none of these fields', () => {
-    const result = parseEventInput(raw({ intraLater: '1' }), later);
-    expect(result.ok && result.data.intra).toBeNull();
+    const result = parseEventInput(raw({ staffLater: '1' }), later);
+    expect(result.ok && result.data.staff).toBeNull();
   });
 
   it.each(['CONFIRMED', 'PROPOSED'])('is a draft and nothing else (%s)', (status) => {
-    const result = parseEventInput(raw({ intraLater: '1', status }), later);
-    expect(!result.ok && result.errors.intraKind).toBe('required');
+    const result = parseEventInput(raw({ staffLater: '1', status }), later);
+    expect(!result.ok && result.errors['staff-kind']).toBe('required');
   });
 
   it('is for a new event only, and only when it is asked', () => {
-    expect(parseEventInput(raw({ intraLater: '1' }), { ...options, intra: true }).ok).toBe(false);
+    expect(parseEventInput(raw({ staffLater: '1' }), { ...options, template: FORM }).ok).toBe(
+      false,
+    );
     expect(parseEventInput(raw(), later).ok).toBe(false);
   });
 });

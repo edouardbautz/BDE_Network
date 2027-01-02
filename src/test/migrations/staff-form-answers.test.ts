@@ -4,8 +4,10 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Client } from 'pg';
 import { afterAll, describe, expect, it } from 'vitest';
-import { intraOf } from '@/lib/events/intra';
-import { INTRA_AUDIENCES, INTRA_KINDS } from '@/lib/events/intra-values';
+import { readContent, type IntraContent } from '@/lib/events/intra-request';
+import { missingAnswers, readAnswers } from '@/lib/events/staff-template';
+import { defaultTemplate } from '@/lib/events/staff-template-default';
+import { contentWith, staffContextOf } from '@/test/staff-answers';
 
 /**
  * The answers to the form of the staff (migration 20270102120000_staff_form_answers): what seven columns held is read the same from one,
@@ -68,6 +70,36 @@ const FIELDS: Before = {
   keywords: ['bde', 'jeux de société'],
 };
 
+/** What the form had before each BDE wrote its own. */
+const INTRA_AUDIENCES = ['STUDENTS', 'PISCINERS', 'BOTH'];
+const INTRA_KINDS = [
+  'Pedago/Rush',
+  'Pedago/Piscine',
+  'Pedago/Partnership',
+  'Meet/Conference',
+  'Meet/meet_up',
+  'Meet/event',
+  'Association',
+  'Speed working/Hackathon',
+  'Speed working/Workshop',
+  'Speed working/Challenge',
+  'Extern',
+];
+const FORM = defaultTemplate('fr');
+
+/** The same answers under the ids of the form: a choice by its name, the words as one text. */
+const answersOf = (fields: Before) => ({
+  organizer: fields.organizer,
+  audience: fields.audience.toLowerCase(),
+  'max-people': fields.maxPeople,
+  'waiting-list': fields.waitingList,
+  kind: FORM.fields
+    .find(({ id }) => id === 'kind')!
+    .options!.find(({ label }) => label === fields.kind)!.id,
+  'unsubscribe-hours': fields.hours,
+  keywords: fields.keywords.join(', '),
+});
+
 const insert = (client: Client, id: string, fields?: Before) =>
   client.query(
     `INSERT INTO "Event" ("id", "title", "categoryKey", "startsAt", "endsAt", "schoolYear", "authorLogin", "updatedAt",
@@ -127,19 +159,10 @@ describeWithDatabase('migration staff_form_answers', () => {
     for (const [index, { formAnswers, ...row }] of after.entries()) {
       expect(row).toEqual(before[index]);
       const fields = written.get(String(row.id));
-      expect(intraOf({ formAnswers })).toEqual(
-        fields
-          ? {
-              organizerLogin: fields.organizer,
-              audience: fields.audience,
-              maxPeople: fields.maxPeople,
-              waitingList: fields.waitingList,
-              kind: fields.kind,
-              unsubscribeHours: fields.hours,
-              keywords: fields.keywords,
-            }
-          : null,
-      );
+      if (fields) {
+        expect(missingAnswers(FORM, readAnswers(FORM, formAnswers))).toEqual([]);
+        expect(readAnswers(FORM, formAnswers)).toEqual(answersOf(fields));
+      }
       if (!fields) expect(formAnswers).toBeNull();
     }
   });
@@ -163,5 +186,107 @@ describeWithDatabase('migration staff_form_answers', () => {
     await expect(client.query(`UPDATE "Event" SET "formAnswers" = '[]'`)).rejects.toThrow(
       /Event_form_answers_object/,
     );
+  });
+
+  describe('what the staff received', () => {
+    const shared = (title: string, fields: Before) => ({
+      title,
+      description: 'Une **soirée**',
+      location: 'Salle "B"',
+      fields: {
+        organizerLogin: fields.organizer,
+        audience: fields.audience,
+        maxPeople: fields.maxPeople,
+        waitingList: fields.waitingList,
+        kind: fields.kind,
+        unsubscribeHours: fields.hours,
+        keywords: fields.keywords,
+      },
+    });
+    const DATES = [
+      { start: '2026-11-06T17:00:00.000Z', end: '2026-11-06T20:30:00.000Z' },
+      { start: '2026-11-13T17:00:00.000Z', end: '2026-11-13T20:30:00.000Z', location: 'Foyer' },
+    ];
+    const received = (client: Client, id: string, content: object) =>
+      client.query(
+        `INSERT INTO "IntraRequest" ("id", "eventId", "status", "contentHash", "publishedContent", "publishedAt", "requestedByLogin",
+           "answeredAt", "answeredByLogin", "updatedAt")
+         VALUES ($1, $1, 'PUBLISHED', repeat('a', 64), $2, now(), 'alice', now(), 'staff', '2026-10-01')`,
+        [id, JSON.stringify(content)],
+      );
+    const requests = async (client: Client) =>
+      (await client.query(`SELECT * FROM "IntraRequest" ORDER BY "id"`)).rows;
+
+    it.each(['fr', 'en'] as const)(
+      'is read field by field, in the language of the BDE (%s), and stays published',
+      async (locale) => {
+        const client = await databaseBefore();
+        if (locale === 'en') {
+          await client.query(
+            `INSERT INTO "PlatformSettings" ("id", "config", "environment", "source", "installedAt", "updatedAt")
+             VALUES ('platform', '{"bde":{"defaultLocale":"en"}}', '{}', 'installer', now(), now())`,
+          );
+        }
+        const cases = [
+          ...INTRA_KINDS.map((kind): Before => ({ ...FIELDS, kind })),
+          ...INTRA_AUDIENCES.map((audience): Before => ({
+            ...FIELDS,
+            audience,
+            waitingList: false,
+            hours: 0,
+          })),
+        ];
+        const expected: IntraContent[] = [];
+        for (const [index, fields] of cases.entries()) {
+          const id = `evt${String(index).padStart(2, '0')}`;
+          await insert(client, id, fields);
+          // one date was sent before the event changed: it keeps what it was sent with
+          const earlier = { ...fields, maxPeople: 5 };
+          await received(client, id, {
+            ...shared('Soirée', fields),
+            dates: [DATES[0], { ...DATES[1], sentAs: shared('Avant', earlier) }],
+          });
+          const said = (title: string, before: Before) =>
+            contentWith(
+              { title, description: 'Une **soirée**', location: 'Salle "B"', dates: [] },
+              answersOf(before),
+              staffContextOf(locale),
+            );
+          const then = said('Avant', earlier);
+          expected.push({
+            ...said('Soirée', fields),
+            dates: [DATES[0]!, { ...DATES[1]!, sentAs: { title: 'Avant', fields: then.fields } }],
+          });
+        }
+        const before = await requests(client);
+
+        await apply(client, THIS);
+
+        const after = await requests(client);
+        expect(after.map(({ publishedContent }) => readContent(publishedContent))).toEqual(
+          expected,
+        );
+        for (const [index, row] of after.entries()) {
+          expect({ ...row, publishedContent: null }).toEqual({
+            ...before[index],
+            publishedContent: null,
+          });
+        }
+      },
+    );
+
+    it('stops, with nothing changed, when something of it would be lost', async () => {
+      const client = await databaseBefore();
+      await insert(client, 'evt', FIELDS);
+      const without: Record<string, unknown> = { ...shared('Soirée', FIELDS) };
+      delete without.location;
+      await received(client, 'evt', { ...without, dates: DATES });
+      const before = await requests(client);
+      await expect(apply(client, THIS)).rejects.toThrow(/1 field\(s\) of what the staff received/);
+      expect(await requests(client)).toEqual(before);
+      expect(await rows(client)).not.toContainEqual(
+        expect.objectContaining({ formAnswers: expect.anything() }),
+      );
+    });
   });
 });

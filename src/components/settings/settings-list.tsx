@@ -2,6 +2,7 @@ import {
   Bell,
   CalendarDays,
   ChevronRight,
+  ClipboardList,
   Crown,
   DatabaseBackup,
   Link2,
@@ -21,6 +22,7 @@ import { sectionHref } from '@/lib/settings/sections';
 export type LineId =
   | 'identity'
   | 'events'
+  | 'staff'
   | 'notifications'
   | 'owners'
   | 'campuses'
@@ -32,6 +34,7 @@ export type LineId =
 const LINES: Record<LineId, { icon: LucideIcon; href: string }> = {
   identity: { icon: Palette, href: sectionHref('identity') },
   events: { icon: CalendarDays, href: sectionHref('events') },
+  staff: { icon: ClipboardList, href: sectionHref('staff') },
   notifications: { icon: Bell, href: '/notifications' },
   owners: { icon: Crown, href: sectionHref('owners') },
   campuses: { icon: MapPin, href: sectionHref('campuses') },
@@ -43,7 +46,7 @@ const LINES: Record<LineId, { icon: LucideIcon; href: string }> = {
 
 /** What matters most to a BDE first; what is technical last. */
 const GROUPS: { id: 'bde' | 'people' | 'platform'; lines: LineId[] }[] = [
-  { id: 'bde', lines: ['identity', 'events', 'notifications'] },
+  { id: 'bde', lines: ['identity', 'events', 'staff', 'notifications'] },
   { id: 'people', lines: ['owners', 'campuses', 'history'] },
   { id: 'platform', lines: ['backups', 'connection', 'features'] },
 ];

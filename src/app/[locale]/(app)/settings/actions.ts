@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { getLocale } from 'next-intl/server';
-import { staffFormSection } from '@/config/schema';
+import { staffFormSection, staffTemplateSection } from '@/config/schema';
 import { z } from 'zod';
 import { getConfig } from '@/config';
 import { NOTIFICATION_CHANNELS } from '@/config/names';
@@ -20,6 +20,9 @@ import {
   saveLogo as storeLogo,
 } from '@/lib/branding/storage';
 import { startEventReminderScheduler, stopEventReminderScheduler } from '@/lib/events/scheduler';
+import type { ImportProblem, ReadField, ReadTable } from '@/lib/events/staff-import';
+import { importAirtable, importGoogleForm } from '@/lib/settings/staff-import';
+import { readPreviousForms, type PreviousForm } from '@/lib/settings/staff-form-history';
 import { isSettingsEditable, requireSettingsManager } from '@/lib/settings/access';
 import { applicationToken } from '@/lib/settings/fortytwo-token';
 import { setting } from '@/lib/settings/runtime';
@@ -184,14 +187,47 @@ const staffFormSchema = z.object({
   delivery: z.enum(['platform', 'form']),
   /** Null: what is saved stays, for the day the BDE comes back to it. */
   form: staffFormSection.nullable(),
+  /** Null: the fields did not change. */
+  template: staffTemplateSection.nullable().default(null),
 });
 
-/** How the staff receives the events, and its own form. */
+/** How the staff receives the events, what it asks, and its own form. */
 export async function saveStaffForm(input: unknown): Promise<ActionResult> {
   await requireSettingsManager();
   const parsed = staffFormSchema.safeParse(input);
   if (!parsed.success) return failure('staffFormInvalid');
   return change({ section: 'staff-form', ...parsed.data });
+}
+
+/** The questions of a public Google form, for the page to propose. Nothing is saved. */
+export async function readGoogleQuestions(
+  address: unknown,
+): Promise<{ ok: true; fields: ReadField[] } | { ok: false; problem: ImportProblem }> {
+  await requireSettingsManager();
+  const parsed = z.string().max(500).safeParse(address);
+  const read = await importGoogleForm(parsed.success ? parsed.data : '');
+  return Array.isArray(read) ? { ok: true, fields: read } : { ok: false, problem: read };
+}
+
+/** The tables of an Airtable base, with a token that is used for this and forgotten. Nothing is saved. */
+export async function readAirtableTables(
+  address: unknown,
+  token: unknown,
+): Promise<{ ok: true; tables: ReadTable[] } | { ok: false; problem: ImportProblem }> {
+  await requireSettingsManager();
+  const parsed = z
+    .object({ address: z.string().max(500), token: z.string().max(300) })
+    .safeParse({ address, token });
+  const read = parsed.success
+    ? await importAirtable(parsed.data.address, parsed.data.token)
+    : ('address' as const);
+  return Array.isArray(read) ? { ok: true, tables: read } : { ok: false, problem: read };
+}
+
+/** The forms that were replaced, the latest first: the history of the settings keeps each. */
+export async function previousStaffForms(): Promise<PreviousForm[]> {
+  await requireSettingsManager();
+  return readPreviousForms();
 }
 
 // ---------------------------------------------------------------------------------------------

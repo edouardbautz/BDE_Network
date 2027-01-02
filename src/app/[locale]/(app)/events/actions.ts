@@ -24,8 +24,7 @@ import {
 } from '@/lib/events/input';
 import { sourceIdOf } from '@/lib/events/duplicate';
 import { eventInclude } from '@/lib/events/include';
-import { intraColumns, intraOf } from '@/lib/events/intra';
-import { intraPublicationEnabled, staffForm } from '@/lib/events/intra-config';
+import { askedTemplate, staffForm } from '@/lib/events/intra-config';
 import { intraAuditFields } from '@/lib/events/intra-audit';
 import { announceIntraOutcomes } from '@/lib/events/intra-notifications';
 import {
@@ -62,20 +61,29 @@ import {
 import {
   SeriesError,
   deleteFollowing,
-  completeIntra,
+  completeStaff,
   resolvedAt,
   updateFollowing,
   updateOccurrence,
   type DateChange,
 } from '@/lib/events/series-operations';
 import { isSeriesScope, type SeriesScope } from '@/lib/events/series';
+import {
+  missingAnswers,
+  readAnswers,
+  readRawAnswers,
+  templateVersion,
+  type StaffTemplate,
+} from '@/lib/events/staff-template';
 import { eventVersion, isEventVersion } from '@/lib/events/version';
 import { inSeriesTransaction } from '@/lib/events/transaction';
 
 export interface EventFormState {
   errors?: EventFormErrors;
   /** Keys of `events.form.formErrors.*`. */
-  formError?: 'invalidAssignee' | 'notFound';
+  formError?: 'invalidAssignee' | 'notFound' | 'formChanged';
+  /** The staff's form of now, when the page was drawn with another one. */
+  template?: StaffTemplate;
   /** Submitted values, so a rejected form keeps what the user typed. */
   values?: RawEventInput;
 }
@@ -100,14 +108,9 @@ function readRawInput(formData: FormData): RawEventInput {
     recurrenceUntil: text('recurrenceUntil'),
     repeatCount: text('repeatCount'),
     assigneeLogins: formData.getAll('assignees').map(String),
-    intraLater: text('intraLater'),
-    intraOrganizerLogin: text('intraOrganizerLogin'),
-    intraAudience: text('intraAudience'),
-    intraMaxPeople: text('intraMaxPeople'),
-    intraWaitingList: text('intraWaitingList'),
-    intraKind: text('intraKind'),
-    intraUnsubscribeHours: text('intraUnsubscribeHours'),
-    intraKeywords: formData.getAll('intraKeywords').map(String),
+    staffLater: text('staffLater'),
+    staffVersion: text('staffVersion'),
+    staff: readRawAnswers(formData.entries()),
   };
 }
 
@@ -116,8 +119,18 @@ function formConfig() {
   return {
     timeZone: config.bde.timezone,
     categoryKeys: (config.events?.categories ?? []).map((category) => category.key),
-    intra: intraPublicationEnabled(),
+    template: askedTemplate(),
   };
+}
+
+/**
+ * The owners changed the staff's form while this page was open: what was typed is kept, the form of now is shown with it and the person looks at
+ * it again. Nothing is saved until then. A page that says nothing of its form is checked like any other.
+ */
+function formChanged(raw: RawEventInput): EventFormState | null {
+  const template = askedTemplate();
+  if (!template || !raw.staffVersion || raw.staffVersion === templateVersion(template)) return null;
+  return { formError: 'formChanged', template, values: raw };
 }
 
 /** Announces a confirmed event (or the confirmed part of a series) after the response is sent. The notification
@@ -334,7 +347,10 @@ export async function createEvent(
   const access = await requireEventsProposer();
   const raw = readRawInput(formData);
 
-  const parsed = parseEventInput(raw, { ...formConfig(), draftWithoutIntra: true });
+  const changed = formChanged(raw);
+  if (changed) return changed;
+
+  const parsed = parseEventInput(raw, { ...formConfig(), draftWithoutStaff: true });
   if (!parsed.ok) {
     return { errors: parsed.errors, values: raw };
   }
@@ -357,7 +373,7 @@ export async function createEvent(
     const created = await tx.event.create({
       data: {
         ...data,
-        ...(parsed.data.intra ? intraColumns(parsed.data.intra) : {}),
+        ...(parsed.data.staff ? { formAnswers: parsed.data.staff } : {}),
         repeat: repeatColumn(data.repeat),
         authorLogin: user.login,
         authorId: user.id,
@@ -502,6 +518,9 @@ export async function updateEvent(
     throw new Error('Forbidden');
   }
 
+  const changedForm = formChanged(raw);
+  if (changedForm) return changedForm;
+
   // An event that does not repeat is edited as a whole, which is what "this date and the following" does on
   // the first date of a series. So does a proposer: they never edit one date of a series.
   const isSeries = isRepeating(existing);
@@ -553,12 +572,12 @@ export async function updateEvent(
         : await updateFollowing(tx, eventId, occurrenceStart, {
             ...change,
             repeat: { rule: data.repeat, until: data.recurrenceUntil },
-            intra: data.intra,
+            staff: data.staff,
           });
-    // The intra's fields belong to the whole series, not to a date: "only this one" leaves them as they are, except that an
-    // event that has none yet is given what the form says (it could not be confirmed otherwise).
-    const intraDone =
-      'intraChanged' in done ? done.intraChanged : await completeIntra(tx, eventId, data.intra);
+    // The answers to the staff belong to the whole series, not to a date: "only this one" leaves them as they are, except that an
+    // event that lacks some is given what the form says (it could not be confirmed otherwise).
+    const staffDone =
+      'staffChanged' in done ? done.staffChanged : await completeStaff(tx, eventId, data.staff);
 
     const intra = await syncIntraAfterChange(tx, access, {
       eventId,
@@ -569,7 +588,7 @@ export async function updateEvent(
     });
 
     const changed: string[] = done.changed.filter((key) => key !== 'status');
-    if (intraDone) changed.push('intra');
+    if (staffDone) changed.push('intra');
     const ruleChanged = 'ruleChanged' in done && done.ruleChanged;
     if (ruleChanged) changed.push('recurrence');
     const statusChanged = done.changed.includes('status');
@@ -762,7 +781,11 @@ export async function setEventStatus(
   const approving = fromStatus === 'PROPOSED' && status === 'CONFIRMED';
   if (approving && !isEventVersion(expectedVersion)) throw new Error('Invalid version');
   // Nothing is confirmed without what the staff needs to publish it on the intra (the form asks for it at the next edit).
-  if (status === 'CONFIRMED' && intraPublicationEnabled() && !intraOf(existing)) {
+  const template = status === 'CONFIRMED' ? askedTemplate() : null;
+  const missing = template
+    ? missingAnswers(template, readAnswers(template, existing.formAnswers))
+    : [];
+  if (missing.length > 0) {
     return { href: await addressOf(noticeHref(eventId, 'intraFieldsMissing')) };
   }
 

@@ -9,6 +9,7 @@ import {
 } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { defaultTemplate } from '@/lib/events/staff-template-default';
 import fr from '../../../messages/fr.json';
 import type { EventsSettingsView } from '@/lib/settings/view';
 
@@ -143,7 +144,13 @@ describe('the events section', () => {
     usage: { soiree: 4, sport: 0 },
     reminderHour: 18,
     intraPublication: false,
-    staffForm: { delivery: 'platform', form: null, timezone: 'Europe/Paris' },
+    staffForm: {
+      delivery: 'platform',
+      form: null,
+      template: defaultTemplate('fr'),
+      locale: 'fr',
+      timezone: 'Europe/Paris',
+    },
     staffChannel: { hasDiscordWebhook: false, hasSlackWebhook: false },
     timezone: 'Europe/Paris',
     ...patch,

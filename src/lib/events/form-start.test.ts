@@ -4,15 +4,15 @@ import { Prisma } from '@/generated/prisma/client';
 const event = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/prisma', () => ({ prisma: { event: { findFirst: event } } }));
 
-const { lastIntraOf } = await import('./form-start');
+const { lastAnswersOf } = await import('./form-start');
 
 beforeEach(() => {
   vi.clearAllMocks();
   event.mockResolvedValue({ formAnswers: { audience: 'both' } });
 });
 
-it('reads what this person said last time for the intra', async () => {
-  expect(await lastIntraOf('alice')).toEqual({ formAnswers: { audience: 'both' } });
+it('reads what this person said last time for the staff', async () => {
+  expect(await lastAnswersOf('alice')).toEqual({ formAnswers: { audience: 'both' } });
   // their own events, the latest: never what somebody else filled in
   expect(event.mock.calls[0]?.[0]).toMatchObject({
     where: { authorLogin: 'alice', formAnswers: { not: Prisma.DbNull } },

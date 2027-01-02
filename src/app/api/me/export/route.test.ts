@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { effectiveFor } from '@/test/session-fixtures';
 
+vi.mock('@/lib/events/events-naming', () => ({
+  eventsNaming: async (login: string) => [{ title: `Tournoi de ${login}` }],
+}));
 vi.mock('@/lib/auth/session', () => ({ getEffectiveSession: vi.fn() }));
 vi.mock('@/lib/prisma', () => ({
   prisma: {

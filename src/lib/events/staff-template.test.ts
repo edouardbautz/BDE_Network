@@ -1,15 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { INTRA_AUDIENCES, INTRA_KINDS } from './intra-values';
+import { airtableTemplate, defaultTemplate } from './staff-template-default';
 import {
   askedFields,
   checkTemplate,
   cleanLine,
   isFieldId,
-  kindId,
   mergeAnswers,
   missingAnswers,
   newId,
-  NICE_TEMPLATE,
   parseAnswers,
   readAnswers,
   sourceFits,
@@ -19,6 +17,8 @@ import {
   type StaffTemplate,
   type TemplateField,
 } from './staff-template';
+
+const FORM = defaultTemplate('fr');
 
 const field = (over: Partial<TemplateField> = {}): TemplateField => ({
   id: 'room',
@@ -37,8 +37,8 @@ const problemOf = (over: Partial<TemplateField>) => checkTemplate(form(field(ove
 
 describe('the form every platform starts from', () => {
   it('can be used, in the order of the form of the staff', () => {
-    expect(checkTemplate(NICE_TEMPLATE)).toBeNull();
-    expect(NICE_TEMPLATE.fields.map(({ id }) => id)).toEqual([
+    expect(checkTemplate(FORM)).toBeNull();
+    expect(FORM.fields.map(({ id }) => id)).toEqual([
       'organizer',
       'title',
       'audience',
@@ -58,10 +58,36 @@ describe('the form every platform starts from', () => {
 
   it('has the ids the migration wrote in the events', () => {
     const optionsOf = (id: string) =>
-      NICE_TEMPLATE.fields.find((known) => known.id === id)?.options?.map((option) => option.id);
-    expect(optionsOf('audience')).toEqual(INTRA_AUDIENCES.map((value) => value.toLowerCase()));
-    expect(optionsOf('kind')).toEqual(INTRA_KINDS.map(kindId));
-    expect(new Set(optionsOf('kind')).size).toBe(INTRA_KINDS.length);
+      FORM.fields.find((known) => known.id === id)?.options?.map((option) => option.id);
+    expect(optionsOf('audience')).toEqual(['students', 'pisciners', 'both']);
+    expect(optionsOf('kind')).toEqual([
+      'pedago-rush',
+      'pedago-piscine',
+      'pedago-partnership',
+      'meet-conference',
+      'meet-meet-up',
+      'meet-event',
+      'association',
+      'speed-working-hackathon',
+      'speed-working-workshop',
+      'speed-working-challenge',
+      'extern',
+    ]);
+  });
+
+  it('is the same form in the two languages, and the one of Airtable only adds names to it', () => {
+    const shape = ({ fields }: StaffTemplate) =>
+      fields.map(({ id, type, answer, source, options }) => [
+        id,
+        type,
+        answer,
+        source,
+        options?.map((option) => option.id),
+      ]);
+    expect(shape(defaultTemplate('en'))).toEqual(shape(FORM));
+    expect(shape(airtableTemplate('fr'))).toEqual(shape(FORM));
+    expect(checkTemplate(airtableTemplate('fr'))).toBeNull();
+    expect(airtableTemplate('fr').fields.every(({ externalName }) => externalName)).toBe(true);
   });
 });
 
@@ -151,8 +177,10 @@ describe('the answers that were typed', () => {
     ['a day that does not exist', { type: 'date' }, ['2027-02-29'], 'invalid'],
     ['a time', { type: 'time' }, ['23:59'], '23:59'],
     ['a time that does not exist', { type: 'time' }, ['24:00'], 'invalid'],
-    ['a ticked box', { type: 'checkbox' }, ['on'], true],
-    ['a box left alone is an answer', { type: 'checkbox' }, [], false],
+    ['a yes', { type: 'checkbox' }, ['yes'], true],
+    ['a no is an answer', { type: 'checkbox' }, ['no'], false],
+    ['neither yes nor no', { type: 'checkbox' }, ['on'], 'invalid'],
+    ['a yes or no left alone', { type: 'checkbox' }, [], 'required'],
     ['an option', { type: 'choice', options }, ['b'], 'b'],
     ['an option that does not exist', { type: 'choice', options }, ['Bocal'], 'invalid'],
     ['several options', { type: 'choices', options }, ['a', 'b'], ['a', 'b']],
@@ -200,10 +228,10 @@ describe('the answers an event holds', () => {
       expect(readAnswers(template, stored)).toEqual({});
   });
 
-  it('knows what is missing: a box never is', () => {
-    expect(missingAnswers(template, {}).map(({ id }) => id)).toEqual(['room']);
-    expect(missingAnswers(template, { room: 'B' })).toEqual([]);
-    expect(askedFields(NICE_TEMPLATE)).toHaveLength(7);
+  it('knows what is missing, a no being an answer', () => {
+    expect(missingAnswers(template, {}).map(({ id }) => id)).toEqual(['room', 'box']);
+    expect(missingAnswers(template, { room: 'B', box: false })).toEqual([]);
+    expect(askedFields(FORM)).toHaveLength(7);
   });
 
   it('keeps the answers to a field that was taken out, and forgets one that was emptied', () => {

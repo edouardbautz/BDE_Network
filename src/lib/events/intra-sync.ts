@@ -2,7 +2,7 @@ import { getConfig } from '@/config';
 import type { IntraRequest, Prisma } from '@/generated/prisma/client';
 import { eventInclude } from './include';
 import type { IntraCause } from './intra-facts';
-import { intraPublicationEnabled, staffForm } from './intra-config';
+import { intraPublicationEnabled, staffContext, staffForm } from './intra-config';
 import {
   hashContent,
   intraReadiness,
@@ -100,7 +100,7 @@ export async function syncIntraRequest(
   const event = await loadEvent(tx, eventId);
   if (!event) return [];
   const request = event.intraRequest;
-  const readiness = intraReadiness(event, timeZone());
+  const readiness = intraReadiness(event, staffContext());
 
   if (!request) {
     if (!options.create || !readiness.ok) return [];
@@ -252,7 +252,7 @@ export async function inheritIntraRequest(
 async function currentContent(tx: Tx, eventId: string) {
   const event = await loadEvent(tx, eventId);
   if (!event?.intraRequest) return { found: false as const };
-  const readiness = intraReadiness(event, timeZone());
+  const readiness = intraReadiness(event, staffContext());
   if (!readiness.ok) return { found: false as const };
   return {
     found: true as const,
@@ -402,7 +402,7 @@ export async function sendRequest(
 ): Promise<IntraAnswer<{ title: string; resent: boolean }>> {
   const event = await loadEvent(tx, eventId);
   if (!event) return { ok: false, notice: 'gone' };
-  const readiness = intraReadiness(event, timeZone());
+  const readiness = intraReadiness(event, staffContext());
   if (!readiness.ok) return { ok: false, notice: 'notPublishable' };
   const hash = hashContent(readiness.content);
   const request = event.intraRequest;

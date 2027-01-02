@@ -1,8 +1,14 @@
-import type { IntraAudience } from '@/generated/prisma/client';
 import { parseMarkdown } from '@/lib/markdown';
 import { markdownToText } from '@/lib/markdown-text';
 import { truncate } from '@/lib/notifications/text';
-import { dateValues, diffContent, type IntraContent, type IntraDate } from './intra-request';
+import {
+  dateSourceOf,
+  dateValues,
+  diffContent,
+  fieldText,
+  type IntraContent,
+  type IntraDate,
+} from './intra-request';
 import type { IntraFacts, Translate } from './messages';
 
 /**
@@ -15,10 +21,7 @@ const VALUE_PREVIEW = 160;
 
 const plainText = (description: string) => markdownToText(parseMarkdown(description));
 
-const words = (t: Translate) => ({
-  audience: (audience: IntraAudience) => t(`intraFields.audiences.${audience}`),
-  waitingList: (value: boolean) => t(value ? 'intraFields.yes' : 'intraFields.no'),
-});
+const words = (t: Translate) => ({ yes: t('intraFields.yes'), no: t('intraFields.no') });
 
 /** One date as the staff reads it in the intra's form: `05/10/2026 18:00 → 20:00` (the end day only when it is another one). */
 export function dateText(date: IntraDate, timeZone: string): string {
@@ -27,22 +30,16 @@ export function dateText(date: IntraDate, timeZone: string): string {
   return `${v.startDate} ${v.startTime} → ${end}`;
 }
 
-/** The fields of the intra's form that the event card does not show already, as label and value. */
+/** The answers of the staff's form that the event card does not show already, as label and value. */
 export function intraFieldLines(
   content: IntraContent,
   t: Translate,
 ): { label: string; value: string }[] {
-  const { fields } = content;
-  const say = words(t);
-  return [
-    { label: t('intraFields.organizerLogin'), value: fields.organizerLogin },
-    { label: t('intraFields.availableFor'), value: say.audience(fields.audience) },
-    { label: t('intraFields.maxPeople'), value: String(fields.maxPeople) },
-    { label: t('intraFields.waitingList'), value: say.waitingList(fields.waitingList) },
-    { label: t('intraFields.kind'), value: fields.kind },
-    { label: t('intraFields.unsubscribeHours'), value: String(fields.unsubscribeHours) },
-    { label: t('intraFields.keywords'), value: fields.keywords.join(', ') },
-  ];
+  const onTheCard = ['title', 'description', 'location'];
+  return content.fields
+    .filter((field) => !dateSourceOf(field) && !onTheCard.includes(field.from ?? ''))
+    .map((field) => ({ label: field.label, value: fieldText(field, words(t)) }))
+    .filter(({ value }) => value !== '');
 }
 
 /** What differs between what the intra holds and what the event is now, one line each: old and new value, dates to remove and to add. */
@@ -55,11 +52,11 @@ export function intraChangeLines(
   const change = diffContent(before, after, words(t));
   const lines = change.fields.map(({ field, before: was, after: now }) => {
     // A description is quoted without its marks, unless they are all that changed.
-    const unmarked = field === 'description' && plainText(was) !== plainText(now);
+    const unmarked = field.from === 'description' && plainText(was) !== plainText(now);
     const quoted = (value: string) =>
       value === '' ? '—' : truncate(unmarked ? plainText(value) : value, VALUE_PREVIEW);
     return t('embed.changes.field', {
-      label: t(`intraFields.${field}`),
+      label: field.label,
       before: quoted(was),
       after: quoted(now),
     });

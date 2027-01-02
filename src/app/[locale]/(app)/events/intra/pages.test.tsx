@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { staffContextOf } from '@/test/staff-answers';
 import { renderToHtml } from '@/test/render-server';
 
 /**
@@ -45,7 +46,7 @@ vi.mock('@/i18n/navigation', () => ({
 }));
 vi.mock('@/config', () => ({
   getConfig: vi.fn(() => ({
-    bde: { timezone: 'Europe/Paris', name: 'BDE Test' },
+    bde: { timezone: 'Europe/Paris', defaultLocale: 'fr', name: 'BDE Test' },
     modules: { enabled: ['events'] },
     events: { categories: [], intraPublication: true },
   })),
@@ -67,6 +68,8 @@ const { getIntraRequest, listIntraRequests } = await import('@/lib/events/intra-
 const { default: ListPage } = await import('./page');
 const { default: DetailPage } = await import('./[id]/page');
 const { hashContent, intraReadiness } = await import('@/lib/events/intra-request');
+const { changedExample } = await import('@/lib/events/staff-example');
+const FORM = staffContextOf('fr');
 
 type Access = Awaited<ReturnType<typeof getIntraAccess>>;
 const access = (canPublish: boolean, canRequest: boolean): Access =>
@@ -114,7 +117,7 @@ const request = (
   eventOverrides: Record<string, unknown> = {},
 ) => {
   const row = event(eventOverrides);
-  const readiness = intraReadiness(row as never, 'Europe/Paris');
+  const readiness = intraReadiness(row as never, FORM);
   if (!readiness.ok) throw new Error('not ready');
   const onIntra = status === 'PUBLISHED' || status === 'OUTDATED';
   return {
@@ -125,7 +128,7 @@ const request = (
     contentHash: hashContent(readiness.content),
     publishedContent: onIntra
       ? status === 'OUTDATED'
-        ? { ...readiness.content, title: 'Ancien titre' }
+        ? changedExample(readiness.content, 'Ancien titre')
         : readiness.content
       : null,
     publishedAt: onIntra ? new Date('2026-09-20T10:00:00Z') : null,
@@ -221,27 +224,12 @@ describe('/events/intra/[id]', () => {
     await expect(detailPage('nope')).rejects.toBeInstanceOf(NotFoundSignal);
   });
 
-  it('lists the fields in the order of the intra’s form, with a Copy button for each', async () => {
+  it('lists the fields in the order of the staff’s form, with a Copy button for each', async () => {
     vi.mocked(getIntraAccess).mockResolvedValue(asStaff);
     vi.mocked(getIntraRequest).mockResolvedValue(request('PENDING') as never);
     const html = await detailPage();
 
-    const order = [
-      'fields.organizerLogin',
-      'fields.name',
-      'fields.availableFor',
-      'fields.startDate',
-      'fields.startTime',
-      'fields.endDate',
-      'fields.endTime',
-      'fields.description',
-      'fields.location',
-      'fields.maxPeople',
-      'fields.waitingList',
-      'fields.kind',
-      'fields.unsubscribeHours',
-      'fields.keywords',
-    ];
+    const order = FORM.template.fields.map(({ label }) => label.replaceAll("'", '&#x27;'));
     const at = positions(html, order);
     expect(at.every((position) => position >= 0)).toBe(true);
     expect(at).toEqual([...at].sort((a, b) => a - b));

@@ -11,6 +11,7 @@ import type { ActionTarget } from '@/lib/action-target';
 import { formatDateTimeRange, formatLongDate } from '@/lib/events/format';
 import { dateText, intraChangeLines } from '@/lib/events/intra-facts';
 import type { IntraPageNotice } from '@/lib/events/intra-notice';
+import { staffTemplate } from '@/lib/events/intra-config';
 import { readContent, type IntraContent, type IntraDate } from '@/lib/events/intra-request';
 import { getTranslate } from '@/lib/events/notifications';
 import { fillStaffForm, type StaffForm } from '@/lib/events/staff-form';
@@ -63,7 +64,7 @@ export async function StaffFormCard({
   // The lines of what changed are those of the messages, in the language of the page; what goes in the form is in the language of the BDE.
   const [lines, words] = await Promise.all([getTranslate(locale), getTranslate(defaultLocale)]);
   const sendingOf = (after: IntraContent, before: IntraContent | null, date?: IntraDate) => {
-    const filled = fillStaffForm(form, content, {
+    const filled = fillStaffForm(form, staffTemplate(), content, {
       timeZone,
       datesTitle: words('staffForm.dates'),
       now,
@@ -77,10 +78,7 @@ export async function StaffFormCard({
           ? formatDateTimeRange(new Date(date.start), new Date(date.end), locale, timeZone)
           : null,
         url: filled.url,
-        toCopy: filled.omitted.map((info) => ({
-          label: t(`fields.${info === 'description' ? 'description' : 'keywords'}`),
-          value: info === 'description' ? filled.description : after.fields.keywords.join(', '),
-        })),
+        toCopy: filled.omitted,
         changes: before ? intraChangeLines(before, after, lines, timeZone) : [],
         again: before !== null,
       } satisfies Sending,

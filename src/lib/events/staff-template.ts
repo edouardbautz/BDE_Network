@@ -1,5 +1,3 @@
-import { INTRA_AUDIENCES, INTRA_KINDS } from './intra-values';
-
 // What the school's staff asks for each event, as its own BDE wrote it (docs/architecture.md, "The form of the staff"): the fields, and the
 // answers an event gives to them. Pure, like `input.ts`: the browser shows the errors, the server checks again.
 //
@@ -45,6 +43,8 @@ export type Answers = Record<string, Answer>;
 export interface FieldOption {
   id: string;
   label: string;
+  /** What the staff's own form calls this choice, when it is not the label. */
+  externalName?: string;
 }
 
 export interface TemplateField {
@@ -54,16 +54,18 @@ export interface TemplateField {
   required: boolean;
   help?: string;
   options?: FieldOption[];
-  /** A text that is the login of a person: the export of one's own data looks for it. */
-  format?: 'login';
+  /** `login`: the login of a person, which the export of one's own data looks for. `list`: words separated by commas. */
+  format?: 'login' | 'list';
   min?: number;
   max?: number;
   answer: AnswerMode;
   source?: FieldSource;
   /** What a `fixed` field always answers. */
   value?: Answer;
-  /** The name of the field in the staff's own form, when it is not the label (`entry.123` for Google Forms). */
+  /** The name of the field in the staff's own form (`entry.123` for Google Forms); without one it is not filled there. */
   externalName?: string;
+  /** A box the staff's own form wants ticked whatever the event says. */
+  externalAlways?: boolean;
 }
 
 export interface StaffTemplate {
@@ -77,6 +79,9 @@ export const TEMPLATE_LIMITS = {
   help: 500,
   shortText: 1000,
   longText: 5000,
+  /** A field of the format `list`: how many words, and how long each. */
+  listWords: 20,
+  listWord: 40,
   /** The answers of one event, as JSON. */
   answers: 65_536,
 } as const;
@@ -126,6 +131,7 @@ export type TemplateProblem =
   | 'format'
   | 'source'
   | 'fixedValue'
+  | 'external'
   | 'externalTwice';
 
 const isChoice = (type: FieldType) => type === 'choice' || type === 'choices';
@@ -180,6 +186,11 @@ function problemOf(field: TemplateField): TemplateProblem | null {
   if ((field.answer === 'fixed') !== (field.value !== undefined)) return 'fixedValue';
   if (field.value !== undefined && readAnswer(field, field.value) === undefined)
     return 'fixedValue';
+  const names = [field.externalName, ...options.map(({ externalName }) => externalName)];
+  if (names.some((name) => name !== undefined && (cleanLine(name) !== name || name === '')))
+    return 'external';
+  if (names.some((name) => name && name.length > TEMPLATE_LIMITS.label)) return 'external';
+  if (field.externalAlways && field.type !== 'checkbox') return 'external';
   return null;
 }
 
@@ -207,6 +218,7 @@ export function checkTemplate(
 
 // ---- the answers ---------------------------------------------------------------------------------------------------------------
 
+export const LOGIN_MAX_LENGTH = 30;
 export const LOGIN_PATTERN = /^[a-z0-9_-]{1,30}$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -243,6 +255,8 @@ export function readAnswer(field: TemplateField, value: unknown): Answer | undef
     case 'choice':
       return typeof value === 'string' && known(value) ? value : undefined;
     case 'choices':
+      // a field that took one choice and now takes several keeps what was answered
+      if (typeof value === 'string') return known(value) ? [value] : undefined;
       if (!Array.isArray(value) || value.length === 0 || !value.every(known)) return undefined;
       return new Set(value).size === value.length ? (value as string[]) : undefined;
   }
@@ -267,32 +281,58 @@ export function readAnswers(template: StaffTemplate, stored: unknown): Answers {
   return answers;
 }
 
-/** The required fields without an answer. A box is an answer whether it is ticked or not. */
+/** The required fields without an answer. */
 export const missingAnswers = (template: StaffTemplate, answers: Answers): TemplateField[] =>
-  askedFields(template).filter(
-    ({ id, type, required }) => required && type !== 'checkbox' && !Object.hasOwn(answers, id),
-  );
+  askedFields(template).filter(({ id, required }) => required && !Object.hasOwn(answers, id));
 
-export type AnswerError = 'required' | 'invalid' | 'tooLong' | 'tooSmall' | 'tooBig';
+export type AnswerError = 'required' | 'invalid' | 'tooLong' | 'tooMany' | 'tooSmall' | 'tooBig';
 export type AnswerErrors = Record<string, AnswerError>;
 
-/** What the page sends for the answers: a list of texts for each field (a box that is not ticked sends none). */
+/** What the page sends for the answers: a list of texts for each field (an optional box that is not ticked sends none). */
 export type RawAnswers = Record<string, readonly string[]>;
 
+/** A word of a list: one line, no comma. */
+export const cleanWord = (value: string): string => cleanLine(value.replace(/,/g, ' '));
+
+/** The words of a list as they are kept: no empty one, and the same word once, whatever its case. */
+export function cleanWords(values: readonly string[]): string[] {
+  const words = new Map<string, string>();
+  for (const word of values.map(cleanWord)) {
+    const key = word.toLocaleLowerCase();
+    if (word !== '' && !words.has(key)) words.set(key, word);
+  }
+  return [...words.values()];
+}
+
+const wordsOf = (text: string): string[] => text.split(/[,\n]/);
+
+function parseList(raw: readonly string[]): string | null | AnswerProblem {
+  const words = cleanWords(raw.flatMap(wordsOf));
+  if (words.length === 0) return null;
+  if (words.length > TEMPLATE_LIMITS.listWords) return problem('tooMany');
+  if (words.some((word) => word.length > TEMPLATE_LIMITS.listWord)) return problem('tooLong');
+  return words.join(', ');
+}
+
 function parseAnswer(field: TemplateField, raw: readonly string[]): Answer | null | AnswerProblem {
-  if (field.type === 'checkbox') return raw.some((value) => value === 'on' || value === 'yes');
+  if (field.type === 'checkbox') {
+    const said = raw[0] ?? '';
+    // an optional box is ticked or not; a required one is a yes or a no that somebody gives
+    if (said === '') return field.required ? null : false;
+    return said === 'yes' || said === 'no' ? said === 'yes' : problem('invalid');
+  }
   if (field.type === 'choices') {
     const chosen = raw.filter((value) => value !== '');
     if (chosen.length === 0) return null;
     return readAnswer(field, chosen) ?? problem('invalid');
   }
+  if (field.format === 'list') return parseList(raw);
   const text = field.type === 'longText' ? cleanText(raw[0] ?? '').trim() : cleanLine(raw[0] ?? '');
   if (text === '') return null;
   if (field.type === 'shortText' || field.type === 'longText') {
     if (text.length > TEMPLATE_LIMITS[field.type]) return problem('tooLong');
-    return (
-      readAnswer(field, field.format === 'login' ? text.toLowerCase() : text) ?? problem('invalid')
-    );
+    const value = field.format === 'login' ? text.toLowerCase() : text;
+    return readAnswer(field, value) ?? problem('invalid');
   }
   if (field.type === 'number') {
     if (!/^-?\d{1,15}$/.test(text)) return problem('invalid');
@@ -328,6 +368,13 @@ export function parseAnswers(
     } else if (isProblem(value)) errors[field.id] = value.problem;
     else answers[field.id] = value;
   }
+  if (JSON.stringify(answers).length > TEMPLATE_LIMITS.answers) {
+    // each is short enough, all of them together are not: the longest is the one to cut
+    const longest = Object.entries(answers).sort(
+      ([, a], [, b]) => String(b).length - String(a).length,
+    )[0];
+    if (longest) errors[longest[0]] = 'tooLong';
+  }
   return Object.keys(errors).length > 0 ? { ok: false, errors } : { ok: true, answers };
 }
 
@@ -351,141 +398,122 @@ export function mergeAnswers(template: StaffTemplate, stored: unknown, answers: 
 
 /** Changing a type keeps the answers only where none can be lost. */
 export function typeKeepsAnswers(from: FieldType, to: FieldType): boolean {
-  return from === to || (from === 'shortText' && to === 'longText');
+  return (
+    from === to ||
+    (from === 'shortText' && to === 'longText') ||
+    (from === 'choice' && to === 'choices')
+  );
 }
 
-// ---- the form every platform starts from ---------------------------------------------------------------------------------------
+/** The name of the input of a field on the page of an event, and of its errors. */
+export const inputName = (id: string): `staff-${string}` => `staff-${id}`;
 
-/** `Meet/meet_up` is `meet-meet-up`. Written in the migration of the answers too: an id here never changes. */
-export const kindId = (kind: string): string => kind.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-export const audienceId = (audience: string): string => audience.toLowerCase();
-
-const AUDIENCE_LABELS = {
-  STUDENTS: 'Etudiants',
-  PISCINERS: 'Piscineux',
-  BOTH: 'Les deux',
-} as const;
+/** What a page sent for the fields of the form, read by their names. */
+export function readRawAnswers(entries: Iterable<[string, unknown]>): RawAnswers {
+  const raw: Record<string, string[]> = {};
+  for (const [name, value] of entries) {
+    if (!name.startsWith('staff-') || typeof value !== 'string') continue;
+    const id = name.slice('staff-'.length);
+    if (isFieldId(id)) (raw[id] ??= []).push(value);
+  }
+  return raw;
+}
 
 /**
- * The form of 42 Nice, which was written in the code before each BDE had its own. The events written before hold answers to these ids
- * (migration 20270102120000_staff_form_answers): nothing here is ever renamed.
+ * Where the answers of a new event start: what the same person said for their last event, where the form asks to keep it, and their own
+ * login where it asks for one. What is started from the event itself is filled by the page while it is typed (`startFromEvent`).
  */
-export const NICE_TEMPLATE: StaffTemplate = {
-  fields: [
-    {
-      id: 'organizer',
-      label: "Login de l'organisateur",
-      type: 'shortText',
-      format: 'login',
-      required: true,
-      answer: 'prefilled',
-      source: 'lastAnswer',
-    },
-    {
-      id: 'title',
-      label: "Nom de l'event",
-      type: 'shortText',
-      required: true,
-      answer: 'event',
-      source: 'title',
-    },
-    {
-      id: 'audience',
-      label: 'Disponible pour ?',
-      type: 'choice',
-      required: true,
-      answer: 'prefilled',
-      source: 'lastAnswer',
-      options: INTRA_AUDIENCES.map((audience) => ({
-        id: audienceId(audience),
-        label: AUDIENCE_LABELS[audience],
-      })),
-    },
-    {
-      id: 'start-date',
-      label: 'Date de début',
-      type: 'date',
-      required: true,
-      answer: 'event',
-      source: 'startDate',
-    },
-    {
-      id: 'start-time',
-      label: 'Heure de début',
-      type: 'time',
-      required: true,
-      answer: 'event',
-      source: 'startTime',
-    },
-    {
-      id: 'end-date',
-      label: 'Date de fin',
-      type: 'date',
-      required: true,
-      answer: 'event',
-      source: 'endDate',
-    },
-    {
-      id: 'end-time',
-      label: 'Heure de fin',
-      type: 'time',
-      required: true,
-      answer: 'event',
-      source: 'endTime',
-    },
-    {
-      id: 'description',
-      label: "Description de l'event",
-      type: 'longText',
-      required: true,
-      answer: 'event',
-      source: 'description',
-    },
-    {
-      id: 'location',
-      label: 'Localisation',
-      type: 'shortText',
-      required: true,
-      answer: 'event',
-      source: 'location',
-    },
-    {
-      id: 'max-people',
-      label: 'Nombre max de personnes',
-      type: 'number',
-      min: 1,
-      max: 10_000,
-      required: true,
-      answer: 'asked',
-    },
-    {
-      id: 'waiting-list',
-      label: "Liste d'attente",
-      type: 'checkbox',
-      required: false,
-      answer: 'asked',
-      externalName: 'Waitlist',
-    },
-    {
-      id: 'kind',
-      label: 'Genre',
-      type: 'choice',
-      required: true,
-      answer: 'prefilled',
-      source: 'lastAnswer',
-      options: INTRA_KINDS.map((kind) => ({ id: kindId(kind), label: kind })),
-    },
-    {
-      id: 'unsubscribe-hours',
-      label: 'Temps avant de ne plus pouvoir se désinscrire',
-      help: "(en nombre d'heures)",
-      type: 'number',
-      min: 0,
-      max: 8_760,
-      required: true,
-      answer: 'prefilled',
-      source: 'lastAnswer',
-    },
-    { id: 'keywords', label: 'Mots clés', type: 'shortText', required: true, answer: 'asked' },
-  ],
-};
+export function startingAnswers(
+  template: StaffTemplate,
+  last: unknown,
+  login: string,
+): { raw: RawAnswers; kept: string[] } {
+  const before = readAnswers(template, last);
+  const raw: Record<string, string[]> = {};
+  const kept: string[] = [];
+  for (const field of askedFields(template)) {
+    if (field.answer !== 'prefilled') continue;
+    const answer = field.source === 'lastAnswer' ? before[field.id] : undefined;
+    if (answer !== undefined) {
+      raw[field.id] = rawAnswerOf(answer);
+      kept.push(field.id);
+    } else if (field.source === 'authorLogin' || field.format === 'login') raw[field.id] = [login];
+  }
+  return { raw, kept };
+}
+
+/** What is being typed of an event, as a field that starts from it takes it. */
+export interface TypedEvent {
+  title: string;
+  description: string;
+  location: string;
+  /** `2027-01-31T18:30`. */
+  startsAt: string;
+  endsAt: string;
+  category: string;
+  assignees: string;
+}
+
+export function startFromEvent(field: TemplateField, typed: TypedEvent): string | null {
+  const day = (value: string) => value.slice(0, 10);
+  const time = (value: string) => value.slice(11, 16);
+  switch (field.answer === 'prefilled' ? field.source : undefined) {
+    case 'title':
+    case 'description':
+    case 'location':
+    case 'category':
+    case 'assignees':
+      return typed[field.source as 'title'];
+    case 'startDate':
+      return day(typed.startsAt);
+    case 'endDate':
+      return day(typed.endsAt);
+    case 'startTime':
+      return time(typed.startsAt);
+    case 'endTime':
+      return time(typed.endsAt);
+    default:
+      return null;
+  }
+}
+
+/** An answer as the page of an event gives it back to its form. */
+export function rawAnswerOf(answer: Answer | undefined): string[] {
+  if (answer === undefined) return [];
+  if (Array.isArray(answer)) return answer;
+  if (typeof answer === 'boolean') return [answer ? 'yes' : 'no'];
+  return [String(answer)];
+}
+
+export const rawAnswersOf = (answers: Answers): RawAnswers =>
+  Object.fromEntries(Object.entries(answers).map(([id, answer]) => [id, rawAnswerOf(answer)]));
+
+/** Whether two events say the same to the staff, whatever the order of their answers. */
+export function sameAnswers(a: Answers | null, b: Answers | null): boolean {
+  const written = (answers: Answers | null) =>
+    JSON.stringify(answers && Object.entries(answers).sort(([one], [two]) => (one < two ? -1 : 1)));
+  return written(a) === written(b);
+}
+
+/** What the form asks, in short: a page that was drawn with another form is told so instead of being refused field by field. */
+export function templateVersion(template: StaffTemplate): string {
+  const asked = askedFields(template).map(({ id, type, required, format, min, max, options }) => [
+    id,
+    type,
+    required,
+    format ?? '',
+    min ?? '',
+    max ?? '',
+    options?.map((option) => option.id) ?? '',
+  ]);
+  return shortHash(JSON.stringify(asked));
+}
+
+/** FNV-1a: not a secret, only a short name for a text, to tell it from another one. */
+export function shortHash(text: string): string {
+  let hash = 0x811c9dc5;
+  for (const char of text) {
+    hash = Math.imul(hash ^ char.codePointAt(0)!, 0x01000193) >>> 0;
+  }
+  return hash.toString(16).padStart(8, '0');
+}

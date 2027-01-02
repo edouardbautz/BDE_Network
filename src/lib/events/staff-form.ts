@@ -1,30 +1,16 @@
-import type { IntraAudience } from '@/generated/prisma/client';
-import { INTRA_AUDIENCES, INTRA_KINDS } from './intra';
-import type { IntraContent, IntraDate } from './intra-request';
+import {
+  contentOfDate,
+  dateSourceOf,
+  type IntraContent,
+  type IntraDate,
+  type SaidField,
+} from './staff-content';
+import type { StaffTemplate, TemplateField } from './staff-template';
 import { toLocalDateTime } from './time';
 
 // The staff of some schools receives the events through a form of its own (Airtable, Google Forms...). The platform never sends it: it
 // makes the address that opens it already filled, and a person reads it, completes it and sends it (see "The staff's own form" in
 // docs/architecture.md). Pure and light: the settings page builds the same address in the browser, to try what is not saved yet.
-
-/** What the platform can write in a field of the form, in the order the settings list it. */
-export const STAFF_FORM_INFOS = [
-  'organizerLogin',
-  'title',
-  'audience',
-  'startDate',
-  'startTime',
-  'endDate',
-  'endTime',
-  'description',
-  'location',
-  'maxPeople',
-  'waitingList',
-  'kind',
-  'unsubscribeHours',
-  'keywords',
-] as const;
-export type StaffFormInfo = (typeof STAFF_FORM_INFOS)[number];
 
 export const STAFF_FORM_PROVIDERS = ['airtable', 'google', 'other'] as const;
 export type StaffFormProvider = (typeof STAFF_FORM_PROVIDERS)[number];
@@ -33,30 +19,18 @@ export type StaffFormProvider = (typeof STAFF_FORM_PROVIDERS)[number];
 export const STAFF_FORM_DATES = ['iso', 'dmy', 'mdy'] as const;
 export type StaffFormDates = (typeof STAFF_FORM_DATES)[number];
 
-export const STAFF_FORM_MAX_FIELDS = 40;
 export const STAFF_FORM_MAX_TEXT = 200;
 export const STAFF_FORM_MAX_URL = 500;
 export const STAFF_FORM_MAX_REMINDER_DAYS = 60;
 
-export interface StaffFormField {
-  info: StaffFormInfo;
-  /** The name of the field in the form, as it is written there (`entry.123` for Google Forms). */
-  name: string;
-}
-
+/** Where the staff's own form is, and how it takes what it is filled with. Which of its fields holds what is on the fields themselves (`externalName`). */
 export interface StaffForm {
   url: string;
   provider: StaffFormProvider;
-  fields: StaffFormField[];
   dates: StaffFormDates;
-  /** The choices of the form, written exactly as the form writes them: a form drops a choice it does not know, and says nothing. */
-  audiences: Record<IntraAudience, string>;
-  kinds: Record<string, string>;
   /** What a ticked and an unticked box are called in the address; blank: the field is left out. */
   yes: string;
   no: string;
-  /** `always`: the waiting list is ticked whatever the event says (a form that requires the box). */
-  waitingList: 'event' | 'always';
   /** An event that repeats: one sending with the list of its dates, or one for each date. */
   series: 'series' | 'date';
   /** How many days before the event a forgotten sending is recalled; 0: never. */
@@ -66,58 +40,22 @@ export interface StaffForm {
 /** The longest address the forms take: Airtable documents 8,000 characters and answers an error above. */
 export const MAX_FORM_ADDRESS = 8000;
 
-/** What is left out first when the address is too long: the person copies it into the form by hand. */
-const DROPPABLE = ['description', 'keywords'] as const satisfies readonly StaffFormInfo[];
-
 const PARAM_PREFIX: Record<StaffFormProvider, string> = {
   airtable: 'prefill_',
   google: '',
   other: '',
 };
 
-/** The names of the fields of the form of the intra, as the staff of 42 Nice wrote them in Airtable: a start that is corrected by hand. */
-const AIRTABLE_NAMES: Record<StaffFormInfo, string> = {
-  organizerLogin: "Login de l'organisateur",
-  title: "Nom de l'event",
-  audience: 'Disponible pour ?',
-  startDate: 'Date de début',
-  startTime: 'Heure de début',
-  endDate: 'Date de fin',
-  endTime: 'Heure de fin',
-  description: "Description de l'event",
-  location: 'Localisation',
-  maxPeople: 'Nombre max de personnes',
-  waitingList: 'Waitlist',
-  kind: 'Genre',
-  unsubscribeHours: 'Temps avant de ne plus pouvoir se désinscrire',
-  keywords: 'Mots clés',
-};
-
 /** What the settings start from for a kind of form. */
-export function staffFormPreset(provider: StaffFormProvider): StaffForm {
-  return {
-    url: '',
-    provider,
-    fields: STAFF_FORM_INFOS.map((info) => ({
-      info,
-      name: provider === 'airtable' ? AIRTABLE_NAMES[info] : '',
-    })),
-    dates: 'iso',
-    audiences: { STUDENTS: 'Etudiants', PISCINERS: 'Piscineux', BOTH: 'Les deux' },
-    kinds: Object.fromEntries(
-      INTRA_KINDS.map((kind) => [
-        kind,
-        // the form of Airtable writes the kinds with spaces around the slash
-        provider === 'airtable' ? kind.replace('/', ' / ') : kind,
-      ]),
-    ),
-    yes: provider === 'airtable' ? 'true' : 'Oui',
-    no: provider === 'airtable' ? 'false' : 'Non',
-    waitingList: 'event',
-    series: 'series',
-    reminderDays: 7,
-  };
-}
+export const staffFormPreset = (provider: StaffFormProvider): StaffForm => ({
+  url: '',
+  provider,
+  dates: 'iso',
+  yes: provider === 'airtable' ? 'true' : 'Oui',
+  no: provider === 'airtable' ? 'false' : 'Non',
+  series: 'series',
+  reminderDays: 7,
+});
 
 /** An address the form can have: https, a real host, no credentials. Null for anything else. */
 export function parseFormAddress(value: string): URL | null {
@@ -181,18 +119,6 @@ function timeOf(iso: string, timeZone: string): string {
   return `${two(hour)}:${two(minute)}`;
 }
 
-/** The content of one date alone, as an event that does not repeat: what the date has of its own in the place of the series'. */
-export function contentOfDate(content: IntraContent, date: IntraDate): IntraContent {
-  const shared = date.sentAs ?? content;
-  return {
-    title: date.title ?? shared.title,
-    description: date.description ?? shared.description,
-    location: date.location ?? shared.location,
-    fields: shared.fields,
-    dates: [{ start: date.start, end: date.end }],
-  };
-}
-
 /** The dates a sending is about: those still to come, or all of them when none is. */
 function datesToTell(content: IntraContent, now: Date): IntraDate[] {
   const ahead = content.dates.filter((date) => new Date(date.end) > now);
@@ -216,10 +142,43 @@ export interface FilledForm {
   url: string;
   /** The form's site, as the person is told where the information goes. */
   host: string;
-  /** What did not fit, and has to be copied by hand. */
-  omitted: StaffFormInfo[];
-  /** The description as the form should hold it (with the dates of an event that repeats), for the copy. */
-  description: string;
+  /** What did not fit, and has to be copied by hand, as the form should hold it. */
+  omitted: { id: string; label: string; value: string }[];
+}
+
+/** An answer as the staff's own form writes it: several values for several choices, none to leave the field out. */
+function externalValues(form: StaffForm, field: TemplateField, said: SaidField): string[] {
+  const { value } = said;
+  const nameOf = (id: string) => {
+    const option = field.options?.find((one) => one.id === id);
+    return option ? (option.externalName ?? option.label) : null;
+  };
+  if (field.type === 'checkbox')
+    return [field.externalAlways || value === true ? form.yes : form.no];
+  if (value === null) return [];
+  if (field.type === 'choice') return [nameOf(String(value)) ?? ''];
+  if (field.type === 'choices') {
+    const names = (value as string[]).flatMap((id) => nameOf(id) ?? []);
+    // Google Forms takes a box for each choice, Airtable a list
+    return form.provider === 'google' ? names : [names.join(',')];
+  }
+  if (field.type === 'date') {
+    const [year, month, day] = String(value).split('-');
+    if (form.dates === 'dmy') return [`${day}/${month}/${year}`];
+    return [form.dates === 'mdy' ? `${month}/${day}/${year}` : String(value)];
+  }
+  return [said.text ?? String(value)];
+}
+
+/** What is left out first when the address is too long: the description, the other long texts, a list of words, then the longest. */
+function byWeight(a: { field: TemplateField; values: string[] }, b: typeof a): number {
+  const rank = ({ source, answer, type, format }: TemplateField) => {
+    if (answer === 'event' && source === 'description') return 0;
+    if (type === 'longText') return 1;
+    return format === 'list' ? 2 : 3;
+  };
+  const size = ({ values }: typeof a) => encodeURIComponent(values.join()).length;
+  return rank(a.field) - rank(b.field) || size(b) - size(a);
 }
 
 /**
@@ -228,85 +187,80 @@ export interface FilledForm {
  */
 export function fillStaffForm(
   form: StaffForm,
+  template: StaffTemplate,
   content: IntraContent,
   options: { timeZone: string; datesTitle: string; now: Date; date?: IntraDate },
 ): FilledForm | null {
   const base = parseFormAddress(form.url);
   if (!base) return null;
   const { timeZone, date } = options;
-  const event = date ? contentOfDate(content, date) : content;
-  const dates = datesToTell(event, options.now);
+  const told = date ? contentOfDate(content, date) : content;
+  const dates = datesToTell(told, options.now);
   const first = dates[0];
   if (!first) return null;
-  const { fields } = event;
-  const description =
-    dates.length > 1
-      ? [event.description, datesList(dates, options.datesTitle, timeZone)]
-          .filter(Boolean)
-          .join('\n\n')
-      : (first.description ?? event.description);
-  const waiting = form.waitingList === 'always' || fields.waitingList;
+  const repeats = dates.length > 1;
+  // one date left: what it has of its own is what the form is about
+  const event = repeats ? told : contentOfDate(told, first);
+  const said = new Map(event.fields.map((field) => [field.id, field]));
 
-  const values: Record<StaffFormInfo, string> = {
-    organizerLogin: fields.organizerLogin,
-    title: dates.length > 1 ? event.title : (first.title ?? event.title),
-    audience: form.audiences[fields.audience],
-    startDate: dayOf(first.start, form.dates, timeZone),
-    startTime: timeOf(first.start, timeZone),
-    endDate: dayOf(first.end, form.dates, timeZone),
-    endTime: timeOf(first.end, timeZone),
-    description,
-    location: dates.length > 1 ? event.location : (first.location ?? event.location),
-    maxPeople: String(fields.maxPeople),
-    waitingList: waiting ? form.yes : form.no,
-    kind: form.kinds[fields.kind] ?? fields.kind,
-    unsubscribeHours: String(fields.unsubscribeHours),
-    keywords: fields.keywords.join(', '),
+  const valuesOf = (field: TemplateField): string[] => {
+    const answer = said.get(field.id);
+    if (!answer) return [];
+    switch (dateSourceOf(answer)) {
+      case 'startDate':
+        return [dayOf(first.start, form.dates, timeZone)];
+      case 'startTime':
+        return [timeOf(first.start, timeZone)];
+      case 'endDate':
+        return [dayOf(first.end, form.dates, timeZone)];
+      case 'endTime':
+        return [timeOf(first.end, timeZone)];
+    }
+    const values = externalValues(form, field, answer);
+    if (!repeats || answer.from !== 'description') return values;
+    return [
+      [...values, datesList(dates, options.datesTitle, timeZone)].filter(Boolean).join('\n\n'),
+    ];
   };
+  const filled = template.fields.flatMap((field) => {
+    const name = field.externalName;
+    const values = name ? valuesOf(field).filter((value) => value !== '') : [];
+    return name && values.length > 0 ? [{ field, name, values }] : [];
+  });
 
-  const address = (left: readonly StaffFormInfo[]) => {
-    const params = form.fields
-      .filter(({ info, name }) => name.trim() !== '' && !left.includes(info) && values[info] !== '')
-      .map(
-        ({ info, name }) =>
-          `${encodeURIComponent(PARAM_PREFIX[form.provider] + name.trim())}=${encodeURIComponent(values[info])}`,
+  const address = (left: ReadonlySet<string>) => {
+    const params = filled
+      .filter(({ field }) => !left.has(field.id))
+      .flatMap(({ name, values }) =>
+        values.map(
+          (value) =>
+            `${encodeURIComponent(PARAM_PREFIX[form.provider] + name)}=${encodeURIComponent(value)}`,
+        ),
       );
     const own = base.search.replace(/^\?/, '');
     return `${base.origin}${base.pathname}?${[own, ...params].filter(Boolean).join('&')}`;
   };
 
-  const omitted: StaffFormInfo[] = [];
-  let url = address(omitted);
-  for (const info of DROPPABLE) {
+  const omitted: FilledForm['omitted'] = [];
+  let url = address(new Set());
+  for (const { field, values } of [...filled].sort(byWeight)) {
     if (url.length <= MAX_FORM_ADDRESS) break;
-    if (!form.fields.some((field) => field.info === info)) continue;
-    omitted.push(info);
-    url = address(omitted);
+    omitted.push({ id: field.id, label: field.label, value: values.join(', ') });
+    url = address(new Set(omitted.map(({ id }) => id)));
   }
-  return { url, host: base.hostname.replace(/^www\./, ''), omitted, description };
+  return { url, host: base.hostname.replace(/^www\./, ''), omitted };
 }
 
 /** What is wrong with a form as it was typed, as a code the settings page words; null when it can be used. */
 export type StaffFormProblem =
-  | 'staffFormAddress'
-  | 'staffFormNoField'
-  | 'staffFormFieldTwice'
-  | 'staffFormChoice'
-  | 'staffFormInvalid';
+  'staffFormAddress' | 'staffFormNoField' | 'staffFormChoice' | 'staffFormInvalid';
 
-export function checkStaffForm(form: StaffForm): StaffFormProblem | null {
+export function checkStaffForm(form: StaffForm, template: StaffTemplate): StaffFormProblem | null {
   if (!parseFormAddress(form.url)) return 'staffFormAddress';
-  const named = form.fields.filter((field) => field.name !== '');
+  const named = template.fields.filter((field) => field.externalName);
   if (named.length === 0) return 'staffFormNoField';
-  if (named.length > STAFF_FORM_MAX_FIELDS) return 'staffFormInvalid';
-  if (new Set(named.map((field) => field.name)).size !== named.length) return 'staffFormFieldTwice';
-  const uses = (info: StaffFormInfo) => named.some((field) => field.info === info);
-  if (uses('audience') && INTRA_AUDIENCES.some((audience) => !form.audiences[audience])) {
-    return 'staffFormChoice';
-  }
-  if (uses('kind') && INTRA_KINDS.some((kind) => !form.kinds[kind])) return 'staffFormChoice';
   // a box that is always ticked needs the word that ticks it
-  if (uses('waitingList') && !form.yes) return 'staffFormChoice';
+  if (named.some(({ type }) => type === 'checkbox') && !form.yes) return 'staffFormChoice';
   const { reminderDays } = form;
   if (
     !Number.isInteger(reminderDays) ||
@@ -316,28 +270,4 @@ export function checkStaffForm(form: StaffForm): StaffFormProblem | null {
     return 'staffFormInvalid';
   }
   return null;
-}
-
-/** The invented event the settings try the form with. */
-export function exampleContent(now: Date, login: string): IntraContent {
-  const start = new Date(now.getTime() + 21 * 86_400_000);
-  start.setUTCHours(17, 30, 0, 0);
-  return {
-    title: 'Test de la plateforme du BDE',
-    description:
-      "Ceci est un essai : n'envoyez pas ce formulaire.\n\n**Gras**, « accents » & symboles.",
-    location: 'Salle B (2e étage)',
-    fields: {
-      organizerLogin: login,
-      audience: 'BOTH',
-      maxPeople: 42,
-      waitingList: true,
-      kind: 'Meet/event',
-      unsubscribeHours: 24,
-      keywords: ['essai', 'bde'],
-    },
-    dates: [
-      { start: start.toISOString(), end: new Date(start.getTime() + 2 * 3_600_000).toISOString() },
-    ],
-  };
 }

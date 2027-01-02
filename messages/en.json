@@ -710,23 +710,8 @@
         "intro": "{author}'s proposal was refused by {reviewer}. It can be edited and proposed again."
       },
       "intraFields": {
-        "organizerLogin": "Organizer's login",
-        "name": "Name",
-        "availableFor": "Available for",
-        "description": "Description",
-        "location": "Location",
-        "maxPeople": "Maximum number of people",
-        "waitingList": "Waiting list",
-        "kind": "Kind",
-        "unsubscribeHours": "Delay before unsubscribing (hours)",
-        "keywords": "Keywords",
         "yes": "Yes",
-        "no": "No",
-        "audiences": {
-          "STUDENTS": "Students",
-          "PISCINERS": "Pisciners",
-          "BOTH": "Both"
-        }
+        "no": "No"
       },
       "intra": {
         "intraRequested": {
@@ -875,9 +860,8 @@
         }
       },
       "intra": {
-        "title": "Information for the 42 intra",
-        "hours": "{count, plural, =0 {Until the start} one {# hour before the start} other {# hours before the start}}",
-        "missing": "The information for the intra is missing. Edit the event to complete it: it cannot be confirmed without it."
+        "title": "For the staff",
+        "missing": "The answers to the staff's form are missing. Edit the event to complete them: it cannot be confirmed without them."
       }
     },
     "form": {
@@ -916,12 +900,14 @@
         "weekdaysRequired": "Choose at least one day of the week.",
         "countInvalid": "Enter a number of times between 1 and 400.",
         "monthlyUnavailable": "This choice does not exist for this date.",
-        "tooMany": "There are too many keywords (20 at most).",
-        "tooBig": "This value is too large."
+        "tooMany": "There are too many words (20 at most).",
+        "tooBig": "This value is too big.",
+        "tooSmall": "This value is too small."
       },
       "formErrors": {
         "invalidAssignee": "One of the members in charge does not exist or is not approved yet.",
-        "notFound": "This event no longer exists."
+        "notFound": "This event no longer exists.",
+        "formChanged": "The staff's form changed while this page was open. What you wrote is kept: check the part \"For the staff\", then save again."
       },
       "requiredLegend": "* Required field",
       "optional": "optional",
@@ -961,34 +947,6 @@
           "quote": "quote"
         }
       },
-      "intra": {
-        "title": "Information for the 42 intra",
-        "description": "The school's staff copies them to announce the event on the intra.",
-        "legacy": "This information is still missing. Fill it in to be able to confirm the event.",
-        "seriesHint": "This information applies to every date: it is saved with \"this one and the following\".",
-        "organizer": "Organizer's login",
-        "organizerHelp": "Filled in with the author's login, editable.",
-        "audience": "Available for",
-        "audiences": {
-          "STUDENTS": "Students",
-          "PISCINERS": "Pisciners",
-          "BOTH": "Both"
-        },
-        "maxPeople": "Maximum number of people",
-        "waitingList": "Waiting list",
-        "yes": "Yes",
-        "no": "No",
-        "kind": "Kind",
-        "kindPlaceholder": "Choose a kind",
-        "unsubscribe": "Last moment to unsubscribe (hours before the start)",
-        "unsubscribeHelp": "For example 12: people can unsubscribe up to 12 hours before the start.",
-        "keywords": "Keywords",
-        "keywordsPlaceholder": "Add a keyword",
-        "keywordsHelp": "Enter or comma to add; {max} at most.",
-        "keywordRemove": "Remove the keyword {word}",
-        "descriptionPrefilled": "The school's staff copies this information on the 42 intra. The fields marked “Prefilled” come from your last event: check them, and fill in the others.",
-        "prefilled": "Prefilled"
-      },
       "submit": {
         "DRAFT": "Save the draft",
         "PROPOSED": "Send the proposal",
@@ -1004,7 +962,7 @@
         "inSteps": "Step by step",
         "what": "What and when",
         "more": "Repeat, people in charge",
-        "intra": "For the intra",
+        "staff": "For the staff",
         "progress": "Step {step} of {total}",
         "next": "Continue",
         "back": "Back",
@@ -1016,6 +974,21 @@
           "PROPOSED": "When you send it, the people who validate events read it and answer you.",
           "DRAFT": "Only the board sees a draft."
         }
+      },
+      "staff": {
+        "title": "For the staff",
+        "description": "What the school's staff asks for this event.",
+        "descriptionPrefilled": "What the school's staff asks for this event. The fields marked \"Prefilled\" come from your last event: check them, and fill in the others.",
+        "missing": "Some answers are missing. Complete them to be able to confirm the event.",
+        "seriesHint": "These answers are for every date: they are saved with \"this date and the following\".",
+        "prefilled": "Prefilled",
+        "yes": "Yes",
+        "no": "No",
+        "none": "No answer",
+        "choose": "Choose",
+        "wordPlaceholder": "Add a word",
+        "wordsHelp": "Enter or comma to add; {max} at most.",
+        "wordRemove": "Remove {word}"
       }
     },
     "dashboard": {
@@ -1173,22 +1146,6 @@
       "copy": "Copy",
       "copied": "Copied",
       "copyFailed": "Could not copy",
-      "fields": {
-        "organizerLogin": "Organizer's login",
-        "name": "Name",
-        "availableFor": "Available for",
-        "startDate": "Start date",
-        "startTime": "Start time",
-        "endDate": "End date",
-        "endTime": "End time",
-        "description": "Description",
-        "location": "Location",
-        "maxPeople": "Maximum number of people",
-        "waitingList": "Waiting list",
-        "kind": "Kind",
-        "unsubscribeHours": "Delay before unsubscribing is no longer possible (hours)",
-        "keywords": "Keywords"
-      },
       "list": {
         "title": "To publish on the intra",
         "subtitle": "The BDE's events to announce on the 42 intra, in the order they were asked for. Open one, copy its information onto the intra, then say it is done.",
@@ -1324,10 +1281,6 @@
       "newLine": "Sending again makes a new line on the staff's side: the form does not change the old one.",
       "readOnly": "A member who can validate events will send it to the staff.",
       "tooLong": "Too long to be filled in advance, to paste in the form: {field}",
-      "fields": {
-        "description": "the description",
-        "keywords": "the keywords"
-      },
       "notices": {
         "gone": "This event no longer has to be sent to the staff.",
         "alreadyAnswered": "Somebody did it meanwhile.",
@@ -1832,9 +1785,8 @@
       "channelNotConfigured": "A box is ticked for a channel that is not set up: set it up first, or clear its boxes.",
       "removedNotEmailed": "The person removed never gets an e-mail: clear that box, the message goes in the channel.",
       "staffFormAddress": "The address of the form has to start with https:// and be that of a public site.",
-      "staffFormNoField": "Give at least one field of the form and what the platform puts in it.",
-      "staffFormFieldTwice": "Two lines have the same field name.",
-      "staffFormChoice": "A choice is missing: write each one as in the form.",
+      "staffFormNoField": "Give at least one field its name in the staff's form.",
+      "staffFormChoice": "Write what a ticked box is called in the staff's form.",
       "staffFormInvalid": "The settings of the form are not valid."
     }
   },
@@ -2049,6 +2001,7 @@
       "lines": {
         "identity": "Name, logo and colour",
         "events": "Events",
+        "staff": "Form of the staff",
         "notifications": "Notifications",
         "owners": "Owners",
         "campuses": "Accepted campuses",
@@ -2068,7 +2021,9 @@
         "backupsNone": "The first one is made tonight at 3:00",
         "addressNone": "No address registered",
         "features": "Version {version}",
-        "featuresNoVersion": "The events, the new versions"
+        "featuresNoVersion": "The events, the new versions",
+        "staff": "{count, plural, one {# field} other {# fields}} · on the platform",
+        "staffForm": "{count, plural, one {# field} other {# fields}} · by its own form"
       }
     },
     "duplicateIds": {
@@ -2098,41 +2053,15 @@
         "google": "Google Forms",
         "other": "Other"
       },
-      "read": "{count, plural, one {# field} other {# fields}} found in the address. Choose what the platform puts in each one.",
-      "fields": "Fields of the form",
-      "fieldsHint": "On the left, the name of the field in the form. On the right, what the platform puts in it.",
-      "name": "Name of the field",
-      "nameOf": "Name of field {position}",
-      "infoOf": "What the platform puts in {name}",
-      "nothing": "Nothing",
+      "read": "{count, plural, one {# field found} other {# fields found}} in the address. Say what each one is.",
+      "fields": "Fields",
+      "fieldsHint": "What the staff asks. These fields are used when an event is created, on the page the staff copies from, and in its form opened already filled.",
+      "infoOf": "Field that matches {name}",
+      "nothing": "None",
       "remove": "Remove the field {name}",
       "add": "Add a field",
-      "example": "In the pasted address: {value}",
-      "words": "Choices",
-      "wordsHint": "Write each choice exactly as in the form: a different value is ignored with no message.",
       "yes": "Box ticked",
       "no": "Box not ticked",
-      "audiences": {
-        "STUDENTS": "Students",
-        "PISCINERS": "Pisciners",
-        "BOTH": "Both"
-      },
-      "infos": {
-        "organizerLogin": "Login of the organizer",
-        "title": "Name of the event",
-        "audience": "Audience",
-        "startDate": "Start date",
-        "startTime": "Start time",
-        "endDate": "End date",
-        "endTime": "End time",
-        "description": "Description",
-        "location": "Place",
-        "maxPeople": "Maximum number of people",
-        "waitingList": "Waiting list",
-        "kind": "Kind",
-        "unsubscribeHours": "Time limit to unsubscribe (hours)",
-        "keywords": "Keywords"
-      },
       "dates": "Format of the dates",
       "datesHint": "Keep the first one when the field is a calendar.",
       "dateFormats": {
@@ -2140,10 +2069,6 @@
         "dmy": "31/01/2027",
         "mdy": "01/31/2027"
       },
-      "waitingList": "“Waiting list” box",
-      "waitingListHint": "Some forms refuse a required box that is not ticked.",
-      "waitingListEvent": "As the event says",
-      "waitingListAlways": "Always ticked",
       "series": "Event that repeats",
       "seriesHint": "Ask the staff which it prefers.",
       "seriesOnce": "One sending, with the list of the dates",
@@ -2154,7 +2079,173 @@
       "tryTitle": "Check",
       "tryBody": "Opens the form with an invented event. See that each field is filled, then close the tab without sending it.",
       "try": "Try the form",
-      "datesTitle": "All the dates:"
+      "datesTitle": "All the dates:",
+      "removeShort": "Remove this field",
+      "removed": "{name} removed.",
+      "unnamed": "Field with no name",
+      "up": "Move {name} up",
+      "down": "Move {name} down",
+      "moved": "{name}: place {position} of {total}.",
+      "toCheck": "To check",
+      "sentAs": "sent in \"{name}\"",
+      "notSent": "not sent",
+      "answers": {
+        "event": "taken from the event",
+        "prefilled": "asked, prefilled",
+        "asked": "asked",
+        "fixed": "always the same answer"
+      },
+      "example": {
+        "value": "Value in the address: {value}",
+        "title": "Test of the form",
+        "description": "An invented event to check the form. Do not send it.",
+        "location": "Test room"
+      },
+      "proposed": {
+        "title": "{count, plural, =0 {Empty form} one {# field proposed} other {# fields proposed}}. Nothing is saved yet.",
+        "unsure": "{count, plural, one {# field has to be checked} other {# fields have to be checked}}: open it to say what it expects.",
+        "kept": "{count, plural, =0 {No field keeps an answer already given.} one {# field keeps the answers already given.} other {# fields keep the answers already given.}}",
+        "added": "New, asked for the next events: {names}.",
+        "removed": "No longer asked: {names}. Their answers stay saved.",
+        "events": "The events already given to the staff do not change."
+      },
+      "problems": {
+        "noField": "Add at least one field.",
+        "tooManyFields": "There are too many fields (40 at most).",
+        "fieldId": "This field cannot be saved. Remove it and make it again.",
+        "fieldTwice": "This field is there twice.",
+        "label": "Give this field a name.",
+        "help": "The help is too long.",
+        "options": "Write at least one choice (100 at most).",
+        "optionTwice": "Two choices have the same name.",
+        "bounds": "The minimum has to be smaller than the maximum.",
+        "format": "This format does not go with this type of answer.",
+        "source": "This answer cannot be taken for this type of field.",
+        "fixedValue": "Give the answer that is always the same.",
+        "external": "The name in the staff's form is not valid.",
+        "externalTwice": "Two fields have the same name in the staff's form."
+      },
+      "editor": {
+        "label": "Question",
+        "type": "Type of answer",
+        "answer": "Answer",
+        "value": "Answer, always the same",
+        "choose": "Choose",
+        "yes": "Yes",
+        "no": "No",
+        "options": "Choices",
+        "optionsHint": "You can paste a list, one choice on each line.",
+        "optionsHintForm": "On the right, the name of the choice in the staff's form when it is different. Write it exactly: an unknown value is ignored without a message.",
+        "optionOf": "Choice {position}",
+        "optionNameOf": "Name of \"{name}\" in the staff's form",
+        "optionRemove": "Remove the choice {name}",
+        "optionAdd": "Add a choice",
+        "format": "Format",
+        "formats": {
+          "free": "Free text",
+          "login": "42 login",
+          "list": "List of words"
+        },
+        "min": "Minimum",
+        "max": "Maximum",
+        "help": "Help (optional)",
+        "helpHint": "One sentence shown under the question.",
+        "external": "Name in the staff's form",
+        "externalHint": "The exact name of the field. Empty: it is not filled in.",
+        "externalHintGoogle": "\"entry.\" followed by a number. Paste a pre-filled link above to find it.",
+        "required": "Required",
+        "always": "Always tick this box in the staff's form",
+        "types": {
+          "shortText": "Short text",
+          "longText": "Long text",
+          "number": "Number",
+          "date": "Date",
+          "time": "Time",
+          "checkbox": "Yes or no",
+          "choice": "One choice",
+          "choices": "Several choices"
+        },
+        "ways": {
+          "asked": "Asked to the member",
+          "event": "Taken from the event, not asked again",
+          "prefilled": "Asked, prefilled with",
+          "fixed": "Always the same"
+        },
+        "sources": {
+          "title": "Name",
+          "description": "Description",
+          "location": "Place",
+          "startDate": "Start date",
+          "startTime": "Start time",
+          "endDate": "End date",
+          "endTime": "End time",
+          "category": "Category",
+          "assignees": "Members in charge",
+          "authorLogin": "Author's login",
+          "lastAnswer": "Their last answer"
+        }
+      },
+      "start": {
+        "title": "Start from a form",
+        "body": "So that you do not write everything. Nothing is sent to the staff, and nothing changes until you save.",
+        "read": "Read the questions",
+        "ways": {
+          "model": "Model",
+          "paste": "Paste the questions",
+          "google": "Google Forms",
+          "airtable": "Airtable",
+          "file": "File",
+          "history": "Earlier versions"
+        },
+        "model": {
+          "usual": "Usual model",
+          "airtable": "42 Nice (Airtable)",
+          "empty": "Empty form"
+        },
+        "paste": {
+          "open": "Open the staff's form in another tab.",
+          "copy": "Select the whole page (Ctrl + A) and copy it (Ctrl + C).",
+          "paste": "Paste it here.",
+          "label": "Questions of the form",
+          "hint": "The choices of the lists are not copied: you will add them afterwards."
+        },
+        "google": {
+          "address": "Address of the Google form",
+          "hint": "A public form, the one the staff gave you."
+        },
+        "airtable": {
+          "address": "Address of the Airtable form or base",
+          "hint": "The one that holds \"app\" followed by 14 characters.",
+          "token": "Airtable token",
+          "tokenHint": "Ask the staff for it, with the right \"schema.bases:read\". It is used once and not kept.",
+          "table": "Table of the form",
+          "choose": "Choose the table"
+        },
+        "file": {
+          "body": "The file holds the fields of the form, with no address and no answer. Another BDE can open it here.",
+          "open": "Open a file",
+          "save": "Save to a file"
+        },
+        "history": {
+          "none": "This form was not changed yet.",
+          "line": "Replaced on {date} by {login} · {count, plural, one {# field} other {# fields}}",
+          "take": "Take it back"
+        },
+        "problems": {
+          "title": "This form could not be read.",
+          "address": "There is no form at this address. Check it.",
+          "private": "This form asks to sign in: the platform cannot read it.",
+          "closed": "This form no longer takes answers.",
+          "format": "Its questions are not presented as expected. It comes from the site of the form, not from you.",
+          "unreachable": "The site of the form does not answer. Try again in a moment.",
+          "token": "Airtable refuses this token. Check that it has the right \"schema.bases:read\" on this base.",
+          "tooBig": "This form is too big to be read.",
+          "file": "This file is not a form of BDE Network.",
+          "pasted": "No question was found in this text.",
+          "failed": "Something went wrong. Try again.",
+          "paste": "Paste its questions instead"
+        }
+      }
     }
   },
   "updates": {

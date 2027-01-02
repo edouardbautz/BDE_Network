@@ -35,11 +35,17 @@ import { chatNames, confirmationNotice } from '@/lib/events/confirmation-notice'
 import { resolveCategory } from '@/lib/events/categories';
 import { readableDates } from '@/lib/events/duplicate';
 import { formatDateTimeRange, formatLongDate, formatTimeRange } from '@/lib/events/format';
-import { intraOf } from '@/lib/events/intra';
-import { intraPublicationEnabled, staffForm } from '@/lib/events/intra-config';
+import { intraPublicationEnabled, staffContext, staffForm } from '@/lib/events/intra-config';
 import { readIntraNotice } from '@/lib/events/intra-notice';
 import { getIntraRequestOfEvent } from '@/lib/events/intra-queries';
-import { hashContent, intraReadiness, isOnIntra } from '@/lib/events/intra-request';
+import {
+  fieldText,
+  hashContent,
+  intraReadiness,
+  isOnIntra,
+  saidFields,
+  wasAsked,
+} from '@/lib/events/intra-request';
 import { readEventNotice } from '@/lib/events/notice';
 import { getVisibleEvent } from '@/lib/events/queries';
 import {
@@ -149,13 +155,18 @@ export default async function EventDetailPage({
   const isSeries = isRepeating(event);
   // What the answer is about: the buttons carry it, and the server refuses to answer a proposal its author rewrote since.
   const version = eventVersion(event);
-  const intra = intraOf(event);
   // Where the publication on the intra stands, for whoever follows it, the author and the people who run the events.
   const intraAccess = await getIntraAccess();
   const showIntra = intraPublicationEnabled() && (access.canCreate || intraAccess !== null);
   const intraRequest = showIntra ? await getIntraRequestOfEvent(event.id) : null;
-  const readiness = showIntra ? intraReadiness(event, timeZone) : null;
+  const readiness = showIntra ? intraReadiness(event, staffContext()) : null;
   const intraReady = readiness?.ok ?? false;
+  // What was answered for the staff: what the event says by itself is on the page already.
+  const staff = showIntra ? staffContext() : null;
+  const answers =
+    staff && wasAsked(staff.template, event.formAnswers)
+      ? saidFields(event, staff).filter(({ from, value }) => !from && value !== null)
+      : null;
   // The staff that has a form of its own: a member sends it, and says so for the event as this page shows it.
   const form = showIntra ? staffForm() : null;
   const sentVersion = readiness?.ok ? hashContent(readiness.content) : '';
@@ -532,26 +543,14 @@ export default async function EventDetailPage({
               <CardTitle>{t('detail.intra.title')}</CardTitle>
             </CardHeader>
             <CardContent>
-              {intra ? (
+              {answers ? (
                 <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
-                  {[
-                    [t('form.intra.organizer'), intra.organizerLogin],
-                    [t('form.intra.audience'), t(`form.intra.audiences.${intra.audience}`)],
-                    [t('form.intra.maxPeople'), String(intra.maxPeople)],
-                    [
-                      t('form.intra.waitingList'),
-                      intra.waitingList ? t('form.intra.yes') : t('form.intra.no'),
-                    ],
-                    [t('form.intra.kind'), intra.kind],
-                    [
-                      t('form.intra.unsubscribe'),
-                      t('detail.intra.hours', { count: intra.unsubscribeHours }),
-                    ],
-                    [t('form.intra.keywords'), intra.keywords.join(', ')],
-                  ].map(([label, value]) => (
-                    <div key={label} className="flex flex-col gap-0.5">
-                      <dt className="text-muted-foreground text-small">{label}</dt>
-                      <dd className="text-body">{value}</dd>
+                  {answers.map((field) => (
+                    <div key={field.id} className="flex min-w-0 flex-col gap-0.5">
+                      <dt className="text-muted-foreground text-small">{field.label}</dt>
+                      <dd className="text-body whitespace-pre-wrap">
+                        {fieldText(field, { yes: t('form.staff.yes'), no: t('form.staff.no') })}
+                      </dd>
                     </div>
                   ))}
                 </dl>

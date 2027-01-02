@@ -3,10 +3,10 @@ import type { EventFormErrors, EventFormField } from './input';
 
 /**
  * The form of a new event, cut in steps (docs/architecture.md, "The form in steps"): what and when, then what most events do without
- * (repeat, the members in charge), then what the school's staff copies on the intra when the platform publishes there. Pure: the
+ * (repeat, the members in charge), then the form of the school's staff when the events are sent to it. Pure: the
  * form asks which step holds what, and nothing else decides it.
  */
-export const FORM_STEPS = ['what', 'more', 'intra'] as const;
+export const FORM_STEPS = ['what', 'more', 'staff'] as const;
 export type FormStep = (typeof FORM_STEPS)[number];
 
 const WHAT: readonly EventFormField[] = [
@@ -21,12 +21,12 @@ const WHAT: readonly EventFormField[] = [
 
 /** The step a field is asked in. */
 export function stepOf(field: EventFormField): FormStep {
-  if (field.startsWith('intra')) return 'intra';
+  if (field.startsWith('staff-')) return 'staff';
   return WHAT.includes(field) ? 'what' : 'more';
 }
 
-export const stepsFor = (intra: boolean): readonly FormStep[] =>
-  intra ? FORM_STEPS : FORM_STEPS.filter((step) => step !== 'intra');
+export const stepsFor = (staff: boolean): readonly FormStep[] =>
+  staff ? FORM_STEPS : FORM_STEPS.filter((step) => step !== 'staff');
 
 /** The errors of the steps up to this one: nobody is told about a field they have not been asked yet. */
 export function errorsUpTo(errors: EventFormErrors, step: FormStep): EventFormErrors {

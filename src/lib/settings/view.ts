@@ -6,6 +6,7 @@ import { logoVersionOf } from '@/lib/branding/storage';
 import { prisma } from '@/lib/prisma';
 import type { DraftView } from '@/lib/setup/draft';
 import { setting } from './runtime';
+import { staffTemplate } from '@/lib/events/intra-config';
 import { secretTail } from './secret-tail';
 import { settingsMatrix } from './update';
 
@@ -99,6 +100,8 @@ export async function settingsExtras(): Promise<SettingsExtras> {
       staffForm: {
         delivery: config.events.staffDelivery,
         form: config.events.staffForm ?? null,
+        template: staffTemplate(),
+        locale: config.bde.defaultLocale,
         timezone: config.bde.timezone,
       },
       staffChannel: {

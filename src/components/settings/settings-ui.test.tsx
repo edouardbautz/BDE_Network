@@ -1,6 +1,7 @@
 import { cleanup, configure, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { defaultTemplate } from '@/lib/events/staff-template-default';
 import fr from '../../../messages/fr.json';
 import type { SettingsExtras } from '@/lib/settings/view';
 import type { DraftView } from '@/lib/setup/draft';
@@ -91,7 +92,13 @@ const extras = (patch: Partial<SettingsExtras> = {}): SettingsExtras => ({
     usage: { soiree: 3 },
     reminderHour: 18,
     intraPublication: false,
-    staffForm: { delivery: 'platform', form: null, timezone: 'Europe/Paris' },
+    staffForm: {
+      delivery: 'platform',
+      form: null,
+      template: defaultTemplate('fr'),
+      locale: 'fr',
+      timezone: 'Europe/Paris',
+    },
     staffChannel: { hasDiscordWebhook: false, hasSlackWebhook: false },
     timezone: 'Europe/Paris',
   },
@@ -163,7 +170,8 @@ describe('the sections', () => {
       'Fonctionnalités',
       'Événements',
     ]) {
-      expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
+      // (the page of the staff shows the events section too while nothing is published)
+      expect(screen.getAllByRole('heading', { name: title })[0]).toBeInTheDocument();
     }
     expect(screen.getByLabelText('Nom du BDE')).toHaveValue('BDE Test');
     expect(screen.getByLabelText('Adresse publique')).toHaveValue('https://bde.exemple.fr');

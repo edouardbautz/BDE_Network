@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { staffFormPreset } from '@/lib/events/staff-form';
+import { airtableTemplate } from '@/lib/events/staff-template-default';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
@@ -8,6 +9,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
  */
 
 const mocks = vi.hoisted(() => ({
+  importGoogle: vi.fn(),
+  importAirtable: vi.fn(),
+  previousForms: vi.fn(),
   requireManager: vi.fn(),
   editable: vi.fn(),
   updateSettings: vi.fn(),
@@ -26,6 +30,11 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('next/cache', () => ({ revalidatePath: mocks.revalidatePath }));
+vi.mock('@/lib/settings/staff-import', () => ({
+  importGoogleForm: mocks.importGoogle,
+  importAirtable: mocks.importAirtable,
+}));
+vi.mock('@/lib/settings/staff-form-history', () => ({ readPreviousForms: mocks.previousForms }));
 vi.mock('@/lib/backups/service', () => ({ backupNow: mocks.backupNow }));
 vi.mock('@/i18n/navigation', () => ({
   getPathname: ({
@@ -136,6 +145,17 @@ describe('who may call them', () => {
       () => actions.runBackupNow(),
     ];
     for (const call of calls) await expect(call()).rejects.toThrow('Forbidden');
+    for (const call of [
+      () => actions.saveStaffForm({ delivery: 'platform', form: null }),
+      () => actions.readGoogleQuestions('https://forms.gle/abcde'),
+      () => actions.readAirtableTables('appABCDEFGHIJKLMN', 'pat'),
+      () => actions.previousStaffForms(),
+    ]) {
+      await expect(call()).rejects.toThrow('Forbidden');
+    }
+    expect(mocks.importGoogle).not.toHaveBeenCalled();
+    expect(mocks.importAirtable).not.toHaveBeenCalled();
+    expect(mocks.previousForms).not.toHaveBeenCalled();
     expect(mocks.updateSettings).not.toHaveBeenCalled();
     expect(mocks.verifyCredentials).not.toHaveBeenCalled();
     expect(mocks.checkLogin).not.toHaveBeenCalled();
@@ -758,12 +778,13 @@ describe('"back up now"', () => {
 
 describe('the form of the staff', () => {
   const form = { ...staffFormPreset('airtable'), url: 'https://airtable.com/app1/shr1' };
+  const template = airtableTemplate('fr');
 
   it('is saved as its own section, with what the page sent', async () => {
     mocks.updateSettings.mockResolvedValue({ ok: true, changed: true });
-    expect(await actions.saveStaffForm({ delivery: 'form', form })).toEqual({ ok: true });
+    expect(await actions.saveStaffForm({ delivery: 'form', form, template })).toEqual({ ok: true });
     expect(mocks.updateSettings).toHaveBeenCalledWith(
-      { section: 'staff-form', delivery: 'form', form },
+      { section: 'staff-form', delivery: 'form', form, template },
       expect.anything(),
     );
   });
@@ -772,9 +793,41 @@ describe('the form of the staff', () => {
     { delivery: 'mail', form },
     { delivery: 'form', form: 'https://airtable.com' },
     { delivery: 'form', form: { ...form, series: 'never' } },
-    { delivery: 'form', form: { ...form, fields: Array(200).fill({ info: 'title', name: 'x' }) } },
+    { delivery: 'form', form, template: { fields: [] } },
+    { delivery: 'form', form, template: { fields: Array(41).fill(template.fields[0]) } },
+    { delivery: 'form', form, template: { fields: [{ ...template.fields[0], id: '__proto__' }] } },
+    {
+      delivery: 'form',
+      form,
+      template: { fields: [{ ...template.fields[0], label: 'a\u202eb' }] },
+    },
   ])('refuses what is not shaped like the request of the page, without writing', async (input) => {
     expect(await actions.saveStaffForm(input)).toMatchObject({ ok: false });
+    expect(mocks.updateSettings).not.toHaveBeenCalled();
+  });
+
+  it('reads a form somewhere else and saves nothing; what is not a text asks nothing', async () => {
+    mocks.importGoogle.mockResolvedValue([{ label: 'Salle', type: 'shortText', required: true }]);
+    expect(await actions.readGoogleQuestions('https://forms.gle/abcde')).toMatchObject({
+      ok: true,
+      fields: [{ label: 'Salle' }],
+    });
+    mocks.importGoogle.mockResolvedValue('private');
+    expect(await actions.readGoogleQuestions({ toString: 'x' })).toEqual({
+      ok: false,
+      problem: 'private',
+    });
+    expect(mocks.importGoogle).toHaveBeenLastCalledWith('');
+    mocks.importAirtable.mockResolvedValue('token');
+    expect(await actions.readAirtableTables('appX', 'pat')).toEqual({
+      ok: false,
+      problem: 'token',
+    });
+    expect(await actions.readAirtableTables('appX', 'p'.repeat(301))).toEqual({
+      ok: false,
+      problem: 'address',
+    });
+    expect(mocks.importAirtable).toHaveBeenCalledTimes(1);
     expect(mocks.updateSettings).not.toHaveBeenCalled();
   });
 });

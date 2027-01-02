@@ -1,5 +1,6 @@
 import { sameContent, type IntraContent, type IntraDate } from './intra-request';
-import { contentOfDate, type StaffForm } from './staff-form';
+import { contentOfDate } from './staff-content';
+import type { StaffForm } from './staff-form';
 
 // Where each date of an event stands with the staff's form. What was sent is kept in the request (`publishedContent`), like what the intra
 // holds when the staff publishes from the platform: the difference with the event as it is now says what there is to send.
@@ -7,12 +8,7 @@ import { contentOfDate, type StaffForm } from './staff-form';
 /** What a date keeps of the event as it was when the date was sent, when the event was sent again since with other words. */
 type Shared = NonNullable<IntraDate['sentAs']>;
 
-const sharedOf = ({ title, description, location, fields }: Shared): Shared => ({
-  title,
-  description,
-  location,
-  fields,
-});
+const sharedOf = ({ title, fields }: Shared): Shared => ({ title, fields });
 
 const sameShared = (a: Shared, b: Shared) =>
   sameContent({ ...sharedOf(a), dates: [] }, { ...sharedOf(b), dates: [] });

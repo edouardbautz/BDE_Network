@@ -9,10 +9,10 @@ import { prisma } from '@/lib/prisma';
 import { buildEventEmbed } from './discord-embed';
 import { buildEventEmail } from './email';
 import { eventInclude } from './include';
-import { staffForm } from './intra-config';
+import { staffContext, staffForm } from './intra-config';
 import { causeText, intraChangeLines, intraFacts, intraFieldLines } from './intra-facts';
 import { staffAudience } from './intra-audience';
-import { intraReadiness, type IntraContent, type IntraDate } from './intra-request';
+import { intraReadiness, saidText, type IntraContent, type IntraDate } from './intra-request';
 import type { IntraOutcome } from './intra-sync';
 import {
   buildIntraMessage,
@@ -76,8 +76,8 @@ function dataFor(
   return {
     eventId,
     title: content.title,
-    description: content.description || null,
-    location: content.location || null,
+    description: saidText(content, 'description') || null,
+    location: saidText(content, 'location') || null,
     categoryLabel: '',
     categoryColor: null,
     assigneeNames: [],
@@ -163,7 +163,7 @@ export function notifyIntraRequested(eventId: string, actorLogin: string): Promi
       include: { ...eventInclude, intraRequest: { select: { status: true } } },
     });
     if (!event || event.intraRequest?.status !== 'PENDING') return;
-    const readiness = intraReadiness(event, getConfig().bde.timezone);
+    const readiness = intraReadiness(event, staffContext());
     if (!readiness.ok) return;
     const requester = await nameOf(actorLogin);
     await send(
@@ -255,7 +255,7 @@ export function notifyIntraAnswered(
     if (!event || !request || request.status !== (kind === 'published' ? 'PUBLISHED' : 'REFUSED')) {
       return;
     }
-    const readiness = intraReadiness(event, getConfig().bde.timezone);
+    const readiness = intraReadiness(event, staffContext());
     if (!readiness.ok) return;
     const actor = await nameOf(actorLogin);
     await send(

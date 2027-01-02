@@ -5,8 +5,13 @@ import { EventForm } from '@/components/events/event-form';
 import { redirect } from '@/i18n/navigation';
 import { getEventsAccess } from '@/lib/events/access';
 import { getCategories } from '@/lib/events/categories';
-import { rawIntraOf } from '@/lib/events/intra';
-import { intraPublicationEnabled } from '@/lib/events/intra-config';
+import { askedTemplate } from '@/lib/events/intra-config';
+import {
+  missingAnswers,
+  rawAnswersOf,
+  readAnswers,
+  startingAnswers,
+} from '@/lib/events/staff-template';
 import { formatLongDate } from '@/lib/events/format';
 import { getVisibleEvent, listAssignableMembers } from '@/lib/events/queries';
 import { canEditEvent, draftVisibility, reviewActorOf, statusChoices } from '@/lib/events/review';
@@ -84,6 +89,13 @@ export default async function EditEventPage({
     ? { pathname: `/events/${event.id}`, query: { occ: date.originalStart.getTime() } }
     : `/events/${event.id}`;
 
+  const template = askedTemplate();
+  const answers = template ? readAnswers(template, event.formAnswers) : {};
+  // what the event already says, over where a new one would start
+  const staff = template
+    ? { ...startingAnswers(template, null, event.authorLogin).raw, ...rawAnswersOf(answers) }
+    : {};
+
   // A category removed from the config must stay selectable, or saving would reset it.
   const knownCategory = categories.some((category) => category.key === date.categoryKey);
 
@@ -110,9 +122,10 @@ export default async function EditEventPage({
             ),
             status: date.status,
             assigneeLogins: date.assignees.map((assignee) => assignee.login),
-            ...rawIntraOf(event, access.session.user.login),
+            staff,
           }}
-          intra={intraPublicationEnabled()}
+          template={template}
+          staffMissing={template !== null && missingAnswers(template, answers).length > 0}
           categories={[
             ...categories.map(({ key, label, color }) => ({ key, label, color })),
             ...(knownCategory ? [] : [{ key: date.categoryKey, label: date.categoryKey }]),

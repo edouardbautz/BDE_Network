@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IntraContent } from './intra-request';
 import { staffFormPreset } from './staff-form';
+import { airtableTemplate } from './staff-template-default';
 
 /**
  * The reminder of an event that was not sent by the staff's form: when it goes, once for each date, and to whom. The message itself is held by
@@ -97,11 +98,13 @@ const request = (over: Record<string, unknown> = {}) => ({
 
 const platform = (form: object = {}, events: object = {}) => {
   mocks.config = {
-    bde: { timezone: 'Europe/Paris' },
+    bde: { timezone: 'Europe/Paris', defaultLocale: 'fr' },
     modules: { enabled: ['events'] },
     notifications: { intraReminder: ['email'] },
     events: {
+      categories: [],
       intraPublication: true,
+      form: airtableTemplate('fr'),
       staffDelivery: 'form',
       staffForm: { ...staffFormPreset('airtable'), url: 'https://airtable.com/a/b', ...form },
       ...events,
@@ -201,10 +204,11 @@ describe('an event that repeats', () => {
   it('has nothing left to send once the dates it missed are over: the request says so', async () => {
     const event = series();
     const { intraReadiness } = await import('./intra-request');
-    const readiness = intraReadiness(event as never, 'Europe/Paris');
+    const { staffContext } = await import('./intra-config');
+    platform({ series: 'date' });
+    const readiness = intraReadiness(event as never, staffContext());
     if (!readiness.ok) throw new Error('not ready');
     const { content } = readiness;
-    platform({ series: 'date' });
     mocks.requests = [
       request({
         event,

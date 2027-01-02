@@ -27,6 +27,9 @@ const EXEMPT: Record<string, string> = {
   'settings.loadCampuses': 'reads only: nothing on the page changes',
   'settings.saveStaffChannel':
     'a section of the settings page that answers like saveIdentity (same `answer()`)',
+  'settings.readGoogleQuestions': 'reads only: proposes fields that the page shows, writes nothing',
+  'settings.readAirtableTables': 'reads only: proposes fields that the page shows, writes nothing',
+  'settings.previousStaffForms': 'reads only: lists the forms that were replaced',
   'settings.testStaffChannel': 'sends a test message: nothing on the page changes',
   'settings.saveCampuses':
     'a section of the settings page that answers like saveIdentity (same `answer()`)',

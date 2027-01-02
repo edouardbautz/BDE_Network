@@ -1,16 +1,21 @@
 import '../lib/zod-config';
 import { z } from 'zod';
-import { INTRA_KINDS } from '../lib/events/intra';
 import {
   checkStaffForm,
   STAFF_FORM_DATES,
-  STAFF_FORM_INFOS,
-  STAFF_FORM_MAX_FIELDS,
   STAFF_FORM_MAX_REMINDER_DAYS,
   STAFF_FORM_MAX_TEXT,
   STAFF_FORM_PROVIDERS,
-  type StaffForm,
 } from '../lib/events/staff-form';
+import { upgradeStaffForm } from '../lib/events/staff-form-legacy';
+import {
+  ANSWER_MODES,
+  checkTemplate,
+  FIELD_SOURCES,
+  FIELD_TYPES,
+  TEMPLATE_LIMITS,
+} from '../lib/events/staff-template';
+import { defaultTemplate } from '../lib/events/staff-template-default';
 import { SUPPORTED_LOCALES } from './locales';
 import {
   DEFAULT_ACCENT,
@@ -164,31 +169,56 @@ const eventCategory = z.object({
 const formText = z.string().trim().max(STAFF_FORM_MAX_TEXT);
 
 /** The staff's own form (Airtable, Google Forms...): how the platform opens it already filled. It never sends it. */
-export const staffFormSection = z
-  .object({
-    url: z.string().trim(),
-    provider: z.enum(STAFF_FORM_PROVIDERS),
-    fields: z
-      .array(z.object({ info: z.enum(STAFF_FORM_INFOS), name: formText }))
-      .max(STAFF_FORM_MAX_FIELDS),
-    dates: z.enum(STAFF_FORM_DATES).default('iso'),
-    audiences: z.object({ STUDENTS: formText, PISCINERS: formText, BOTH: formText }),
-    kinds: z.partialRecord(z.enum(INTRA_KINDS), formText),
-    yes: formText,
-    no: formText,
-    waitingList: z.enum(['event', 'always']).default('event'),
-    series: z.enum(['series', 'date']).default('series'),
-    reminderDays: z.number().int().min(0).max(STAFF_FORM_MAX_REMINDER_DAYS).default(7),
-  })
-  .transform((form): StaffForm => ({
-    ...form,
-    // a field without a name is a line nobody filled
-    fields: form.fields.filter((field) => field.name !== ''),
-    kinds: Object.fromEntries(Object.entries(form.kinds).filter(([, name]) => name)) as Record<
-      string,
-      string
-    >,
-  }));
+export const staffFormSection = z.object({
+  url: z.string().trim(),
+  provider: z.enum(STAFF_FORM_PROVIDERS),
+  dates: z.enum(STAFF_FORM_DATES).default('iso'),
+  yes: formText,
+  no: formText,
+  series: z.enum(['series', 'date']).default('series'),
+  reminderDays: z.number().int().min(0).max(STAFF_FORM_MAX_REMINDER_DAYS).default(7),
+});
+
+const templateField = z.strictObject({
+  id: z.string(),
+  label: z.string(),
+  type: z.enum(FIELD_TYPES),
+  required: z.boolean(),
+  help: z.string().optional(),
+  options: z
+    .array(
+      z.strictObject({
+        id: z.string(),
+        label: z.string(),
+        externalName: z.string().optional(),
+      }),
+    )
+    .max(TEMPLATE_LIMITS.options)
+    .optional(),
+  format: z.enum(['login', 'list']).optional(),
+  min: z.number().optional(),
+  max: z.number().optional(),
+  answer: z.enum(ANSWER_MODES),
+  source: z.enum(FIELD_SOURCES).optional(),
+  value: z.union([z.string(), z.number(), z.boolean(), z.array(z.string())]).optional(),
+  externalName: z.string().optional(),
+  externalAlways: z.boolean().optional(),
+});
+
+/** What the staff asks for each event, as the owners wrote it (`lib/events/staff-template.ts` holds the rules). */
+export const staffTemplateSection = z
+  .strictObject({ fields: z.array(templateField).max(TEMPLATE_LIMITS.fields) })
+  .superRefine((template, ctx) => {
+    const wrong = checkTemplate(template);
+    if (wrong) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['fields'],
+        params: wrong,
+        message: `le formulaire pour le staff ne peut pas être utilisé (${wrong.problem}${wrong.field ? `, champ ${wrong.field}` : ''})`,
+      });
+    }
+  });
 
 const eventsSection = z.object({
   categories: z
@@ -211,9 +241,11 @@ const eventsSection = z.object({
   // opens already filled and sends.
   staffDelivery: z.enum(['platform', 'form']).default('platform'),
   staffForm: staffFormSection.optional(),
+  // What the staff asks for each event. Without one, the form every platform starts from (`defaultTemplate`).
+  form: staffTemplateSection.optional(),
 });
 
-export const bdeConfigSchema = z
+const configObject = z
   .object({
     bde: bdeSection,
     auth: authSection,
@@ -232,7 +264,10 @@ export const bdeConfigSchema = z
       });
     }
     if (config.events?.staffDelivery === 'form') {
-      const problem = config.events.staffForm ? checkStaffForm(config.events.staffForm) : 'missing';
+      const { staffForm, form } = config.events;
+      const problem = staffForm
+        ? checkStaffForm(staffForm, form ?? defaultTemplate(config.bde.defaultLocale))
+        : 'missing';
       if (problem) {
         ctx.addIssue({
           code: 'custom',
@@ -242,6 +277,9 @@ export const bdeConfigSchema = z
       }
     }
   });
+
+/** A configuration written by an older version is read in today's shape first. */
+export const bdeConfigSchema = z.preprocess(upgradeStaffForm, configObject);
 
 export type BdeConfig = z.infer<typeof bdeConfigSchema>;
 export type EventCategory = z.infer<typeof eventCategory>;

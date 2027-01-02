@@ -63,21 +63,26 @@ export function SettingsPanels({
     ),
     // while the events are off, the one thing to do is to turn them on
     events: extras.events ? (
-      <>
-        <Panel>
-          {/* Remounted when what is saved changes, so that the form shows what the server holds (new keys...). */}
-          <EventsSection key={JSON.stringify(extras.events)} settings={extras.events} />
-        </Panel>
-        {extras.events.intraPublication && (
-          <Panel>
-            <StaffFormSection
-              key={JSON.stringify(extras.events.staffForm)}
-              settings={extras.events.staffForm}
-              login={actorLogin}
-            />
-          </Panel>
-        )}
-      </>
+      <Panel>
+        {/* Remounted when what is saved changes, so that the form shows what the server holds (new keys...). */}
+        <EventsSection key={JSON.stringify(extras.events)} settings={extras.events} />
+      </Panel>
+    ) : (
+      <Panel>
+        <StepModules {...common} />
+      </Panel>
+    ),
+    staff: extras.events?.intraPublication ? (
+      <StaffFormSection
+        key={JSON.stringify(extras.events.staffForm)}
+        settings={extras.events.staffForm}
+        login={actorLogin}
+      />
+    ) : extras.events ? (
+      // nobody publishes the events for the BDE: that is the first thing to say
+      <Panel>
+        <EventsSection settings={extras.events} />
+      </Panel>
     ) : (
       <Panel>
         <StepModules {...common} />

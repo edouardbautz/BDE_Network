@@ -9,7 +9,7 @@ import { PageHeader } from '@/components/layout/page-header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { IntraRequestStatus } from '@/generated/prisma/client';
 import { getIntraAccess } from '@/lib/events/access';
-import { staffForm } from '@/lib/events/intra-config';
+import { staffContext, staffForm } from '@/lib/events/intra-config';
 import { listIntraRequests } from '@/lib/events/intra-queries';
 import { readIntraNotice } from '@/lib/events/intra-notice';
 import { intraReadiness, needsStaff } from '@/lib/events/intra-request';
@@ -55,7 +55,7 @@ export default async function IntraRequestsPage({
       <CardContent>
         <ul>
           {rows.map((request) => {
-            const readiness = intraReadiness(request.event, timeZone);
+            const readiness = intraReadiness(request.event, staffContext());
             const dates = readiness.ok ? readiness.content.dates : [];
             const first = dates[0];
             return (
