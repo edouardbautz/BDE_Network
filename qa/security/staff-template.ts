@@ -52,7 +52,10 @@ function hostile(): StaffTemplate {
     });
   });
   return {
-    fields: [field({ id: 'title', label: 'Nom', answer: 'event', source: 'title' }), ...fields],
+    fields: [
+      field({ id: 'title', label: 'Nom', answer: 'event', source: 'title', externalName: 'Nom' }),
+      ...fields,
+    ],
   };
 }
 
