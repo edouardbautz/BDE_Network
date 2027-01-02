@@ -565,6 +565,9 @@ jobs:
             ./scripts/restore.sh "$backup" --yes
             [ "$(image)" = bde-network:local ] || { echo "restored on another image: $(image)"; exit 1; }
             docker compose down
+            # The script reads the archive with the image docker-compose.yml names. On the pull request of a release it is not published
+            # yet: the one just built takes its name.
+            docker compose pull --quiet app || docker tag bde-network:local "$(docker compose config --images | grep '/bde_network:')"
             status=0
             ./scripts/restore.sh "$backup" --yes > "$RUNNER_TEMP/restore.log" || status=$?
             cat "$RUNNER_TEMP/restore.log"

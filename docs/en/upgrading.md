@@ -83,6 +83,62 @@ If the page shows a 503 error instead of the platform, it says what is wrong: se
 
 Finally, **make a new backup**: it now contains the database **and** the keys.
 
+## Coming from 1.6.x
+
+Version 1.7.0 changes what people see, not what you have: your data, your settings and the sessions stay as they are. Plan **ten minutes**, of which
+the platform is away for less than a minute (longer on a slow server). Do it when nobody is creating an event.
+
+1. Make a backup, and copy the files of `backups/` off the server:
+
+   ```text
+   ./scripts/backup.sh
+   ```
+
+2. Get the new version:
+
+   ```text
+   git pull
+   ```
+
+3. Start it. The platform copies its database by itself before it changes it:
+
+   ```text
+   docker compose up -d
+   ```
+
+`BDE_VERSION` is written in your `.env`? Change it to `1.7.0`, or remove the line. You build the image yourself? Use
+[your command](deployment.md#build-the-image-yourself) instead of the last one.
+
+**What you will see afterwards:**
+
+- **The tutorial invites everybody once**, on their home page: a few steps, about two minutes, with made-up data only. "Later" puts it away in the menu of
+  one's picture.
+- **The menu has four entries**: Home, Events, Members, Settings. The requests to validate and the intra are tabs of Events, the roles a tab of
+  Members, the history and the notifications lines of Settings. No address has changed.
+- **Settings is a list**: a line for each subject, with what is set today. A bar at the bottom says what is not saved yet.
+- **The Notifications page is new.** You had customised some messages? They are carried over by themselves, what they say does not change, and a green
+  notice "Your settings were carried over" says once what became of them.
+- **The logo travels with the messages.** It shows in the Discord cards and the e-mails even when your platform can only be reached from the school. The
+  round picture beside the sender's name on Discord is now the one of the webhook: choose it in Discord ([how](notifications.md#the-senders-logo)). Slack
+  messages have the BDE's name alone.
+- **An id given twice.** A Discord or Slack id now belongs to one member. If two members had already given the same one, nobody is locked out:
+  Settings shows the owners who they are, until one of them corrects it in **My profile**.
+- **Your staff asks for the events through its own form?** (Airtable, Google Forms…) The platform can now open it already filled in. Nothing changes until
+  an owner turns it on: in **Settings → Events**, with **Publish events on the 42 intra** on, choose **By its own form** and give its address
+  ([how](configuration.md#the-form-of-the-staff)). The events that were still waiting for the staff are then to send.
+
+**What an owner checks right after**, in five minutes:
+
+1. **Settings**: the sentence at the top says "Everything works", and the version at the bottom is 1.7.0.
+2. **Settings → Backups**: press **Back up now**. The date changes and the backup is checked.
+3. **Settings → Notifications**: your channels are linked, the preview looks like your messages; send yourself a test. It
+   mentions only you and says whom the message will mention for real.
+4. **Settings**, again: no alert "Some members gave the same id". If there is one, write to the people it names.
+5. **Events** and **Members**: everything is there. Ask one member to sign in.
+
+Something is wrong? [Rolling back](#rolling-back) brings 1.6.x back with your messages as you had written them. What was entered since the update
+is lost: decide it the same day.
+
 ## If your platform predates the installer
 
 This is the case of a platform installed with `.env` and `bde.config.yml` (version 1.0.0). At the **first start** after
