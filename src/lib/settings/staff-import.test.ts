@@ -24,15 +24,21 @@ const to = (location: string) => new Response(null, { status: 302, headers: { lo
 describe('a Google form', () => {
   it('is read at the address rebuilt from its identifier', async () => {
     const { fetchFn, asked } = answers(new Response(PAGE));
-    expect(await importGoogleForm(`${FORM}?usp=pp_url&x=1#y`, fetchFn)).toEqual([
-      expect.objectContaining({ label: 'Salle', externalName: 'entry.55', required: true }),
-    ]);
+    expect(await importGoogleForm(`${FORM}?usp=pp_url&x=1#y`, fetchFn)).toEqual({
+      url: FORM,
+      fields: [
+        expect.objectContaining({ label: 'Salle', externalName: 'entry.55', required: true }),
+      ],
+    });
     expect(asked()).toEqual([FORM]);
   });
 
   it('is found through its short address', async () => {
     const { fetchFn, asked } = answers(to(`${FORM}?usp=send_form`), new Response(PAGE));
-    expect(await importGoogleForm('https://forms.gle/AbCdE12345', fetchFn)).toHaveLength(1);
+    expect(await importGoogleForm('https://forms.gle/AbCdE12345', fetchFn)).toMatchObject({
+      url: FORM,
+      fields: [expect.anything()],
+    });
     expect(asked()).toEqual(['https://forms.gle/AbCdE12345', FORM]);
   });
 

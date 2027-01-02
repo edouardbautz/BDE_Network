@@ -13,10 +13,10 @@ import { MaskedInput } from '@/components/secret-field';
 import { Field } from '@/components/setup/fields';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import {
   FILE_MAX_BYTES,
+  kindOfText,
   proposeFields,
   readFormFile,
   readPasted,
@@ -30,64 +30,45 @@ import { airtableTemplate, defaultTemplate } from '@/lib/events/staff-template-d
 import type { PreviousForm } from '@/lib/settings/staff-form-history';
 import { rowOf, type Row } from './staff-template-rows';
 
-const WAYS = ['model', 'paste', 'google', 'airtable', 'file', 'history'] as const;
+/** The other ways to start, for who has no form of the staff at hand. */
+const WAYS = ['model', 'file', 'history'] as const;
 type Way = (typeof WAYS)[number];
-
-/** A file of another BDE, read by the browser: only the shape that is needed to draw it, the server checks the rest when it is saved. */
-const shaped = (value: unknown): StaffTemplate | null => {
-  const fields = (value as { fields?: unknown }).fields;
-  if (!Array.isArray(fields)) return null;
-  const ok = fields.every(
-    (field: unknown) =>
-      typeof field === 'object' &&
-      field !== null &&
-      typeof (field as { id?: unknown }).id === 'string' &&
-      typeof (field as { label?: unknown }).label === 'string' &&
-      typeof (field as { type?: unknown }).type === 'string' &&
-      typeof (field as { required?: unknown }).required === 'boolean' &&
-      typeof (field as { answer?: unknown }).answer === 'string' &&
-      ['help', 'externalName', 'source', 'format'].every((key) =>
-        ['string', 'undefined'].includes(typeof (field as Record<string, unknown>)[key]),
-      ) &&
-      ((field as { options?: unknown }).options === undefined ||
-        (Array.isArray((field as { options?: unknown }).options) &&
-          (field as { options: unknown[] }).options.every(
-            (option) =>
-              typeof option === 'object' &&
-              option !== null &&
-              typeof (option as { id?: unknown }).id === 'string' &&
-              typeof (option as { label?: unknown }).label === 'string',
-          ))),
-  );
-  return ok ? (value as StaffTemplate) : null;
-};
+type Problem = ImportProblem | 'file' | 'pasted' | 'copy' | 'failed';
+/** What the questions copied from the page would solve. */
+const COPY_INSTEAD: readonly Problem[] = ['address', 'private', 'format', 'tooBig', 'token'];
 
 /**
- * Where a form can start from: a model, what the staff's own form says, the file of another BDE, or a form that was replaced. Each gives the
- * page fields to read (`onPropose`) and saves nothing.
+ * Where a form can start from. One box takes what the owner has of the staff's form, its address or its questions copied from the page, and
+ * the page finds out which; a model, the file of another BDE and a form that was replaced are under it. Each gives the page fields to read
+ * (`onPropose`) and saves nothing.
  */
 export function StaffFormStart({
   saved,
   now,
   locale,
+  suggested,
   onPropose,
 }: {
   saved: StaffTemplate;
   /** The form on the screen, for the file. */
   now: StaffTemplate;
   locale: string;
-  onPropose: (rows: Row[], from: Way) => void;
+  /** An address already given on the page, which can be read: nobody types it twice. */
+  suggested: string;
+  /** `url`: the whole address of the form that was read. */
+  onPropose: (rows: Row[], from: Way | 'google' | 'airtable' | 'paste', url?: string) => void;
 }) {
   const t = useTranslations('settings.staffForm.start');
   const language = useLocale();
   const [way, setWay] = useState<Way | null>(null);
   const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<ImportProblem | 'file' | 'pasted' | 'failed' | null>(null);
-  const [text, setText] = useState('');
-  const [address, setAddress] = useState('');
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const [typed, setTyped] = useState<string | null>(null);
   const [token, setToken] = useState('');
   const [tables, setTables] = useState<ReadTable[]>([]);
   const [previous, setPrevious] = useState<PreviousForm[] | null>(null);
+  const text = typed ?? suggested;
+  const kind = kindOfText(text);
   const file = useRef<HTMLInputElement>(null);
 
   function open(next: Way) {
@@ -111,15 +92,21 @@ export function StaffFormStart({
     }
   }
 
-  function propose(rows: Row[], from: Way) {
-    onPropose(rows, from);
+  const propose: typeof onPropose = (rows, from, url) => {
+    onPropose(rows, from, url);
     setWay(null);
     setTables([]);
-  }
-  const proposeRead = (fields: readonly ReadField[], from: Way) =>
+    setProblem(null);
+  };
+  const proposeRead = (
+    fields: readonly ReadField[],
+    from: 'google' | 'airtable' | 'paste',
+    url?: string,
+  ) =>
     propose(
       proposeFields(fields, saved, locale).map(({ field, unsure }) => rowOf(field, unsure)),
       from,
+      url,
     );
   const proposeTemplate = (template: StaffTemplate, from: Way) =>
     propose(
@@ -127,39 +114,110 @@ export function StaffFormStart({
       from,
     );
 
-  const google = () =>
-    run(async () => {
-      const read = await readGoogleQuestions(address);
-      if (read.ok) proposeRead(read.fields, 'google');
-      else setProblem(read.problem);
-    });
-  const airtable = () =>
-    run(async () => {
-      const read = await readAirtableTables(address, token);
-      setToken(''); // used once
-      if (!read.ok) setProblem(read.problem);
-      else if (read.tables.length === 1) proposeRead(read.tables[0]!.fields, 'airtable');
-      else setTables(read.tables);
-    });
+  /** Reads what is in the box, whatever it is. */
+  function read() {
+    if (kind === 'questions') {
+      const fields = readPasted(
+        text,
+        [...saved.fields, ...defaultTemplate(locale).fields].map(({ label }) => label),
+      );
+      if (fields.length > 0) proposeRead(fields, 'paste');
+      else setProblem('pasted');
+    } else if (kind === 'google') {
+      void run(async () => {
+        const answer = await readGoogleQuestions(text);
+        if (answer.ok) proposeRead(answer.fields, 'google', answer.url);
+        else setProblem(answer.problem);
+      });
+    } else if (kind === 'airtable' && token.trim() !== '') {
+      void run(async () => {
+        const answer = await readAirtableTables(text, token);
+        setToken(''); // used once
+        if (!answer.ok) setProblem(answer.problem);
+        else if (answer.tables.length === 1) proposeRead(answer.tables[0]!.fields, 'airtable');
+        else setTables(answer.tables);
+      });
+    } else setProblem('copy');
+  }
 
   async function openFile(chosen: File | undefined) {
     if (!chosen) return;
-    const template =
-      chosen.size > FILE_MAX_BYTES ? null : readFormFile(await chosen.text(), shaped);
+    const template = chosen.size > FILE_MAX_BYTES ? null : readFormFile(await chosen.text());
     if (template) proposeTemplate(template, 'file');
     else setProblem('file');
   }
-
-  const wait = busy && (
-    <LoaderCircle data-icon="inline-start" className="animate-spin" aria-hidden="true" />
-  );
 
   return (
     <section aria-labelledby="staff-form-start" className="flex flex-col gap-4">
       <h2 id="staff-form-start" className="text-title-3">
         {t('title')}
       </h2>
-      <p className="text-muted-foreground text-body">{t('body')}</p>
+      <Field id="staff-form-source" label={t('source')} hint={t('sourceHint')}>
+        <Textarea
+          id="staff-form-source"
+          value={text}
+          onChange={(event) => {
+            setTyped(event.target.value);
+            setProblem(null);
+            setTables([]);
+          }}
+          rows={3}
+          maxLength={50_000}
+          autoComplete="off"
+          spellCheck={false}
+          aria-describedby="staff-form-source-hint"
+        />
+      </Field>
+      {kind === 'airtable' && (
+        <Field id="staff-form-token" label={t('airtable.token')} hint={t('airtable.tokenHint')}>
+          <MaskedInput
+            id="staff-form-token"
+            value={token}
+            onChange={(event) => setToken(event.target.value)}
+            maxLength={300}
+            aria-describedby="staff-form-token-hint"
+          />
+        </Field>
+      )}
+      <div>
+        <Button type="button" disabled={busy || text.trim() === ''} onClick={read}>
+          {busy && way === null && (
+            <LoaderCircle data-icon="inline-start" className="animate-spin" aria-hidden="true" />
+          )}
+          {t('read')}
+        </Button>
+      </div>
+      {tables.length > 0 && (
+        <Field id="staff-form-table" label={t('airtable.table')}>
+          <NativeSelect
+            id="staff-form-table"
+            value=""
+            onChange={(event) =>
+              proposeRead(tables[Number(event.target.value)]!.fields, 'airtable')
+            }
+          >
+            <option value="" disabled>
+              {t('airtable.choose')}
+            </option>
+            {tables.map((table, index) => (
+              <option key={index} value={index}>
+                {table.name}
+              </option>
+            ))}
+          </NativeSelect>
+        </Field>
+      )}
+      {problem && (
+        <Alert variant="destructive">
+          <AlertTitle>{t('problems.title')}</AlertTitle>
+          <AlertDescription>
+            {t(`problems.${problem}`)}
+            {COPY_INSTEAD.includes(problem) && ` ${t('problems.copyInstead')}`}
+          </AlertDescription>
+        </Alert>
+      )}
+
+      <p className="text-body-strong">{t('otherwise')}</p>
       <div className="flex flex-wrap gap-2">
         {WAYS.map((one) => (
           <Button
@@ -193,105 +251,6 @@ export function StaffFormStart({
               {t('model.empty')}
             </Button>
           </div>
-        )}
-
-        {way === 'paste' && (
-          <>
-            <ol className="text-body list-decimal pl-5">
-              <li>{t('paste.open')}</li>
-              <li>{t('paste.copy')}</li>
-              <li>{t('paste.paste')}</li>
-            </ol>
-            <Field id="staff-form-paste" label={t('paste.label')} hint={t('paste.hint')}>
-              <Textarea
-                id="staff-form-paste"
-                value={text}
-                onChange={(event) => setText(event.target.value)}
-                rows={6}
-                maxLength={50_000}
-                aria-describedby="staff-form-paste-hint"
-              />
-            </Field>
-            <div>
-              <Button
-                type="button"
-                disabled={text.trim() === ''}
-                onClick={() => {
-                  const read = readPasted(text);
-                  if (read.length > 0) proposeRead(read, 'paste');
-                  else setProblem('pasted');
-                }}
-              >
-                {t('read')}
-              </Button>
-            </div>
-          </>
-        )}
-
-        {(way === 'google' || way === 'airtable') && (
-          <>
-            <Field id="staff-form-source" label={t(`${way}.address`)} hint={t(`${way}.hint`)}>
-              <Input
-                id="staff-form-source"
-                type="url"
-                inputMode="url"
-                value={address}
-                onChange={(event) => setAddress(event.target.value)}
-                placeholder="https://"
-                maxLength={500}
-                autoComplete="off"
-                spellCheck={false}
-                aria-describedby="staff-form-source-hint"
-              />
-            </Field>
-            {way === 'airtable' && (
-              <Field
-                id="staff-form-token"
-                label={t('airtable.token')}
-                hint={t('airtable.tokenHint')}
-              >
-                <MaskedInput
-                  id="staff-form-token"
-                  value={token}
-                  onChange={(event) => setToken(event.target.value)}
-                  maxLength={300}
-                  aria-describedby="staff-form-token-hint"
-                />
-              </Field>
-            )}
-            <div>
-              <Button
-                type="button"
-                disabled={
-                  busy || address.trim() === '' || (way === 'airtable' && token.trim() === '')
-                }
-                onClick={() => void (way === 'google' ? google() : airtable())}
-              >
-                {wait}
-                {t('read')}
-              </Button>
-            </div>
-            {tables.length > 0 && (
-              <Field id="staff-form-table" label={t('airtable.table')}>
-                <NativeSelect
-                  id="staff-form-table"
-                  value=""
-                  onChange={(event) =>
-                    proposeRead(tables[Number(event.target.value)]!.fields, 'airtable')
-                  }
-                >
-                  <option value="" disabled>
-                    {t('airtable.choose')}
-                  </option>
-                  {tables.map((table, index) => (
-                    <option key={index} value={index}>
-                      {table.name}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </Field>
-            )}
-          </>
         )}
 
         {way === 'file' && (
@@ -363,25 +322,6 @@ export function StaffFormStart({
               </li>
             ))}
           </ul>
-        )}
-
-        {problem && (
-          <Alert variant="destructive">
-            <AlertTitle>{t('problems.title')}</AlertTitle>
-            <AlertDescription>
-              {t(`problems.${problem}`)}
-              {(way === 'google' || way === 'airtable') && (
-                <Button
-                  type="button"
-                  variant="link"
-                  className="mt-2 h-auto p-0"
-                  onClick={() => open('paste')}
-                >
-                  {t('problems.paste')}
-                </Button>
-              )}
-            </AlertDescription>
-          </Alert>
         )}
       </div>
     </section>

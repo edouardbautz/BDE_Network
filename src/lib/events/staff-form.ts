@@ -57,6 +57,12 @@ export const staffFormPreset = (provider: StaffFormProvider): StaffForm => ({
   reminderDays: 7,
 });
 
+/** The kind of form an address leads to. */
+export function providerOf(url: URL): StaffFormProvider {
+  if (/(^|\.)airtable\.com$/.test(url.hostname)) return 'airtable';
+  return ['docs.google.com', 'forms.gle'].includes(url.hostname) ? 'google' : 'other';
+}
+
 /** An address the form can have: https, a real host, no credentials. Null for anything else. */
 export function parseFormAddress(value: string): URL | null {
   const text = value.trim();

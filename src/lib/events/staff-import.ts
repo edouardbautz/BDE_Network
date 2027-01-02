@@ -1,7 +1,10 @@
 import {
+  ANSWER_MODES,
   checkTemplate,
   cleanLine,
   cleanText,
+  FIELD_SOURCES,
+  FIELD_TYPES,
   newId,
   sourceFits,
   TEMPLATE_LIMITS,
@@ -47,6 +50,17 @@ const optionsOf = (values: readonly unknown[]) =>
     TEMPLATE_LIMITS.options,
   );
 
+// ---- what somebody gives: an address, or the questions themselves ----------------------------------------------------------------
+
+/** What was put in the box where a form starts: an address that can be read, one that cannot, or the questions copied from the page. */
+export function kindOfText(text: string): 'google' | 'airtable' | 'address' | 'questions' {
+  const line = text.trim();
+  if (googleFormAddress(line)) return 'google';
+  if (/\s/.test(line)) return 'questions';
+  if (airtableBaseOf(line)) return 'airtable';
+  return /^https?:\/\//i.test(line) ? 'address' : 'questions';
+}
+
 // ---- the questions pasted from the page of a form ------------------------------------------------------------------------------
 
 /** What the page of a form writes around its questions, in the languages these forms are met in. */
@@ -55,9 +69,11 @@ const CHROME =
 
 /**
  * The questions in a text copied from a form. A question that is required ends with a star, on its line or alone on the next one; when the
- * text has such questions, the lines between them are their help. A text with no star is a list of questions, one on each line.
+ * text has such questions, the lines between them are their help, but for the optional questions the platform knows (`labels`: the fields a
+ * BDE already has). A text with no star is a list of questions, one on each line.
  */
-export function readPasted(text: string): ReadField[] {
+export function readPasted(text: string, labels: readonly string[] = []): ReadField[] {
+  const known = new Set(labels.map(plain));
   const lines = cleanText(text)
     .slice(0, 50_000)
     .split('\n')
@@ -76,15 +92,19 @@ export function readPasted(text: string): ReadField[] {
     const last = questions[questions.length - 1];
     if (starred(line) || !stars) {
       questions.push({ label: line.replace(/\s*\*$/, ''), help: [], required: starred(line) });
-    } else if (/\?$/.test(line)) questions.push({ label: line, help: [], required: false });
+    } else if (/\?$/.test(line) || known.has(plain(line)))
+      questions.push({ label: line, help: [], required: false });
     else if (last) last.help.push(line);
   }
-  return questions.slice(0, TEMPLATE_LIMITS.fields).map(({ label, help, required }) => ({
-    label: lineOf(label),
-    help: helpOf(help.join('\n')),
-    type: null,
-    required,
-  }));
+  return questions
+    .map(({ label, help, required }) => ({
+      label: lineOf(label),
+      help: helpOf(help.join('\n')),
+      type: null,
+      required,
+    }))
+    .filter(({ label }) => label !== '')
+    .slice(0, TEMPLATE_LIMITS.fields);
 }
 
 // ---- a public Google form ------------------------------------------------------------------------------------------------------
@@ -310,19 +330,22 @@ export function proposeFields(
     const isChoice = type === 'choice' || type === 'choices';
     const before = known?.options ?? [];
     const taken = new Set(before.map((option) => option.id));
-    const listed = question.options ?? (isChoice ? before.map((option) => option.label) : []);
-    const options = listed.map((name) => {
-      const option = before.find((one) => plain(one.externalName ?? one.label) === plain(name));
-      const optionId = option?.id ?? newId(name, taken);
-      taken.add(optionId);
-      return { id: optionId, label: name };
-    });
+    const met = new Set<string>();
+    const options =
+      question.options?.map((name) => {
+        const option = before.find(
+          (one) => !met.has(one.id) && plain(one.externalName ?? one.label) === plain(name),
+        );
+        const optionId = option?.id ?? newId(name, taken);
+        taken.add(optionId);
+        met.add(optionId);
+        return { id: optionId, label: name };
+      }) ?? (isChoice ? before : []);
     // a list whose choices nobody knows is a text until somebody writes them
     const shown: FieldType = isChoice && options.length === 0 ? 'shortText' : type;
-    const externalName =
-      question.externalName && !names.has(question.externalName)
-        ? question.externalName
-        : undefined;
+    // pasted questions do not say the name a field has over there: the one that was written for it stays
+    const name = question.externalName ?? same?.externalName;
+    const externalName = name && !names.has(name) ? name : undefined;
     if (externalName) names.add(externalName);
     const field: TemplateField = {
       id,
@@ -354,11 +377,55 @@ export const FILE_MAX_BYTES = 300_000;
 export const writeFormFile = (template: StaffTemplate): string =>
   `${JSON.stringify({ kind: FILE_KIND, version: 1, fields: template.fields }, null, 2)}\n`;
 
-/** The fields of such a file; null when it is not one, or holds something a form cannot have. What it holds on top is left out. */
-export function readFormFile(
-  text: string,
-  validate: (value: unknown) => StaffTemplate | null,
-): StaffTemplate | null {
+type Check = (value: unknown) => boolean;
+const isText: Check = (value) => typeof value === 'string';
+const among =
+  (values: readonly string[]): Check =>
+  (value) =>
+    typeof value === 'string' && values.includes(value);
+const listWith =
+  (check: Check): Check =>
+  (value) =>
+    Array.isArray(value) && value.every(check);
+/** An object with these keys and no other, those of `needed` among them. */
+const shape =
+  (needed: Record<string, Check>, optional: Record<string, Check>): Check =>
+  (value) =>
+    typeof value === 'object' &&
+    value !== null &&
+    Object.keys(needed).every((key) => Object.hasOwn(value, key)) &&
+    Object.entries(value).every(([key, inner]) => {
+      const checks = Object.hasOwn(needed, key) ? needed : optional;
+      return Object.hasOwn(checks, key) && checks[key]!(inner);
+    });
+
+/** The same shape as `staffTemplateSection` of the configuration, without Zod: the browser reads the file (a test holds the two together). */
+const isForm = listWith(
+  shape(
+    {
+      id: isText,
+      label: isText,
+      type: among(FIELD_TYPES),
+      required: (value) => typeof value === 'boolean',
+      answer: among(ANSWER_MODES),
+    },
+    {
+      help: isText,
+      options: listWith(shape({ id: isText, label: isText }, { externalName: isText })),
+      format: among(['login', 'list']),
+      min: Number.isFinite,
+      max: Number.isFinite,
+      source: among(FIELD_SOURCES),
+      value: (value) =>
+        ['string', 'number', 'boolean'].includes(typeof value) || listWith(isText)(value),
+      externalName: isText,
+      externalAlways: (value) => typeof value === 'boolean',
+    },
+  ),
+);
+
+/** The fields of such a file; null when it is not one, or holds something a form cannot have. */
+export function readFormFile(text: string): StaffTemplate | null {
   if (text.length > FILE_MAX_BYTES) return null;
   let file: { kind?: unknown; version?: unknown; fields?: unknown } | null;
   try {
@@ -367,8 +434,9 @@ export function readFormFile(
     return null;
   }
   if (file?.kind !== FILE_KIND || file.version !== 1) return null;
-  const template = validate({ fields: file.fields });
-  return template && checkTemplate(template) === null ? template : null;
+  if (!isForm(file.fields)) return null;
+  const template = { fields: file.fields as TemplateField[] };
+  return checkTemplate(template) === null ? template : null;
 }
 
 /** What a new form does to the answers the events already gave. */

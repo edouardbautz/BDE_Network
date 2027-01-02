@@ -131,19 +131,23 @@ Chaque école demande autre chose : ici, vous dites ce que demande la vôtre. La
 **Comment le staff reçoit-il les événements ?** a deux réponses : **Sur la plateforme** (le staff se connecte et recopie les champs, par défaut) ou
 **Par son propre formulaire** (voir [Quand le staff a son propre formulaire](events.md#quand-le-staff-a-son-propre-formulaire)).
 
-#### Partir d'un formulaire
+#### Partir du formulaire du staff
 
-Pour ne pas tout écrire. Ce qui est lu est **proposé** : les champs dont la plateforme n'est pas sûre portent **À vérifier**, et rien ne change
-tant que vous n'avez pas enregistré.
+Pour ne pas tout écrire, mettez dans la case **l'adresse** du formulaire du staff, ou **ses questions copiées**, puis **Lire les questions**.
 
-| Départ                   | Ce qu'il faut faire                                                                                                                                                                                                               |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Modèle**               | Le modèle habituel (les champs de l'intra 42), celui de 42 Nice (Airtable), ou un formulaire vide.                                                                                                                                |
-| **Coller les questions** | Ouvrez le formulaire du staff, copiez toute la page, collez. Cela marche avec n'importe quel formulaire, sans ses listes de choix : vous les ajoutez ensuite.                                                                     |
-| **Google Forms**         | L'adresse d'un formulaire **public**. La plateforme le lit une fois, quand vous appuyez. S'il ne peut pas être lu, collez les questions.                                                                                          |
-| **Airtable**             | L'adresse de la base et un **jeton** à demander au staff, avec le droit `schema.bases:read`. Il sert une fois et n'est pas gardé. Un formulaire Airtable n'est jamais lu par sa seule adresse : sans jeton, collez les questions. |
-| **Fichier**              | **Enregistrer dans un fichier** le formulaire pour un autre BDE, ou ouvrir le sien. Il contient les champs, sans adresse ni réponse.                                                                                              |
-| **Versions précédentes** | Reprendre un formulaire que vous aviez remplacé.                                                                                                                                                                                  |
+| Le formulaire du staff      | Ce qu'il faut mettre                                                                                                                                                                                          |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Google Forms**            | Son adresse, s'il est **public**. La plateforme le lit une fois, quand vous appuyez.                                                                                                                          |
+| **Airtable, ou un autre**   | Ouvrez-le, sélectionnez toute la page (Ctrl + A), copiez (Ctrl + C) et collez. Les choix des listes ne se copient pas : vous les ajoutez ensuite.                                                             |
+| **Airtable, avec un jeton** | L'adresse de la base et un **jeton** demandé au staff, limité à cette base, avec le seul droit `schema.bases:read` : il montre les noms des champs, jamais les réponses. Il sert une fois et n'est pas gardé. |
+
+![Le formulaire du staff dans les réglages : son adresse, la case où mettre ses questions, et les champs proposés](../images/fr/settings-staff-form.webp)
+
+Ce qui est lu est **proposé** : les champs dont la plateforme n'est pas sûre portent **À vérifier**, le premier s'ouvre, et rien ne change tant que
+vous n'avez pas enregistré.
+
+Sans formulaire sous la main : un **Modèle** (l'habituel, celui de 42 Nice, ou un formulaire vide), le **Fichier** d'un autre BDE (il contient les
+champs, sans adresse ni réponse), ou une des **Versions précédentes**.
 
 #### Les champs
 
@@ -164,15 +168,17 @@ Vous pouvez changer le formulaire quand vous voulez :
 
 Avec **Par son propre formulaire** :
 
-1. **Adresse du formulaire** : l'adresse publique, en `https`. Pour **Google Forms**, dans le formulaire, menu « ⋮ », **Obtenir un lien
-   pré-rempli** : remplissez chaque champ, copiez le lien et collez-le. La plateforme y lit les champs, et vous dites à quoi chacun correspond.
-2. Dans chaque champ, **Nom dans le formulaire du staff** : **exactement comme là-bas** (le nom de la colonne pour Airtable, qui peut différer de la
-   question). Vide, il n'est pas rempli d'avance. Un choix peut aussi y avoir un autre nom.
-3. **Toujours cocher cette case dans le formulaire du staff** : pour un formulaire qui refuse une case obligatoire non cochée.
-4. **Événement qui se répète** : un envoi avec la liste des dates, ou un envoi par date.
-5. **Rappel si oublié** : combien de jours avant l'événement, ou jamais.
-6. **Essayer le formulaire** l'ouvre avec un événement inventé. Regardez que chaque champ est rempli, puis **fermez l'onglet sans l'envoyer** : un champ
-   resté vide a un nom ou un choix qui n'est pas écrit comme dans le formulaire.
+1. **Adresse du formulaire** : l'adresse publique, en `https`. Celle d'un formulaire Google se met seule dans la case des questions : lisez-les. Un
+   **lien pré-rempli** (menu « ⋮ » de Google Forms) marche aussi : vous dites à quoi correspond chacun de ses champs.
+2. Dans chaque champ, **Nom dans le formulaire du staff** : **exactement comme là-bas**. La lecture d'un formulaire Google le trouve ; pour
+   Airtable, la plateforme propose la question, mais c'est le nom de la colonne qui compte, et il peut différer. Vide, le champ n'est pas rempli
+   d'avance. Un choix peut aussi y avoir un autre nom.
+3. **Essayer le formulaire**, en bas de la page, l'ouvre avec un événement inventé. Regardez que chaque champ est rempli, puis **fermez l'onglet sans
+   l'envoyer** : un champ resté vide a un nom ou un choix qui n'est pas écrit comme dans le formulaire.
+
+**Options d'envoi** a le reste, que la plupart des BDE ne touchent pas : le format des dates, le mot d'une case cochée, un **événement qui se répète**
+(un envoi avec la liste des dates, ou un envoi par date) et le **rappel si oublié** (combien de jours avant l'événement, ou jamais).
+**Toujours cocher cette case dans le formulaire du staff**, dans un champ oui ou non, est pour un formulaire qui refuse une case obligatoire non cochée.
 
 Le formulaire doit accepter une **adresse préremplie**. La plateforme ne lui donne rien d'autre, et ne l'envoie jamais.
 

@@ -206,59 +206,98 @@ describe('the fields of the form', () => {
 });
 
 describe('a form to start from', () => {
-  const start = (way: string) => press(way);
+  const SOURCE = 'Son adresse, ou ses questions copiées';
+  const byItsForm = () =>
+    fireEvent.click(screen.getByRole('radio', { name: /Par son propre formulaire/ }));
+  const GOOGLE = `https://docs.google.com/forms/d/e/${'a'.repeat(30)}/viewform`;
+  const room = { label: 'Salle', type: 'shortText', required: true, externalName: 'entry.5' };
 
-  it('is read from the pasted questions, marks what it guessed and saves nothing', () => {
+  it('is read from the pasted questions, opens the one to check and saves nothing', () => {
     show(null);
-    start('Coller les questions');
-    type('Questions du formulaire', "Nom de l'event *\nBudget *\nEnvoyer");
+    type(SOURCE, "Nom de l'event *\nBudget *\nEnvoyer");
     press('Lire les questions');
     expect(fields()).toEqual(["Nom de l'event *", 'Budget *']);
     expect(screen.getByText('À vérifier')).toBeInTheDocument();
+    expect(screen.getByLabelText('Question')).toHaveValue('Budget');
     expect(screen.getByText(/2 champs proposés/)).toBeInTheDocument();
     expect(screen.getByText(/Ne seront plus demandés/)).toHaveTextContent('Genre');
     expect(mocks.save).not.toHaveBeenCalled();
   });
 
-  it('is read from a public Google form, or says why it was not', async () => {
-    mocks.google.mockResolvedValueOnce({ ok: false, problem: 'private' });
+  it('takes the questions of an Airtable for the names of its fields, and says so', async () => {
     show(null);
-    start('Google Forms');
-    type('Adresse du formulaire Google', 'https://forms.gle/abcde');
+    byItsForm();
+    type('Adresse du formulaire', ADDRESS);
+    type(SOURCE, "Nom de l'event *\nDate de début *");
     press('Lire les questions');
-    expect(await screen.findByText(/demande de se connecter/)).toBeInTheDocument();
-    mocks.google.mockResolvedValueOnce({
-      ok: true,
-      fields: [{ label: 'Salle', type: 'shortText', required: true, externalName: 'entry.5' }],
-    });
+    expect(screen.getByText(/supposés porter le nom de leurs questions/)).toBeInTheDocument();
+    expect(filled().get("prefill_Nom de l'event")).toBe('Essai du formulaire');
+    save();
+    expect((await sent()).template!.fields.map(({ externalName }) => externalName)).toEqual([
+      "Nom de l'event",
+      'Date de début',
+    ]);
+  });
+
+  it('is read from the address of a Google form that was given once, which also says its kind', async () => {
+    mocks.google.mockResolvedValue({ ok: true, url: GOOGLE, fields: [room] });
+    show(null);
+    byItsForm();
+    type('Adresse du formulaire', 'https://forms.gle/abcde');
+    expect(screen.getByLabelText(SOURCE)).toHaveValue('https://forms.gle/abcde');
     press('Lire les questions');
     await waitFor(() => expect(fields()).toEqual(['Salle *']));
-    expect(mocks.google).toHaveBeenLastCalledWith('https://forms.gle/abcde');
+    expect(mocks.google).toHaveBeenCalledWith('https://forms.gle/abcde');
+    save();
+    // a short address does not pass on what the form is filled with: the whole one is kept
+    expect((await sent()).form).toMatchObject({ provider: 'google', url: GOOGLE, yes: 'Oui' });
+  });
+
+  it('says why a form was not read, and what works instead', async () => {
+    mocks.google.mockResolvedValue({ ok: false, problem: 'private' });
+    show(null);
+    type(SOURCE, 'https://forms.gle/abcde');
+    press('Lire les questions');
+    expect(await screen.findByText(/demande de se connecter/)).toHaveTextContent(
+      'copiez plutôt ses questions',
+    );
+    type(SOURCE, 'https://airtable.com/shrOnlyTheForm');
+    expect(screen.queryByRole('alert')).toBeNull();
+    press('Lire les questions');
+    expect(screen.getByRole('alert')).toHaveTextContent('ne peut pas être lue');
+    expect(mocks.airtable).not.toHaveBeenCalled();
   });
 
   it('is read from Airtable with a token that is used once and never kept', async () => {
     mocks.airtable.mockResolvedValue({ ok: false, problem: 'token' });
     show(null);
-    start('Airtable');
-    type('Adresse du formulaire ou de la base Airtable', 'https://airtable.com/appABCDEFGHIJKLMN');
-    type('Jeton Airtable', 'pat.secret');
+    type(SOURCE, 'https://airtable.com/appABCDEFGHIJKLMN');
+    press('Lire les questions');
+    expect(mocks.airtable).not.toHaveBeenCalled();
+    type('Jeton Airtable (facultatif)', 'pat.secret');
     press('Lire les questions');
     expect(await screen.findByText(/Airtable refuse ce jeton/)).toBeInTheDocument();
     expect(mocks.airtable).toHaveBeenCalledWith(
       'https://airtable.com/appABCDEFGHIJKLMN',
       'pat.secret',
     );
-    expect(screen.getByLabelText('Jeton Airtable')).toHaveValue('');
+    expect(screen.getByLabelText('Jeton Airtable (facultatif)')).toHaveValue('');
   });
 
   it('is the file of another BDE, or nothing when the file is something else', async () => {
     const { container } = show(null);
-    start('Fichier');
+    press('Fichier');
     const give = (text: string) =>
       fireEvent.change(container.querySelector('input[type=file]')!, {
         target: { files: [new File([text], 'f.json', { type: 'application/json' })] },
       });
     give('{"fields":[]}');
+    await screen.findByText(/n'est pas un formulaire de BDE Network/);
+    give(
+      writeFormFile({
+        fields: [{ ...AIRTABLE.fields[0]!, source: '__proto__' as never }],
+      }),
+    );
     expect(await screen.findByText(/n'est pas un formulaire de BDE Network/)).toBeInTheDocument();
     give(writeFormFile({ fields: AIRTABLE.fields.slice(0, 2) }));
     await waitFor(() => expect(fields()).toHaveLength(2));
@@ -273,7 +312,7 @@ describe('a form to start from', () => {
       },
     ]);
     show(null);
-    start('Versions précédentes');
+    press('Versions précédentes');
     expect(await screen.findByText(/par bob/)).toHaveTextContent('3 champs');
     press(/Reprendre/);
     await waitFor(() => expect(fields()).toHaveLength(3));

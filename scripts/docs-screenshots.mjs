@@ -464,6 +464,40 @@ async function shootLanguage(browser, lang) {
     await save('mobile.webp');
     log('mobile.webp');
 
+    // The form of the staff appears once the events are published on the intra: last, so that no other picture changes.
+    sql(
+      `UPDATE "PlatformSettings" SET config = jsonb_set(config, '{events,intraPublication}', 'true'::jsonb)`,
+    );
+    compose(project, override, 'restart', 'app');
+    await waitFor(
+      async () => (await fetch(`${base}/api/health`).catch(() => null))?.ok,
+      'the platform to restart',
+    );
+    await signInAs('demo-owner');
+    await page.setViewport({ width: 1280, height: 2200 });
+    await open('/settings?section=staff', { settle: 2000 });
+    await page.click('input[name="staff-delivery"][value="form"]');
+    await page.type('#staff-form-url', 'https://airtable.com/appEventsOfSchool/form');
+    await page.type(
+      '#staff-form-source',
+      lang === 'fr'
+        ? "Nom de l'event *\nDate de début *\nHeure de début *\nLieu *\nDescription *\nNombre max de personnes *\nBudget *"
+        : 'Event name *\nStart date *\nStart time *\nLocation *\nDescription *\nMax people *\nBudget *',
+    );
+    await click(t.settings.staffForm.start.read);
+    await page.waitForSelector('button[aria-expanded="true"]');
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    const area = await page.evaluate(() => {
+      const top = document.querySelector('[data-slot="card"]').getBoundingClientRect();
+      const end = document
+        .querySelector('li button[aria-expanded="true"]')
+        .closest('li')
+        .getBoundingClientRect();
+      return { x: top.x - 16, y: top.y - 16, width: top.width + 32, height: end.y - top.y + 90 };
+    });
+    await save('settings-staff-form.webp', { clip: area });
+    log('settings-staff-form.webp');
+
     await page.close();
   } finally {
     if (!process.env.KEEP) {

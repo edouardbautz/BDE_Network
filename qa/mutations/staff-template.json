@@ -86,7 +86,7 @@
   [
     "import: the file of another BDE is not checked",
     "src/lib/events/staff-import.ts",
-    "return template && checkTemplate(template) === null ? template : null;",
+    "return checkTemplate(template) === null ? template : null;",
     "return template;",
     ["src/lib/events/staff-import.test.ts"]
   ],
@@ -152,5 +152,40 @@
     "  await requireSettingsManager();\n  return readPreviousForms();",
     "  return readPreviousForms();",
     ["src/app/[locale]/(app)/settings/actions.test.ts"]
+  ],
+  [
+    "import: a file with a key of no field is a form",
+    "src/lib/events/staff-import.ts",
+    "return Object.hasOwn(checks, key) && checks[key]!(inner);",
+    "return !Object.hasOwn(checks, key) || checks[key]!(inner);",
+    ["src/lib/events/staff-import.test.ts"]
+  ],
+  [
+    "import: two choices take one identifier",
+    "src/lib/events/staff-import.ts",
+    "!met.has(one.id) && plain",
+    "plain",
+    ["src/lib/events/staff-import.test.ts"]
+  ],
+  [
+    "import: pasted again, the names of the staff are lost",
+    "src/lib/events/staff-import.ts",
+    "question.externalName ?? same?.externalName",
+    "question.externalName",
+    ["src/lib/events/staff-import.test.ts"]
+  ],
+  [
+    "import: an optional question is the help of the one above",
+    "src/lib/events/staff-import.ts",
+    " || known.has(plain(line))",
+    "",
+    ["src/lib/events/staff-import.test.ts"]
+  ],
+  [
+    "import: the short address of a Google form is kept as it is",
+    "src/lib/settings/staff-import.ts",
+    "{ url, fields }",
+    "{ url: address, fields }",
+    ["src/lib/settings/staff-import.test.ts"]
   ]
 ]

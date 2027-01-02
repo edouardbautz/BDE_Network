@@ -2046,7 +2046,7 @@
       },
       "address": "Address of the form",
       "addressHint": "The public address, in https.",
-      "addressHintGoogle": "In Google Forms, menu “⋮”, “Get pre-filled link”: fill each field, copy the link and paste it here. Its fields will be read.",
+      "addressHintGoogle": "Read its questions just below. A pre-filled link, menu “⋮” of Google Forms, works too.",
       "provider": "Kind",
       "providers": {
         "airtable": "Airtable",
@@ -2104,10 +2104,9 @@
       "proposed": {
         "title": "{count, plural, =0 {Empty form} one {# field proposed} other {# fields proposed}}. Nothing is saved yet.",
         "unsure": "{count, plural, one {# field has to be checked} other {# fields have to be checked}}: open it to say what it expects.",
-        "kept": "{count, plural, =0 {No field keeps an answer already given.} one {# field keeps the answers already given.} other {# fields keep the answers already given.}}",
         "added": "New, asked for the next events: {names}.",
         "removed": "No longer asked: {names}. Their answers stay saved.",
-        "events": "The events already given to the staff do not change."
+        "named": "The fields of the staff are taken to have the name of their questions: check it with the test, at the bottom."
       },
       "problems": {
         "noField": "Add at least one field.",
@@ -2152,7 +2151,7 @@
         "helpHint": "One sentence shown under the question.",
         "external": "Name in the staff's form",
         "externalHint": "The exact name of the field. Empty: it is not filled in.",
-        "externalHintGoogle": "\"entry.\" followed by a number. Paste a pre-filled link above to find it.",
+        "externalHintGoogle": "\"entry.\" followed by a number. Reading the questions or a pre-filled link finds it.",
         "required": "Required",
         "always": "Always tick this box in the staff's form",
         "types": {
@@ -2183,17 +2182,14 @@
           "assignees": "Members in charge",
           "authorLogin": "Author's login",
           "lastAnswer": "Their last answer"
-        }
+        },
+        "more": "More options"
       },
       "start": {
-        "title": "Start from a form",
-        "body": "So that you do not write everything. Nothing is sent to the staff, and nothing changes until you save.",
+        "title": "Start from the staff's form",
         "read": "Read the questions",
         "ways": {
           "model": "Model",
-          "paste": "Paste the questions",
-          "google": "Google Forms",
-          "airtable": "Airtable",
           "file": "File",
           "history": "Earlier versions"
         },
@@ -2202,22 +2198,9 @@
           "airtable": "42 Nice (Airtable)",
           "empty": "Empty form"
         },
-        "paste": {
-          "open": "Open the staff's form in another tab.",
-          "copy": "Select the whole page (Ctrl + A) and copy it (Ctrl + C).",
-          "paste": "Paste it here.",
-          "label": "Questions of the form",
-          "hint": "The choices of the lists are not copied: you will add them afterwards."
-        },
-        "google": {
-          "address": "Address of the Google form",
-          "hint": "A public form, the one the staff gave you."
-        },
         "airtable": {
-          "address": "Address of the Airtable form or base",
-          "hint": "The one that holds \"app\" followed by 14 characters.",
-          "token": "Airtable token",
-          "tokenHint": "Ask the staff for it, with the right \"schema.bases:read\". It is used once and not kept.",
+          "token": "Airtable token (optional)",
+          "tokenHint": "Ask the staff for a token limited to this base, with the single right \"schema.bases:read\": it shows the names of the fields, never the answers. It is used once and not kept. Without a token, copy the questions.",
           "table": "Table of the form",
           "choose": "Choose the table"
         },
@@ -2243,9 +2226,14 @@
           "file": "This file is not a form of BDE Network.",
           "pasted": "No question was found in this text.",
           "failed": "Something went wrong. Try again.",
-          "paste": "Paste its questions instead"
-        }
-      }
+          "copy": "This address cannot be read.",
+          "copyInstead": "Open it and copy its questions instead."
+        },
+        "source": "Its address, or its questions copied",
+        "sourceHint": "Google Forms: the address is enough. Airtable and the others: open the form, select the whole page (Ctrl + A), copy it (Ctrl + C) and paste it here.",
+        "otherwise": "Or"
+      },
+      "options": "Sending options"
     }
   },
   "updates": {

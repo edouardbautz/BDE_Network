@@ -126,19 +126,23 @@ staff copies from, and in its own form opened already filled.
 **How does the staff receive the events?** has two answers: **On the platform** (the staff signs in and copies the fields, the default) or **By its
 own form** (see [When the staff has its own form](events.md#when-the-staff-has-its-own-form)).
 
-#### Start from a form
+#### Start from the staff's form
 
-So that you do not write everything. What is read is **proposed**: the fields the platform is not sure of are marked **To check**, and nothing changes
-until you save.
+So that you do not write everything, put in the box **the address** of the staff's form, or **its questions copied**, then **Read the questions**.
 
-| Start                   | What to do                                                                                                                                                                                                                 |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Model**               | The usual model (the fields of the 42 intra), the one of 42 Nice (Airtable), or an empty form.                                                                                                                             |
-| **Paste the questions** | Open the staff's form, copy the whole page, paste. It works with any form, without its lists of choices: you add them afterwards.                                                                                          |
-| **Google Forms**        | The address of a **public** form. The platform reads it once, when you press. If it cannot be read, paste the questions.                                                                                                   |
-| **Airtable**            | The address of the base and a **token** to ask the staff for, with the right `schema.bases:read`. It is used once and not kept. An Airtable form is never read by its address alone: without a token, paste the questions. |
-| **File**                | **Save to a file** the form for another BDE, or open theirs. It holds the fields, with no address and no answer.                                                                                                           |
-| **Earlier versions**    | Take back a form that you had replaced.                                                                                                                                                                                    |
+| The staff's form           | What to put                                                                                                                                                                                                     |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Google Forms**           | Its address, if it is **public**. The platform reads it once, when you press.                                                                                                                                   |
+| **Airtable, or another**   | Open it, select the whole page (Ctrl + A), copy it (Ctrl + C) and paste it. The choices of the lists are not copied: you add them afterwards.                                                                   |
+| **Airtable, with a token** | The address of the base and a **token** asked to the staff, limited to this base, with the single right `schema.bases:read`: it shows the names of the fields, never the answers. It is used once and not kept. |
+
+![The staff's form in the settings: its address, the box for its questions, and the fields proposed](../images/en/settings-staff-form.webp)
+
+What is read is **proposed**: the fields the platform is not sure of are marked **To check**, the first one opens, and nothing changes until you
+save.
+
+With no form at hand: a **Model** (the usual one, the one of 42 Nice, or an empty form), the **File** of another BDE (it holds the fields, with no
+address and no answer), or one of the **Earlier versions**.
 
 #### The fields
 
@@ -159,15 +163,17 @@ You can change the form whenever you want:
 
 With **By its own form**:
 
-1. **Address of the form**: the public address, in `https`. For **Google Forms**, in the form, menu "⋮", **Get pre-filled link**: fill each field,
-   copy the link and paste it. The platform reads the fields in it, and you say what each one is.
-2. In each field, **Name in the staff's form**: **exactly as over there** (the name of the column for Airtable, which may differ from the question).
-   Empty, it is not filled in. A choice can have another name there too.
-3. **Always tick this box in the staff's form**: for a form that refuses a required box that is not ticked.
-4. **Event that repeats**: one sending with the list of the dates, or one sending for each date.
-5. **Reminder when forgotten**: how many days before the event, or never.
-6. **Try the form** opens it with an invented event. See that every field is filled, then **close the tab without sending it**: a field that stays
-   empty has a name or a choice that is not written as in the form.
+1. **Address of the form**: the public address, in `https`. The one of a Google form goes by itself in the box for the questions: read them. A
+   **pre-filled link** (menu "⋮" of Google Forms) works too: you say what each of its fields is.
+2. In each field, **Name in the staff's form**: **exactly as over there**. Reading a Google form finds it; for Airtable, the platform proposes the
+   question, but it is the name of the column that counts, and it may differ. Empty, the field is not filled in. A choice can have another name
+   there too.
+3. **Try the form**, at the bottom of the page, opens it with an invented event. See that every field is filled, then **close the tab without sending
+   it**: a field that stays empty has a name or a choice that is not written as in the form.
+
+**Sending options** has the rest, which most BDEs never touch: the format of the dates, the word of a ticked box, an **event that repeats** (one sending
+with the list of the dates, or one for each date) and the **reminder when forgotten** (how many days before the event, or never). **Always tick this box
+in the staff's form**, in a yes or no field, is for a form that refuses a required box that is not ticked.
 
 The form must be one that takes a **pre-filled address**. The platform gives it nothing else, and never sends it.
 

@@ -34,7 +34,7 @@ async function setPublication(page: Page, on: boolean) {
 
 async function openTemplate(page: Page) {
   await page.goto('/en/settings?section=staff');
-  await expect(page.getByRole('heading', { name: 'Start from a form' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: "Start from the staff's form" })).toBeVisible();
   await atRest(page);
 }
 
@@ -91,16 +91,18 @@ test.describe('the form a BDE writes for its staff', () => {
       });
 
       await openTemplate(owner);
-      await owner.getByRole('button', { name: 'Paste the questions' }).click();
       await owner
-        .getByRole('textbox', { name: 'Questions of the form' })
+        .getByRole('textbox', { name: 'Its address, or its questions copied' })
         .fill("Nom de l'event *\nNombre max de personnes *\nBudget *\nEn euros\nSubmit");
       await owner.getByRole('button', { name: 'Read the questions' }).click();
       await expect(owner.getByText('3 fields proposed. Nothing is saved yet.')).toBeVisible();
       await expect(owner.getByText('To check', { exact: true })).toHaveCount(1);
 
       // the question nobody knows is given its type, its choices, and another place
-      await owner.getByRole('button', { name: /^Budget/ }).click();
+      await expect(owner.getByRole('button', { name: /^Budget/ })).toHaveAttribute(
+        'aria-expanded',
+        'true',
+      );
       await owner.getByRole('combobox', { name: 'Type of answer' }).selectOption('choice');
       const first = owner.getByRole('textbox', { name: 'Choice 1' });
       await first.click();
@@ -159,7 +161,11 @@ test.describe('the form a BDE writes for its staff', () => {
       await expect(owner.getByRole('textbox', { name: 'Choice 1', exact: true })).toBeVisible();
       await atRest(owner);
       expect(await scrolls()).toBe(false);
-      for (const way of ['Paste the questions', 'Google Forms', 'Airtable', 'File']) {
+      const source = owner.getByRole('textbox', { name: 'Its address, or its questions copied' });
+      await source.fill('https://airtable.com/appABCDEFGHIJKLMN');
+      await expect(owner.getByLabel('Airtable token (optional)')).toBeVisible();
+      expect(await scrolls(), 'an Airtable').toBe(false);
+      for (const way of ['Model', 'File', 'Earlier versions']) {
         await owner.getByRole('button', { name: way, exact: true }).click();
         await atRest(owner);
         expect(await scrolls(), way).toBe(false);

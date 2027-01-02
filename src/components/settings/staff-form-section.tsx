@@ -17,6 +17,8 @@ import { exampleContent } from '@/lib/events/staff-example';
 import {
   checkStaffForm,
   fillStaffForm,
+  parseFormAddress,
+  providerOf,
   readFilledAddress,
   STAFF_FORM_DATES,
   STAFF_FORM_MAX_TEXT,
@@ -25,7 +27,7 @@ import {
   type StaffForm,
   type StaffFormProvider,
 } from '@/lib/events/staff-form';
-import { changeOfForm } from '@/lib/events/staff-import';
+import { changeOfForm, googleFormAddress } from '@/lib/events/staff-import';
 import {
   checkTemplate,
   TEMPLATE_LIMITS,
@@ -33,6 +35,7 @@ import {
   type TemplateField,
 } from '@/lib/events/staff-template';
 import { cn } from '@/lib/utils';
+import { MoreOptions } from './more-options';
 import { StaffFieldEditor } from './staff-field-editor';
 import { StaffFormStart } from './staff-form-start';
 import { countChanges, rowOf, templateOf, type Row } from './staff-template-rows';
@@ -83,6 +86,8 @@ export function StaffFormSection({
   /** The names an already filled address gave, with the value each held. */
   const [read, setRead] = useState<{ name: string; example: string }[]>([]);
   const [proposed, setProposed] = useState(false);
+  /** The names of the fields over there are their questions: nobody checked them yet. */
+  const [named, setNamed] = useState(false);
   const [said, setSaid] = useState('');
   const [failure, setFailure] = useState<ActionFailure | null>(null);
   const list = useRef<HTMLUListElement>(null);
@@ -136,20 +141,27 @@ export function StaffFormSection({
 
   /** Another kind of form has its own words for a ticked box; the rest stays. */
   function choose(provider: StaffFormProvider) {
+    if (provider === form.provider) return;
     const { yes, no } = staffFormPreset(provider);
     patch({ provider, yes, no });
+  }
+
+  /** The address says what kind of form it is: nobody has to. */
+  function setAddress(url: string) {
+    const parsed = parseFormAddress(url);
+    if (parsed) choose(providerOf(parsed));
+    patch({ url });
   }
 
   /** An address that is already filled says the names of the fields: they are read, and the address is kept without them. */
   function typeAddress(value: string) {
     const filled = readFilledAddress(value);
     if (!filled) {
-      patch({ url: value });
+      setAddress(value);
       setRead([]);
       return;
     }
-    if (!google && filled.fields.some(({ name }) => name.startsWith('entry.'))) choose('google');
-    patch({ url: filled.url });
+    setAddress(filled.url);
     setRead(filled.fields);
   }
 
@@ -237,40 +249,25 @@ export function StaffFormSection({
 
           {byForm && (
             <>
-              <div className="grid gap-4 sm:grid-cols-[1fr_12rem]">
-                <Field
+              <Field
+                id="staff-form-url"
+                label={t('address')}
+                hint={t(google ? 'addressHintGoogle' : 'addressHint')}
+                error={fieldError(failure, 'url', text)}
+              >
+                <Input
                   id="staff-form-url"
-                  label={t('address')}
-                  hint={t(google ? 'addressHintGoogle' : 'addressHint')}
-                  error={fieldError(failure, 'url', text)}
-                >
-                  <Input
-                    id="staff-form-url"
-                    type="url"
-                    inputMode="url"
-                    value={form.url}
-                    onChange={(event) => typeAddress(event.target.value)}
-                    placeholder="https://"
-                    autoComplete="off"
-                    spellCheck={false}
-                    aria-invalid={failure?.field === 'url' || undefined}
-                    aria-describedby="staff-form-url-hint"
-                  />
-                </Field>
-                <Field id="staff-form-provider" label={t('provider')}>
-                  <NativeSelect
-                    id="staff-form-provider"
-                    value={form.provider}
-                    onChange={(event) => choose(event.target.value as StaffFormProvider)}
-                  >
-                    {STAFF_FORM_PROVIDERS.map((provider) => (
-                      <option key={provider} value={provider}>
-                        {t(`providers.${provider}`)}
-                      </option>
-                    ))}
-                  </NativeSelect>
-                </Field>
-              </div>
+                  type="url"
+                  inputMode="url"
+                  value={form.url}
+                  onChange={(event) => typeAddress(event.target.value)}
+                  placeholder="https://"
+                  autoComplete="off"
+                  spellCheck={false}
+                  aria-invalid={failure?.field === 'url' || undefined}
+                  aria-describedby="staff-form-url-hint"
+                />
+              </Field>
 
               <div role="status" className={cn(read.length === 0 && 'sr-only')}>
                 {read.length > 0 && (
@@ -301,74 +298,79 @@ export function StaffFormSection({
                 </ul>
               )}
 
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field id="staff-form-dates" label={t('dates')} hint={t('datesHint')}>
-                  <NativeSelect
-                    id="staff-form-dates"
-                    value={form.dates}
-                    onChange={(event) => patch({ dates: event.target.value as StaffForm['dates'] })}
-                  >
-                    {STAFF_FORM_DATES.map((format) => (
-                      <option key={format} value={format}>
-                        {t(`dateFormats.${format}`)}
-                      </option>
-                    ))}
-                  </NativeSelect>
-                </Field>
-                <div className="grid grid-cols-2 gap-4">
-                  {(['yes', 'no'] as const).map((word) => (
-                    <Field key={word} id={`staff-form-${word}`} label={t(word)}>
-                      <Input
-                        id={`staff-form-${word}`}
-                        value={form[word]}
-                        onChange={(event) => patch({ [word]: event.target.value })}
-                        maxLength={STAFF_FORM_MAX_TEXT}
-                        autoComplete="off"
-                      />
-                    </Field>
-                  ))}
-                </div>
-                <Field id="staff-form-series" label={t('series')} hint={t('seriesHint')}>
-                  <NativeSelect
-                    id="staff-form-series"
-                    value={form.series}
-                    onChange={(event) =>
-                      patch({ series: event.target.value as StaffForm['series'] })
-                    }
-                  >
-                    <option value="series">{t('seriesOnce')}</option>
-                    <option value="date">{t('seriesEach')}</option>
-                  </NativeSelect>
-                </Field>
-                <Field id="staff-form-reminder" label={t('reminder')} hint={t('reminderHint')}>
-                  <NativeSelect
-                    id="staff-form-reminder"
-                    value={form.reminderDays}
-                    onChange={(event) => patch({ reminderDays: Number(event.target.value) })}
-                  >
-                    {[...new Set([...REMINDER_DAYS, saved.reminderDays])]
-                      .sort((a, b) => a - b)
-                      .map((days) => (
-                        <option key={days} value={days}>
-                          {t('reminderDays', { count: days })}
+              <MoreOptions label={t('options')}>
+                {' '}
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field id="staff-form-provider" label={t('provider')}>
+                    <NativeSelect
+                      id="staff-form-provider"
+                      value={form.provider}
+                      onChange={(event) => choose(event.target.value as StaffFormProvider)}
+                    >
+                      {STAFF_FORM_PROVIDERS.map((provider) => (
+                        <option key={provider} value={provider}>
+                          {t(`providers.${provider}`)}
                         </option>
                       ))}
-                  </NativeSelect>
-                </Field>
-              </div>
-
-              <div className="bg-surface-2 flex flex-col items-start gap-3 rounded-lg p-3.5">
-                <p className="text-body-strong">{t('tryTitle')}</p>
-                <p className="text-muted-foreground text-body">{t('tryBody')}</p>
-                {trial ? (
-                  <Button render={<a href={trial.url} target="_blank" rel="noopener noreferrer" />}>
-                    <ExternalLink data-icon="inline-start" aria-hidden="true" />
-                    {t('try')}
-                  </Button>
-                ) : (
-                  <p className="text-body">{problemText ?? (problem && text({ code: problem }))}</p>
-                )}
-              </div>
+                    </NativeSelect>
+                  </Field>
+                  <Field id="staff-form-dates" label={t('dates')} hint={t('datesHint')}>
+                    <NativeSelect
+                      id="staff-form-dates"
+                      value={form.dates}
+                      onChange={(event) =>
+                        patch({ dates: event.target.value as StaffForm['dates'] })
+                      }
+                    >
+                      {STAFF_FORM_DATES.map((format) => (
+                        <option key={format} value={format}>
+                          {t(`dateFormats.${format}`)}
+                        </option>
+                      ))}
+                    </NativeSelect>
+                  </Field>
+                  <div className="grid grid-cols-2 gap-4">
+                    {(['yes', 'no'] as const).map((word) => (
+                      <Field key={word} id={`staff-form-${word}`} label={t(word)}>
+                        <Input
+                          id={`staff-form-${word}`}
+                          value={form[word]}
+                          onChange={(event) => patch({ [word]: event.target.value })}
+                          maxLength={STAFF_FORM_MAX_TEXT}
+                          autoComplete="off"
+                        />
+                      </Field>
+                    ))}
+                  </div>
+                  <Field id="staff-form-series" label={t('series')} hint={t('seriesHint')}>
+                    <NativeSelect
+                      id="staff-form-series"
+                      value={form.series}
+                      onChange={(event) =>
+                        patch({ series: event.target.value as StaffForm['series'] })
+                      }
+                    >
+                      <option value="series">{t('seriesOnce')}</option>
+                      <option value="date">{t('seriesEach')}</option>
+                    </NativeSelect>
+                  </Field>
+                  <Field id="staff-form-reminder" label={t('reminder')} hint={t('reminderHint')}>
+                    <NativeSelect
+                      id="staff-form-reminder"
+                      value={form.reminderDays}
+                      onChange={(event) => patch({ reminderDays: Number(event.target.value) })}
+                    >
+                      {[...new Set([...REMINDER_DAYS, saved.reminderDays])]
+                        .sort((a, b) => a - b)
+                        .map((days) => (
+                          <option key={days} value={days}>
+                            {t('reminderDays', { count: days })}
+                          </option>
+                        ))}
+                    </NativeSelect>
+                  </Field>
+                </div>
+              </MoreOptions>
             </>
           )}
 
@@ -386,9 +388,23 @@ export function StaffFormSection({
             saved={settings.template}
             now={template}
             locale={settings.locale}
-            onPropose={(next) => {
-              setRows(next);
-              setOpen(null);
+            suggested={byForm && googleFormAddress(form.url) ? form.url : ''}
+            onPropose={(next, from, url) => {
+              // Airtable fills a field by the name of its column, which is nearly always its question
+              const named = from === 'paste' && byForm && form.provider === 'airtable';
+              setNamed(named);
+              setRows(
+                named
+                  ? next.map((row) => ({
+                      ...row,
+                      field: { externalName: row.field.label, ...row.field },
+                    }))
+                  : next,
+              );
+              // the address that was read is the one to fill, when no other was given
+              if (url && byForm && (form.url.trim() === '' || googleFormAddress(form.url)))
+                setAddress(url);
+              setOpen(next.find((row) => row.unsure)?.key ?? null);
               setProposed(true);
               setChecked(false);
               setTimeout(() => notice.current?.focus());
@@ -424,14 +440,13 @@ export function StaffFormSection({
                 <AlertTitle>{t('proposed.title', { count: rows.length })}</AlertTitle>
                 <AlertDescription>
                   {unsure > 0 && <p>{t('proposed.unsure', { count: unsure })}</p>}
-                  <p>{t('proposed.kept', { count: change.kept.length })}</p>
+                  {named && <p>{t('proposed.named')}</p>}
                   {change.added.length > 0 && (
                     <p>{t('proposed.added', { names: change.added.join(', ') })}</p>
                   )}
                   {change.removed.length > 0 && (
                     <p>{t('proposed.removed', { names: change.removed.join(', ') })}</p>
                   )}
-                  <p>{t('proposed.events')}</p>
                 </AlertDescription>
               </Alert>
             )}
@@ -545,6 +560,23 @@ export function StaffFormSection({
           </div>
         </CardContent>
       </Card>
+
+      {byForm && (
+        <Card>
+          <CardContent className="flex flex-col items-start gap-3">
+            <h2 className="text-title-3">{t('tryTitle')}</h2>
+            <p className="text-muted-foreground text-body">{t('tryBody')}</p>
+            {trial ? (
+              <Button render={<a href={trial.url} target="_blank" rel="noopener noreferrer" />}>
+                <ExternalLink data-icon="inline-start" aria-hidden="true" />
+                {t('try')}
+              </Button>
+            ) : (
+              <p className="text-body">{problemText ?? (problem && text({ code: problem }))}</p>
+            )}
+          </CardContent>
+        </Card>
+      )}
     </>
   );
 }

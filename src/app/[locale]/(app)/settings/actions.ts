@@ -202,11 +202,11 @@ export async function saveStaffForm(input: unknown): Promise<ActionResult> {
 /** The questions of a public Google form, for the page to propose. Nothing is saved. */
 export async function readGoogleQuestions(
   address: unknown,
-): Promise<{ ok: true; fields: ReadField[] } | { ok: false; problem: ImportProblem }> {
+): Promise<{ ok: true; url: string; fields: ReadField[] } | { ok: false; problem: ImportProblem }> {
   await requireSettingsManager();
   const parsed = z.string().max(500).safeParse(address);
   const read = await importGoogleForm(parsed.success ? parsed.data : '');
-  return Array.isArray(read) ? { ok: true, fields: read } : { ok: false, problem: read };
+  return typeof read === 'string' ? { ok: false, problem: read } : { ok: true, ...read };
 }
 
 /** The tables of an Airtable base, with a token that is used for this and forgotten. Nothing is saved. */

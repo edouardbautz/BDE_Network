@@ -44,11 +44,11 @@ async function textOf(response: Response): Promise<string | null> {
   return Buffer.concat(pieces).toString('utf8');
 }
 
-/** The questions of a public Google form. */
+/** The questions of a public Google form, and its whole address: a short one does not pass on what a form is filled with. */
 export async function importGoogleForm(
   address: string,
   fetchFn: FetchLike = importFetch,
-): Promise<ReadField[] | ImportProblem> {
+): Promise<{ url: string; fields: ReadField[] } | ImportProblem> {
   let url = googleFormAddress(address);
   if (!url) return 'address';
   try {
@@ -68,7 +68,9 @@ export async function importGoogleForm(
       if (response.status === 404 || response.status === 410) return 'address';
       if (!response.ok) return 'unreachable';
       const html = await textOf(response);
-      return html === null ? 'tooBig' : readGoogleForm(html);
+      if (html === null) return 'tooBig';
+      const fields = readGoogleForm(html);
+      return Array.isArray(fields) ? { url, fields } : fields;
     }
     return 'format';
   } catch {

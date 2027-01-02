@@ -4,6 +4,7 @@ import {
   airtableBaseOf,
   changeOfForm,
   googleFormAddress,
+  kindOfText,
   proposeFields,
   readAirtable,
   readFormFile,
@@ -15,7 +16,6 @@ import {
 import { checkTemplate, type StaffTemplate } from './staff-template';
 import { airtableTemplate, defaultTemplate } from './staff-template-default';
 
-const validate = (value: unknown) => staffTemplateSection.safeParse(value).data ?? null;
 const USUAL = defaultTemplate('fr');
 const read = (label: string, over: Partial<ReadField> = {}): ReadField => ({
   label,
@@ -201,7 +201,7 @@ describe('the fields that are proposed', () => {
     ];
     const fields = propose(odd).map(({ field }) => field);
     expect(checkTemplate({ fields })).toBeNull();
-    expect(validate({ fields })).not.toBeNull();
+    expect(staffTemplateSection.safeParse({ fields }).success).toBe(true);
   });
 
   it('keep the identifier of what the BDE already asks, whatever it is called now', () => {
@@ -269,7 +269,7 @@ describe('the file of a form', () => {
     const template = airtableTemplate('fr');
     const file = writeFormFile({ ...template, url: 'https://secret' } as StaffTemplate);
     expect(file).not.toContain('secret');
-    expect(readFormFile(file, validate)).toEqual(template);
+    expect(readFormFile(file)).toEqual(template);
   });
 
   it.each([
@@ -280,12 +280,138 @@ describe('the file of a form', () => {
     ['nothing', 'null'],
     ['a file too big', ' '.repeat(300_001)],
   ])('is refused when it is %s', (_what, text) => {
-    expect(readFormFile(text, (value) => value as StaffTemplate)).toBeNull();
+    expect(readFormFile(text)).toBeNull();
   });
 
   it('is refused with a field that is not one', () => {
     const fields = [{ ...USUAL.fields[0]!, id: '__proto__' }];
-    expect(readFormFile(writeFormFile({ fields }), (value) => value as StaffTemplate)).toBeNull();
+    expect(readFormFile(writeFormFile({ fields }))).toBeNull();
+  });
+});
+
+describe('a file somebody made by hand', () => {
+  const WRONG: unknown[] = [
+    'html',
+    '__proto__',
+    'constructor',
+    'x'.repeat(5000),
+    {},
+    [],
+    null,
+    3,
+    -1e99,
+    true,
+    { toString: 1 },
+    [[]],
+    [{}],
+    [{ id: 'a', label: 'A', externalName: {} }],
+    [{ id: 'a', label: 'A', more: 1 }],
+  ];
+  const KEYS = [
+    'id',
+    'label',
+    'type',
+    'required',
+    'help',
+    'options',
+    'format',
+    'min',
+    'max',
+    'answer',
+    'source',
+    'value',
+    'externalName',
+    'externalAlways',
+    'more',
+    'toString',
+  ];
+  const fields = airtableTemplate('fr').fields;
+  const places = [
+    0,
+    fields.findIndex(({ type }) => type === 'choice'),
+    fields.findIndex(({ type }) => type === 'number'),
+  ];
+
+  it('is a form exactly when the server would take it, and never an exception', () => {
+    for (const place of places) {
+      for (const key of KEYS) {
+        for (const value of WRONG) {
+          const changed = structuredClone(fields) as unknown as Record<string, unknown>[];
+          changed[place] = { ...changed[place], [key]: value };
+          const file = JSON.parse(
+            writeFormFile({ fields: changed } as unknown as StaffTemplate),
+          ) as { fields: unknown };
+          expect(
+            readFormFile(JSON.stringify(file)) !== null,
+            `${place}.${key} = ${JSON.stringify(value).slice(0, 60)}`,
+          ).toBe(staffTemplateSection.safeParse({ fields: file.fields }).success);
+        }
+      }
+    }
+  });
+});
+
+describe('what somebody gives', () => {
+  it.each([
+    ['google', ` https://docs.google.com/forms/d/e/${'a'.repeat(30)}/viewform?usp=x `],
+    ['google', 'https://forms.gle/AbCdE12345'],
+    ['airtable', 'https://airtable.com/appABCDEFGHIJKLMN/pagX/form'],
+    ['address', 'https://airtable.com/shrOnlyTheForm'],
+    ['address', 'http://169.254.169.254/'],
+    ['questions', 'Budget *'],
+    ['questions', 'Nom *\nhttps://forms.gle/AbCdE12345\nLieu *'],
+    ['questions', ''],
+  ])('is %s: %s', (kind, text) => {
+    expect(kindOfText(text)).toBe(kind);
+  });
+});
+
+describe('questions pasted again', () => {
+  it('keep the names a field and its choices have in the form of the staff', () => {
+    const kind = {
+      id: 'kind',
+      label: 'Genre',
+      type: 'choice' as const,
+      required: true,
+      answer: 'asked' as const,
+      externalName: 'Event kind',
+      options: [{ id: 'party', label: 'Soirée', externalName: 'Party' }],
+    };
+    const [proposed] = propose([read('Genre', { type: null })], { fields: [kind] });
+    expect(proposed!.field).toEqual(kind);
+  });
+
+  it('never give one identifier to two choices', () => {
+    const answers = {
+      ...USUAL.fields[0]!,
+      id: 'wait',
+      label: 'Attente',
+      type: 'choice' as const,
+      answer: 'asked' as const,
+      options: [{ id: 'yes', label: 'Oui' }],
+    };
+    delete answers.source;
+    delete answers.format;
+    const [proposed] = propose([read('Attente', { type: 'choice', options: ['Oui', 'oui !'] })], {
+      fields: [answers],
+    });
+    expect(new Set(proposed!.field.options!.map(({ id }) => id)).size).toBe(2);
+    expect(checkTemplate({ fields: [proposed!.field] })).toBeNull();
+  });
+
+  it('are questions without a star too, when the platform knows them', () => {
+    const text = "Budget *\nEn euros\nListe d'attente\nMots clés";
+    expect(readPasted(text)).toHaveLength(1);
+    const labels = USUAL.fields.map(({ label }) => label);
+    expect(readPasted(text, labels)).toMatchObject([
+      { label: 'Budget', help: 'En euros', required: true },
+      { label: "Liste d'attente", required: false },
+      { label: 'Mots clés', required: false },
+    ]);
+  });
+
+  it('leave out a star alone', () => {
+    expect(readPasted('   *')).toEqual([]);
   });
 });
 

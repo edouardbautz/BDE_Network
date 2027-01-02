@@ -2046,7 +2046,7 @@
       },
       "address": "Adresse du formulaire",
       "addressHint": "L'adresse publique, en https.",
-      "addressHintGoogle": "Dans Google Forms, menu « ⋮ », « Obtenir un lien pré-rempli » : remplissez chaque champ, copiez le lien et collez-le ici. Ses champs seront lus.",
+      "addressHintGoogle": "Lisez ses questions juste en dessous. Un lien pré-rempli, menu « ⋮ » de Google Forms, marche aussi.",
       "provider": "Modèle",
       "providers": {
         "airtable": "Airtable",
@@ -2104,10 +2104,9 @@
       "proposed": {
         "title": "{count, plural, =0 {Formulaire vide} one {# champ proposé} other {# champs proposés}}. Rien n'est encore enregistré.",
         "unsure": "{count, plural, one {# champ est à vérifier} other {# champs sont à vérifier}} : ouvrez-le pour dire ce qu'il attend.",
-        "kept": "{count, plural, =0 {Aucun champ ne garde de réponse déjà donnée.} one {# champ garde les réponses déjà données.} other {# champs gardent les réponses déjà données.}}",
         "added": "Nouveaux, demandés aux prochains événements : {names}.",
         "removed": "Ne seront plus demandés : {names}. Leurs réponses restent enregistrées.",
-        "events": "Les événements déjà transmis au staff ne changent pas."
+        "named": "Les champs du staff sont supposés porter le nom de leurs questions : vérifiez avec l'essai, tout en bas."
       },
       "problems": {
         "noField": "Ajoutez au moins un champ.",
@@ -2152,7 +2151,7 @@
         "helpHint": "Une phrase affichée sous la question.",
         "external": "Nom dans le formulaire du staff",
         "externalHint": "Le nom exact du champ. Vide : il n'est pas rempli d'avance.",
-        "externalHintGoogle": "« entry. » suivi d'un nombre. Collez plus haut un lien prérempli pour le trouver.",
+        "externalHintGoogle": "« entry. » suivi d'un nombre. La lecture des questions ou un lien pré-rempli le trouve.",
         "required": "Obligatoire",
         "always": "Toujours cocher cette case dans le formulaire du staff",
         "types": {
@@ -2183,17 +2182,14 @@
           "assignees": "Membres en charge",
           "authorLogin": "Login de l'auteur",
           "lastAnswer": "Sa dernière réponse"
-        }
+        },
+        "more": "Plus d'options"
       },
       "start": {
-        "title": "Partir d'un formulaire",
-        "body": "Pour ne pas tout écrire. Rien n'est envoyé au staff, et rien ne change tant que vous n'avez pas enregistré.",
+        "title": "Partir du formulaire du staff",
         "read": "Lire les questions",
         "ways": {
           "model": "Modèle",
-          "paste": "Coller les questions",
-          "google": "Google Forms",
-          "airtable": "Airtable",
           "file": "Fichier",
           "history": "Versions précédentes"
         },
@@ -2202,22 +2198,9 @@
           "airtable": "42 Nice (Airtable)",
           "empty": "Formulaire vide"
         },
-        "paste": {
-          "open": "Ouvrez le formulaire du staff dans un autre onglet.",
-          "copy": "Sélectionnez toute la page (Ctrl + A) et copiez-la (Ctrl + C).",
-          "paste": "Collez ici.",
-          "label": "Questions du formulaire",
-          "hint": "Les choix des listes ne se copient pas : vous les ajouterez ensuite."
-        },
-        "google": {
-          "address": "Adresse du formulaire Google",
-          "hint": "Un formulaire public, celui que le staff vous a donné."
-        },
         "airtable": {
-          "address": "Adresse du formulaire ou de la base Airtable",
-          "hint": "Celle qui contient « app » suivi de 14 caractères.",
-          "token": "Jeton Airtable",
-          "tokenHint": "À demander au staff, avec le droit « schema.bases:read ». Il sert une fois et n'est pas gardé.",
+          "token": "Jeton Airtable (facultatif)",
+          "tokenHint": "Demandez au staff un jeton limité à cette base, avec le seul droit « schema.bases:read » : il montre les noms des champs, jamais les réponses. Il sert une fois et n'est pas gardé. Sans jeton, copiez les questions.",
           "table": "Table du formulaire",
           "choose": "Choisir la table"
         },
@@ -2243,9 +2226,14 @@
           "file": "Ce fichier n'est pas un formulaire de BDE Network.",
           "pasted": "Aucune question trouvée dans ce texte.",
           "failed": "Une erreur est survenue. Réessayez.",
-          "paste": "Coller plutôt ses questions"
-        }
-      }
+          "copy": "Cette adresse ne peut pas être lue.",
+          "copyInstead": "Ouvrez-le et copiez plutôt ses questions."
+        },
+        "source": "Son adresse, ou ses questions copiées",
+        "sourceHint": "Google Forms : l'adresse suffit. Airtable et les autres : ouvrez le formulaire, sélectionnez toute la page (Ctrl + A), copiez (Ctrl + C) et collez ici.",
+        "otherwise": "Ou bien"
+      },
+      "options": "Options d'envoi"
     }
   },
   "updates": {

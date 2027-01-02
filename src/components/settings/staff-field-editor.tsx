@@ -20,6 +20,7 @@ import {
   type FieldType,
   type TemplateField,
 } from '@/lib/events/staff-template';
+import { MoreOptions } from './more-options';
 import { isChoice, optionRow, type Row } from './staff-template-rows';
 
 /** Where the answer of a field comes from, as one choice: `event:title`, `prefilled:lastAnswer`, `asked`, `fixed`. */
@@ -327,54 +328,6 @@ export function StaffFieldEditor({
         </fieldset>
       )}
 
-      {field.type === 'shortText' && field.answer !== 'event' && (
-        <Field id={`${id}-format`} label={t('format')}>
-          <NativeSelect
-            id={`${id}-format`}
-            value={field.format ?? ''}
-            onChange={(event) => {
-              const changed: TemplateField = { ...field };
-              delete changed.format;
-              if (event.target.value) changed.format = event.target.value as 'login' | 'list';
-              onChange({ ...row, field: changed, unsure: false });
-            }}
-            className="bg-surface"
-          >
-            <option value="">{t('formats.free')}</option>
-            <option value="login">{t('formats.login')}</option>
-            <option value="list">{t('formats.list')}</option>
-          </NativeSelect>
-        </Field>
-      )}
-      {field.type === 'number' && (
-        <div className="grid grid-cols-2 gap-4">
-          {(['min', 'max'] as const).map((bound) => (
-            <Field key={bound} id={`${id}-${bound}`} label={t(bound)}>
-              <Input
-                id={`${id}-${bound}`}
-                type="number"
-                inputMode="numeric"
-                defaultValue={field[bound] ?? ''}
-                onChange={(event) => patch({ [bound]: numberOf(event.target.value) })}
-                className="bg-surface"
-              />
-            </Field>
-          ))}
-        </div>
-      )}
-
-      <Field id={`${id}-help`} label={t('help')} hint={t('helpHint')}>
-        <Textarea
-          id={`${id}-help`}
-          value={field.help ?? ''}
-          onChange={(event) => patch({ help: event.target.value })}
-          maxLength={TEMPLATE_LIMITS.help}
-          rows={2}
-          aria-describedby={`${id}-help-hint`}
-          className="bg-surface"
-        />
-      </Field>
-
       {byForm && (
         <Field
           id={`${id}-external`}
@@ -412,6 +365,61 @@ export function StaffFieldEditor({
           </Box>
         )}
       </div>
+
+      <MoreOptions
+        label={t('more')}
+        open={Boolean(
+          field.help || field.format || field.min !== undefined || field.max !== undefined,
+        )}
+      >
+        {field.type === 'shortText' && field.answer !== 'event' && (
+          <Field id={`${id}-format`} label={t('format')}>
+            <NativeSelect
+              id={`${id}-format`}
+              value={field.format ?? ''}
+              onChange={(event) => {
+                const changed: TemplateField = { ...field };
+                delete changed.format;
+                if (event.target.value) changed.format = event.target.value as 'login' | 'list';
+                onChange({ ...row, field: changed, unsure: false });
+              }}
+              className="bg-surface"
+            >
+              <option value="">{t('formats.free')}</option>
+              <option value="login">{t('formats.login')}</option>
+              <option value="list">{t('formats.list')}</option>
+            </NativeSelect>
+          </Field>
+        )}
+        {field.type === 'number' && (
+          <div className="grid grid-cols-2 gap-4">
+            {(['min', 'max'] as const).map((bound) => (
+              <Field key={bound} id={`${id}-${bound}`} label={t(bound)}>
+                <Input
+                  id={`${id}-${bound}`}
+                  type="number"
+                  inputMode="numeric"
+                  defaultValue={field[bound] ?? ''}
+                  onChange={(event) => patch({ [bound]: numberOf(event.target.value) })}
+                  className="bg-surface"
+                />
+              </Field>
+            ))}
+          </div>
+        )}
+
+        <Field id={`${id}-help`} label={t('help')} hint={t('helpHint')}>
+          <Textarea
+            id={`${id}-help`}
+            value={field.help ?? ''}
+            onChange={(event) => patch({ help: event.target.value })}
+            maxLength={TEMPLATE_LIMITS.help}
+            rows={2}
+            aria-describedby={`${id}-help-hint`}
+            className="bg-surface"
+          />
+        </Field>
+      </MoreOptions>
     </div>
   );
 }

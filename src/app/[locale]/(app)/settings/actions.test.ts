@@ -807,7 +807,10 @@ describe('the form of the staff', () => {
   });
 
   it('reads a form somewhere else and saves nothing; what is not a text asks nothing', async () => {
-    mocks.importGoogle.mockResolvedValue([{ label: 'Salle', type: 'shortText', required: true }]);
+    mocks.importGoogle.mockResolvedValue({
+      url: 'https://docs.google.com/x',
+      fields: [{ label: 'Salle', type: 'shortText', required: true }],
+    });
     expect(await actions.readGoogleQuestions('https://forms.gle/abcde')).toMatchObject({
       ok: true,
       fields: [{ label: 'Salle' }],
