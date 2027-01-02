@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { openDownload } from './download';
 import { createDecryptStream } from './encrypt';
 import { realExec } from './exec';
@@ -167,7 +167,10 @@ describe('a download carries the keys, under the passphrase', () => {
     expect(bytes.toString('latin1')).toContain(AUTH);
 
     expect(readFileSync(join(dir, name)).equals(before)).toBe(true);
-    expect(readdirSync(dir).filter((file) => file.startsWith('.work-'))).toEqual([]);
+    // the folder goes once the last byte has left: the one who received it can be there first
+    await vi.waitFor(() =>
+      expect(readdirSync(dir).filter((file) => file.startsWith('.work-'))).toEqual([]),
+    );
   });
 
   it('never gives the keys without the passphrase: the bytes that leave hold neither', async () => {
