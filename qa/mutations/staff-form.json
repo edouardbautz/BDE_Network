@@ -1,5 +1,12 @@
 [
   [
+    "reminder: an event moved to an earlier day is not recalled again",
+    "src/lib/events/staff-form-reminders.ts",
+    "{ remindedFor: { not: start } }",
+    "{ remindedFor: { lt: start } }",
+    ["src/lib/events/staff-form-reminders.test.ts"]
+  ],
+  [
     "form: an address that is not https is taken",
     "src/lib/events/staff-form.ts",
     "url.protocol !== 'https:' || ",
@@ -121,7 +128,7 @@
   [
     "reminder: the claim does not look at what was reminded",
     "src/lib/events/staff-form-reminders.ts",
-    "OR: [{ remindedFor: null }, { remindedFor: { lt: start } }],",
+    "OR: [{ remindedFor: null }, { remindedFor: { not: start } }],",
     "",
     ["src/lib/events/staff-form-reminders.test.ts"]
   ],

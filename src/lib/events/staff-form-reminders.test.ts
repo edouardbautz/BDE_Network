@@ -38,7 +38,17 @@ vi.mock('@/lib/prisma', () => ({
         const inState =
           typeof wanted === 'string' ? row.status === wanted : row.status !== 'PUBLISHED';
         const start = (data as { remindedFor?: Date }).remindedFor;
-        const free = !where.OR || !start || !row.remindedFor || (row.remindedFor as Date) < start;
+        const conditions = (where.OR ?? []) as { remindedFor: null | { lt?: Date; not?: Date } }[];
+        const last = row.remindedFor as Date | null;
+        const free =
+          !start ||
+          conditions.some(({ remindedFor: wantedLast }) =>
+            wantedLast === null || last === null
+              ? wantedLast === last
+              : wantedLast.lt
+                ? last < wantedLast.lt
+                : last.getTime() !== wantedLast.not?.getTime(),
+          );
         if (!inState || !free) return { count: 0 };
         Object.assign(row, data);
         return { count: 1 };
@@ -145,6 +155,17 @@ describe('the reminder of an event the staff has not received', () => {
     expect(mocks.notify).not.toHaveBeenCalled();
     await runStaffFormTick(daysBefore(4));
     expect(mocks.notify).toHaveBeenCalledTimes(1);
+  });
+
+  it('goes again for an event moved to an earlier day: the staff has nothing, or the wrong day', async () => {
+    await runStaffFormTick(daysBefore(7));
+    const earlier = daysBefore(3);
+    Object.assign(mocks.requests[0]!, {
+      updatedAt: daysBefore(6),
+      event: event({ startsAt: earlier, endsAt: new Date(earlier.getTime() + 2 * 3_600_000) }),
+    });
+    expect(await runStaffFormTick(daysBefore(5))).toEqual({ claimed: 1 });
+    expect(await runStaffFormTick(daysBefore(4))).toEqual({ claimed: 0 });
   });
 
   it('waits an hour only when the event starts within a day', async () => {
