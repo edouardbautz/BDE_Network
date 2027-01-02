@@ -92,6 +92,8 @@ async function follow(page: Page, step: TutorialStep) {
   await expect(guide(page)).toContainText(
     en.tutorial.steps[step.key as keyof typeof en.tutorial.steps].go,
   );
+  // The loading screen has the same tabs as the page: one that is replaced between the press and the release gets no click from the browser.
+  await expect(page.locator('[data-slot="skeleton"]')).toHaveCount(0);
   const target = await isPointedAt(page, step.target);
   await target.click();
   if (step.through) await marked(page, step.through).click();
