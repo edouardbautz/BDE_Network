@@ -655,7 +655,7 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
     // not exist, even for the owner.
     const intra = await stack.database((db) =>
       db.query(
-        `SELECT (SELECT count(*) FROM "IntraRequest")::int AS requests, (SELECT count(*) FROM "Event" WHERE "intraOrganizerLogin" IS NOT NULL OR "intraKind" IS NOT NULL)::int AS events`,
+        `SELECT (SELECT count(*) FROM "IntraRequest")::int AS requests, (SELECT count(*) FROM "Event" WHERE "formAnswers" IS NOT NULL OR "intraOrganizerLogin" IS NOT NULL)::int AS events`,
       ),
     );
     check(

@@ -51,8 +51,8 @@
   [
     "form: starts from what somebody else said for the intra",
     "src/lib/events/form-start.ts",
-    "authorLogin: login, intraAudience",
-    "intraAudience",
+    "authorLogin: login, formAnswers",
+    "formAnswers",
     ["src/lib/events/form-start.test.ts"]
   ],
   [
@@ -65,8 +65,8 @@
   [
     "intra: the number of people of the last event is carried over",
     "src/lib/events/intra.ts",
-    "    ...rawIntraOf(null, authorLogin),",
-    "    ...rawIntraOf(last, authorLogin),",
+    "  return { ...rawIntraOf(null, authorLogin), ...kept };",
+    "  return { ...before, ...kept };",
     ["src/lib/events/intra.test.ts"]
   ],
   [

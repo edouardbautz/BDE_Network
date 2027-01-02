@@ -1,0 +1,51 @@
+[
+  [
+    "form: an id every object has is an id",
+    "src/lib/events/staff-template.ts",
+    "ID.test(value) && !RESERVED.has(value)",
+    "ID.test(value)",
+    ["src/lib/events/staff-template.test.ts"]
+  ],
+  [
+    "form: an option that does not exist is an answer",
+    "src/lib/events/staff-template.ts",
+    "return typeof value === 'string' && known(value) ? value : undefined;",
+    "return typeof value === 'string' ? value : undefined;",
+    ["src/lib/events/staff-template.test.ts"]
+  ],
+  [
+    "form: an answer typed for a field that is not asked is read",
+    "src/lib/events/staff-template.ts",
+    "template.fields.filter(({ answer }) => answer === 'asked' || answer === 'prefilled');",
+    "template.fields.filter(() => true);",
+    ["src/lib/events/staff-template.test.ts"]
+  ],
+  [
+    "form: the answers to a field that was taken out are lost",
+    "src/lib/events/staff-template.ts",
+    "return { ...kept, ...answers };",
+    "return { ...answers };",
+    ["src/lib/events/staff-template.test.ts"]
+  ],
+  [
+    "form: a required field can stay empty",
+    "src/lib/events/staff-template.ts",
+    "if (field.required) errors[field.id] = 'required';",
+    "if (false) errors[field.id] = 'required';",
+    ["src/lib/events/staff-template.test.ts"]
+  ],
+  [
+    "form: a text can turn what follows around",
+    "src/lib/events/staff-template.ts",
+    "value.replace(/\\r\\n?/g, '\\n').replace(HIDDEN, '')",
+    "value.replace(/\\r\\n?/g, '\\n')",
+    ["src/lib/events/staff-template.test.ts"]
+  ],
+  [
+    "export: the events a person organizes are left out",
+    "src/app/api/me/export/route.ts",
+    "{ formAnswers: { path: ['organizer'], equals: user.login } },",
+    "",
+    ["qa/privacy/personal-data.test.ts"]
+  ]
+]

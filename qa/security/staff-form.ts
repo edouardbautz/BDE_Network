@@ -46,9 +46,9 @@ export async function checkStaffForm(platform: Platform, report: Report): Promis
         ids.push(id);
         await db.query(
           `INSERT INTO "Event" ("id","title","description","location","categoryKey","status","startsAt","endsAt","schoolYear","authorLogin","updatedAt",
-             "intraOrganizerLogin","intraAudience","intraMaxPeople","intraWaitingList","intraKind","intraUnsubscribeHours","intraKeywords")
+             "formAnswers")
            SELECT $1,$2,$5,$2,"categoryKey",'CONFIRMED',now() + interval '40 days',now() + interval '40 days 2 hours',"schoolYear","authorLogin",now(),
-             "intraOrganizerLogin","intraAudience","intraMaxPeople","intraWaitingList","intraKind","intraUnsubscribeHours",ARRAY[$3]::text[]
+             jsonb_set("formAnswers", '{keywords}', to_jsonb($3::text))
            FROM "Event" WHERE "id" = $4`,
           // an address typed in a description is drawn as a link, rightly (the `intra` suite holds it): none here
           [id, text, text.slice(0, 30), source, text.replaceAll('https://', '')],

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 
 /**
  * The version of an event, as somebody who answers a proposal read it: a hash of everything the validator sees and decides on (the text,
- * the place, the category, the dates and the rule, the people in charge, the fields of the intra). The page carries it to the buttons
+ * the place, the category, the dates and the rule, the people in charge, the answers to the staff's form). The page carries it to the buttons
  * "Approve" and "Refuse", and the server compares it with the event as it is **inside the transaction**: a proposal that its author
  * rewrote between the moment it was opened and the click is never approved, or refused, for something else than what was read (the
  * audit of v1.6.0: the new content was confirmed and announced in the validator's name). The same idea as the version of a request to
@@ -20,13 +20,7 @@ export interface VersionedEvent {
   repeat?: unknown;
   recurrenceUntil?: Date | null;
   assignees?: { login: string }[];
-  intraOrganizerLogin?: string | null;
-  intraAudience?: string | null;
-  intraMaxPeople?: number | null;
-  intraWaitingList?: boolean | null;
-  intraKind?: string | null;
-  intraUnsubscribeHours?: number | null;
-  intraKeywords?: string[] | null;
+  formAnswers?: unknown;
 }
 
 const HASH = /^[0-9a-f]{64}$/;
@@ -58,15 +52,7 @@ export function eventVersion(event: VersionedEvent): string {
     repeat: event.repeat,
     recurrenceUntil: event.recurrenceUntil,
     assignees: (event.assignees ?? []).map((a) => a.login).sort(),
-    intra: [
-      event.intraOrganizerLogin,
-      event.intraAudience,
-      event.intraMaxPeople,
-      event.intraWaitingList,
-      event.intraKind,
-      event.intraUnsubscribeHours,
-      [...(event.intraKeywords ?? [])],
-    ],
+    staff: event.formAnswers,
   });
   return createHash('sha256').update(JSON.stringify(content)).digest('hex');
 }

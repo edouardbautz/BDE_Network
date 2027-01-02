@@ -123,8 +123,8 @@ export async function checkIntra(platform: Platform, report: Report): Promise<vo
       ids.push(id);
       await db.query(
         `INSERT INTO "Event" ("id","title","description","location","categoryKey","status","startsAt","endsAt","schoolYear","authorLogin","updatedAt",
-           "intraOrganizerLogin","intraAudience","intraMaxPeople","intraWaitingList","intraKind","intraUnsubscribeHours","intraKeywords")
-         VALUES ($1,$2,$3,$4,$5,'CONFIRMED',$6::timestamp,$7::timestamp,$11,$8,now(),$9,'BOTH',50,true,'Association',24,ARRAY[$10]::text[])`,
+           "formAnswers")
+         VALUES ($1,$2,$3,$4,$5,'CONFIRMED',$6::timestamp,$7::timestamp,$11,$8,now(),jsonb_build_object('organizer',$9::text,'audience','both','max-people',50,'waiting-list',true,'kind','association','unsubscribe-hours',24,'keywords',$10::text))`,
         [
           id,
           `${text} ${tag}`,

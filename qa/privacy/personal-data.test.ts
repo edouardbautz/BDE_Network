@@ -132,6 +132,10 @@ function discovered(): { columns: string[]; keysToUser: Field[] } {
 }
 
 describe('the columns that can hold a person', () => {
+  it('are looked for in the answers to the form of the staff too, which are one JSON column', () => {
+    expect(exportRoute).toContain("formAnswers: { path: ['organizer'], equals: user.login }");
+  });
+
   it('are all classified: a new one has to say where the export finds it', () => {
     const { columns } = discovered();
     expect(

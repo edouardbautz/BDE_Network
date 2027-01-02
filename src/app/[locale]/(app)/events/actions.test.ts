@@ -812,13 +812,15 @@ const INTRA_FORM = {
 };
 
 const STORED_INTRA = {
-  intraOrganizerLogin: 'demo-president',
-  intraAudience: 'BOTH' as const,
-  intraMaxPeople: 60,
-  intraWaitingList: true,
-  intraKind: 'Meet/meet_up',
-  intraUnsubscribeHours: 24,
-  intraKeywords: ['bde', 'jeux'],
+  formAnswers: {
+    organizer: 'demo-president',
+    audience: 'both',
+    'max-people': 60,
+    'waiting-list': true,
+    kind: 'meet-meet-up',
+    'unsubscribe-hours': 24,
+    keywords: 'bde, jeux',
+  },
 };
 
 describe('the intra fields', () => {

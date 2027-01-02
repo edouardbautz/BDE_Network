@@ -1,5 +1,6 @@
 import { staffFormPreset } from './staff-form';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { intraColumns } from './intra';
 import type { IntraContent } from './intra-request';
 import type { IntraOutcome } from './intra-sync';
 
@@ -82,13 +83,7 @@ const storedEvent = (status: string, extra: Record<string, unknown> = {}) => ({
   occurrences: [],
   authorLogin: 'alice',
   author: { email: 'alice@example.org' },
-  intraOrganizerLogin: FIELDS.organizerLogin,
-  intraAudience: FIELDS.audience,
-  intraMaxPeople: FIELDS.maxPeople,
-  intraWaitingList: FIELDS.waitingList,
-  intraKind: FIELDS.kind,
-  intraUnsubscribeHours: FIELDS.unsubscribeHours,
-  intraKeywords: FIELDS.keywords,
+  ...intraColumns(FIELDS),
   intraRequest: { status, intraUrl: null, refusalComment: null },
   ...extra,
 });

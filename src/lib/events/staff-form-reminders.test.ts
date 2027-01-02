@@ -66,13 +66,15 @@ const event = (over: Record<string, unknown> = {}) => ({
   assignees: [],
   cancellations: [],
   occurrences: [],
-  intraOrganizerLogin: 'alice',
-  intraAudience: 'BOTH',
-  intraMaxPeople: 30,
-  intraWaitingList: false,
-  intraKind: 'Association',
-  intraUnsubscribeHours: 0,
-  intraKeywords: ['jeux'],
+  formAnswers: {
+    organizer: 'alice',
+    audience: 'both',
+    'max-people': 30,
+    'waiting-list': false,
+    kind: 'association',
+    'unsubscribe-hours': 0,
+    keywords: 'jeux',
+  },
   ...over,
 });
 /** Three weeks running, from the same date. */

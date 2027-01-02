@@ -96,13 +96,15 @@ const event = (overrides: Record<string, unknown> = {}) => ({
   cancellations: [],
   occurrences: [],
   author: { fullName: 'Alice A' },
-  intraOrganizerLogin: 'alice',
-  intraAudience: 'BOTH' as const,
-  intraMaxPeople: 60,
-  intraWaitingList: true,
-  intraKind: 'Meet/meet_up',
-  intraUnsubscribeHours: 24,
-  intraKeywords: ['bde', 'jeux'],
+  formAnswers: {
+    organizer: 'alice',
+    audience: 'both',
+    'max-people': 60,
+    'waiting-list': true,
+    kind: 'meet-meet-up',
+    'unsubscribe-hours': 24,
+    keywords: 'bde, jeux',
+  },
   ...overrides,
 });
 

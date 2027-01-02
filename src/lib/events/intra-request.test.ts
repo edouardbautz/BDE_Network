@@ -21,14 +21,21 @@ import {
 const ZONE = 'Europe/Paris';
 
 const INTRA = {
-  intraOrganizerLogin: 'demo-president',
-  intraAudience: 'BOTH' as const,
-  intraMaxPeople: 60,
-  intraWaitingList: true,
-  intraKind: 'Meet/meet_up',
-  intraUnsubscribeHours: 24,
-  intraKeywords: ['bde', 'jeux'],
+  formAnswers: {
+    organizer: 'demo-president',
+    audience: 'both',
+    'max-people': 60,
+    'waiting-list': true,
+    kind: 'meet-meet-up',
+    'unsubscribe-hours': 24,
+    keywords: 'bde, jeux',
+  },
 };
+
+/** The same event, with other answers to the staff. */
+const answering = (answers: Record<string, unknown>) => ({
+  formAnswers: { ...INTRA.formAnswers, ...answers },
+});
 
 const OCT5 = new Date('2026-10-05T16:00:00Z');
 
@@ -111,13 +118,7 @@ describe('what there is to publish for an event', () => {
     expect(
       intraReadiness(
         event({
-          intraOrganizerLogin: null,
-          intraAudience: null,
-          intraMaxPeople: null,
-          intraWaitingList: null,
-          intraKind: null,
-          intraUnsubscribeHours: null,
-          intraKeywords: [],
+          formAnswers: null,
         }),
         ZONE,
       ),
@@ -192,13 +193,13 @@ describe('the version of an event', () => {
     ['the title', { title: 'Other' }],
     ['the description', { description: 'Other' }],
     ['the place', { location: 'Other' }],
-    ['the organizer', { intraOrganizerLogin: 'someone' }],
-    ['the public', { intraAudience: 'STUDENTS' as const }],
-    ['the size', { intraMaxPeople: 61 }],
-    ['the waiting list', { intraWaitingList: false }],
-    ['the kind', { intraKind: 'Association' }],
-    ['the delay', { intraUnsubscribeHours: 25 }],
-    ['the keywords', { intraKeywords: ['jeux', 'bde'] }],
+    ['the organizer', answering({ organizer: 'someone' })],
+    ['the public', answering({ audience: 'students' })],
+    ['the size', answering({ 'max-people': 61 })],
+    ['the waiting list', answering({ 'waiting-list': false })],
+    ['the kind', answering({ kind: 'association' })],
+    ['the delay', answering({ 'unsubscribe-hours': 25 })],
+    ['the keywords', answering({ keywords: 'jeux, bde' })],
     ['the start', { startsAt: new Date(OCT5.getTime() + 3_600_000) }],
     ['the end', { endsAt: new Date(OCT5.getTime() + 3 * 3_600_000) }],
   ])('changes with %s', (_what, change) => {
@@ -309,7 +310,7 @@ describe('what changed between what the intra holds and the event', () => {
   });
 
   it('lists the fields that differ, with the old and the new value', () => {
-    const after = contentOf(weekly({ title: 'Game night 2', intraMaxPeople: 80 }));
+    const after = contentOf(weekly({ title: 'Game night 2', ...answering({ 'max-people': 80 }) }));
     const change = diffContent(base, after, words);
     expect(change.fields).toEqual([
       { field: 'name', before: 'Game night', after: 'Game night 2' },

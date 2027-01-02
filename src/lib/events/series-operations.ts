@@ -205,7 +205,9 @@ async function splitSeries(
       recurrenceUntil: event.recurrenceUntil,
       schoolYear: schoolYearOf(cutAt, zone),
       // The intra's fields are the series': the second row has the same.
-      ...intraColumns(intraOf(event)),
+      ...(event.formAnswers === null
+        ? {}
+        : { formAnswers: event.formAnswers as Prisma.InputJsonValue }),
       // The same series: announced once, not again because it was cut.
       confirmationNotifiedAt: event.confirmationNotifiedAt,
       seriesId: seriesKeyOf(event),

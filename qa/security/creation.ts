@@ -157,13 +157,13 @@ export async function checkCreation(platform: Platform, report: Report): Promise
         status: 'DRAFT',
         intraLater: '1',
       });
-      const later = await one(`SELECT "id", "intraKind" FROM "Event" WHERE "title" = $1`, [
+      const later = await one(`SELECT "id", "formAnswers" FROM "Event" WHERE "title" = $1`, [
         laterTitle,
       ]);
       report.check(
         area,
         'a draft may leave the intra for later (the refusals above mean something)',
-        typeof later.id === 'string' && later.intraKind === null,
+        typeof later.id === 'string' && later.formAnswers === null,
         JSON.stringify(later),
       );
       const publishLater = async (name: string) => {

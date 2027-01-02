@@ -22,6 +22,8 @@ const LOGIN_MAY_STAY = new Set([
   'Event.authorLogin',
   'Event.refusedByLogin',
   'Event.intraOrganizerLogin',
+  // who organizes the event, among the answers to the form of the staff
+  'Event.formAnswers',
   'IntraRequest.requestedByLogin',
   'IntraRequest.answeredByLogin',
   // the copy of what was published on the intra, which names the organizer
@@ -125,7 +127,10 @@ describe.skipIf(!ADMIN_URL)('what is left of a person once their account is remo
     const kept = async () => {
       const counts: Record<string, number> = {};
       for (const place of [...LOGIN_MAY_STAY].filter(
-        (p) => !/AuditLog.(metadata|targetLabel)|IntraRequest.publishedContent/.test(p),
+        (p) =>
+          !/AuditLog.(metadata|targetLabel)|IntraRequest.publishedContent|Event.formAnswers/.test(
+            p,
+          ),
       )) {
         const [table, column] = place.split('.');
         const { rows } = await database.client.query(
@@ -134,6 +139,11 @@ describe.skipIf(!ADMIN_URL)('what is left of a person once their account is remo
         );
         counts[place] = Number(rows[0]?.n);
       }
+      const { rows } = await database.client.query(
+        `SELECT count(*)::int AS n FROM "Event" WHERE "formAnswers"->>'organizer' = $1`,
+        [before.login],
+      );
+      counts['Event.formAnswers'] = Number(rows[0]?.n);
       return counts;
     };
     const rowsBefore = await kept();

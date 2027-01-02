@@ -7,7 +7,7 @@ WHERE e."status" <> 'CONFIRMED' AND NOT EXISTS (SELECT 1 FROM "EventOccurrence" 
 UNION ALL
 SELECT 'a_request_for_the_intra_is_for_an_event_that_has_its_fields', r."id"
 FROM "IntraRequest" r JOIN "Event" e ON e."id" = r."eventId"
-WHERE e."intraOrganizerLogin" IS NULL
+WHERE e."formAnswers" IS NULL
 UNION ALL
 SELECT 'a_request_sender_id_is_the_account_of_the_sender_login', r."id"
 FROM "IntraRequest" r JOIN "User" u ON u."id" = r."requestedById" WHERE u."login" <> r."requestedByLogin"

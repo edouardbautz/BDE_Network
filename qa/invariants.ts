@@ -84,9 +84,9 @@ export async function checkInvariants(
     }
   }
 
-  // The intra's fields exist from the version that added them.
+  // The answers to the staff's form exist from the version that added them.
   const { rows: intraColumn } = await db.query(
-    `SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'Event' AND column_name = 'intraKind'`,
+    `SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'Event' AND column_name = 'formAnswers'`,
   );
   if (intraColumn.length > 0) {
     for (const row of (await db.query(INTRA_SQL)).rows) {

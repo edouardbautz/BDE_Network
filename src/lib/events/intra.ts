@@ -1,26 +1,12 @@
 import type { IntraAudience } from '@/generated/prisma/client';
+import { INTRA_AUDIENCES, INTRA_KINDS } from './intra-values';
+import { audienceId, kindId, NICE_TEMPLATE, readAnswers, type Answers } from './staff-template';
+
+export { INTRA_AUDIENCES, INTRA_KINDS };
 
 // What the school's staff needs to publish an event on the intra 42 (the event form of the intra, common to the whole
 // network). They sit on the event, all set or none; the form and the server action share this pure module, like
 // `input.ts` (the browser shows the errors, the server checks again).
-
-export const INTRA_AUDIENCES: readonly IntraAudience[] = ['STUDENTS', 'PISCINERS', 'BOTH'];
-
-/** The kinds the intra offers, written as the intra writes them (they are copied as they are). Checked here and not
- * by the database: a kind the intra adds is one line and no migration. */
-export const INTRA_KINDS = [
-  'Pedago/Rush',
-  'Pedago/Piscine',
-  'Pedago/Partnership',
-  'Meet/Conference',
-  'Meet/meet_up',
-  'Meet/event',
-  'Association',
-  'Speed working/Hackathon',
-  'Speed working/Workshop',
-  'Speed working/Challenge',
-  'Extern',
-] as const;
 
 export const INTRA_MAX_PEOPLE_LIMIT = 10_000;
 /** A year: the delay before the start after which nobody can unsubscribe. */
@@ -59,15 +45,9 @@ export type IntraField = keyof RawIntra;
 export type IntraErrorCode = 'required' | 'tooLong' | 'invalid' | 'tooMany' | 'tooBig';
 export type IntraErrors = Partial<Record<IntraField, IntraErrorCode>>;
 
-/** The columns of an Event row that hold the intra fields. */
+/** What an Event row holds of them: the answers to the form of the staff (`staff-template.ts`), or nothing. */
 export interface IntraColumns {
-  intraOrganizerLogin: string | null;
-  intraAudience: IntraAudience | null;
-  intraMaxPeople: number | null;
-  intraWaitingList: boolean | null;
-  intraKind: string | null;
-  intraUnsubscribeHours: number | null;
-  intraKeywords: string[];
+  formAnswers?: unknown;
 }
 
 /** A keyword as it is kept: one line, spaces collapsed, no comma (the intra takes a list separated by commas). */
@@ -157,52 +137,51 @@ export function parseIntra(
   };
 }
 
-/** The intra fields of an event row, or null when it has none (or, which the database refuses, only some). */
-export function intraOf(row: Partial<IntraColumns>): IntraFields | null {
+/** The intra fields of an event row, or null when it has none, or only some. */
+export function intraOf(row: IntraColumns): IntraFields | null {
+  const answers = readAnswers(NICE_TEMPLATE, row.formAnswers);
+  const audience = INTRA_AUDIENCES.find((value) => audienceId(value) === answers.audience);
+  const kind = INTRA_KINDS.find((value) => kindId(value) === answers.kind);
+  const { organizer } = answers;
+  const maxPeople = answers['max-people'];
+  const waitingList = answers['waiting-list'];
+  const unsubscribeHours = answers['unsubscribe-hours'];
+  const keywords = normalizeKeywords(String(answers.keywords ?? '').split(','));
   if (
-    row.intraOrganizerLogin == null ||
-    row.intraAudience == null ||
-    row.intraMaxPeople == null ||
-    row.intraWaitingList == null ||
-    row.intraKind == null ||
-    row.intraUnsubscribeHours == null ||
-    !row.intraKeywords ||
-    row.intraKeywords.length === 0
+    typeof organizer !== 'string' ||
+    !audience ||
+    typeof maxPeople !== 'number' ||
+    typeof waitingList !== 'boolean' ||
+    !kind ||
+    typeof unsubscribeHours !== 'number' ||
+    keywords.length === 0
   ) {
     return null;
   }
   return {
-    organizerLogin: row.intraOrganizerLogin,
-    audience: row.intraAudience,
-    maxPeople: row.intraMaxPeople,
-    waitingList: row.intraWaitingList,
-    kind: row.intraKind,
-    unsubscribeHours: row.intraUnsubscribeHours,
-    keywords: row.intraKeywords,
+    organizerLogin: organizer,
+    audience,
+    maxPeople,
+    waitingList,
+    kind,
+    unsubscribeHours,
+    keywords,
   };
 }
 
-/** The columns to write for validated fields (none: the blank ones, which the database accepts only all together). */
-export function intraColumns(fields: IntraFields | null): IntraColumns {
-  if (!fields) {
-    return {
-      intraOrganizerLogin: null,
-      intraAudience: null,
-      intraMaxPeople: null,
-      intraWaitingList: null,
-      intraKind: null,
-      intraUnsubscribeHours: null,
-      intraKeywords: [],
-    };
-  }
+/** The column to write for validated fields; nothing to write for none. */
+export function intraColumns(fields: IntraFields | null): { formAnswers?: Answers } {
+  if (!fields) return {};
   return {
-    intraOrganizerLogin: fields.organizerLogin,
-    intraAudience: fields.audience,
-    intraMaxPeople: fields.maxPeople,
-    intraWaitingList: fields.waitingList,
-    intraKind: fields.kind,
-    intraUnsubscribeHours: fields.unsubscribeHours,
-    intraKeywords: fields.keywords,
+    formAnswers: {
+      organizer: fields.organizerLogin,
+      audience: audienceId(fields.audience),
+      'max-people': fields.maxPeople,
+      'waiting-list': fields.waitingList,
+      kind: kindId(fields.kind),
+      'unsubscribe-hours': fields.unsubscribeHours,
+      keywords: fields.keywords.join(', '),
+    },
   };
 }
 
@@ -221,7 +200,7 @@ export function sameIntra(a: IntraFields | null, b: IntraFields | null): boolean
 }
 
 /** The form's raw values for an event: what it has, or the starting point of a new one (the author as organizer). */
-export function rawIntraOf(row: Partial<IntraColumns> | null, authorLogin: string): RawIntra {
+export function rawIntraOf(row: IntraColumns | null, authorLogin: string): RawIntra {
   const fields = row ? intraOf(row) : null;
   if (!fields) {
     return {
@@ -255,18 +234,10 @@ export const INTRA_KEPT_FIELDS = [
 export type IntraKeptField = (typeof INTRA_KEPT_FIELDS)[number];
 
 /** A new event that starts from the person's last one: the fields that are kept, the others left empty to be answered. */
-export function rawIntraFromLast(
-  last: Pick<IntraColumns, IntraKeptField>,
-  authorLogin: string,
-): RawIntra {
-  const { intraOrganizerLogin, intraAudience, intraKind, intraUnsubscribeHours } = last;
-  return {
-    ...rawIntraOf(null, authorLogin),
-    intraOrganizerLogin: intraOrganizerLogin ?? authorLogin,
-    intraAudience: intraAudience ?? '',
-    intraKind: intraKind ?? '',
-    intraUnsubscribeHours: intraUnsubscribeHours === null ? '' : String(intraUnsubscribeHours),
-  };
+export function rawIntraFromLast(last: IntraColumns, authorLogin: string): RawIntra {
+  const before = rawIntraOf(last, authorLogin);
+  const kept = Object.fromEntries(INTRA_KEPT_FIELDS.map((name) => [name, before[name]]));
+  return { ...rawIntraOf(null, authorLogin), ...kept };
 }
 
 /** The kinds as the form's select groups them: `Meet/meet_up` is "meet_up" in the group "Meet"; one with no slash stands alone. */

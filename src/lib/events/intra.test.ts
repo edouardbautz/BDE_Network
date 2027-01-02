@@ -116,6 +116,10 @@ describe('what an event row says about the intra', () => {
     keywords: ['a'],
   });
 
+  const answering = (answers: Record<string, unknown>) => ({
+    formAnswers: { ...columns.formAnswers, ...answers },
+  });
+
   it('round-trips through the columns', () => {
     const fields = intraOf(columns);
     expect(fields).not.toBeNull();
@@ -128,10 +132,10 @@ describe('what an event row says about the intra', () => {
   });
 
   it('has nothing when a column is missing, even if the database refuses that', () => {
-    expect(intraOf({ ...columns, intraKind: null })).toBeNull();
-    expect(intraOf({ ...columns, intraKeywords: [] })).toBeNull();
+    expect(intraOf(answering({ kind: 'party' }))).toBeNull();
+    expect(intraOf(answering({ keywords: '' }))).toBeNull();
     expect(intraOf({})).toBeNull();
-    expect(intraColumns(null).intraKeywords).toEqual([]);
+    expect(intraColumns(null)).toEqual({});
   });
 
   it('starts a new event with its author as organizer', () => {
@@ -143,8 +147,8 @@ describe('what an event row says about the intra', () => {
     expect(sameIntra(a, intraOf(columns))).toBe(true);
     expect(sameIntra(a, null)).toBe(false);
     expect(sameIntra(null, null)).toBe(true);
-    expect(sameIntra(a, intraOf({ ...columns, intraKeywords: ['b'] }))).toBe(false);
-    expect(sameIntra(a, intraOf({ ...columns, intraMaxPeople: 11 }))).toBe(false);
+    expect(sameIntra(a, intraOf(answering({ keywords: 'b' })))).toBe(false);
+    expect(sameIntra(a, intraOf(answering({ 'max-people': 11 })))).toBe(false);
   });
 });
 
@@ -165,16 +169,16 @@ describe('keywords and kinds for the form', () => {
 });
 
 describe('a new event that starts from the last one', () => {
-  const last = {
-    intraOrganizerLogin: 'bob',
-    intraAudience: 'BOTH' as const,
-    intraKind: 'Meet/meet_up',
-    intraUnsubscribeHours: 0,
-  };
-
   it('keeps what stays the same, and leaves to answer what is of each event', () => {
-    // a whole row is given on purpose: what is not kept must not come through
-    const row = { ...last, intraMaxPeople: 60, intraWaitingList: true, intraKeywords: ['bde'] };
+    const row = intraColumns({
+      organizerLogin: 'bob',
+      audience: 'BOTH',
+      maxPeople: 60,
+      waitingList: true,
+      kind: 'Meet/meet_up',
+      unsubscribeHours: 0,
+      keywords: ['bde'],
+    });
     expect(rawIntraFromLast(row, 'alice')).toEqual({
       intraOrganizerLogin: 'bob',
       intraAudience: 'BOTH',

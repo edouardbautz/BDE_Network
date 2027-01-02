@@ -30,8 +30,8 @@
   [
     "intra: an event with only some of the fields counts as complete",
     "src/lib/events/intra.ts",
-    "    !row.intraKeywords ||\n    row.intraKeywords.length === 0\n  ) {",
-    "    !row.intraKeywords\n  ) {",
+    "    typeof unsubscribeHours !== 'number' ||\n    keywords.length === 0\n  ) {",
+    "    typeof unsubscribeHours !== 'number'\n  ) {",
     ["src/lib/events/intra.test.ts"]
   ],
   [
@@ -58,8 +58,8 @@
   [
     "intra: the second row of a cut series loses the fields",
     "src/lib/events/series-operations.ts",
-    "      ...intraColumns(intraOf(event)),\n",
-    "",
+    "        : { formAnswers: event.formAnswers as Prisma.InputJsonValue }),\n",
+    "        : {}),\n",
     ["src/app/[locale]/(app)/events/actions-series.test.ts"]
   ],
   [

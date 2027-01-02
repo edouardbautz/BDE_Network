@@ -1130,22 +1130,18 @@ describe('the intra fields', () => {
     intraKeywords: ['bde', 'jeux'],
   };
   const STORED = {
-    intraOrganizerLogin: 'demo-president',
-    intraAudience: 'BOTH',
-    intraMaxPeople: 60,
-    intraWaitingList: true,
-    intraKind: 'Meet/meet_up',
-    intraUnsubscribeHours: 24,
-    intraKeywords: ['bde', 'jeux'],
+    formAnswers: {
+      organizer: 'demo-president',
+      audience: 'both',
+      'max-people': 60,
+      'waiting-list': true,
+      kind: 'meet-meet-up',
+      'unsubscribe-hours': 24,
+      keywords: 'bde, jeux',
+    },
   };
   const BLANK = {
-    intraOrganizerLogin: null,
-    intraAudience: null,
-    intraMaxPeople: null,
-    intraWaitingList: null,
-    intraKind: null,
-    intraUnsubscribeHours: null,
-    intraKeywords: [],
+    formAnswers: null,
   };
 
   const platform = (intraPublication: boolean) =>
@@ -1181,7 +1177,7 @@ describe('the intra fields', () => {
       expect((await updateEvent('evt', {}, plain({}))).errors).toMatchObject({
         intraKind: 'required',
       });
-      expect(db.event('evt')).toMatchObject({ status: 'DRAFT', intraKind: null });
+      expect(db.event('evt')).toMatchObject({ status: 'DRAFT', formAnswers: null });
 
       await redirectOf(updateEvent('evt', {}, plain(INTRA)));
       expect(db.event('evt')).toMatchObject({ status: 'CONFIRMED', ...STORED });
@@ -1229,8 +1225,10 @@ describe('the intra fields', () => {
       expect(rows).toHaveLength(2);
       const head = rows.find((row) => row.id === 'evt');
       const tail = rows.find((row) => row.id !== 'evt');
-      expect(head).toMatchObject({ ...STORED, intraMaxPeople: 60 });
-      expect(tail).toMatchObject({ ...STORED, intraMaxPeople: 80 });
+      expect(head).toMatchObject(STORED);
+      expect(tail).toMatchObject({
+        formAnswers: { ...STORED.formAnswers, 'max-people': 80 },
+      });
       expect(audit()[0]).toMatchObject({ changed: ['intra'], scope: 'following' });
     });
 

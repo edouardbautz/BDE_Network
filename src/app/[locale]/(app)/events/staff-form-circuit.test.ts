@@ -78,13 +78,15 @@ const addEvent = (over: Record<string, unknown> = {}) =>
     recurrenceUntil: null,
     schoolYear: '2099-2100',
     authorLogin: 'alice',
-    intraOrganizerLogin: 'alice',
-    intraAudience: 'BOTH',
-    intraMaxPeople: 60,
-    intraWaitingList: true,
-    intraKind: 'Meet/meet_up',
-    intraUnsubscribeHours: 24,
-    intraKeywords: ['bde'],
+    formAnswers: {
+      organizer: 'alice',
+      audience: 'both',
+      'max-people': 60,
+      'waiting-list': true,
+      kind: 'meet-meet-up',
+      'unsubscribe-hours': 24,
+      keywords: 'bde',
+    },
     ...over,
   });
 const addSeries = () =>

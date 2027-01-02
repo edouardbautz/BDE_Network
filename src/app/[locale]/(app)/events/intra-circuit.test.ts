@@ -89,13 +89,15 @@ const OCT12 = new Date('2026-10-12T16:00:00Z');
 const OCT19 = new Date('2026-10-19T16:00:00Z');
 
 const INTRA = {
-  intraOrganizerLogin: 'demo-president',
-  intraAudience: 'BOTH',
-  intraMaxPeople: 60,
-  intraWaitingList: true,
-  intraKind: 'Meet/meet_up',
-  intraUnsubscribeHours: 24,
-  intraKeywords: ['bde', 'jeux'],
+  formAnswers: {
+    organizer: 'demo-president',
+    audience: 'both',
+    'max-people': 60,
+    'waiting-list': true,
+    kind: 'meet-meet-up',
+    'unsubscribe-hours': 24,
+    keywords: 'bde, jeux',
+  },
 };
 
 function addEvent(overrides: Record<string, unknown> = {}) {
@@ -244,13 +246,7 @@ describe('the request is made when the event is confirmed', () => {
 
   it('is not made for an event that has none of the fields (it cannot be confirmed without them)', async () => {
     addEvent({
-      intraOrganizerLogin: null,
-      intraAudience: null,
-      intraMaxPeople: null,
-      intraWaitingList: null,
-      intraKind: null,
-      intraUnsubscribeHours: null,
-      intraKeywords: [],
+      formAnswers: null,
     });
     const target = await setEventStatus('evt', 'CONFIRMED');
     expect(target.href).toBe('/fr/events/evt?notice=intraFieldsMissing');

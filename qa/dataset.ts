@@ -8,7 +8,7 @@ import {
   type RepeatRule,
   type Weekday,
 } from '../src/lib/events/repeat';
-import { INTRA_KINDS, type IntraFields } from '../src/lib/events/intra';
+import { INTRA_KINDS, intraColumns, type IntraFields } from '../src/lib/events/intra';
 import {
   hashContent,
   intraReadiness,
@@ -271,16 +271,7 @@ const FIXTURE_EVENT_IDS: ReadonlySet<string> = new Set(Object.values(FIXTURES.ev
 
 function intraValues(row: EventRow): Value[] {
   const fields = intraFieldsOf(row);
-  if (!fields) return [null, null, null, null, null, null, sqlTextArray([])];
-  return [
-    fields.organizerLogin,
-    fields.audience,
-    fields.maxPeople,
-    fields.waitingList,
-    fields.kind,
-    fields.unsubscribeHours,
-    sqlTextArray(fields.keywords),
-  ];
+  return [fields ? sqlJson(intraColumns(fields).formAnswers) : null];
 }
 
 const sqlTextArray = (values: readonly string[]): Raw => ({
@@ -1268,13 +1259,7 @@ function intraRequestRows(context: Context): Value[][] {
       assignees: [],
       cancellations: [],
       occurrences: [],
-      intraOrganizerLogin: fields.organizerLogin,
-      intraAudience: fields.audience,
-      intraMaxPeople: fields.maxPeople,
-      intraWaitingList: fields.waitingList,
-      intraKind: fields.kind,
-      intraUnsubscribeHours: fields.unsubscribeHours,
-      intraKeywords: fields.keywords,
+      ...intraColumns(fields),
     };
     const readiness = intraReadiness(source, context.zone);
     if (!readiness.ok) continue;
@@ -1484,13 +1469,7 @@ export function buildDataset(options: DatasetOptions = {}): Dataset {
       'authorId',
       'createdAt',
       'updatedAt',
-      'intraOrganizerLogin',
-      'intraAudience',
-      'intraMaxPeople',
-      'intraWaitingList',
-      'intraKind',
-      'intraUnsubscribeHours',
-      'intraKeywords',
+      'formAnswers',
     ],
     // A cut series' second row refers to the first: the first is always written first.
     context.events.map((row) => [
