@@ -194,7 +194,10 @@ const click = async (label, scope) => {
   // A page that has just loaded may still be settling (hydration, an animation): try again before giving up.
   for (let attempt = 1; ; attempt++) {
     try {
-      await (await find(label, scope)).click();
+      const button = await find(label, scope);
+      // in the middle of the screen: at its edge, a button is under the bar of what is not saved, and the click goes to the bar
+      await button.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await button.click();
       return;
     } catch (error) {
       if (attempt >= 4) throw new Error(`${error.message} (clicking "${label}")`);

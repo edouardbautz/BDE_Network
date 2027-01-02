@@ -51,6 +51,13 @@ import {
   signInWithFortyTwo,
   startFortyTwo,
 } from './server';
+import {
+  answersOf,
+  readSending,
+  SENT_EVENTS,
+  STAFF_FORM_CONFIG,
+  writeSentEvents,
+} from './fixture-staff-form';
 import { NOTIFICATION_BOXES, run, SECRETS_ALERT, Stack } from './stack';
 import { backupFileName } from '../../docker/safe-update.mjs';
 import { addWorktree, removeWorktree } from '../worktree.mjs';
@@ -61,7 +68,9 @@ import { addWorktree, removeWorktree } from '../worktree.mjs';
  * the old version with the copy the platform made by itself. What the old version says about its own data (its calendar feeds,
  * its roles, the rows of its tables) is the reference the new one is held to: no date moved, no right lost, nothing missing.
  *
- *   tsx qa/upgrade/run.ts --from 1.0.0|1.1.0|1.2.0|1.3.0|1.4.0|1.5.0|1.6.0|1.6.1|1.6.2 [--report report.json]
+ *   tsx qa/upgrade/run.ts --from 1.0.0|1.1.0|1.2.0|1.3.0|1.4.0|1.5.0|1.6.0|1.6.1|1.6.2|1.7.0 [--report report.json]
+ *
+ * A version that has no tag yet is played from `QA_UPGRADE_REF`, the commit its release is made of: its image is then built from its folder.
  *
  * The image of the version under test is built before (`docker build -t bde-network:local .`, the name of
  * `docker-compose.build.yml`); the old ones come from their tag (1.0.0 was never published: it is built from its folder, as its
@@ -83,6 +92,7 @@ const VERSIONS = [
   '1.6.0',
   '1.6.1',
   '1.6.2',
+  '1.7.0',
 ] as const;
 
 /**
@@ -105,8 +115,11 @@ const hasNights = (from: (typeof VERSIONS)[number]) =>
 const archivesHoldKeys = (from: (typeof VERSIONS)[number]) => from === '1.6.0';
 
 /** The BDE that comes from 1.6.1 or 1.6.2 (the same but for two corrections) had customised its notifications (`fixture-templates.ts`): the update makes a style of what they repeat. */
-const hasTemplates = (from: (typeof VERSIONS)[number]) =>
-  VERSIONS.indexOf(from) >= VERSIONS.indexOf('1.6.1');
+const hasTemplates = (from: (typeof VERSIONS)[number]) => from === '1.6.1' || from === '1.6.2';
+
+/** The BDE that comes from 1.7.0 sends its events by the form of its staff (`fixture-staff-form.ts`): the update makes fields and answers of it. */
+const hasStaffForm = (from: (typeof VERSIONS)[number]) =>
+  VERSIONS.indexOf(from) >= VERSIONS.indexOf('1.7.0');
 
 interface Facts {
   counts: Record<string, number>;
@@ -229,8 +242,13 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
   const sha = process.env.QA_UPGRADE_SHA ?? run('git', ['rev-parse', 'HEAD']).out;
   const dir = mkdtempSync(join(tmpdir(), `qa-upgrade-${from}-`));
   const project = run('git', ['rev-parse', '--show-toplevel']).out;
+  const released = run('git', ['rev-parse', '--verify', '--quiet', `refs/tags/v${from}`], {
+    cwd: project,
+  }).ok;
+  const ref = released ? `v${from}` : (process.env.QA_UPGRADE_REF ?? `v${from}`);
+  const image = released ? undefined : `bde-network:upgrade-${from}`;
   try {
-    addWorktree(project, dir, `v${from}`);
+    addWorktree(project, dir, ref);
   } catch (error) {
     check(`the folder of version ${from} could be checked out`, false, String(error).slice(0, 300));
     return;
@@ -238,12 +256,15 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
   const stack = new Stack(dir, `qaupg${index}`, 3200 + index, 55440 + index);
   const nights = hasNights(from);
   const templated = hasTemplates(from);
+  const staffForm = hasStaffForm(from);
+  if (staffForm) stack.moreOfEvents = STAFF_FORM_CONFIG;
   const fortyTwo = nights ? startFortyTwo(project) : null;
   /** The folder at the old version or at the one under test, the platform's clock at a moment. */
   const prepareOld = (now: string = CLOCK.noon) =>
     stack.prepare({
       mountsConfig: from !== '1.0.0',
       build: false,
+      image,
       app: nights ? appAt(project, now) : clockAt(project, now),
     });
   const prepareNew = (now: string = CLOCK.noon) =>
@@ -258,6 +279,10 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
     stack.writeEnvironment(nights ? { AUTH_SECRET: '', ...MOCK_CLIENT } : {});
     const builds = from === '1.0.0'; // never published: its compose file builds the image from the folder
     prepareOld(CLOCK.early);
+    if (image) {
+      const built = run('docker', ['build', '-q', '-t', image, '.'], { cwd: dir });
+      check(`version ${from} is built from its folder`, built.ok, built.out.slice(-300));
+    }
     const started = stack.up({ build: builds });
     check(`version ${from} starts`, started.ok, started.ok ? '' : started.out.slice(-400));
     const oldReady = await stack.healthy(builds ? 600 : 300);
@@ -277,6 +302,7 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
     );
 
     if (templated) await stack.database(writeTemplates);
+    if (staffForm) await stack.database(writeSentEvents);
 
     // ---- 1 bis. a server that has lived: its own keys, a logo, two nights ------------------------------------------------------------
     const oldArchives: ArchiveFacts[] = [];
@@ -341,6 +367,51 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
     };
     if (templated)
       await readsTemplates('the owner reads the messages they changed on the old version');
+
+    /** What whoever sends the events finds on the page of each of them. */
+    const sendings = async () => {
+      const found: Record<string, unknown> = {};
+      for (const { id } of SENT_EVENTS) {
+        const shown = await page(stack, `/en/events/${id}`, CURRENT.validator);
+        found[id] = readSending(shown.body);
+      }
+      return found;
+    };
+    const sendingsBefore = staffForm ? await sendings() : {};
+    if (staffForm) {
+      const read = Object.values(sendingsBefore) as ReturnType<typeof readSending>[];
+      check(
+        'the old version reads what was sent, and fills the form of the staff for what is not (the comparisons below mean something)',
+        SENT_EVENTS.every(({ shown }, at) => {
+          const { shown: said, filled } = read[at]!;
+          return said === shown && filled.length === (shown === 'Sent' ? 0 : 1);
+        }) && read[0]?.filled[0]?.length === 15,
+        JSON.stringify(read).slice(0, 900),
+      );
+    }
+    /** The same events, in the version under test: the answers, and the same pages. */
+    const staffFormKept = async (when: string) => {
+      const answers = await stack.database((db) =>
+        db.query(
+          `SELECT "id", "formAnswers" FROM "Event" WHERE "id" LIKE 'upg7-%' OR "intraOrganizerLogin" IS NOT NULL`,
+        ),
+      );
+      const wrong = SENT_EVENTS.filter(
+        ({ id, said }) =>
+          !sameJson(answers.rows.find((row) => row.id === id)?.formAnswers, answersOf(said)),
+      );
+      check(
+        `${when}: what each event said to the staff is its answers to the form, value for value`,
+        wrong.length === 0 && answers.rows.length === SENT_EVENTS.length,
+        wrong.map(({ id }) => id).join(', ') || `${answers.rows.length} events`,
+      );
+      const now = await sendings();
+      check(
+        `${when}: what was sent is still sent, and the form of the staff opens with the same address for the others`,
+        sameJson(now, sendingsBefore),
+        sameJson(now, sendingsBefore) ? '' : JSON.stringify(now).slice(0, 900),
+      );
+    };
 
     const before = await stack.database(readFacts);
     const feedsBefore = await readFeeds(stack, paths);
@@ -586,6 +657,18 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
       await readsTemplates('and the page of the reminder still has the subject the BDE wrote');
     }
 
+    if (staffForm) {
+      await staffFormKept('after the update');
+      const settings = await page(stack, '/en/settings?section=staff', OLD.owner);
+      check(
+        'the owner finds the form of the staff in the settings, with its address and its fields',
+        settings.status === 200 &&
+          settings.body.includes('https://forms.example.org/upgrade/staff') &&
+          settings.body.includes('Titre affiché'),
+        `${settings.status} ${settings.location ?? ''}`,
+      );
+    }
+
     // The notification templates came with this update: their tables are there and hold nothing (every notification is still the
     // platform's own, byte for byte: the golden files hold that), the page where they are customised opens for the owner and for
     // the Admin role, and a role that was not given the right is turned away like any other page.
@@ -653,26 +736,28 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
     // Publishing on the intra came with this update and is off until an owner turns it on: the table of the requests is there and empty,
     // no event has the fields of the intra (the form asks for them only once it is on), nobody gave a Discord or Slack id, and its pages do
     // not exist, even for the owner.
-    const intra = await stack.database((db) =>
-      db.query(
-        `SELECT (SELECT count(*) FROM "IntraRequest")::int AS requests, (SELECT count(*) FROM "Event" WHERE "formAnswers" IS NOT NULL OR "intraOrganizerLogin" IS NOT NULL)::int AS events`,
-      ),
-    );
-    check(
-      nights
-        ? 'the publication on the intra is still off, and nothing turned it on: no request, no event with its fields'
-        : 'the publication on the intra came with this update and changes nothing: no request, no event with its fields, nobody gave an id',
-      Number(intra.rows[0]?.requests) === 0 &&
-        Number(intra.rows[0]?.events) === 0 &&
-        (nights || Number(idsBefore.rows[0]?.ids) === 0),
-      JSON.stringify({ ...intra.rows[0], ids: idsBefore.rows[0]?.ids }),
-    );
-    const intraList = await page(stack, '/en/events/intra', OLD.owner);
-    check(
-      'the pages of the intra do not exist until an owner turns the publication on',
-      isNotFound(intraList.body) || intraList.status === 404,
-      `${intraList.status} ${intraList.location ?? ''}`,
-    );
+    if (!staffForm) {
+      const intra = await stack.database((db) =>
+        db.query(
+          `SELECT (SELECT count(*) FROM "IntraRequest")::int AS requests, (SELECT count(*) FROM "Event" WHERE "formAnswers" IS NOT NULL OR "intraOrganizerLogin" IS NOT NULL)::int AS events`,
+        ),
+      );
+      check(
+        nights
+          ? 'the publication on the intra is still off, and nothing turned it on: no request, no event with its fields'
+          : 'the publication on the intra came with this update and changes nothing: no request, no event with its fields, nobody gave an id',
+        Number(intra.rows[0]?.requests) === 0 &&
+          Number(intra.rows[0]?.events) === 0 &&
+          (nights || Number(idsBefore.rows[0]?.ids) === 0),
+        JSON.stringify({ ...intra.rows[0], ids: idsBefore.rows[0]?.ids }),
+      );
+      const intraList = await page(stack, '/en/events/intra', OLD.owner);
+      check(
+        'the pages of the intra do not exist until an owner turns the publication on',
+        isNotFound(intraList.body) || intraList.status === 404,
+        `${intraList.status} ${intraList.location ?? ''}`,
+      );
+    }
 
     const owner = await page(stack, '/en/settings', OLD.owner);
     check(
@@ -915,6 +1000,7 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
           await converted(
             'the templates in it, written before the style, are tidied up in the same way',
           );
+        if (staffForm) await staffFormKept('a night of the old version put back');
         const path = await logoPath(stack);
         check('and so is the logo', path === oldLogo && (await logoServed(stack, path, 128)), path);
         const settings = await page(stack, '/fr/settings', OLD.owner);
@@ -962,7 +1048,7 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
       );
     }
 
-    run('git', ['checkout', '--detach', '-f', `v${from}`], { cwd: dir });
+    run('git', ['checkout', '--detach', '-f', ref], { cwd: dir });
     prepareOld();
     const again = stack.up({ build: false });
     check(
@@ -986,6 +1072,15 @@ export async function playUpgrade(from: (typeof VERSIONS)[number], report: Repor
           problems.slice(0, 5).join('; ') || `${feedsAgain[name]?.length} events`,
         );
       }
+    }
+
+    if (staffForm && againReady !== null) {
+      const again = await sendings();
+      check(
+        `version ${from} fills the form of the staff as it did before the update`,
+        sameJson(again, sendingsBefore),
+        sameJson(again, sendingsBefore) ? '' : JSON.stringify(again).slice(0, 900),
+      );
     }
 
     if (templated && againReady !== null)

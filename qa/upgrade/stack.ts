@@ -88,6 +88,8 @@ export interface PrepareOptions {
   build: boolean;
   /** More for the application (the backup suite sets the clock of the platform). */
   app?: { volumes?: string[]; environment?: Record<string, string>; extraHosts?: string[] };
+  /** The image of the application, when the version is not published yet and was built from its folder. */
+  image?: string;
   /** The image of the `secrets` service (the backup suite plays a file system that refuses the change of owner). */
   secretsImage?: string;
 }
@@ -98,6 +100,9 @@ export class Stack {
 
   /** What the session cookies are signed with: the operator's own, or the one the platform made (read from its volume). */
   authSecret = AUTH_SECRET;
+
+  /** More in the events section of the operator's configuration (what a version later than 1.0.0 added). */
+  moreOfEvents = '';
 
   constructor(
     readonly dir: string,
@@ -165,7 +170,10 @@ export class Stack {
    * for the compose files that do not mount the configuration themselves, its mount.
    */
   prepare(options: PrepareOptions): void {
-    writeFileSync(join(this.dir, 'bde.config.yml'), CONFIG);
+    writeFileSync(
+      join(this.dir, 'bde.config.yml'),
+      CONFIG.replace('  reminderHour: 18\n', (line) => line + this.moreOfEvents),
+    );
     const lines = [
       'services:',
       '  postgres:',
@@ -178,8 +186,9 @@ export class Stack {
     if (options.secretsImage) lines.push('  secrets:', `    image: ${options.secretsImage}`);
     const environment = Object.entries(options.app?.environment ?? {});
     const extraHosts = options.app?.extraHosts ?? [];
-    if (volumes.length > 0 || environment.length > 0 || extraHosts.length > 0) {
+    if (options.image || volumes.length > 0 || environment.length > 0 || extraHosts.length > 0) {
       lines.push('  app:');
+      if (options.image) lines.push(`    image: ${options.image}`);
       if (volumes.length > 0)
         lines.push('    volumes:', ...volumes.map((v) => `      - ${JSON.stringify(v)}`));
       if (extraHosts.length > 0)
