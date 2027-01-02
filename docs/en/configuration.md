@@ -109,9 +109,9 @@ A person removed from the list becomes a member with the **default role**.
 - **Removing a category** that events use asks you to choose a category to move them to. At least one category must
   stay.
 - **Reminder hour**: the local hour (the BDE's time zone) at which the day-before reminder goes out. Default: 6 pm.
-- **Publish events on the 42 intra**: when on, every event asks for the fields the staff needs for the intra (see [the fields of the
-  intra](events.md#the-fields-of-the-intra)) and none can be confirmed without them. **Off by default**: nothing changes for a
-  platform until an owner turns it on.
+- **Publish events on the 42 intra**: when it is on, each event asks for what the staff needs (see [The form of the
+  staff](#the-form-of-the-staff)) and none can be confirmed without its required answers. **Off by default**: nothing changes for a platform until
+  an owner turns it on.
 - **Staff room** (at the bottom of the **Notifications** page, when the publication on the intra is on): the school's staff is not
   necessarily on the BDE's Discord or Slack, so the messages about publishing events can go to a room of their own, with its own webhook.
   See [Notifications](notifications.md#messages-about-publishing-on-the-intra). The addresses are secrets, like the BDE's: never shown again,
@@ -119,17 +119,51 @@ A person removed from the list becomes a member with the **default role**.
 
 ### The form of the staff
 
-Shown on the **Events** line once **Publish events on the 42 intra** is on. **How does the staff receive the events?** has two answers:
-**On the platform** (the staff signs in and copies the fields, the default) or **By its own form** (see
-[When the staff has its own form](events.md#when-the-staff-has-its-own-form)). For the second:
+Each school asks for something else: here you say what yours asks. The line **Form of the staff** of the settings appears once **Publish events
+on the 42 intra** is on, for the owners only. Its fields are used in three places: when an event is created (**For the staff**), on the page the
+staff copies from, and in its own form opened already filled.
 
-1. **Address of the form**: the public address, in `https`.
-   - **Airtable**: the address of the shared form. The fields of 42 Nice's form are already written below.
-   - **Google Forms**: in the form, menu "⋮", **Get pre-filled link**, fill each field, copy the link and paste it. The platform reads the fields in
-     it: choose what goes in each one.
-2. **Fields of the form**: on the left the name of the field **exactly as in the form** (the name of the column for Airtable, which may differ from the
-   question), on the right what the platform puts in it. **Choices** gives the words of a list.
-3. **"Waiting list" box**: as the event says, or **Always ticked**, for a form that refuses a required box that is not ticked.
+**How does the staff receive the events?** has two answers: **On the platform** (the staff signs in and copies the fields, the default) or **By its
+own form** (see [When the staff has its own form](events.md#when-the-staff-has-its-own-form)).
+
+#### Start from a form
+
+So that you do not write everything. What is read is **proposed**: the fields the platform is not sure of are marked **To check**, and nothing changes
+until you save.
+
+| Start                   | What to do                                                                                                                                                                                                                 |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Model**               | The usual model (the fields of the 42 intra), the one of 42 Nice (Airtable), or an empty form.                                                                                                                             |
+| **Paste the questions** | Open the staff's form, copy the whole page, paste. It works with any form, without its lists of choices: you add them afterwards.                                                                                          |
+| **Google Forms**        | The address of a **public** form. The platform reads it once, when you press. If it cannot be read, paste the questions.                                                                                                   |
+| **Airtable**            | The address of the base and a **token** to ask the staff for, with the right `schema.bases:read`. It is used once and not kept. An Airtable form is never read by its address alone: without a token, paste the questions. |
+| **File**                | **Save to a file** the form for another BDE, or open theirs. It holds the fields, with no address and no answer.                                                                                                           |
+| **Earlier versions**    | Take back a form that you had replaced.                                                                                                                                                                                    |
+
+#### The fields
+
+Press a field to open it, the arrows to move it. A form has 40 fields at most. Each has:
+
+- a **question**, an optional **help**, and a **type**: short or long text, number, date, time, yes or no, one choice, several choices;
+- an **answer**: **asked to the member**; **taken from the event**, not asked again (the name, the date, the place…); **prefilled** (with their
+  last answer, for instance); or **always the same**;
+- **Required**: without an answer, the event cannot be confirmed.
+
+You can change the form whenever you want:
+
+- **renaming, moving or removing** a field loses no answer. A field that is removed is no longer asked, and its answers stay saved;
+- the events **already given** to the staff do not change and do not become "to update" again;
+- if somebody was writing an event, the page keeps what they wrote and asks them to check that part.
+
+#### The staff's form opens already filled
+
+With **By its own form**:
+
+1. **Address of the form**: the public address, in `https`. For **Google Forms**, in the form, menu "⋮", **Get pre-filled link**: fill each field,
+   copy the link and paste it. The platform reads the fields in it, and you say what each one is.
+2. In each field, **Name in the staff's form**: **exactly as over there** (the name of the column for Airtable, which may differ from the question).
+   Empty, it is not filled in. A choice can have another name there too.
+3. **Always tick this box in the staff's form**: for a form that refuses a required box that is not ticked.
 4. **Event that repeats**: one sending with the list of the dates, or one sending for each date.
 5. **Reminder when forgotten**: how many days before the event, or never.
 6. **Try the form** opens it with an invented event. See that every field is filled, then **close the tab without sending it**: a field that stays
@@ -254,13 +288,14 @@ with no effect.
 
 Required **only** if `events` is in `modules.enabled`. See [Events](events.md).
 
-| Field              | Type                 | Description                                                                                                                       |
-| ------------------ | -------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `categories`       | list (at least one)  | Each entry: `key` (stable identifier, lowercase, digits and hyphens, unique), `label` (displayed name) and `color` (hexadecimal). |
-| `reminderHour`     | integer, 0 to 23     | Local hour of the day-before reminder. Default: `18`.                                                                             |
-| `intraPublication` | `true` or `false`    | The events are published on the intra by the school's staff: the form asks for the intra's fields. Default: `false`.              |
-| `staffDelivery`    | `platform` or `form` | How the staff receives the events: on the platform, or by its own form. Default: `platform`.                                      |
-| `staffForm`        | form                 | The form of the staff, required with `form`. See [The form of the staff](#the-form-of-the-staff), where it is easier to fill in.  |
+| Field              | Type                 | Description                                                                                                                         |
+| ------------------ | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `categories`       | list (at least one)  | Each entry: `key` (stable identifier, lowercase, digits and hyphens, unique), `label` (displayed name) and `color` (hexadecimal).   |
+| `reminderHour`     | integer, 0 to 23     | Local hour of the day-before reminder. Default: `18`.                                                                               |
+| `intraPublication` | `true` or `false`    | The events are published on the intra by the school's staff: each event asks for what `form` says. Default: `false`.                |
+| `staffDelivery`    | `platform` or `form` | How the staff receives the events: on the platform, or by its own form. Default: `platform`.                                        |
+| `staffForm`        | address and sending  | The address of the staff's form and how it is sent, required with `form`.                                                           |
+| `form`             | list of fields       | What the staff asks. Without it: the usual model. See [The form of the staff](#the-form-of-the-staff), where it is easier to write. |
 
 ```yaml
 events:
@@ -269,6 +304,8 @@ events:
     - { key: 'sport', label: 'Sport', color: '#16a34a' }
   reminderHour: 18
 ```
+
+A `staffForm` written for version 1.7 is still read: its names and choices become those of the fields.
 
 Do not change the `key` of an existing category: events refer to it. An event whose category has gone is still shown,
 with no color.

@@ -109,7 +109,7 @@ src/
   lib/
     auth/                  NextAuth config + 42 OAuth provider
     notifications/         NotificationAdapter + email/discord/slack adapters, the templates of what a BDE changes (`templates/`)
-    events/                events module domain: time, the intra's fields (`intra.ts`), repeat rules (`repeat*.ts`, see "Repeat rules"), recurrence, series (dates of their own), series-operations
+    events/                events module domain: time, the form of the staff (`staff-template.ts`), repeat rules (`repeat*.ts`, see "Repeat rules"), recurrence, series (dates of their own), series-operations
                            (cutting a series), ics, access, review (the rules of the proposal circuit), the requests to publish on the
                            intra (`intra-request.ts` pure, `intra-sync.ts`, `intra-queries.ts`, `intra-audit.ts`), queries, actions
                            helpers, notifications, reminders, scheduler (see "Events module")
@@ -899,7 +899,7 @@ recurrenceUntil IS NULL`**, a CHECK of the migration (`Event_repeat_has_an_end`)
   A new event (or a copy) is asked in two steps, three when the platform publishes on the intra. **It is one form and one tree**: every field stays in the page and the steps that are not on screen are `hidden`, so
   changing step or view loses nothing and the server receives what it always did. "Continue" shows only the errors of the steps already asked (`errorsUpTo`); a refusal of the server goes back to the first step that has one.
   What the last button does is `finalStatus(statusChoices)`, a choice of display: `canCreateWithStatus` still decides. `User.eventFormShowAll` keeps "Show everything" (`saveEventFormView`, the caller's own account); editing
-  never has steps. **A new draft may leave the intra's fields for later** (`intraLater`, honoured by `parseEventInput` for `DRAFT` and with `draftWithoutIntra`, which only `createEvent` passes); nothing is proposed from the form or confirmed
+  never has steps. **A new draft may leave the answers for the staff for later** (`staffLater`, honoured by `parseEventInput` for `DRAFT` and with `draftWithoutIntra`, which only `createEvent` passes); nothing is proposed from the form or confirmed
   without them. What stays the same from one event to the next (`INTRA_KEPT_FIELDS`: organizer, audience, kind, last moment to unsubscribe) starts from the person's **own** last event, never from somebody else's, and each of these fields is marked "Prefilled" until it is changed; the number of people, the waiting list and the keywords are never carried over (a copy of an event, which is asked for, keeps everything). The page of the form sends 2 statements, a third where the platform publishes on the intra (the choice of the person comes with the session).
   A journey that is not about the steps asks for the whole form (`showWholeForm`, `e2e/whole-form.mjs`).
 - **Event input is validated by one pure Zod module** (`src/lib/events/input.ts`): required =
@@ -908,26 +908,30 @@ recurrenceUntil IS NULL`**, a CHECK of the migration (`Event_repeat_has_an_end`)
   the server actions run it again — never trust the browser. `Event.description`/`location` stay
   nullable in Prisma on purpose: rows created before the rule must keep rendering, and are only
   blocked at their next edit through the form (status toggle / cancel-a-date don't go through it).
-- **The intra's fields** (`src/lib/events/intra.ts`, `intra-config.ts`; migration `20261024100000_event_intra_fields`; the staff publishes
-  the events on the intra 42, see the user guide). Seven columns of `Event` (`intraOrganizerLogin`, `intraAudience`, `intraMaxPeople`,
-  `intraWaitingList`, `intraKind`, `intraUnsubscribeHours`, `intraKeywords`), **all set or none** (the CHECK `Event_intra_complete`, and `Event_intra_bounds`),
-  so an event written before them has none and loses nothing. `intraKind` is a string checked against `INTRA_KINDS` in code, not an enum: a kind the intra
-  adds is a line, not a migration. The setting `events.intraPublication` (config, edited in Settings → Events, **off by default**: an update changes
-  nothing for a platform that does not turn it on) decides everything: off, the form asks for nothing, `parseEventInput` returns `intra: null`, the actions write no
-  intra column (a crafted request that sends some is ignored). On, they are all required (`parseIntra`, shared by the form and the server).
-  - **They belong to the series, not to a date**: a date has no intra field of its own. `splitSeries` gives the second row of a cut the same columns,
-    `updateFollowing` takes `change.intra` (compared with the row, written to the row that holds "this date and the following", reported as `intraChanged` and audited
-    as `changed: ['intra']`), and "only this one" leaves them alone **except that an event that has none is given what the form says** (`completeIntra`): it could
-    not be confirmed otherwise.
-  - **Nothing is confirmed without them** (`setEventStatus` is the one door of the buttons and of "To validate"; the form validates itself): the answer is the notice
-    `intraFieldsMissing`, not an error. Going back to draft, proposing and cancelling a date never ask for them.
-  - **Privacy**: `intraOrganizerLogin` can be somebody else's login than the author's, so it is classified in `qa/privacy/personal-data.test.ts`, exported
-    (`events.organizedOnIntra`), kept as plain text when the account goes (the policy says so) and listed in `LOGIN_MAY_STAY`. The QA dataset gives most events
-    the fields and leaves one in five without, derived from the identifier (never drawn from the generator, which would have moved the rest of the dataset), and the
-    invariants (`qa/invariants-intra.sql`) check the kind, the keywords and the fields of a cut series' second row.
-  - Tests: `intra.test.ts`, `input.test.ts`, `actions.test.ts` and `actions-series.test.ts` (the cut, one date, a crafted request, the guard), `event-form.test.tsx`,
-    `test/migrations/event-intra-fields.test.ts` (a real PostgreSQL: nothing lost, the two CHECKs), `qa/browsers/intra-fields.spec.ts` (three engines),
-    mutation-checked (`qa/mutations/intra-fields.json`).
+- **The form of the staff** (`src/lib/events/staff-template.ts` pure, `staff-content.ts`, `intra-config.ts`; `components/events/staff-fields.tsx`; migration `20270102120000_staff_form_answers`). What a
+  school's staff asks is not the same anywhere, so it is not in the code: each BDE writes it, as a list of fields (`StaffTemplate`), and an event answers it. One list, three uses: what is
+  asked when an event is created, what the page of a request gives to copy, what the staff's own form is filled with.
+  - **The model.** The form is in the settings (`events.form`, `staffTemplateSection`; absent: `defaultTemplate`, the fields of the 42 intra, in the language of the BDE). A field has an `id`, a question, a
+    type (`FIELD_TYPES`) and where its answer comes from (`ANSWER_MODES`: asked, taken from the event, prefilled, always the same). The answers are one JSON object on the event, `Event.formAnswers`, a value for the
+    `id` of a field (the CHECK `Event_form_answers_object`), or null. **An id never changes**, a field's or a choice's: renaming, moving or removing touches no answer, and a type changes only when every answer given
+    stays one (`typeKeepsAnswers`; otherwise the editor makes another field). `isFieldId` refuses the names every object has. What is stored is read against the form of today (`readAnswers`: a value that no longer fits is no
+    answer), and saving keeps the answers of the fields that are not asked any more (`mergeAnswers`).
+  - **`events.intraPublication` decides everything** (**off by default**): off, nothing is asked and a crafted request that sends answers is ignored. On, `parseAnswers` (the same function for the form and the server) asks for the required ones, and
+    **nothing is confirmed without them** (`setEventStatus`: the notice `intraFieldsMissing`). Going back to draft, proposing and cancelling a date never ask. **The answers belong to the series**: `splitSeries` gives them to the second row,
+    `updateFollowing` takes them, "only this one" leaves them alone, unless the event has none.
+  - **The form may change while somebody writes an event**: the page carries `templateVersion`, and a stale one is the answer `formChanged` with the form of now and everything that was typed. Nothing is saved.
+  - **A change of the form never makes an event "to update".** What the staff received is kept field by field with its question and its words (`SaidField[]` in `publishedContent`), so it can still be read, and the comparison is between what the event
+    said then and says now, not between two forms.
+  - **Who**: the owners alone (`saveStaffForm`, section `staff-form` of `updateSettings`; the page `?section=staff`, `staff-form-section.tsx` and `staff-field-editor.tsx`). The audit entry keeps the form that was replaced, and the page offers it again (`staff-form-history.ts`).
+  - **Starting from a form** (`staff-import.ts` pure, `lib/settings/staff-import.ts` what the server asks; `staff-form-start.tsx`): a model, questions pasted, a public Google form, an Airtable base, the file of another BDE. Whatever the way, what is read is
+    **proposed** in the editor, unsaved, with "To check" on what is not sure, and `proposeFields` gives a known question its usual id, so that it keeps its answers. Only Google and the official Airtable API are ever asked, on a click, at
+    an address rebuilt from the identifier that was typed (three hosts, 5 s, 2 MB, redirects followed by hand): what was typed is never the address. The Airtable token is used once and neither saved nor logged. **An Airtable form is never read by its address** (a decision of the
+    maintainer); the page of a Google form holds its questions in a variable that Google does not document, so a form that cannot be read says to paste the questions. Written against samples: **not tried on a real public form**.
+  - **Privacy**: an answer can hold a login, so `formAnswers` is classified in `qa/privacy/personal-data.test.ts`, exported (`events-naming.ts` finds the events that name somebody), kept when the account goes (the policy says so).
+  - **The update from 1.7** copies the seven columns of the intra (`intraOrganizerLogin`…) into the answers and the copies of the requests into the new shape, **reads them again and stops on any difference**. The columns are left as they were, no longer read nor written, for the whole of 1.8: a later version drops
+    them. The settings are converted when they are read (`upgradeStaffForm`, a `z.preprocess` of the whole schema), so a `bde.config.yml`, a row and a backup of 1.7 are all understood; they are written the new way at the next save. With the usual form, the notifications are the same to the byte (`golden-intra.test.ts`).
+  - Tests: next to the files, `test/migrations/staff-form-answers.test.ts` and `events-naming.test.ts` (a real PostgreSQL), `qa/browsers/staff-template.spec.ts` and `intra-fields.spec.ts` (three engines), `qa/security/staff-template.ts`, the update suite from 1.7.0, mutations `qa/mutations/staff-template.json` and
+    `intra-fields.json`. The invariants (`qa/invariants-intra.sql`) check the answers of the QA dataset, which has the usual form and leaves one event in five without.
 - **Markdown for a description** (`src/lib/markdown.ts` reads, `src/components/markdown.tsx` draws; the form's preview, the page of an event). **Never HTML**: the reader
   builds a tree (`Block`, `Inline`) that a component turns into elements, so a tag a member typed is text, a picture is its description (the platform never loads an
   address an author chose), and a link is kept only when `safeHref` says `http`, `https` or `mailto` (checked on the parsed URL, so a scheme split by a control character, or written in mixed case, fails).
@@ -979,7 +983,7 @@ recurrenceUntil IS NULL`**, a CHECK of the migration (`Event_repeat_has_an_end`)
   the staff says "published" or "intra updated"; JSON that is never trusted, read back with `readContent`), `contentHash` the hash of the event's content as it was last looked
   at. The database holds what the schema cannot say (`IntraRequest_state_shape`: a waiting request has nothing published and nobody who answered, a refusal has its comment and
   its author, a request on the intra has its copy, its date and who answered; the hash is 64 hexadecimal characters; the link is an `https` address of `intra.42.fr`).
-  - **The content** (`intraReadiness`): the title, description and place, the seven fields of the intra and the **dates that are published** (`CONFIRMED` and not cancelled,
+  - **The content** (`intraReadiness`): the fields of the staff's form with their questions (`saidFields`) and the **dates that are published** (`CONFIRMED` and not cancelled,
     from `resolveOccurrences`), each with its own title, description or place **only when it differs from the series'**. It is nothing (and so there is no request) while the
     fields are missing or no date is published. What is not on the intra (the category, the members in charge, the school year) is not in it, so a change of those changes
     nothing. `canonicalContent` writes it with a fixed order of keys and `hashContent` hashes that: the **version** of an event, which the staff's page carries to its answers.
@@ -1003,8 +1007,7 @@ recurrenceUntil IS NULL`**, a CHECK of the migration (`Event_repeat_has_an_end`)
     answers, `canRequest` asks (`events.intra_request` **or validating**), and following is any of the three or validating. `requireIntraPublisher` / `requireIntraRequester` are
     the first line of every action. The staff does not need the calendar: the pages do not go through `getEventsAccess`, and the layout offers the entry **To publish on the intra**
     (`NavItem` `eventsIntra`, counted for those who can answer, `countIntraToDo`: waiting + to update) and the dashboard a line of "To do". Whoever also sees the calendar finds it as a tab of Events.
-  - **The page of a request** shows the fields **in a fixed order** (the 42 intra's, written once in code and the same for every BDE; nothing in the texts says it is a form) (`COPY_FIELDS`: organizer, name, available for, start date, start time, end date, end time,
-    description, place, maximum, waiting list, kind, delay, keywords), each with a `CopyButton` (clipboard, with the hidden field as fallback on a page without HTTPS; the button's
+  - **The page of a request** shows the fields **in the order of the BDE's form**, each with a `CopyButton` (clipboard, with the hidden field as fallback on a page without HTTPS; the button's
     name is its visible word followed by the field, WCAG 2.5.3). Dates are `DD/MM/YYYY` and times `HH:mm` **in the BDE's zone whatever the language of the interface** (`intraDay`,
     `intraTime`): it is what the staff types on the intra. The description is shown as typed, not drawn. A request to update shows `diffContent` (the fields with the old and the new value,
     the dates to remove and to add, the dates whose own text changed). The answers use `ConfirmDialog` and answer an `ActionTarget` to the list (another pathname); only
@@ -1040,7 +1043,7 @@ recurrenceUntil IS NULL`**, a CHECK of the migration (`Event_repeat_has_an_end`)
     `access-intra.test.ts`, `intra-circuit.test.ts` (the whole circuit on the in-memory database: made on confirmation, follows the event, "to update", the cut of a series, every
     answer and who may give it), `intra/pages.test.tsx`, `copy-button.test.tsx`, `test/migrations/intra-requests.test.ts` (a real PostgreSQL), `qa/access` (two pages, four actions,
     nine personas), mutation-checked (`qa/mutations/intra-circuit.json`). The messages: `intra-notifications.test.ts` (whom, which room, when nothing is sent), `golden-intra.test.ts` (every card, in both languages), `staff-mention.test.ts`, `intra-audience.test.ts`, `rooms.test.ts`, the rows of the table (`step-notifications.test.tsx`) and who is told after the response (`intra-circuit.test.ts`), mutation-checked (`qa/mutations/intra-messages.json`).
-- **The staff's own form** (`events.staffDelivery: 'form'`, `events.staffForm`; `lib/events/staff-form.ts` pure, `staff-form-state.ts` pure, `staff-form-reminders.ts`; `components/events/staff-form-card.tsx`,
+- **The staff's own form** (`events.staffDelivery: 'form'`, `events.staffForm`: the address and how it is sent; what goes in it is the form of the staff, where each field carries its name over there, `external`; `lib/events/staff-form.ts` pure, `staff-form-state.ts` pure, `staff-form-reminders.ts`; `components/events/staff-form-card.tsx`,
   `staff-form-sending.tsx`, `components/settings/staff-form-section.tsx`; migration `20270101120000_staff_form_reminder`; `qa/security/staff-form.ts`, `qa/browsers/staff-form.spec.ts`; mutations `qa/mutations/staff-form.json`).
   A school that asks for the events through a form (42 Nice: Airtable) has nobody on the platform to answer. `staffForm()` (`intra-config.ts`) is the one question: null is the staff on the platform, and nothing changed for it.
   - **The platform fills an address and never sends anything.** `fillStaffForm` builds `https://…?prefill_<name>=…` (Airtable: the name of the column, not the question) or `entry.<number>=…` (Google Forms, read from a pre-filled link by `readFilledAddress`);
@@ -1824,7 +1827,7 @@ start from the same three things, so that what one finds the others can replay.
   repetition meant to be slow) and must stay text or a link opened apart; **identifiers** that ping (`@everyone`, `<@id>`, a role, a channel, a line break, digits of another script) and
   **links** that are not an https address of the intra, which the database itself must refuse; and **forged answers** (a link that runs, one that looks like the intra, a version that is not
   a hash, a refusal with no reason or a hundred thousand characters, a page to come back to that is an address, an answer by somebody who does not hold the right) that change nothing,
-  with the control that the same answer works with what the page sends. `creation` (`qa/security/creation.ts`): the form of a new event and what an account keeps for itself: somebody who proposes never
+  with the control that the same answer works with what the page sends. `staff-template` (`qa/security/staff-template.ts`): a form whose every question, help and choice is hostile, read on the pages that show it; what is not a form, or comes from anybody but an owner; and addresses that are neither Google's nor Airtable's, which the server never asks. `creation` (`qa/security/creation.ts`): the form of a new event and what an account keeps for itself: somebody who proposes never
   publishes, whatever the step or the copy the request claims; the fields of the intra left "for later" are for a new draft alone, and nothing is
   published without them; an author or an identifier added to the request is not read; an event one may not read gives nothing of it to a copy, on the page or in the
   history; a choice of display and the export of one's data are the caller's own, whatever the request adds. `logs`, last: none of the secrets met during the
@@ -2057,7 +2060,7 @@ checks`), only that exact message, a known behaviour of Next.js's client in Safa
     reminder loop with a tick that fails for months (phase 10, with the virtual clock), a disk that is full (the logo's folder), and the
     supervisor's own handling of a database that is absent at start (`e2e/safe-update.sh` plays it).
 - **Updates** (`qa/upgrade/`, the `upgrade` job of `qa.yml`, one job per version to leave; `npx tsx qa/upgrade/run.ts --from
-1.0.0|1.1.0|1.2.0|1.3.0|1.4.0|1.5.0|1.6.0|1.6.1|1.6.2`, after `docker build -t bde-network:local .`). The guide of upgrading played for real, the way an operator does
+1.0.0|1.1.0|1.2.0|1.3.0|1.4.0|1.5.0|1.6.0|1.6.1|1.6.2|1.7.0`, after `docker build -t bde-network:local .`). The guide of upgrading played for real, the way an operator does
   it: a folder of the project at the old version (a **worktree of its tag**, moved to the version under test with `git checkout`, as
   `git pull` does), its `.env` and `bde.config.yml`, a Docker Compose project whose volumes stay through the update. 1.1.0 and
   1.2.0, 1.3.0 and 1.4.0 come from the registry; **1.0.0 was never published as an image and is built from its folder**, as its compose file says.
@@ -2112,6 +2115,9 @@ checks`), only that exact message, a known behaviour of Next.js's client in Safa
     the page says it was carried over; an archive of a night on 1.6.1, restored, is converted again in the same way; and, on the way back, the six templates are word for word those of
     before and 1.6.1 shows them. `fixture-templates.test.ts` holds the expected result against the rules of the repository, drawing included (no message changes); the suite does not
     compare messages sent by the two versions.
+  - **From 1.7.0** (`fixture-staff-form.ts`): the same server, of a BDE whose staff has a form of its own, with the settings of 1.7.0 (the same information sent in two fields, names and choices of its own, a box always ticked, dates as `31/01/2027`) and events to send, sent,
+    repeating, and changed since. What the page of each event says and **every field of the address of the filled form** are read on 1.7.0 and must be the same after the update, after a night of 1.7.0 put back, and on 1.7.0 after the way back. A version with no tag yet is played from `QA_UPGRADE_REF`
+    (the commit of its release), its image built from its folder.
   - **Traps met writing it**: the tokens of the calendar links have a format an invariant checks (43 characters of the URL-safe
     alphabet), and the first fixture's did not have it, so the feeds were empty and the comparison compared nothing (`the old version
 gives calendar files with the data in them` guards that); the not-found page marks itself, the words are in every page's payload.

@@ -183,6 +183,18 @@ Pour reprendre plus tard la dernière version : `git switch main`, puis `git pul
 Les versions antérieures à la 1.1.0 n'ont pas été publiées comme images : pour revenir à la 1.0.0, restaurez d'abord votre sauvegarde (avec `--no-start`),
 puis [construisez l'image vous-même](deployment.md#construire-limage-vous-même).
 
+## Le formulaire du staff (1.7 → 1.8)
+
+À partir de la version 1.8, chaque BDE écrit lui-même ce que le staff demande (voir [Le formulaire du
+staff](configuration.md#le-formulaire-du-staff)). Si votre plateforme publie les événements sur l'intra, la mise à jour s'occupe de tout :
+
+- les sept champs de l'intra de chaque événement deviennent les réponses à un formulaire qui les contient, dans le même ordre ;
+- ce qui a été publié ou envoyé au staff le reste, et rien ne redevient « à mettre à jour » ;
+- les noms et les choix que vous aviez écrits pour le formulaire de votre staff sont gardés.
+
+La plateforme compte les réponses avant et après. Si le compte n'est pas bon, la mise à jour s'arrête et la copie est remise. Les anciennes valeurs
+restent aussi dans la base pendant toute la version 1.8. Pour revenir en 1.7, suivez [Revenir en arrière](#revenir-en-arrière).
+
 ## Vos notifications déjà personnalisées
 
 La page **Notifications** a changé : un BDE choisit maintenant un **style**, commun à tous ses messages. Si vous aviez modifié des messages,

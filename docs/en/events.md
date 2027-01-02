@@ -68,7 +68,7 @@ The form of a new event goes **step by step**:
 
 1. **What and when**: the title, the category, the dates, the location and the description.
 2. **Repeat, people in charge**: nothing is required, a simple event goes straight through.
-3. **For the intra**: only when the platform publishes on the intra (see [The fields of the intra](#the-fields-of-the-intra)).
+3. **For the staff**: only when the platform publishes on the intra (see [What the staff asks](#what-the-staff-asks)).
 
 ![The form of a new event at its first step](../images/en/event-steps.webp)
 
@@ -133,30 +133,21 @@ address of a link written beside its text. The text version of an e-mail and the
 
 ![The description of an event: the formatting buttons above the field, and the preview beside it](../images/en/event-form.webp)
 
-### The fields of the intra
+### What the staff asks
 
-When the platform **publishes the events on the intra** (an owner turns it on in Settings, line Events, see
-[Configuration](configuration.md#events)), the form has a second block, **Information for the 42 intra**: what the school's staff needs to publish the event on the intra. All seven are required:
+When the platform **publishes the events on the intra** (an owner turns it on in Settings, line Events), the form has a part **For the staff**: what the
+staff of your school asks. The owners choose its fields (see [The form of the staff](configuration.md#the-form-of-the-staff)). At the start they are those
+of the 42 intra: the organizer's login, who it is for, the number of people, the waiting list, the kind, the last moment to unsubscribe in hours
+and the keywords.
 
-- **Organizer's login**: filled in with the author's login, editable.
-- **Available for**: students, pisciners or both.
-- **Maximum number of people** and **waiting list** (yes or no).
-- **Kind**: one of the intra's kinds (Pedago/Rush, Pedago/Piscine, Pedago/Partnership, Meet/Conference, Meet/meet_up,
-  Meet/event, Association, Speed working/Hackathon, Speed working/Workshop, Speed working/Challenge, Extern).
-- **Last moment to unsubscribe**, in hours before the start.
-- **Keywords**: at least one, added with Enter or a comma.
+What the event already says (the name, the dates, the place, the description) is not asked again. The fields marked **Prefilled** come from your last
+event: check them, the mark goes away as soon as you change one. A draft kept before this step can do without these answers: they are asked when you
+edit it.
 
-For a new event, what rarely changes comes from your last event: the organizer, who it is for, the kind and the last moment to
-unsubscribe. These fields are marked **Prefilled**: check them, the mark goes away as soon as you change one. The number of people, the
-waiting list and the keywords depend on the event: they are always yours to fill in. A draft kept before this step can
-do without them: they are asked when you edit it.
-
-They belong to **the whole series**: on a series, they are saved with "this date and the following" (editing a single date
-leaves them alone). Events written **before** this block keep working: the form asks for the fields at their next edit,
-and **no event is confirmed without them**: confirming from the event page or from "To validate" shows a message
-asking you to edit it first. Going back to draft, proposing and canceling a date stay possible. The fields are shown on the
-page of the event to those who can create events and to those who follow the publications (see
-[Publishing on the intra](#publishing-on-the-intra)).
+These answers are for **the whole series**: they are saved with "this date and the following" (editing a single date leaves them alone). **No event is
+confirmed without its required answers**: confirming from the event page or from "To validate" shows a message asking you to edit it first. Going back to
+draft, proposing and canceling a date stay possible. The answers are shown on the page of the event to those who can create events and to those who
+follow the publications (see [Publishing on the intra](#publishing-on-the-intra)).
 
 The **school year** (for example `2025-2026`) is computed by itself: from September to August, from the start date.
 A series belongs to the school year of its first date.
@@ -237,10 +228,9 @@ any member, approved by the BDE, with a role that holds the right **Publish on t
 ### What the staff does
 
 The page **To publish on the intra** (an entry of the menu for the staff, a tab of Events for the others) counts what waits (a first publication, or an update). The list shows what
-waits first, the oldest first, then what was answered. The page of a request gives the event **in a fixed order**, each field with a **Copy** button: the organizer's login, the name, who it is available for, the start date, the start
-time, the end date, the end time, the description (as typed, in Markdown), the place, the maximum number of people, the waiting
-list, the kind, the delay before unsubscribing and the keywords. Dates are written **DD/MM/YYYY** and times **HH:mm**, in the
-BDE's time zone, whatever the language of the interface. A series lists its dates one after the other, each with its four
+waits first, the oldest first, then what was answered. The page of a request gives the event **in the order of your form** (see [The form of the
+staff](configuration.md#the-form-of-the-staff)), each field with a **Copy** button; the description is given as typed, in Markdown. Dates are written
+**DD/MM/YYYY** and times **HH:mm**, in the BDE's time zone, whatever the language of the interface. A series lists its dates one after the other, each with its four
 values to copy.
 
 Then the staff answers:
