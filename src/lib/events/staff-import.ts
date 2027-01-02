@@ -102,10 +102,11 @@ export function googleFormAddress(value: string): string | null {
   }
   if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
   const short = /^\/([A-Za-z0-9]{5,40})$/.exec(url.pathname);
-  if (url.hostname === 'forms.gle' && short) return `https://forms.gle/${short[1]}`;
+  if (url.hostname === 'forms.gle' && short)
+    return `https://forms.gle/${encodeURIComponent(short[1]!)}`;
   const form = /^\/forms\/(?:u\/\d+\/)?d\/e\/([A-Za-z0-9_-]{20,120})(?:\/|$)/.exec(url.pathname);
   return url.hostname === 'docs.google.com' && form
-    ? `https://docs.google.com/forms/d/e/${form[1]}/viewform`
+    ? `https://docs.google.com/forms/d/e/${encodeURIComponent(form[1]!)}/viewform`
     : null;
 }
 

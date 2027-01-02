@@ -9,8 +9,13 @@ import {
   missingAnswers,
   newId,
   parseAnswers,
+  rawAnswersOf,
   readAnswers,
+  readRawAnswers,
+  sameAnswers,
   sourceFits,
+  startFromEvent,
+  startingAnswers,
   TEMPLATE_LIMITS,
   typeKeepsAnswers,
   unknownAnswers,
@@ -263,5 +268,83 @@ describe('ids', () => {
 
   it('a line has no hidden character', () => {
     expect(cleanLine(' a\u2066\u0007 \n b ')).toBe('a b');
+  });
+});
+
+describe('where the answers of a new event start', () => {
+  const kept = field({ id: 'kept', answer: 'prefilled', source: 'lastAnswer' });
+  const host = field({ id: 'host', format: 'login', answer: 'prefilled', source: 'lastAnswer' });
+  const author = field({ id: 'author', answer: 'prefilled', source: 'authorLogin' });
+
+  it('from the last event, only where the form asks for it', () => {
+    const last = { kept: 'Foyer', host: 'bob', room: 'Amphi', gone: 'x', author: 'bob' };
+    expect(startingAnswers(form(kept, host, author, field()), last, 'paula')).toEqual({
+      raw: { kept: ['Foyer'], host: ['bob'], author: ['paula'] },
+      kept: ['kept', 'host'],
+    });
+  });
+
+  it('with the login of the person when there is no last event, or one that no longer fits', () => {
+    for (const last of [null, {}, [], { kept: 3, host: 'Not A Login' }]) {
+      expect(startingAnswers(form(kept, host), last, 'paula')).toEqual({
+        raw: { host: ['paula'] },
+        kept: [],
+      });
+    }
+  });
+
+  it('from what is being typed of the event', () => {
+    const typed = {
+      title: 'Jeux',
+      description: 'Venez',
+      location: 'Foyer',
+      startsAt: '2027-01-31T18:30',
+      endsAt: '2027-02-01T01:15',
+      category: 'Soirée',
+      assignees: 'paula',
+    };
+    const start = (source: TemplateField['source'], answer: 'prefilled' | 'event' = 'prefilled') =>
+      startFromEvent(field({ answer, source }), typed);
+    expect(
+      (['title', 'description', 'location', 'category', 'assignees'] as const).map((s) => start(s)),
+    ).toEqual(['Jeux', 'Venez', 'Foyer', 'Soirée', 'paula']);
+    expect([start('startDate'), start('startTime')]).toEqual(['2027-01-31', '18:30']);
+    expect([start('endDate'), start('endTime')]).toEqual(['2027-02-01', '01:15']);
+    expect([start('lastAnswer'), start('title', 'event'), startFromEvent(field(), typed)]).toEqual([
+      null,
+      null,
+      null,
+    ]);
+  });
+
+  it('goes to the page and comes back the same', () => {
+    const template = form(
+      field({ id: 'n', type: 'number' }),
+      field({ id: 'box', type: 'checkbox' }),
+      field({ id: 'many', type: 'choices', options }),
+      field({ id: 'one', type: 'choice', options }),
+    );
+    const answers = { n: 0, box: false, many: ['b', 'a'], one: 'a' };
+    const entries = Object.entries(rawAnswersOf(answers)).flatMap(([id, values]) =>
+      values.map((value): [string, unknown] => [`staff-${id}`, value]),
+    );
+    const raw = readRawAnswers([
+      ...entries,
+      ['title', 'x'],
+      ['staff-__proto__', 'x'],
+      ['staff-n', 3],
+    ]);
+    expect(parseAnswers(template, raw)).toEqual({ ok: true, answers });
+    expect(sameAnswers(answers, { one: 'a', many: ['b', 'a'], box: false, n: 0 })).toBe(true);
+    expect(sameAnswers(answers, { ...answers, n: 1 })).toBe(false);
+    expect(sameAnswers(null, {})).toBe(false);
+  });
+
+  it('refuses the longest answer when all of them together are too long', () => {
+    const many = Array.from({ length: 20 }, (_, i) => field({ id: `t${i}`, type: 'longText' }));
+    const raw = Object.fromEntries(
+      many.map(({ id }, i) => [id, ['x'.repeat(i === 7 ? 4900 : 4800)]]),
+    );
+    expect(parseAnswers(form(...many), raw)).toEqual({ ok: false, errors: { t7: 'tooLong' } });
   });
 });

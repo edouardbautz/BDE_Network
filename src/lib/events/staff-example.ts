@@ -34,7 +34,7 @@ function answerOf(field: TemplateField, login: string, words: readonly string[])
       return typeof usual === 'boolean' ? usual : true;
     case 'number': {
       const wanted = typeof usual === 'number' ? usual : 30;
-      return Math.min(Math.max(wanted, field.min ?? wanted), field.max ?? wanted);
+      return Math.min(Math.max(wanted, field.min ?? -Infinity), field.max ?? Infinity);
     }
     case 'date':
       return '2027-01-31';

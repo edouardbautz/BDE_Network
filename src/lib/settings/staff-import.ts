@@ -89,9 +89,12 @@ export async function importAirtable(
   if (!base) return 'address';
   if (!TOKEN.test(token.trim())) return 'token';
   try {
-    const response = await fetchFn(`https://api.airtable.com/v0/meta/bases/${base}/tables`, {
-      headers: { Authorization: `Bearer ${token.trim()}`, Accept: 'application/json' },
-    });
+    const response = await fetchFn(
+      `https://api.airtable.com/v0/meta/bases/${encodeURIComponent(base)}/tables`,
+      {
+        headers: { Authorization: `Bearer ${token.trim()}`, Accept: 'application/json' },
+      },
+    );
     if (response.status === 401 || response.status === 403) return 'token';
     if (response.status === 404) return 'address';
     if (!response.ok) return 'unreachable';
