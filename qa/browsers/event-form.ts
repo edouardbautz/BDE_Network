@@ -10,7 +10,15 @@ async function want(page: Page, wanted: string, other: string) {
   const change = page.getByRole('button', { name: wanted });
   const done = page.getByRole('button', { name: other });
   await expect(change.or(done)).toBeVisible();
-  if (await change.isVisible()) await change.click();
+  if (await change.isVisible()) {
+    // the page changes at once and the choice is kept behind it: a journey that leaves before the answer would cut it short
+    const kept = page.waitForResponse(
+      (response) =>
+        response.request().method() === 'POST' && response.url().includes('/events/new'),
+    );
+    await change.click();
+    await kept;
+  }
   await expect(done).toBeVisible();
   await atRest(page);
 }
