@@ -244,6 +244,16 @@ describe('the pause between two tests of a channel', () => {
     expect(await sendTemplateTest(input, start + 1000)).toMatchObject({ code: 'rateLimited' });
   });
 
+  it('lets one test through when several are asked for at the same moment', async () => {
+    const start = Date.now();
+    const outcomes = await Promise.all(
+      Array.from({ length: 10 }, () => sendTemplateTest(input, start)),
+    );
+    expect(outcomes.filter(({ ok }) => ok)).toHaveLength(1);
+    expect(outcomes.filter((one) => !one.ok && one.code === 'rateLimited')).toHaveLength(9);
+    expect(mocks.notify).toHaveBeenCalledTimes(1);
+  });
+
   it('is not spent by a template that was refused', async () => {
     const start = Date.now();
     await sendTemplateTest({ ...input, drafts: { all: { title: '{nothing}' } } }, start);

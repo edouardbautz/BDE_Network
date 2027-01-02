@@ -73,7 +73,7 @@ export async function runStaffFormTick(now: Date = new Date()): Promise<{ claime
       where: {
         id: request.id,
         status: { not: 'PUBLISHED' },
-        OR: [{ remindedFor: null }, { remindedFor: { lt: start } }],
+        OR: [{ remindedFor: null }, { remindedFor: { not: start } }],
       },
       data: { remindedFor: start },
     });

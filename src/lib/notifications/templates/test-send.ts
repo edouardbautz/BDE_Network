@@ -160,6 +160,17 @@ async function withTesterOnly(
   };
 }
 
+/** The refusal of a test that comes too soon after another on the same channel, or null. */
+function tooSoon(channel: TemplateChannel, now: number): TestOutcome | null {
+  const last = clock().get(channel);
+  if (last === undefined || now - last >= TEST_EVERY_MS) return null;
+  return {
+    ok: false,
+    code: 'rateLimited',
+    retryAfterSeconds: Math.ceil((TEST_EVERY_MS - (now - last)) / 1000),
+  };
+}
+
 export async function sendTemplateTest(
   input: TestInput,
   now: number = Date.now(),
@@ -169,14 +180,8 @@ export async function sendTemplateTest(
     return { ok: false, code: 'notConfigured' };
   }
 
-  const last = clock().get(channel);
-  if (last !== undefined && now - last < TEST_EVERY_MS) {
-    return {
-      ok: false,
-      code: 'rateLimited',
-      retryAfterSeconds: Math.ceil((TEST_EVERY_MS - (now - last)) / 1000),
-    };
-  }
+  const early = tooSoon(channel, now);
+  if (early) return early;
 
   const { directory } = await loadMentions();
   const composed = composeDrafts(type, channel, input.drafts, directory);
@@ -190,6 +195,9 @@ export async function sendTemplateTest(
     style?.ok ? style.value : undefined,
   );
 
+  // asked again: other tests may have got here while this one was being read, and only one goes
+  const late = tooSoon(channel, now);
+  if (late) return late;
   // from here on a test counts, whatever happens: a failing channel is not asked again at once either
   clock().set(channel, now);
 
